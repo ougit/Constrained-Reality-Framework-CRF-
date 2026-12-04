@@ -119,14 +119,21 @@ At T = 1:  E_v9.0 = δ
 
 ## Framework Status
 
+Values are taken from the latest uploaded State Summary: **CRF State Summary v20** (`Update data 2/CRF_StateSummary_v20.pdf`, April 2026).
+
 | Dimension | Level | Notes |
 |-----------|-------|-------|
-| Internal Consistency | 7.0/8 | All terms derived from δ |
-| Mathematical Rigor | 6.0/8 | Born Rule theorem, Einstein equations |
-| Predictive Power | 6.5/8 | P0 + G(t) + Λ(t) predictions |
-| Empirical Grounding | 2.0/8 | Awaits P0 experiment |
-| Cross-domain Coverage | 7.0/8 | QM + GR + Cosmology + Mind |
-| **Overall** | **~6.5/8** | Gate to Level 7: P0 experiment |
+| Theory | 8.5/8 | State Summary v20 |
+| Empirical | 7.5/8 | Empirical gate open |
+
+**Open items (from v20):**
+1. Simulation test: 5 clusters = 5 grade sectors (run V18 or equivalent)
+2. Dispersion relation for the grade current (is there a drift term?)
+3. Algebra of the collective Cl(3) structure of N nodes
+4. α·φ ≈ D₀² (gap 0.22%) — needs a tighter bound or proof to close zero-free-parameter status
+5. P0-H Subject 4 (bracketed): flat 50% prediction, needs n ≥ 50 trials
+
+This table reflects only the documents uploaded to this repository so far. Later work not yet uploaded is not reflected here.
 
 ---
 
