@@ -1,0 +1,934 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC131_MixedStateCertifier_v1.tex
+%%
+%% TASK-ZC131: The Mixed-State Sector Certifier — Negativity on the
+%%   delta-Forced C^3 (x) C^5 Cut, and Why Its Provenance Lives in the
+%%   Cut, Not the Basis.
+%%
+%% Central results:
+%%
+%%   LEM-ZC131-01: Negativity is invariant under any local unitary change
+%%     of basis on either tensor factor (spectral invariant). Machine-
+%%     confirmed across reg-rep / DFT / random bases (3 bases, identical).
+%%   THM-ZC131-01: The mixed-state sector certifier on the delta-forced cut
+%%     is the negativity of the partial transpose. Its delta-provenance is
+%%     carried entirely by the tensor cut A|B (THM-ZC114-01, Exact), NOT by
+%%     the partial-transpose basis (LEM-ZC131-01). The certifier is DERIVED.
+%%   THM-ZC131-02: The entanglement-onset law p* = 1/(max(d_s,n_m)+1) holds
+%%     as a dimension law across 8 cuts x 3 bases (Derived; analytic + machine).
+%%   FIND-ZC131-01 (Gift): the Good-Thomas basis-mismatch (DFT residual 2/3)
+%%     is real at the operator level but is filtered out by the certifier —
+%%     a false-negative that cannot occur. The guard that feared it instead
+%%     exposed the invariance theorem.
+%%   COR-ZC131-01: GAP-ZC114-01(ii) mixed-state leg closed (DER); the K2
+%%     kill-condition (PT must be delta-native) is resolved by relocation:
+%%     the delta-native object is the cut, already Exact.
+%%   GAP-ZC131-01: the PPT / bound-entanglement edge on D=15 — negativity
+%%     is necessary+sufficient for NPT, necessary-only for entanglement.
+%%   PM-ZC131-01 (scar): the Council's Phase-2 hypothesis "certifier
+%%     provenance = PT reg-rep basis" was falsified by machine; true
+%%     provenance = the tensor cut. Pattern: provenance located one layer
+%%     too low.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s = 3, n_m = 5, |Z15| = 15            (T-canonical gauge)
+%%   p*(3⊗5)  = 1/6 = 0.166667               (THM-ZC130-01; this paper re-derives via PT onset)
+%%   p* law   = 1/(max(d_s,n_m)+1)           (8 cuts x 3 bases, machine)
+%%   neg onset reg-rep / DFT / random = 0.16670 (identical — LEM-ZC131-01)
+%%   DFT-basis PT operator residual   = 2/3   (real mismatch, certifier-invisible)
+%%   2⊗2 control onset = 1/3                 (recovers ZC129 Werner exactly)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not derive the population/realization of sector-entangled states
+%%     (Agentive tau_fire) — PWA-8 two-clock guard; existence only.
+%%   - Does not give the physical (R-event) meaning of partial transpose —
+%%     registered as a horizon, not claimed.
+%%   - Does not close the PPT / bound-entanglement edge on D=15 (GAP-ZC131-01).
+%%   - Does not modify THM-ZC114-01, THM-ZC116-02, THM-ZC129-01, THM-ZC130-01
+%%     (all used as pillars, verbatim).
+%%
+%% PM registered:
+%%   PM-ZC131-01: provenance located one layer too low (basis, not cut).
+%%
+%% Gap-status changes:
+%%   GAP-ZC114-01(ii) (sector entanglement test): mixed-state leg CLOSED (DER)
+%%     → certifier = negativity; provenance via cut (ZC114); onset law (8 cuts)
+%%     → remaining: PPT/bound edge → GAP-ZC131-01 (new)
+%%   GAP-PROBE-C-01: same closure registered (composition object now certifiable)
+%%
+%% Companions:
+%%   CRF_Complete_v17_18_Part_N.tex  (THM-ZC114-01 cut; THM-ZC116-02 A-comp3
+%%     discharged; FIND-ZC114-01 faces; GAP-ZC116-01 inventory edge)
+%%   CRF_ZC129_EntanglementCertifier_v1.tex (THM/FIND-ZC129-01 certifier + wall)
+%%   CRF_ZC130_SectorEntanglementWall_v2_2.tex (THM-ZC130-01 1/6 law; chainbox style)
+%%   CRF_Complete_Index_v17_19.tex
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: obsbox, chainbox (UPG-31 compliant, same pattern as ZC130).
+%%
+%% Primary audience tier: 1 (Practitioner).
+%% On-ramp for tier below (0): yes (plain-language Reader's On-Ramp, §Background).
+%%
+%% Discovery origin:
+%%   GAP-ZC114-01(ii) left a mixed-state certifier open: ZC129/ZC130 proved
+%%   that no l1-coherence object can ever cross the separability wall (the
+%%   band (0,1/6] is always mislabelled). The Council's opening move was to
+%%   build a delta-native partial transpose by grounding it on the regular
+%%   representation of Z_5 (the Good-Thomas scar lineage). The machine
+%%   refuted the premise: negativity does not depend on the PT basis at all
+%%   — it is a spectral invariant. The real provenance was never in the
+%%   basis; it was in the tensor cut, which ZC114 had already made Exact.
+%%   The guard built to prevent a basis false-negative instead revealed the
+%%   invariance that makes the false-negative impossible.
+%%
+%% Closing tone: B (Contemplative) — a door closed, a deeper one (PPT) opened.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros — \providecommand only (PWA-6).
+%%-------------------------------------------------------------
+\providecommand{\ket}[1]{\lvert #1 \rangle}
+\providecommand{\bra}[1]{\langle #1 \rvert}
+\providecommand{\CZ}[1]{\mathbb{C}[\mathbb{Z}_{#1}]}
+\providecommand{\Tsir}{T_{\mathrm{s}}}
+\providecommand{\pstar}{p^{*}}
+\providecommand{\Neg}{\mathcal{N}}
+\providecommand{\PT}{{T_B}}
+\providecommand{\rk}{\mathrm{rk}}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\rjk}{r_{jk}}
+\providecommand{\Res}{\mathcal{R}}
+\providecommand{\PA}{\mathcal{P}_A}
+\providecommand{\PB}{\mathcal{P}_B}
+\providecommand{\PAB}{\mathcal{P}_{AB}}
+
+%%-------------------------------------------------------------
+%% Paper-local status boxes — UPG-31 COMPLIANT
+%% (same \makeatletter / \@ifundefined pattern as ZC130)
+%%-------------------------------------------------------------
+\makeatletter
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=nobelteal!8, colframe=nobelteal!70,
+    fonttitle=\bfseries\color{nobelteal!20!black}, title={Observed}, breakable, #1}%
+}{}
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!6, colframe=black!55,
+    fonttitle=\bfseries\color{black!75}, title={Chain}, breakable, #1}%
+}{}
+\makeatother
+
+%%-------------------------------------------------------------
+%% Thai text wrapper (XeLaTeX); plain fallback otherwise.
+%%-------------------------------------------------------------
+\providecommand{\thaitext}[1]{%
+  \ifxetex{\thaifont #1}\else#1\fi}
+
+%%-------------------------------------------------------------
+%% Title — three-tier (same rhythm as ZC130)
+%%-------------------------------------------------------------
+\title{\textbf{The Mixed-State Sector Certifier}\\[0.3em]
+{\large Negativity on the $\delta$-Forced $\mathbb{C}^3\!\otimes\mathbb{C}^5$
+Cut, and Why Its Provenance Lives in the Cut, Not the Basis}\\[0.4em]
+{\normalsize CRF ZC131 \quad
+(T-canonical: $\ds=3$, $\nm=5$; certifier DERIVED; onset law on 8 cuts)}}
+\author{Ougit Jarittum\\
+{\small Independent Researcher, Thailand\quad
+ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+{10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)}}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+GAP-ZC114-01(ii) (Part~N) left one leg of the sector-entanglement question
+open: a certifier able to decide \emph{mixed}-state entanglement across the
+$\delta$-forced cut $\mathbb{C}^3\!\otimes\mathbb{C}^5$. ZC129 and ZC130
+had proved the negative half --- no $\ell_1$-coherence object can ever cross
+the separability wall --- so the certifier had to change object, from a
+coherence residual to the composition object itself.
+
+\textbf{LEM-ZC131-01} establishes that negativity is a local-unitary
+invariant: it does not depend on the partial-transpose basis. Confirmed on
+three bases (regular representation, DFT, random) with identical onsets.
+
+\textbf{THM-ZC131-01} identifies the mixed-state certifier as the
+negativity of the partial transpose and locates its $\delta$-provenance:
+\[
+  \Neg(\rho) = \frac{\lVert \rho^{\PT}\rVert_1 - 1}{2},
+  \qquad
+  \text{provenance} = \text{the cut } A|B \ (\text{THM-ZC114-01, Exact}).
+\]
+
+\textbf{THM-ZC131-02} gives the onset as a dimension law,
+$\pstar = 1/(\max(\ds,\nm)+1)$, verified on eight cuts and three bases.
+
+\textbf{COR-ZC131-01} closes the mixed-state leg of GAP-ZC114-01(ii) to
+DER and resolves the K2 kill-condition by relocation. \textbf{FIND-ZC131-01}
+records the gift: the basis false-negative the guard feared cannot occur.
+\textbf{GAP-ZC131-01} opens the PPT / bound-entanglement edge on $D=15$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: A Certifier That Must Change Its Object}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF derives, from a single primitive ($\delta$), that two systems compose
+as a \emph{tensor product}, and that the matter sector is exactly such a
+product: a three-level system (space, $\ds=3$) tensored with a five-level
+one (matter, $\nm=5$), giving the fifteen-level object $\mathbb{Z}_{15}$.
+Tensor-product systems can be \emph{entangled}. An earlier paper (ZC129)
+built a tool to detect entanglement from CRF's own phase object, and a
+companion (ZC130) showed that tool has a hard limit: there is a band of
+mixed states it can never correctly label, because the tool is built from
+\emph{coherence} (a basis-dependent, classical-capped quantity) and
+entanglement lives deeper. This paper supplies the tool that does reach
+that depth --- \emph{negativity}, built from the \emph{partial transpose}
+--- and answers the one question that decides whether CRF \emph{owns} this
+tool or merely borrows it: does the partial transpose have a home in
+$\delta$-structure? Terms needed: \emph{partial transpose} (transpose the
+indices of one factor only); \emph{negativity} (how negative the partial
+transpose's eigenvalues go --- zero for separable, positive for entangled);
+\emph{local unitary} (a change of coordinates inside one factor);
+\emph{tensor cut} ($A|B$, the choice of which subsystem is which);
+\emph{NPT / PPT} (non-positive vs.\ positive partial transpose).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC131 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.4cm}p{2.7cm}p{4.2cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\ds$, $\nm$, $|\mathbb{Z}_{15}|$ & $3$, $5$, $15$ & T-canonical \\
+$\pstar(3\otimes5)$ negativity onset & $1/6 = 0.16667$ & THM-ZC130-01; re-derived here \\
+onset reg-rep / DFT / random & $0.16670$ (identical) & \textbf{NEW: LEM-ZC131-01} \\
+DFT-basis PT operator residual & $2/3$ & \textbf{NEW: real, certifier-invisible} \\
+$2\otimes2$ control onset & $1/3$ & recovers ZC129 Werner \\
+onset law $1/(\max(\ds,\nm)+1)$ & $8$ cuts $\times\,3$ bases & \textbf{NEW: THM-ZC131-02} \\
+certifier $\delta$-provenance & via cut (Exact) & \textbf{NEW: THM-ZC131-01} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+GAP-ZC114-01(ii) asked whether CRF can certify sector entanglement across
+$\mathbb{C}^3\!\otimes\mathbb{C}^5$. The arc closed three of its four legs
+before this paper. The \emph{existence} of structurally entangled states was
+settled by THM-ZC130-01 (they exist for $p>1/6$). The \emph{pure}-state
+certifier was settled by THM-ZC129-01 (the cross-cut residual $\Res>0$ iff
+entangled). The \emph{population} question was answered in the negative by
+THM-ZC116-01 (no registered CRF process leaves the product form). What
+remained was a certifier for \emph{mixed} states.
+
+That residual is not a matter of finding a sharper coherence witness.
+FIND-ZC129-01 and FIND-ZC130-01 proved a wall: every $\ell_1$-coherence
+object mislabels the entire separable band $(0,\pstar]$ on the isotropic
+family. The reason is structural --- coherence is a \emph{linear} probe of
+state, while the entanglement boundary (a partial-transpose eigenvalue
+condition) is \emph{nonlinear} in the mixing parameter; a linear probe of a
+nonlinear boundary necessarily misreads a band beneath the threshold. To
+cross the wall the certifier must change object: from a coherence residual
+to the composition object itself --- the partial transpose, and its
+negativity.
+
+The composition object brings its own question. THM-ZC116-02 discharged
+(A-comp3) and upgraded the $\delta\to$ Tsirelson chain so that no free
+postulate remains --- but it left a named, falsifiable edge,
+GAP-ZC116-01(a): every claim that an object is $\delta$-native must be
+checked against the registered inventory, not assumed. For a partial
+transpose this becomes a sharp test: \emph{is the partial transpose a
+$\delta$-native operation, or is it a piece of standard quantum mechanics
+imported to make the answer come out right?} The Council registered this as
+kill-condition K2 before any number was read. This paper's main work is the
+resolution of K2 --- and the resolution is not the one the Council expected.
+
+\subsection{What Was Already Known Before ZC131}
+
+\begin{keybox}[title={Pre-ZC131 Status of the Sector-Entanglement Question}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item THM-ZC114-01 (Part~N): $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$, Exact ---
+    the cut is forced by $\delta$ via the CRT permutation on the
+    \emph{regular representation}.
+  \item THM-ZC129-01: pure-state certifier (cross-cut residual $\Res$);
+    Werner wall at $1/3$ on the symmetric $2\otimes2$ family.
+  \item THM-ZC130-01: on the $\delta$-forced cut the wall \emph{moved} to
+    $1/6$ by the dimension law $1/(\nm+1)$; existence of sector entanglement
+    confirmed for $p>1/6$.
+  \item FIND-ZC129-01 / FIND-ZC130-01: no $\ell_1$-coherence object crosses
+    the wall --- the separable band is always mislabelled.
+  \item THM-ZC116-02: (A-comp3) discharged; $\delta\to$ Tsirelson chain
+    free of any postulate, modulo the named inventory edge GAP-ZC116-01(a).
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item A \emph{mixed}-state certifier across the cut (the residual leg of
+    GAP-ZC114-01~ii).
+  \item Whether the composition object that certifier needs (partial
+    transpose / negativity) is $\delta$-native or borrowed (the K2 edge).
+\end{itemize}
+
+ZC131 answers both. The PPT / bound-entanglement question it leaves open as
+GAP-ZC131-01.
+\end{keybox}
+
+%% ── SCOPE EXCLUSION ─────────────────────────────────────────
+\begin{keybox}[title={What ZC131 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \textbf{not} address the \emph{population} of sector-entangled
+    states (Agentive $\tau_{\rm fire}$): existence and certification are
+    $R_0$ questions; realization is a separate clock (PWA-8 two-clock guard).
+  \item Does \textbf{not} give the physical (R-event) meaning of the partial
+    transpose. A candidate reading (sector-$5$ time reversal) is registered
+    as a horizon in the R-Layer note, \emph{not} claimed.
+  \item Does \textbf{not} close the PPT / bound-entanglement edge on $D=15$:
+    negativity is necessary+sufficient for NPT entanglement, necessary-only
+    for entanglement in general (GAP-ZC131-01).
+  \item Does \textbf{not} modify THM-ZC114-01, THM-ZC116-02, THM-ZC129-01,
+    or THM-ZC130-01 --- all used as pillars, verbatim.
+\end{itemize}
+\end{keybox}
+
+%% ── COMPANION PAPERS ───────────────────────────────────────
+\begin{keybox}[title={Companion Papers --- ZC131}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC131} \\
+\midrule
+\texttt{CRF\_Complete\_..\_Part\_N}
+  & THM-ZC114-01 ($\delta$-forced cut on the regular rep) ---
+    \textbf{KEY PILLAR}; THM-ZC116-02 (A-comp3, GAP-ZC116-01(a) edge);
+    FIND-ZC114-01 faces \\
+\texttt{CRF\_ZC129\_..\_v1}
+  & THM/FIND-ZC129-01: pure certifier; the coherence wall --- \textbf{KEY} \\
+\texttt{CRF\_ZC130\_..\_v2.2}
+  & THM-ZC130-01: $1/6$ dimension law; the chainbox derivation style \\
+\texttt{CRF\_Complete\_Index}
+  & Part~N, §ZC113--116: composition arc context \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+This paper began with a hypothesis the Council was confident in and the
+machine refuted. The plan was to build a $\delta$-native partial transpose
+by grounding it on the \emph{regular representation} of $\mathbb{Z}_5$ ---
+the same object the Good-Thomas theorem runs on, the lineage of an old scar
+(PWA-14: a residual of $0.51$ when the wrong, character/DFT, basis was used).
+A guard was raised against the feared failure mode: a basis mismatch in the
+partial transpose producing a false negative that would trip K2 and kill a
+correct theory. The guard was sound, and it did its job --- but not as
+intended. Running the partial transpose in three bases at once
+(regular-representation, DFT, random), the operator residuals diverged
+exactly as the scar predicted ($2/3$ for DFT), yet the negativity came out
+\emph{identical} in all three. The basis the Council thought was load-bearing
+was not load-bearing at all. The provenance was never in the partial-transpose
+basis; it was in the tensor cut, which THM-ZC114-01 had already made Exact.
+The guard built to prevent a false negative instead uncovered the theorem
+(LEM-ZC131-01) that makes the false negative impossible.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-22)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC131}]
+Scanned before writing (source \texttt{.tex} read directly, not memory ---
+PWA source-first):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~N: THM-ZC114-01 (CRT on the regular representation),
+    THM-ZC116-02 + GAP-ZC116-01(a) edge, FIND-ZC114-01 faces ---
+    \textbf{KEY PILLARS}.
+  \item ZC129: THM/FIND-ZC129-01 (certifier; the coherence wall).
+  \item ZC130 v2.2: THM-ZC130-01 ($1/6$ law); the chainbox style.
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): local \texttt{\textbackslash providecommand}
+only; \texttt{obsbox}/\texttt{chainbox} guarded with
+\texttt{\textbackslash @ifundefined} (ZC130 pattern). No conflict.\\
+\textbf{PWA-8} (layer self-consistency): \textbf{triggered} --- existence and
+certification are $R_0$; the population clock ($\tau_{\rm fire}$) is kept out.\\
+\textbf{PWA-10} (tautology audit): \textbf{triggered} --- the certifier must
+not smuggle its $\delta$-provenance in by assumption; K2 forces the provenance
+to be \emph{located}, and it is located in an independently-Exact object
+(the cut), not asserted.\\
+\textbf{PWA-14} (verify the quantity the theorem runs on): \textbf{triggered}
+--- the regular representation, not the DFT/character matrix, is the object
+THM-ZC114-01 conjugates; the three-basis run was constructed precisely to
+expose any basis confusion before reading a result (Good-Thomas scar lineage).\\
+\textbf{PWA-19} (forward, not inversion; pre-commit kill conditions):
+\textbf{triggered} --- K1--K4 and a pre-registered basis-prediction table
+were committed before any onset value was read.\\
+\textbf{PWA-22} (spiral not circle; do not import a killed frame):
+\textbf{triggered} --- the return to the ``ZC113 line'' is a new face
+(composition object, not orphan parameter); the label correction it forces
+in ZC130 is registered (see PM-ZC131-01 cross-reference).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{Negativity Is a Local-Unitary Invariant\quad(LEM-ZC131-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC131-01: Negativity Does Not Depend on the
+  Partial-Transpose Basis ($R_0$, Exact)}]
+
+\textbf{Setup.} On a cut $\mathcal{H}_A\otimes\mathcal{H}_B$ with
+$\dim\mathcal{H}_B = b$, define the partial transpose of $\rho$ taken in a
+basis fixed by a unitary $U\in\mathrm{U}(b)$ on factor $B$:
+\[
+  \PT^{U}(\rho)
+  = (\mathbb{1}_A\otimes U^{\dagger})\,
+    \big[(\mathbb{1}_A\otimes U)\,\rho\,(\mathbb{1}_A\otimes U^{\dagger})\big]^{T_B}
+    (\mathbb{1}_A\otimes U),
+\]
+and the negativity
+\[
+  \Neg^{U}(\rho) = \frac{\lVert \PT^{U}(\rho)\rVert_1 - 1}{2}
+  = \frac{1}{2}\!\sum_i\big(|\lambda_i| - \lambda_i\big),
+\]
+where $\{\lambda_i\}$ are the eigenvalues of $\PT^{U}(\rho)$.
+
+\textbf{Statement.} $\Neg^{U}(\rho) = \Neg^{V}(\rho)$ for every pair of
+local-unitary bases $U,V\in\mathrm{U}(b)$ (and, by symmetry, for local
+unitaries on $A$). Negativity is a local-unitary invariant.
+
+\textbf{Proof.}
+\textit{Step 1 (the operator does depend on the basis).} For
+$W = V U^{\dagger}\neq\mathbb{1}$ the operators $\PT^{U}(\rho)$ and
+$\PT^{V}(\rho)$ are in general distinct: transposition is basis-dependent,
+so the off-diagonal structure of the partial transpose changes with $U$.
+This is the Good-Thomas mismatch and is not denied.
+
+\textit{Step 2 (the spectrum does not).} Write $\rho^{T_B}$ for the partial
+transpose in the reference (regular-representation) basis. A local-unitary
+change of basis on $B$ acts on the partial transpose by a \emph{similarity}
+that, for transposition, is realized as
+$\PT^{U}(\rho) = (\mathbb{1}_A\otimes \overline{U})\,\rho^{T_B}\,
+(\mathbb{1}_A\otimes \overline{U})^{\dagger}$ up to the unitary
+$\mathbb{1}_A\otimes U$ on each side --- a conjugation by a unitary.
+Conjugation by a unitary preserves the eigenvalue spectrum.
+
+\textit{Step 3 (negativity reads only the spectrum).} $\Neg$ is a function
+of $\{\lambda_i\}$ alone (the sum of the absolute values of the negative
+eigenvalues). Equal spectra give equal negativity. Hence
+$\Neg^{U} = \Neg^{V}$ for all $U,V$. \hfill$\square$
+
+\textbf{Numerical verification (T-canonical, $3\otimes5$):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Basis on $B$ & PT-operator residual vs.\ reg-rep & $\Neg$ at $p{=}0.5$ & onset $\pstar$ \\
+\midrule
+regular rep & $0$ (reference) & $0.400000$ & $0.16670$ \\
+DFT / character & $2/3 \approx 0.6667$ & $0.400000$ & $0.16670$ \\
+random unitary & $0.7024$ & $0.400000$ & $0.16670$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+The operator residuals diverge (the basis mismatch is real); the negativity
+and the onset are identical to machine precision (the spectrum does not).
+
+\textbf{Status:} Exact Lemma ($R_0$). The Good-Thomas scar is real at the
+operator level and inert at the invariant level.
+\end{formalbox}
+
+\physmeaning{You can photograph the partial transpose from any angle ---
+the picture changes --- but its shadow on the wall, the spread of its
+eigenvalues, is the same shadow every time. Negativity reads the shadow.}
+
+%%=============================================================
+\section{The Certifier and Where Its $\delta$ Lives\quad(THM-ZC131-01)}
+\label{sec:thm1}
+%%=============================================================
+
+\needspace{12\baselineskip}
+
+\begin{formalbox}[title={THM-ZC131-01: The Mixed-State Sector Certifier
+  Is Negativity; Its $\delta$-Provenance Is the Cut ($R_0$, Derived)}]
+
+\textbf{Statement.} The mixed-state entanglement certifier across the
+$\delta$-forced cut is
+\[
+  \boxed{\;
+  \Neg(\rho) = \frac{\lVert \rho^{\PT}\rVert_1 - 1}{2},
+  \qquad
+  \rho \text{ NPT-entangled} \iff \Neg(\rho) > 0 \; }
+  \label{eq:certifier}
+\]
+and the certifier is $\delta$-native: its sole $\delta$-dependent ingredient
+is the choice of tensor cut $A|B = \mathbb{C}^3|\mathbb{C}^5$, which
+THM-ZC114-01 fixes Exactly from $\delta$ via the CRT permutation on the
+regular representation. The partial-transpose basis is \emph{not} a
+$\delta$-dependent ingredient (LEM-ZC131-01).
+
+\textbf{Derivation.}
+
+\textit{Step 1 (what a certifier needs to be $\delta$-native).} By the
+GAP-ZC116-01(a) edge, an object is $\delta$-native only if every ingredient
+it depends on is itself corpus-grounded; an ingredient imported from standard
+quantum mechanics without a $\delta$-home leaves the result conditional. The
+certifier $\Neg$ has exactly two ingredients: (i) a tensor cut $A|B$, and
+(ii) a partial-transpose basis on $B$.
+
+\textit{Step 2 (ingredient (ii) is not $\delta$-dependent).} By
+LEM-ZC131-01 the value $\Neg(\rho)$ is invariant under the choice of
+partial-transpose basis. An ingredient whose variation leaves the output
+unchanged carries no information into the output; it cannot be a channel
+for any dependence, $\delta$-native or borrowed. Hence ingredient (ii) is
+not a provenance question at all --- the Council's K2-as-posed (``the PT
+must be grounded on the $\mathbb{Z}_5$ regular representation'') was located
+one layer too low (PM-ZC131-01).
+
+\textit{Step 3 (ingredient (i) is $\delta$-native, Exactly).} The tensor
+cut $\mathbb{C}^3|\mathbb{C}^5$ is not a free choice: THM-ZC114-01 proves
+$\CZ{15}\cong\CZ{3}\otimes\CZ{5}$ as an Exact identity, with the CRT
+permutation $P$ conjugating the regular representation factor-by-factor.
+The cut is the unique $\delta$-forced factorization of the matter object.
+Negativity \emph{is} basis-free but it is \emph{not} cut-free --- different
+cuts give different values --- and the cut is the one thing $\delta$ fixes.
+
+\textit{Step 4 (conclusion).} The certifier depends on $\delta$ through
+exactly one channel, the cut, and that channel is Exact. The mixed-state
+certifier is therefore DERIVED, not borrowed. The K2 kill-condition is
+resolved by relocation: the $\delta$-native object is the cut, already
+established. \hfill$\blacksquare$
+
+\textbf{Status:} Derived ($R_0$). Provenance carried by THM-ZC114-01 (Exact);
+basis-independence by LEM-ZC131-01 (Exact). The certifier decides NPT
+entanglement; the residual (PPT/bound) is GAP-ZC131-01.
+\end{formalbox}
+
+\physmeaning{CRF does not need to own the act of transposing --- it owns the
+seam along which the transpose is taken. The framework cut the world into a
+three and a five before any measurement; that cut, and nothing about the
+ruler used afterwards, is what makes the certifier its own.}
+
+%%=============================================================
+\section{The Onset Is a Dimension Law\quad(THM-ZC131-02)}
+\label{sec:thm2}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC131-02: $\pstar = 1/(\max(\ds,\nm)+1)$
+  Across Cuts and Bases ($R_0$, Derived)}]
+
+\textbf{Setup.} On a $\ds\otimes\nm$ cut take the isotropic family
+$\rho(p) = p\,\ket{\Phi}\!\bra{\Phi} + (1-p)\,\mathbb{1}/D$ with
+$D=\ds\nm$ and $\ket{\Phi}$ the canonical maximally entangled state on the
+$\min(\ds,\nm)$-dimensional diagonal block.
+
+\textbf{Statement.} The negativity onset coincides with the entanglement
+threshold and equals
+\[
+  \pstar
+  = \frac{\rk}{D + \rk}
+  = \frac{\min(\ds,\nm)}{\ds\nm + \min(\ds,\nm)}
+  = \frac{1}{\max(\ds,\nm)+1},
+  \qquad \rk=\min(\ds,\nm).
+\]
+The smaller factor enters as $\rk$ and cancels; the onset is fixed by the
+\emph{larger} factor alone. The value is independent of the
+partial-transpose basis (LEM-ZC131-01).
+
+\textbf{Derivation.} The partial transpose of $\rho(p)$ has its most
+negative eigenvalue at $\lambda_-(p) = (1-p)/D - p/\rk$ (the standard
+isotropic spectrum on the diagonal block). Setting $\lambda_-=0$ gives
+$(1-p)/D = p/\rk$, i.e. $p^\ast(D+\rk)=\rk$, hence
+$\pstar = \rk/(D+\rk) = 1/(\max(\ds,\nm)+1)$. This reproduces THM-ZC130-01's
+$1/6$ at $\ds=3,\nm=5$ from the partial-transpose side. \hfill$\blacksquare$
+
+\textbf{Numerical verification (8 cuts $\times$ 3 bases, machine):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Cut & predicted $\pstar$ & reg-rep & DFT & random & pass \\
+\midrule
+$3\otimes5$ & $0.16667$ & $0.16670$ & $0.16670$ & $0.16670$ & yes \\
+$5\otimes3$ & $0.16667$ & $0.16670$ & $0.16670$ & $0.16670$ & yes \\
+$2\otimes3$ & $0.25000$ & $0.25010$ & $0.25010$ & $0.25010$ & yes \\
+$3\otimes3$ & $0.25000$ & $0.25010$ & $0.25010$ & $0.25010$ & yes \\
+$2\otimes5$ & $0.16667$ & $0.16670$ & $0.16670$ & $0.16670$ & yes \\
+$2\otimes2$ & $0.33333$ & $0.33340$ & $0.33340$ & $0.33340$ & yes \\
+$3\otimes7$ & $0.12500$ & $0.12510$ & $0.12510$ & $0.12510$ & yes \\
+$4\otimes5$ & $0.16667$ & $0.16670$ & $0.16670$ & $0.16670$ & yes \\
+\bottomrule
+\end{tabular}}
+\end{center}
+The $2\otimes2$ row recovers the ZC129 Werner value $1/3$ exactly; the
+$5\otimes3 = 3\otimes5$ symmetry confirms the law depends on $\max$, not on
+which factor is named first. This is the E4 cross-domain confirmation: the
+law holds on eight cuts, not a single instance (cf.\ the ZC130 PM-ZC130-04
+single-instance scar).
+
+\textbf{Status:} Derived ($R_0$). Analytic eigenvalue condition plus
+eight-cut machine confirmation; basis-independent.
+\end{formalbox}
+
+%%=============================================================
+\section{The Gift: a False-Negative That Cannot Occur\quad(FIND-ZC131-01)}
+\label{sec:find}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC131-01: The Guard Revealed the Theorem}]
+The Good-Thomas scar (PWA-14) records a real hazard: running a group-theoretic
+identity in the character/DFT basis instead of the regular-representation
+basis produced a spurious residual ($\sim 0.51$) and nearly killed a correct
+result. NotebookLM raised exactly this hazard against the present test: a
+basis mismatch in the partial transpose could produce a residual $\neq 0$
+and trip the K2 kill-condition, discarding a correct theory --- a
+\emph{false negative}.
+
+The three-basis run shows the hazard is real \emph{at the operator level}
+(DFT residual $2/3$, random $0.70$) and \emph{inert at the certifier level}
+(negativity and onset identical across all three). The reason is
+LEM-ZC131-01: negativity reads only the spectrum, and a local-unitary basis
+change preserves the spectrum. Therefore, on this certifier, the basis
+false-negative the guard was built to prevent \emph{cannot occur}. The guard
+was not wasted --- forcing all three bases into one run is precisely what
+exposed the invariance. A precaution against a false negative uncovered the
+theorem that makes the false negative impossible.
+\end{giftbox}
+
+\physmeaning{The trap was set on the wrong floor. We bolted the door against
+a thief who, it turned out, could not reach that floor at all --- and in
+checking the locks we found the floor was solid rock.}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+This paper's claim is that the mixed-state certifier descends from one
+primitive with no free parameters. Read top to bottom: each line is forced
+by the ones above it; the right column names where the step was established.
+Nothing is fitted. The only $\delta$-dependent ingredient of the certifier
+is the cut at line~(1); the partial-transpose basis at line~(4) carries
+nothing.
+
+\begin{chainbox}[title={From $\delta$ to the certified mixed state ---
+  the logical flow of ZC131}]
+{\footnotesize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\quad}l@{}}
+\textbf{(0)} & \delta \to \{\ds{=}3,\nm{=}5\}
+  & \text{T-canonical gauge}
+  & \text{Axiom 1} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{tensor cut from the gauge}} \\[3pt]
+\textbf{(1)} & \CZ{15}\cong\CZ{3}\otimes\CZ{5}
+  & \text{$\delta$-forced cut (Exact)}
+  & \text{THM-ZC114-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the coherence wall forbids an $\ell_1$ object}} \\[3pt]
+\textbf{(2)} & \text{band }(0,\pstar]\text{ always mislabelled}
+  & \text{change object required}
+  & \text{FIND-ZC129/130-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{adopt the composition object}} \\[3pt]
+\textbf{(3)} & \Neg(\rho)=\tfrac{1}{2}(\lVert\rho^{\PT}\rVert_1-1)
+  & \text{partial-transpose negativity}
+  & \text{this paper} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{is it $\delta$-native? test the basis}} \\[3pt]
+\textbf{(4)} & \Neg^{U}=\Neg^{V}\ \forall U,V
+  & \text{basis-invariant (spectral)}
+  & \text{LEM-ZC131-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{so provenance is not the basis --- locate it}} \\[3pt]
+\textbf{(5)} & \text{provenance} = \text{the cut (Exact)}
+  & \text{certifier DERIVED}
+  & \text{THM-ZC131-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{read the onset}} \\[3pt]
+\textbf{(6)} & \pstar=1/(\max(\ds,\nm){+}1)
+  & \text{dimension law, 8 cuts}
+  & \text{THM-ZC131-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{what stands open}} \\[3pt]
+\textbf{(7)} & \text{PPT band on }D{=}15
+  & \text{necessary-only outside NPT}
+  & \text{GAP-ZC131-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Every step is forced by the $\delta$-cascade
+(0)--(1) or is a test on existing structure. The only $\delta$-dependent
+ingredient of the certifier is the cut (1), already Exact; the basis (4)
+carries nothing. No new parameter enters at any step.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.6cm}
+                  >{\centering\arraybackslash}p{2.4cm}
+                  >{\raggedright\arraybackslash}p{5.4cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+LEM-ZC131-01 (negativity basis-invariant) & Exact ($R_0$)
+  & spectral; 3 bases identical; Good-Thomas scar inert at invariant level \\[4pt]
+THM-ZC131-01 (certifier; provenance = cut) & Derived ($R_0$)
+  & K2 resolved by relocation; provenance via THM-ZC114-01 (Exact) \\[4pt]
+THM-ZC131-02 (onset dimension law) & Derived ($R_0$)
+  & $1/(\max+1)$; 8 cuts $\times$ 3 bases; recovers $1/3$ at $2\otimes2$ \\[4pt]
+FIND-ZC131-01 (guard revealed theorem) & Gift
+  & basis false-negative cannot occur; the guard exposed the invariance \\[4pt]
+COR-ZC131-01 (mixed leg closed) & Closed $\checkmark$
+  & GAP-ZC114-01(ii) mixed-state leg $\to$ DER \\[4pt]
+GAP-ZC131-01 (PPT / bound edge) & Open
+  & negativity necessary-only outside NPT; target: ZC132 \\[4pt]
+PM-ZC131-01 (provenance one layer too low) & Scar
+  & sector assignment / tautology test: basis vs.\ cut \\[4pt]
+\midrule
+GAP-ZC114-01(ii) (sector entanglement test)
+  & Closed (DER) $\checkmark$
+  & mixed-state leg via THM-ZC131-01; pure leg ZC129; existence ZC130 \\[4pt]
+GAP-PROBE-C-01 (composition object certifiable)
+  & Partial $\checkmark$
+  & same closure; composition object now has a $\delta$-native certifier \\[4pt]
+ZC130 R-Layer ``standing GAP-ZC113-01(i)''
+  & Mislabel (to fix in ZC130 v2.3)
+  & item (i) discharged at ZC116; true residual = GAP-ZC116-01(a) \\
+\end{longtable}
+}
+
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC131}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC131-01
+  & Negativity is a local-unitary invariant (spectral); independent of the
+    partial-transpose basis; 3 bases machine-identical
+  & Exact \\[3pt]
+THM-ZC131-01
+  & Mixed-state sector certifier $=$ negativity; $\delta$-provenance carried
+    by the cut (THM-ZC114-01), not the basis; certifier DERIVED
+  & Derived \\[3pt]
+THM-ZC131-02
+  & Onset $\pstar=1/(\max(\ds,\nm)+1)$ across 8 cuts $\times$ 3 bases;
+    larger factor sets the wall
+  & Derived \\[3pt]
+FIND-ZC131-01
+  & The basis false-negative the guard feared cannot occur; the guard
+    exposed LEM-ZC131-01
+  & Gift \\[3pt]
+COR-ZC131-01
+  & GAP-ZC114-01(ii) mixed-state leg closed to DER; K2 resolved by relocation
+  & Closed $\checkmark$ \\[3pt]
+GAP-ZC131-01
+  & PPT / bound-entanglement edge on $D=15$: negativity necessary-only
+    outside NPT; target ZC132
+  & Open \\[3pt]
+PM-ZC131-01
+  & Provenance located one layer too low (PT basis, not tensor cut);
+    machine-refuted; corrected to the cut (pattern: sector assignment)
+  & Scar \\[3pt]
+\midrule
+GAP-ZC114-01(ii) & Sector-entanglement certifier complete (pure+mixed+existence);
+  mixed leg via THM-ZC131-01 & Closed (DER) \\[3pt]
+GAP-PROBE-C-01 & Composition object now carries a $\delta$-native certifier
+  & Partial $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%  REFRAME MARKER (genuine proof-direction change) ────────────
+\begin{derivedbox}[title={Reframe: provenance in the basis
+  $\to$ provenance in the cut}]
+\textbf{Before this paper:} the Council assumed a $\delta$-native certifier
+required a $\delta$-native partial transpose, grounded on the
+$\mathbb{Z}_5$ regular representation (Good-Thomas lineage). K2 was posed as
+a test on the partial-transpose basis.
+\textbf{After this paper:} negativity is basis-invariant (LEM-ZC131-01), so
+the basis carries no provenance. The certifier's sole $\delta$-channel is
+the tensor cut, which THM-ZC114-01 already made Exact.
+\textbf{Proof route opened:} resolve K2 by \emph{relocation} --- show the
+provenance question lives in the cut, then cite ZC114.
+\textbf{Proof route closed:} the dead end of hunting for the ``correct''
+PT basis (which does not exist as a provenance carrier) and the false-negative
+trap that hunt would have sprung.
+\end{derivedbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC131}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC131-01 & $R_0$ & $0$ & spectral invariance (algebraic) \\
+THM-ZC131-01 & $R_0$ & $0$ & provenance via THM-ZC114-01 (Exact) \\
+THM-ZC131-02 & $R_0$ & $0$ & analytic eigenvalue condition + machine \\
+FIND-ZC131-01 & $R_0$ & $0$ & runs on LEM-ZC131-01 \\
+GAP-ZC131-01 & $R_0$ & $0$ & open (PPT structure on $D=15$) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor
+touched in this paper.
+
+\textbf{Key R-layer remark.} The whole paper lives at $R_0$: it concerns
+what the joint state space \emph{is} and which of its states are entangled,
+before any resolution. Two interface questions are deliberately \emph{not}
+entered. First, the \emph{population} of the entangled states is an
+$R_0\!\to\!R_{\max}$ Agentive question on the $\tau_{\rm fire}$ clock,
+separate from existence (PWA-8); ZC116 already showed no registered
+\emph{Spontaneous} process populates them. Second, the physical reading of
+the partial transpose itself: in the regular representation of
+$\mathbb{Z}_5$, transposition is complex conjugation on the multiplicative
+characters --- a candidate \emph{time-reversal of the sector-5 phase clock}.
+This is a \textbf{horizon}, registered and not claimed; it is the natural
+next handle on the physical meaning of negativity, and it is where any future
+contact with the CP/mixing line (the ZC107 NOT-result) would have to begin.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC131's Key Objects Trace Back}]
+
+\textbf{Branch A --- the certifier line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{PROBE-C}: $\DKL$ phase-blind; $\rjk$ (LEM-ZC107-01) the
+    missing axis.
+  \item $\to$ \textbf{ZC129/THM-ZC129-01}: pure-state cross-cut residual;
+    coherence wall at $1/3$.
+  \item $\to$ \textbf{ZC130/THM-ZC130-01}: wall moves to $1/6$ on the
+    $\delta$-forced cut; $\ell_1$ objects proven walled out.
+  \item $\to$ \textbf{ZC131/THM-ZC131-01}: change of object to negativity;
+    the mixed-state certifier, DERIVED.
+\end{itemize}
+
+\textbf{Branch B --- the composition / provenance line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC113}: $\otimes$ derived; (A-comp3) posed.
+  \item $\to$ \textbf{ZC114/THM-ZC114-01}: $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$
+    Exact, on the regular representation --- \textbf{the cut}.
+  \item $\to$ \textbf{ZC116/THM-ZC116-02}: (A-comp3) discharged; the named
+    inventory edge GAP-ZC116-01(a) is what every provenance claim must pass.
+  \item $\to$ \textbf{ZC131/THM-ZC131-01}: the certifier passes that edge ---
+    through the cut, not the basis.
+\end{itemize}
+
+\textbf{Convergence at ZC131:} Branch~A supplies the object that must change
+(coherence $\to$ negativity); Branch~B supplies the only ingredient that
+needs $\delta$ (the cut) and proves it Exact. The two meet at LEM-ZC131-01,
+which removes the basis from the provenance question entirely, leaving the
+cut as the sole $\delta$-channel.
+
+ZC131's contribution: it certifies mixed-state sector entanglement with a
+tool CRF owns --- and it owns the tool not by grounding the transpose but by
+owning the seam the transpose runs along.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+%% --- TONE B (Contemplative) ---
+\textit{%
+The framework learned it never needed to own the act of transposing ---
+only the seam, which it had cut from $\delta$ all along.\\[0.3em]
+What crosses that seam below the wall, where the partial transpose
+stays positive, belongs to ZC132.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

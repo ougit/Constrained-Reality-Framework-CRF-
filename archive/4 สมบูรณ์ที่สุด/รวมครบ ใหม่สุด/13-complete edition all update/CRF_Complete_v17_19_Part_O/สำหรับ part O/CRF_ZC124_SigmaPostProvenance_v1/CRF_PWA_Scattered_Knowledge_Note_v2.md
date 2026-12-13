@@ -1,0 +1,261 @@
+# CRF PWA Warning Note: ความรู้กระจัดกระจายใน Complete Edition
+
+**วันที่สร้าง:** May 2026  
+**สร้างจาก:** Pattern ที่พบซ้ำๆ ใน ZC32, ZC33, ZC44, ZC46 sessions  
+**สถานะ:** Active — ให้อ่านก่อนเริ่ม ZC task ทุกครั้ง
+
+---
+
+## ปัญหา: CRF มี machinery ที่กระจายอยู่ใน Parts ต่างๆ
+
+Session ที่ผ่านมาพบซ้ำๆ ว่า:
+- สร้าง object ใหม่ทั้งที่ object นั้นมีอยู่แล้วในอีก Part
+- claim uniqueness โดยไม่ check joint conditions ที่ Part อื่นกำหนด
+- ใช้ formula ที่ simplified version ของ formula ที่ถูกต้องใน Part อื่น
+
+---
+
+## รายการ Objects ที่กระจาย — เช็คก่อนสร้างใหม่
+
+### 🔴 HIGH RISK: เจอ scar tissue จากการไม่เช็ค
+
+| Object | Parts ที่อยู่ | Scar ที่เกิดขึ้น |
+|--------|------------|----------------|
+| **ε₀ derivation** | Part B (TLS), Part E (FIND-ZC38-03), Part F (ZC45) | ZC38 probe ใช้ Wald chain; ZC45 probe พบ 0.16% gap ระหว่าง canonical กับ chain formula |
+| **n_m = 2d_s-1 vs 2^d_s-d_s** | Part B (LEM-Z302), Part C (THM-Z301) | ZC46 probe P4 fail เพราะใช้ formula ผิด — ที่ d_s=3 ให้ผลเท่ากัน แต่ที่ d_s อื่นต่างกัน |
+| **Key Identity uniqueness** | Part B (THM-Z101), Part B (THM-FormStr) | ZC46 probe P1 fail เพราะ Key Identity มีสองคำตอบ (d_s=1 ด้วย) — ต้องใช้ FormStructure ด้วย |
+| **CLM-DS02** (S_dep ⟹ □δ) | Part B/XIII (DepStab paper) | ZC45 — ไม่รู้ว่า Foundational Trilogy อยู่ใน Part B มาตั้งแต่ v17.0 |
+| **DEF-MB01-07** (MB v1) | Part F (XXXII) แต่ pointer อยู่ Part C (XV) | ZC44 session: บอกว่า MB v1 ไม่มีใน Complete Edition — จริงๆ อยู่แล้ว |
+| **SO(3) attractor** | Part B (V20.5/V20.6 simulation) | ZC46 — พบหลังจาก probe แล้วเท่านั้น ไม่ได้ search ก่อน |
+| **FIND-ZC38-03** | Part E (ZC38, Part XXIX) | ZC45 — foundational chain มีอยู่แล้วก่อน ZC45 สร้างขึ้น |
+| **ε₀,Agent cites Law 4** | Part F (CLM-AX11-01 eq.s10d) | ZC45 — smoking gun อยู่ใน Axiom 11 Upgrade ไม่ใช่ MB papers |
+| **R = d_s·n_m/n** | ZC44 (FIND-ZC44-01), Part C (FIND-ZC18-B03) | ZC44 — สี่ representations มีอยู่แล้วใน ZC18-B section |
+| **Casimir deficit** | Part B (SO(3) section), NotebookLM | ZC46 probe — ไม่มีใน formal papers เป็น atomic unit |
+
+---
+
+## Location Map: ของสำคัญอยู่ที่ไหน
+
+```
+Part A  → Axioms 0-12, Law 4, Key Identity (THM-Z101)
+Part B  → TLS Layer, SO(3) attractor, Foundational Trilogy (Part XIII),
+          Matter Split (DEF-Z202), LEM-Z302, ε₀ chain constants
+Part C  → Z-Programme ZC14-ZC19, Part XV (Self-Applying), 
+          Part XVIII (Bridge Spont→Agent), MB v1 pointer
+Part D  → Lie Bridge, α_EM, R₁ layer, CLM-DS02 (via DepStab)
+Part E  → ZC31-ZC40, FIND-ZC38-03 (ε₀ chain), K14 exact
+Part F  → ZC41-ZC46, MB v1 (full), MB v2, Axiom 11 Upgrade,
+          Gifts HIJ, Gift K
+```
+
+---
+
+## Protocol เพิ่มเติมสำหรับ ZC task
+
+### ก่อนเขียน paper ใหม่:
+
+**Step 0 (ใหม่ — PWA-6 candidate):**
+> ถ้า paper ใช้ constants หรือ formula เกี่ยวกับ:
+> - ε₀ / derivation chain → search "FIND-ZC38-03" และ "Law 4 embodied"
+> - d_s uniqueness → search "FormStructure" + "Key Identity" BOTH
+> - n_m formula → ระวัง: LEM-Z302 ใช้ n_m=2d_s-1, Matter Split ใช้ n_m=n-d_s = 2^d_s-d_s (ที่ d_s=3 เท่ากัน แต่อื่นต่างกัน)
+> - SO(3) attractor → search "V20.5" "V20.6" "isotropic 8D" ใน Part B
+> - S_dep → DepStab paper อยู่ใน Part B/XIII ไม่ใช่ Part D เพียงอย่างเดียว
+> - MB units → v1 อยู่ Part F XXXII, v2 อยู่ Part F XXXII, pointer อยู่ Part C XV
+
+**Step 1 (PWA-3 existing):** อ่าน CRF_Complete_Index ก่อนเสมอ
+
+**Step 2 (PWA-4 existing):** scan PM registry ของ parent papers ก่อน flag child paper
+
+---
+
+## NotebookLM Role
+
+NotebookLM มีข้อมูล CRF รวมทั้งของเก่า (v1-v16) ที่ไม่ได้อยู่ใน `/mnt/project/`
+ใช้ได้ดีสำหรับ:
+- ดึง intuition / physical picture ที่อาจหายไปจาก current formal papers
+- ตรวจสอบ "น่าจะมีอยู่แล้ว" ก่อน search
+- เตือนว่ามี machinery ที่ยังไม่ได้ integrate
+
+**แต่ระวัง:**
+- NotebookLM อาจ synthesize / interpolate — ต้องตรวจสอบกับ project files เสมอ
+- Objects ที่ NotebookLM mention อาจเป็น interpretation ไม่ใช่ formal atomic unit
+- ถ้า NotebookLM บอกว่ามี → search project ก่อน accept
+
+---
+
+---
+
+## PWA chain extension — PWA-14, PWA-15, and the toolchain triplet (June 2026)
+
+*Added when Part N (ZC107–122) was integrated. PWA-7 through PWA-13 are held
+in the upstream handoff chain (v17.8–v17.16); the entries below are the ones
+exercised and proposed across the ZC99→ZC122 sessions and are recorded here so
+the operational note is self-contained from PWA-14 onward.*
+
+### PWA-14 — Verify the quantity a theorem runs on, before extracting from it
+
+**Origin.** PM-ZC99-EXTRACT-01: ZC99 v1 fit `(n_m−1)·c`, not the cost `c`
+itself, inflating κ_R by a factor of 4. The error was not in the theorem but
+in *which quantity* the extraction read off it.
+
+**Rule.** Before pulling a constant out of a theorem, confirm the exact
+quantity the theorem is a statement about. A theorem about a *per-rung* cost
+and a theorem about a *total* cost differ by a factor of the rung count; the
+formula will happily return either.
+
+**Status in Part N.** Triggered and **decisive** repeatedly: it caught the
+B(t)-vs-lift distinction in ZC107, the K_d counting subtlety in ZC113, and the
+χ-map exactness in a later paper — in several cases the subtlety it surfaced
+*became the theorem* rather than merely guarding it.
+
+### PWA-15 — Read the workstream's status table before registering a search-GAP
+
+**Origin.** ZC112: GAP-ZC111-01 item (ii) registered an open search for an
+object that another Part had already derived and tabulated (a
+scattered-knowledge scar — the same family as PWA-1/PWA-2).
+
+**Rule.** Before registering a search-type GAP that names a workstream, read
+that workstream's programme/status table (e.g. Z1–Z5) *in the same session*.
+The table is one keybox; the check costs minutes; the miss costs an open gap
+carried across sessions for a question the corpus closed two major versions
+earlier.
+
+**Status.** Proposed in ZC112, applied as standard from ZC113 onward. Adopted
+into the operational chain with Part N.
+
+### PWA-16 — Identity homes are eras, not regime labels
+
+**Origin.** ZC123 / FIND-ZC123-01: the seam mean is an *era* quantity. The
+full-Crit population homes at √3 (−0.26%) while late burn-passed Crit
+recurrences drift to +4.47%. Extracting a constant by *regime label*
+("Crit events") without *era control* mixed two populations.
+
+**Rule.** A regime label (a named state of the engine) is not interchangeable
+with an era (a window in run time) when extracting an identity constant. Pin
+the era explicitly before reading a constant off a labelled population. This is
+PWA-14 recurring one level up: PWA-14 guards *which quantity*; PWA-16 guards
+*which population* that quantity is read over.
+
+**Status.** Candidate, raised in ZC123. Evidence: the +4.47% late-Crit seam.
+
+### PWA-17 — GI-tier numbers carry instrument provenance (+ corollary)
+
+**Origin.** ZC123 / FIND-ZC123-02: a *Confirmed* GI-tier value (σ_post = 0.36)
+was found to be unreproducible on the only extant build — its generating
+measurement script was never archived. A six-seed population gives 0.554–0.575;
+0.36 is a >10σ outlier. The number outlived its instrument.
+
+**Rule.** A GI-tier (Confirmed) number must carry its full instrument
+provenance: **engine + estimator + era + build hash**. A value cited without a
+living, re-runnable instrument is hearsay, not evidence.
+
+**Corollary (promoted to RULE in ZC123, PM-04/06/08).** *Committed programs
+archive the full raw series unconditionally* — no window-trimmed, no
+summary-only, no smoothed-and-discarded series. Three recurrences of
+saved-too-little in one session forced this from guideline to rule.
+
+**Status.** Candidate, raised in ZC123. The cleanest instance is the orphaned
+σ_post; the corollary is already operational.
+
+### PWA-18 — Era-tag every value: finite-N (estimator) vs N→∞ (exact)
+
+**Origin.** A full session (the ZC124 σ_post investigation) spent five
+derivation rounds hunting a *physical* renewal floor / Hopf amplitude √μ for a
+quantity that Part B line 2236 had already flagged in its own words: *"the
+apparent convergence to 3 as N→∞ is estimator convergence, not geometry
+formation."* The σ(d_s)≈0.5 "oscillation amplitude" is the slope-fit noise of
+the finite-N return-probability d_s estimator (≈50 walkers, 9 walk-times), not
+an N→∞ structural floor. The corpus knew this but never made it binding, so a
+finite-N estimator artifact was chased as a thermodynamic-limit physical
+quantity — and nearly registered as DER (σ_renewal = √μ = GAP-ZC110-01).
+
+**Rule.** Every numerical value carried from a past paper MUST declare its era:
+**finite-N** (V16–V21: estimator-limited, seed-dependent, N has prime/φ
+structure) or **N→∞** (TLS: deterministic ODEs, no seeds, no estimator, exact
+fixed points). A finite-N value and an N→∞ value are NOT comparable and NOT
+substitutable. Specifically: any σ, variance, or "oscillation amplitude" from
+finite-N is an **estimator** quantity unless proven otherwise — it does not
+survive the thermodynamic limit and is not a physical floor. Fixed points,
+exact identities, and *counting* quantities (vote count N_crit, mode count n,
+thresholds f_II,crit) ARE era-safe.
+
+**Era-safe (confirmed still correct):** N_crit≈74 minimum votes, the 8-mode
+δ-Spark vote, d_s=3 as voting attractor (SO(3)), the ZC110 limit-cycle clock
+ω_cyc=2π/T_glob, ε₀ (line 2264: same at N→∞), f_II,crit=0.147, K\*, β=d_s/(2ln2),
+HN-04 mean d_s=3 exact. **Era-locked (finite-N estimator, do not promote):**
+σ(d_s)≈0.5, σ_post 0.36/0.55, the √3 σ-ratio, N_fire≈6, V20 d_s drift to 3.24.
+
+**Status.** Candidate, raised in ZC124. Decisive retroactively: it explains the
+ZC123 orphan (0.36/0.55 are both estimator resolutions of different builds, not
+physical), the √3 death, and the ntrials-invariance in one mechanism.
+
+---
+
+## Toolchain triplet — PWA-TC-01/02/03 (merged from the ZC120 compile session)
+
+*Three failures surfaced in one ZC120 compile session (≈ five debug cycles,
+resolved by empirical bisection). The "damage surfaces far from the cause"
+signature is the common thread — elegant diagnosis failed each time; bisection
+won.*
+
+### PWA-TC-01 — Never begin a longtable row with a parenthesis
+A Master Status Table row beginning `(C2) of THM-... &` produced a cascade of
+118 XeLaTeX errors (`\cmrsideswitch` undefined; xcolor `\XC@calc@` "Extra
+\else"; "Illegal unit of measure") reported at *later, unrelated* environments
+(layerbox, genealogybox). **Rule:** in `longtable` (defensively any tabular),
+never let a row's first token be `(`; prefix a word (`Premise (C2) …`) or wrap
+it (`{(C2)} …`). **Recognition:** errors naming `\cmrsideswitch`,
+`MT@find@file`, or `\XC@calc@` at innocent-looking table or `\end{<box>}`
+lines → suspect a row-initial `(` upstream.
+
+### PWA-TC-02 — microtype + amssymb fonts inside longtable
+With `\usepackage[protrusion=false,expansion=false]{microtype}`, a paper that
+also uses `\mathbb` (amssymb msa/msb fonts) inside table-bearing content
+triggers microtype's lazy per-font config loading in fragile groups,
+contributing to the TC-01 cascade. **Rule:** for ZC papers using `\mathbb`
+near long tables, omit microtype entirely (protrusion/expansion were disabled
+anyway, so typography is unchanged); annotate the omission.
+
+### PWA-TC-03 — `\dH` is not a free macro name
+`\providecommand{\dH}{\delta H}` silently fails (T1/fontenc reserves the
+`\dh`/`\DH` eth family; the mixed-case neighbour collides in practice).
+**Rule:** never use `\dh`, `\DH`, or `\dH` as math macro names; use `\dHm`,
+`\dHsplit`, etc. General form: check single/double-letter macro names against
+the fontenc/babel text-command space before use. *(This is why the Part N
+net-new set uses `\dHm`, `\dHbr`, `\dHsp` — never `\dH`.)*
+
+### PWA-TC-04 — Never build a `.tex` (or any backslash-bearing) file via shell echo/heredoc
+
+**Origin.** v17.18 Part-N assembly: a first pass used shell `echo`/`grep` which
+silently corrupted backslash-escapes (`\f \r \t \v \b` → control chars) in the
+net-new macro block and `\begin{document}`. Damage surfaced far from cause
+(247→4→0 errors); empirical bisection located it. Reaffirmed by ZC123 PM-09:
+`sh` aborted a heredoc+launch silently, and a grep self-match then impersonated
+a running probe for two polls.
+
+**Rule.** Never assemble files containing backslash content (LaTeX, regex,
+escape sequences) via shell `echo`/heredoc — use Python file writes. Never
+trust a process *count* (grep/`pkill` self-match) as evidence a job is running
+— demand the **artifact on disk**.
+
+**Status.** Proposed in the v17.18 handoff (§4); reaffirmed and adopted in ZC123.
+
+*Toolchain triplet filed by Ougit Jarittum; merged into the main PWA Note with
+Part N integration. The standalone addendum `CRF_PWA_Addendum_Toolchain_v1.md`
+is now SUPERSEDED by this section.*
+
+---
+
+## Scars ที่ควร remember ตลอด
+
+1. **ZC32 scar (PWA-1):** ไม่อ่าน adjacent ZC papers ก่อน → สร้าง machinery ซ้ำ
+2. **ZC33 scar (PWA-2):** ไม่อ่าน Part B/C ก่อน → สร้าง τ_i ทั้งที่ T_avg + Jaynes มีอยู่แล้ว
+3. **ZC46 scar (PWA-PM-01):** ใช้ formula n_m=2^d_s-d_s แทน n_m=2d_s-1 ใน LEM-Z302
+4. **ZC45/MB scar:** ไม่รู้ว่า Foundational Trilogy อยู่ใน Part B มาตั้งแต่ v17.0
+5. **ZC46 scar (P1):** Key Identity เพียงอย่างเดียว ≠ uniqueness — ต้องใช้ FormStructure ด้วย
+
+---
+
+*Generated: May 2026 | Last extended: June 2026 (PWA-16/17/18 + PWA-TC-04, ZC123–124)*
+*Cross-reference: HANDOFF_NOTE_v17_18_PartN.md, CRF_Complete_Index_v17_18*

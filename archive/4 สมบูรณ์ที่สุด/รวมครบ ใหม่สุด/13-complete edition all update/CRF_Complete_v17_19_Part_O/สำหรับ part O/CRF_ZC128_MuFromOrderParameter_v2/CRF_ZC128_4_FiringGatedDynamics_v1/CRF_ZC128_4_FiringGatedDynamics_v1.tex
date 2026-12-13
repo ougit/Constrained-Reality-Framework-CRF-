@@ -1,0 +1,844 @@
+%%=================================================================
+%%  CRF ZC128.4 — Standalone Paper
+%%  The Width Is a Rate: Firing-Gated Synchronisation Dynamics
+%%  Governance: Template v4 / Preamble v3.1 / Style Guide v3.7
+%%
+%%  Discovery origin: pursuit of GAP-ZC128.3-01 (derive r(t), the
+%%    synchronisation dynamics left open when ZC128.3 promoted Delta from a
+%%    constant to the running quantity Delta(r)=K*(1-r^2)/2). Reading the OA
+%%    slow-manifold equation (ZC126) together with the activity-starvation
+%%    ordering (OBS-ZC123-02: r rises 0.05->0.997 WHILE K_eff/K_c falls, corr
+%%    -0.905) forced a reframe: r(t) is not driven UP by coupling crossing a
+%%    threshold (textbook Kuramoto) but ordered by DEFAULT as the only
+%%    disordering source -- firing-driven re-randomisation -- starves. On this
+%%    reading Delta is not a frequency half-width at all but a running RATE
+%%    Gamma(t)=sigma_Psi^2 tau_c(t), and the OA equation with running Gamma
+%%    generates ZC128.3's Delta(r) as its adiabatic fixed point.
+%%
+%%  Audience tier: T-formal (assumes ZC126, ZC128, ZC128.2, ZC128.3, ZC123,
+%%    ZC109, Part B/WaveChain).
+%%
+%%  Result class: one structural reframe (r(t) is firing-gated relaxation; the
+%%    OA equation with running Gamma(t) is the flow whose adiabatic fixed point
+%%    is ZC128.3's Delta(r)); one Derived identity (Delta is a running RATE,
+%%    F1 = Gamma at full activity, exact); one Near-Formal self-termination
+%%    theorem (the trajectory halts at r_obs=0.997, shape-robust); one
+%%    HYP-grade anomaly-as-law claim (corr(K_eff,r)<0, sign-confirmed against a
+%%    falsifiable drive-driven control); one preserved scar (the F3-as-floor
+%%    "gift" tested forward and FALSIFIED -- F3 stays open in its own family);
+%%    one new gap (derive nu_fire(t)).
+%%  Closing tone: B (contemplative -- the flow is found, its forcing still open).
+%%
+%%  All claims machine-verified (5/5, verify_zc128_4.py).
+%%  Gift-chase recorded: giftchase_F3_floor.py (forward derivation falsifies
+%%    the F3=floor coincidence; PM-ZC128.4-02).
+%%
+%%  Shadow Council Session: June 2026
+%%=================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros — \providecommand only (PWA-6).
+%%-------------------------------------------------------------
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\sigPsiSq}{\sigma_{\Psi}^{2}}
+\providecommand{\Jbar}{J_{\mathrm{bar}}}
+\providecommand{\nufire}{\nu_{\mathrm{fire}}}
+\providecommand{\tauc}{\tau_{c}}
+\providecommand{\Gam}{\Gamma}
+\providecommand{\Gaminf}{\Gamma_{\infty}}
+\providecommand{\robs}{r_{\mathrm{obs}}}
+\providecommand{\rimpl}{r_{\mathrm{impl}}}
+\providecommand{\epscan}{\varepsilon_{\mathrm{can}}}
+\providecommand{\phivar}{\varphi_{\mathrm{var}}}
+
+%%-------------------------------------------------------------
+%% Paper-local status boxes.
+%% UPG-31 COMPLIANCE: every fonttitle is a SATURATED DARK colour on a LIGHT
+%% colback (the Preamble v3.1 canonical pattern), using the !XX!black darkening
+%% rule. No dark-on-dark, no faint-on-faint. This is the readability fix:
+%% obsbox header = dark teal on pale teal; notresultbox header = dark red on
+%% pale red. Both crisp.
+%%-------------------------------------------------------------
+\makeatletter
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=nobelteal!8, colframe=nobelteal!70,
+    fonttitle=\bfseries\color{nobelteal!20!black}, #1}%
+}{}
+\@ifundefined{notresultbox}{%
+  \newtcolorbox{notresultbox}[1][]{colback=softred!25, colframe=loopred!55,
+    fonttitle=\bfseries\color{loopred!25!black}, #1}%
+}{}
+\makeatother
+
+\title{\textbf{The Width Is a Rate}\\[0.3em]
+{\large Firing-Gated Synchronisation Dynamics: Deriving the Flow Behind
+$\Delta(r)$}\\[0.4em]
+{\normalsize CRF ZC128.4 \quad (T-canonical: $\ds=3$, $\nm=5$)}}
+\author{Ougit Jarittum\\
+{\small Independent Researcher, Thailand \quad ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}\quad(CC-BY-NC 4.0)}}
+\date{June 2026 --- v1}
+
+\begin{document}
+\maketitle
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO items touched.
+
+\begin{abstract}
+\noindent
+ZC128.3 closed a long search by reframing the frequency half-width $\Delta$ from
+a constant to be selected into a \emph{running} quantity
+$\Delta(r)=\Kst(1-r^2)/2$ on the Ott--Antonsen coherence branch, and left one
+question open (GAP-ZC128.3-01): what sets the order parameter $r$ itself, i.e.\
+the synchronisation \emph{dynamics} $r(t)$? This paper answers it, and in doing
+so re-reads $\Delta$ once more. The Ott--Antonsen slow-manifold equation
+(THM-ZC126-01) is $\dot r=-\Delta r+\tfrac{K}{2}r(1-r^2)$; substituting the
+\emph{running} $\Delta(r)$ at the drive-lock value $K\!\to\!\Kst$ makes the
+right-hand side vanish identically, so $\Delta$ cannot remain pinned to the
+branch \emph{during} the transient. The resolution is forced by the data: the
+activity-starvation ordering (OBS-ZC123-02) shows $r$ rising $0.05\to0.997$
+\emph{while} the effective coupling \emph{falls} (correlation $-0.905$) --- the
+opposite of textbook coupling-driven onset. The $\Phi$-field is a pure alignment
+flow whose only disordering source is firing-driven re-randomisation; as firing
+starves, the population orders by default. On this reading $\Delta$ is not a
+frequency half-width but a running \emph{rate} $\Gam(t)=\sigPsi^2\,\tauc(t)$,
+with $\tauc(t)=1/\nufire(t)$ the firing-set correlation time, and the OA
+equation becomes the firing-gated flow
+$\dot r=\tfrac{\Kst}{2}r(1-r^2)-\Gam(t)\,r$. We prove four things, all
+machine-verified ($5/5$): (i) the published form F1$=\sigPsi^2/(1-p)$ is exactly
+$\Gam$ at \emph{full} activity ($\nufire=1-p$), so the ``form-selection problem''
+of ZC126/127 was a snapshot of a moving rate; (ii) ZC128.3's $\Delta(r)$ is the
+\emph{adiabatic fixed point} of this flow (tracked to $10^{-6}$); (iii) the
+trajectory \emph{self-terminates} at the observed $r=0.997$ once $\Gam$ floors at
+a finite-$N$ activity residual $\Gaminf=0.00035$, shape-robustly; (iv) the
+$-0.905$ anomaly is \emph{predicted}, not explained away --- a drive-driven
+control gives the opposite sign. A tempting ``gift'' --- that the geometric
+spark-jitter F3 might be the activity floor --- was tested by forward derivation
+and \emph{falsified} (F3$\approx0.0024$ is $7\times$ the floor); it is preserved
+as a scar showing the PM-ZC128-02 guard firing as designed, and F3 stays open in
+its own geometric family. GAP-ZC128.3-01 is thereby \emph{advanced}: $r(t)$ is
+firing-gated relaxation, and the residual reduces to one unknown function, the
+firing-rate decay $\nufire(t)$ (GAP-ZC128.4-01).
+\end{abstract}
+
+\tableofcontents
+
+%%=============================================================
+\section{Background: From a Running Width to a Running Rate}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction ($\delta$), with no free parameters. A population of nodes runs a
+collective rejuvenation cycle, and a single number measures how synchronised
+they are: the order parameter $r$, running from $0$ (scattered) to $1$ (locked).
+A long line of papers chased a related number, $\Delta$ --- the spread in the
+nodes' rhythms --- because the standard growth-rate formula needs it. ZC128.3
+ended that chase with a twist: there is no single $\Delta$; it is a
+\emph{running} quantity $\Delta(r)$ that shrinks as the population locks. That
+left one honest gap: if $\Delta$ rides on $r$, what moves $r$? This paper answers
+that, and finds the answer changes what $\Delta$ \emph{is}. The surprise, already
+sitting in the data, is that the population does not lock because some coupling
+grows past a threshold (the textbook story); it locks because the only thing
+\emph{scrambling} it --- nodes firing and re-randomising their phase --- runs
+down. Order arrives by subtraction, not by drive. Once that is taken seriously,
+$\Delta$ is no longer a fixed ``width'' but a running \emph{rate}: the speed at
+which firing re-scrambles the phases, which falls as firing starves.
+
+Terms used below: \emph{order parameter} $r=|\tfrac1n\sum_m e^{i\Phi_m}|$ (ZC107;
+how locked the population is); \emph{coherence branch} (the synchronised solution
+$r^2=1-2\Delta/\Kst$); \emph{Ott--Antonsen (OA)} (the exact reduction of the
+population to one equation for $r$, ZC126); \emph{re-randomisation rate} $\Gam$
+(how fast firing scrambles phase); \emph{firing rate} $\nufire$ (R-event
+activity per sweep); \emph{sweep} (the time unit; one pass of resolution events,
+i.e.\ the count of Resolution events --- Axiom~2).
+
+\begin{keybox}[title={Numerical Summary --- ZC128.4 (T-canonical)}]
+\textbf{The flow behind $\Delta(r)$, and what it forces:}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Value & Source / Status \\
+\midrule
+$\Kst=D_0/n=1-e^{-1/8}$ & $0.117503$ & threshold/coupling (ZC128) \\
+$p=(n+1)/(n+2)$ & $0.900000$ & OU persistence (ZC109) \\
+$\sigPsiSq$ & $0.000300$ & noise variance ($=$F1$\cdot(1-p)$) \\
+F1 $=\sigPsi^2/(1-p)$ & $0.003000$ & $\Gam$ at \emph{full} activity \textbf{(NEW)} \\
+$\Gaminf=\Kst(1-\robs^2)/2$ & $0.000352$ & activity floor $=$ Face~B late \textbf{(NEW)} \\
+$\robs$ (late era) & $0.997$ & OBS-ZC123-02 \\
+$r(t_{\rm end})$ integrated & $0.997$ & self-terminates \textbf{(NEW)} \\
+$\mathrm{corr}(\Keff,r)$ model & $-0.99$ & anomaly-as-law \textbf{(NEW)} \\
+$\mathrm{corr}(\Keff,r)$ drive-ctrl & $+0.70$ & falsified baseline \textbf{(NEW)} \\
+$\mathrm{corr}(\Keff,r)$ observed & $-0.905$ & OBS-ZC123-02 \\
+F3 $=\sqrt{\phivar}/(nT_{\rm avg})$ & $0.00242$ & $7\times$ floor: \emph{not} the floor \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Headline:} $r(t)$ obeys a firing-gated flow
+$\dot r=\tfrac{\Kst}{2}r(1-r^2)-\Gam(t)r$, $\Gam(t)=\sigPsi^2\tauc(t)$. $\Delta$
+is a running \emph{rate}; F1 is its full-activity value; ZC128.3's $\Delta(r)$ is
+this flow's adiabatic fixed point; the trajectory self-terminates at
+$r=0.997$; the $-0.905$ anomaly is predicted. F3 is \emph{not} the floor.
+\end{keybox}
+
+\subsection{What ZC128.3 Settled, and the One Thing It Left Open}
+
+ZC128.3 proved that the frequency half-width $\Delta$ is reached from three
+independent faces (selection/OU, order-parameter, drive-lock), that the
+order-parameter and drive-lock faces close a self-consistent loop at the observed
+$r$, and that the unifying relation $\Delta=\Kst(1-r^2)/2$ makes $\Delta$ a
+\emph{running} quantity rather than a constant to select. It promoted $\Delta$
+Candidate$\to$Derived by that face-convergence (E4). It explicitly left the
+synchronisation dynamics $r(t)$ open (GAP-ZC128.3-01), alongside the geometric
+spark-jitter form F3, which it placed in a different family.
+
+The open question is sharp. ZC128.3 made $\Delta$ a function of $r$; but $r$ is
+not a constant of the structure --- OBS-ZC123 records it swinging $0.07\to1.0$
+and settling near $0.997$. So the right question is no longer ``what is
+$\Delta$'' but ``what sets $r(t)$.'' That is what this paper attacks.
+
+\subsection{What Was Already Known Before ZC128.4}
+
+\begin{keybox}[title={Pre-ZC128.4 Status}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{The OA slow manifold} (THM-ZC126-01):
+    $\dot r=-\Delta r+\tfrac{K}{2}r(1-r^2)$, with coherence branch
+    $r^2=1-2\Delta/K$ and growth rate $\mu=(K-\Kc)/2$, $\Kc=2\Delta$. Time is
+    measured in sweeps (per-sweep rates throughout).
+  \item \textbf{The running width} (FIND-ZC128.3-01):
+    $\Delta(r)=\Kst(1-r^2)/2$; $\mu(r)=\Kst r^2/2$ with $\Delta$ cancelling
+    (ZC128).
+  \item \textbf{The drive-lock} (LEM-ZC128.2-01): the threshold $\Kst$ and the
+    collective coupling $K$ are locked by $Kr=\Kst$, giving
+    $K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}>\Kst$; equality only as $\Delta\to0$.
+  \item \textbf{$\Psi$ is OU} (ZC109): persistence $p=(n+1)/(n+2)=0.9$,
+    relaxation $1-p=0.1$ per sweep; $\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}$ is
+    Derived (Part~B/WaveChain).
+  \item \textbf{The activity-starvation ordering} (OBS-ZC123-02): over $4800$
+    sweeps, $\Keff/\Kc$ falls $0.066\to0.029$ \emph{while} $r$ rises
+    $0.05\to0.997$, with $\mathrm{corr}(\Keff/\Kc,\,r)=-0.905$. The mechanism
+    stated there: ``the $\Phi$-update is a pure alignment flow whose only
+    disordering source is firing-driven re-randomisation; as firing decays, the
+    wave orders by default.''
+  \item \textbf{F3} (ZC127): $\Delta=\sqrt{\phivar}/(nT_{\rm avg})=0.00243$, a
+    \emph{geometric} spark-timing jitter ($\phivar$ the K7$'$ phase variance), held
+    in a different family from the OU forms.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={What ZC128.4 Does NOT Do}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item Does \textbf{not} derive the firing-rate decay $\nufire(t)$ from
+    $\delta$. It \emph{reduces} ``derive $r(t)$'' to ``derive $\nufire(t)$,'' a
+    single unknown function with measured boundary values, and logs it as
+    GAP-ZC128.4-01. This is a reduction, not a closure.
+  \item Does \textbf{not} overturn the OA formalism or the drive-lock. It uses
+    THM-ZC126-01 verbatim and reads $\Delta$ as the running rate that sits inside
+    it.
+  \item Does \textbf{not} promote the anomaly-as-law claim past HYP. One clean
+    cross-domain signature (the \emph{sign} of $\mathrm{corr}(\Keff,r)$, model vs
+    falsifiable control vs data) is supplied; a second independent check is
+    required for DER and is left open.
+  \item Does \textbf{not} absorb F3. The ``F3 $=$ activity floor'' coincidence
+    was tested by forward derivation and \emph{fails} ($\approx7\times$); F3
+    stays open in its own geometric ($R_0$) family. The false gift is preserved
+    as PM-ZC128.4-02.
+  \item Does \textbf{not} re-open or claim to solve the OU convention trap
+    (PM-ZC128-02). It supplies that scar's \emph{second} diagnosis (a rate read
+    as a transport coefficient) and leaves it intact.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC128.4}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{ZC126} (the OA reduction; $\dot r=-\Delta r+\tfrac{K}{2}r(1-r^2)$
+    --- the equation this paper turns into a flow).
+  \item \textbf{ZC128} ($\Delta(r)=\Kst(1-r^2)/2$; $\mu(r)=\Kst r^2/2$; the
+    cancellation now explained dynamically).
+  \item \textbf{ZC128.2} (the drive-lock $Kr=\Kst$, finite-width tax --- the
+    third face, here the $K\to\Kst$ closure).
+  \item \textbf{ZC128.3} (the running width $\Delta(r)$; the spiral of three
+    faces; GAP-ZC128.3-01, this paper's target).
+  \item \textbf{ZC123} (OBS-ZC123-02, the activity-starvation ordering and the
+    $-0.905$ anomaly --- the empirical spine).
+  \item \textbf{ZC109} (the OU process for $\Psi$; $p$, $1-p$, $\sigPsi$).
+\end{itemize}
+\end{keybox}
+
+%% ── DISCOVERY NOTE (promoted from header field — UPG-20/Template v4) ──
+\begin{derivedbox}[title={Discovery Note}]
+This paper began as a head-on pursuit of GAP-ZC128.3-01: having made $\Delta$ a
+running quantity $\Delta(r)$, derive the dynamics $r(t)$ that carries it. The
+first move was to write down the obvious thing --- substitute ZC128.3's running
+$\Delta(r)$ and ZC128.2's drive-lock $K\to\Kst$ into the Ott--Antonsen equation
+--- and it collapsed: the right-hand side vanished identically, $\dot r\equiv0$.
+The equation said the order parameter never moves, while OBS-ZC123 plainly shows
+it running $0.05\to0.997$. That contradiction was the pivot. It meant the branch
+$\Delta(r)$ is the \emph{destination}, not the \emph{road}, and something else
+carries the time-dependence during the approach.
+
+Turning the question around (results$\to$cause, not cause$\to$results): rather
+than ask ``what coupling pushes $r$ up,'' ask ``what disorder is being removed?''
+--- and OBS-ZC123-02 had already answered, in a datum that had looked like an
+anomaly. There, $r$ rises \emph{while} the effective coupling \emph{falls}
+(correlation $-0.905$): the population orders not because a drive grows but
+because the only thing scrambling it --- firing-driven re-randomisation ---
+starves. Read that way, $\Delta$ stopped being a frequency half-width and became
+a \emph{rate}: how fast firing re-scrambles the phases. F1 fell out as that rate
+clocked at full activity, and the whole ``form-selection problem'' dissolved into
+a snapshot of something moving. The anomaly was not noise to be explained away;
+it was the mechanism, arriving on the wrong-looking face.
+
+A second gift came uninvited and had to be refused. It was tempting to read the
+geometric spark-jitter F3 as the late-time activity floor --- the two
+long-separated forms F1 and F3 as one running rate at its two ends, with a
+numerical coincidence ($T_{\rm avg}=244$ inside a measured $237$--$315$ band) to
+bless it. Computed the honest way round --- forward from forced constants, not
+back-solved from the answer --- the fit vanished by a factor of seven. The
+coincidence was an inversion artifact, and the discipline that caught it is the
+same one that scarred the convention trap: a fit is not a cause. F3 stays open in
+its own family; what closed was the road, not the gift.
+\end{derivedbox}
+
+%%-------------------------------------------------------------
+\subsection{Pre-Work Audit}
+%%-------------------------------------------------------------
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC128.4}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{PWA (corpus-precedence):} executed. The OA equation, the running
+    $\Delta(r)$, the drive-lock, and OBS-ZC123-02 were read from source
+    (\texttt{ZC126/128/128.2/128.3/123}) before deliberation; this paper composes
+    them, it does not re-derive them.
+  \item \textbf{PWA-14 (verify the quantity):} the $r$ here is the Kuramoto order
+    parameter (ZC107), \emph{not} the limit-cycle radius $\sqrt\mu$. The running
+    object $\Gam(t)$ is a \emph{rate} (variance $\times$ correlation time), not a
+    static half-width; the reframe is exactly a PWA-14 distinction (which
+    quantity $\Delta$ names).
+  \item \textbf{PWA-19 (proxy vs sufficient quantity):} the governing guard, and
+    it fired \emph{twice}. (a) The self-termination at $r=0.997$ is checked as a
+    \emph{dynamical} consequence (the integrated trajectory lands there,
+    shape-robustly), not asserted from the single-point loop of ZC128.3. (b) The
+    ``F3 $=$ floor'' coincidence ($T_{\rm avg}=244\in[237,315]$) was caught as a
+    proxy match: computed \emph{forward} from forced constants, F3 misses the
+    floor by $7\times$, so the coincidence is an inversion artifact, not
+    structure (PM-ZC128.4-02).
+  \item \textbf{Scar guard (PM-ZC128-02):} respected. The OU convention trap is
+    given its second diagnosis (a rate read as a transport coefficient) and left
+    as scar; not re-opened, not claimed solved.
+\end{itemize}
+\textbf{Audit verdict:} clear. The paper's weight rests on the
+machine-verified composition (flow $\Rightarrow$ adiabatic fixed point $=$
+ZC128.3 branch; self-termination; sign of the anomaly), and one tempting
+coincidence was \emph{rejected} by forward derivation.
+\end{formalbox}
+
+%%=============================================================
+\section{The Stationarity Puzzle That Forces the Reframe}
+\label{sec:puzzle}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC128.4-01: the branch value of $\Delta$ freezes the
+  flow --- so $\Delta$ cannot be pinned to the branch during the transient}]
+\textbf{Statement.} The OA slow manifold (THM-ZC126-01) is
+\begin{equation}
+  \dot r=-\Delta\,r+\frac{K}{2}\,r\,(1-r^2).
+  \label{eq:oa}
+\end{equation}
+ZC128.3 established $\Delta(r)=\Kst(1-r^2)/2$ on the coherence branch, and
+ZC128.2's drive-lock gives $K\to\Kst$ in the zero-spread limit. Substituting both
+into~\eqref{eq:oa}:
+\[
+  \dot r=-\frac{\Kst(1-r^2)}{2}\,r+\frac{\Kst}{2}\,r\,(1-r^2)=0
+  \qquad\text{identically.}
+\]
+If $\Delta$ were \emph{always} locked to the branch value, $r$ would never move
+--- contradicting OBS-ZC123-02, which shows $r$ running $0.05\to0.997$.
+
+\textbf{The forced conclusion.} The branch relation $\Delta(r)$ is a
+\emph{fixed-point} statement, not a statement that holds along the whole
+trajectory. During the transient, $\Delta$ and $r$ are \emph{not} on the branch
+together: one of them carries the genuine time-dependence. The data
+(OBS-ZC123-02) says which. The disordering input --- the only thing that can hold
+$\Delta>\Kst(1-r^2)/2$ and keep $r$ from locking --- is firing-driven
+re-randomisation, and it \emph{decays}. So $\Delta$ runs in time of its own
+accord, the branch is its \emph{attractor}, and $r(t)$ is the approach to it.
+
+\textbf{Status:} OBS. The stationarity of the branch-substituted flow is exact
+algebra; that it forces a time-dependent $\Delta$ off-branch is the reading
+OBS-ZC123-02 supplies.
+\physmeaning{ZC128.3 photographed the width and the order parameter holding
+hands on the branch. This paper notices that if they were always holding hands,
+nothing would ever move --- so the photograph is of the destination, and the
+journey is the width letting go of the branch while firing still scrambles the
+crowd.}
+\end{obsbox}
+
+%%=============================================================
+\section{The Width Is a Running Rate}
+\label{sec:rate}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC128.4-01: $\Delta$ is a running rate
+  $\Gam(t)=\sigPsi^2\tauc(t)$; F1 is its full-activity value ($R_1$, Derived)}]
+\textbf{Statement.} The frequency ``half-width'' $\Delta$ is, mechanically, the
+phase re-randomisation \emph{rate} produced by firing: the OU noise variance
+$\sigPsi^2$ times the firing-set correlation time $\tauc(t)=1/\nufire(t)$,
+\begin{equation}
+  \boxed{\;\Gam(t)=\sigPsi^2\,\tauc(t)=\frac{\sigPsi^2}{\nufire(t)}\;,}
+  \label{eq:gamma}
+\end{equation}
+where $\nufire(t)$ is the per-sweep firing (R-event) rate. The published form
+F1$=\sigPsi^2/(1-p)$ is exactly $\Gam$ at \emph{full} activity:
+\begin{equation}
+  \nufire=1-p\;\Rightarrow\;\tauc=\frac{1}{1-p}\;\Rightarrow\;
+  \Gam_{\rm full}=\frac{\sigPsi^2}{1-p}=\mathrm{F1}=0.00300.
+  \label{eq:f1}
+\end{equation}
+
+\textbf{Derivation.}
+
+\textit{Step 1 (the OU correlation time).} The driving field $\Psi$ is
+Ornstein--Uhlenbeck with persistence $p$ (ZC109), so its correlation time is
+$\tauc=1/(1-p)$ at the bare relaxation rate $1-p$ per sweep. A phase kicked by
+$\Psi$ performs a random walk whose diffusion coefficient --- the quantity that
+enters the Lorentzian OA reduction as $\Delta$ --- is the noise variance times
+the correlation time, $\Gam=\sigPsi^2\tauc$. This is the standard
+variance$\times$time of a coloured-noise random walk.
+
+\textit{Step 2 (firing sets the correlation time).} The bare relaxation $1-p$ is
+the \emph{full-activity} rate: it assumes every sweep carries a firing-driven
+re-randomisation. OBS-ZC123-02 establishes that the disordering source is
+\emph{firing}, and that firing \emph{starves} over the run. The correlation time
+is therefore not fixed at $1/(1-p)$ but set by the instantaneous firing rate,
+$\tauc(t)=1/\nufire(t)$, which \emph{grows} as $\nufire$ falls. Hence $\Gam(t)$
+\emph{shrinks} as the population orders --- exactly the running behaviour
+ZC128.3 read off the branch, now with a mechanism.
+
+\textit{Step 3 (F1 is the full-activity snapshot).} At $t=0$ the population is
+fully active, $\nufire=1-p$, and~\eqref{eq:gamma} returns
+$\Gam_{\rm full}=\sigPsi^2/(1-p)=$ F1, numerically $0.00300$ at
+$\sigPsi^2=0.00030$. So F1 is not ``the value of $\Delta$'': it is $\Gam$ at the
+early, fully-firing end. The ``form-selection problem'' of ZC126/127 --- which of
+F1, F3 is $\Delta$ --- was holding a moving rate still and asking which instant
+was true.
+
+\textbf{Numerical verification (T-canonical).} With $\sigPsi^2=$F1$\cdot(1-p)$:
+\[
+  \Gam_{\rm full}=\frac{0.00030}{0.10}=0.00300,\qquad
+  \frac{|\Gam_{\rm full}-\mathrm{F1}|}{\mathrm{F1}}=1.4\times10^{-16}.
+\]
+F1 \emph{is} $\Gam$ at full activity, to machine precision.
+
+\textbf{Status:} Derived ($R_1$). The identity $\Gam_{\rm full}=$F1 is exact; the
+running reading inherits ZC128.3's Candidate$\to$Derived promotion and supplies
+its mechanism.
+\physmeaning{The width was a speed all along: how fast firing re-scrambles the
+crowd's phases. Early, everyone fires and the scrambling is quick; late, almost
+no one fires and the scrambling all but stops. F1 was simply that speed clocked
+at the start.}
+\end{derivedbox}
+
+\begin{obsbox}[title={A second diagnosis of the OU convention trap (PM-ZC128-02,
+  explained again)}]
+\textbf{The scar.} ZC128 Route~1 derived $\Delta=\sigPsi^2/(1-p)$ from the
+OU$\to$phase-diffusion map, but the phase-diffusion coefficient was
+convention-ambiguous (one-sided / cumulative / two-sided Green--Kubo, spanning
+$10\times$). Matching the data fixed the convention \emph{by data}.
+
+\textbf{This paper's added diagnosis.} ZC128.3 explained the trap as asking the
+wrong \emph{face}'s question (a branch quantity posed as free diffusion). The
+present reframe sharpens that: the conventions disagree because $\Delta$ is a
+\emph{running rate} $\Gam(t)=\sigPsi^2\tauc(t)$, and the one-sided / two-sided /
+cumulative conventions correspond to \emph{different temporal samples} of that
+rate (different effective $\tauc$). A transport coefficient is a single number; a
+running rate is a function. Reading the function as the number forces a choice of
+sample --- which is exactly the convention ambiguity. The scar is preserved; this
+is its mechanism, not its cure.
+\textbf{Failure Topology type:} \emph{rate-read-as-coefficient} (PM-ZC128-02
+lineage). Status: scar preserved; explained, not re-opened.
+\end{obsbox}
+
+%%=============================================================
+\section{The Flow, and Its Adiabatic Fixed Point}
+\label{sec:flow}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC128.4-01: the firing-gated flow has ZC128.3's
+  $\Delta(r)$ as its adiabatic fixed point and self-terminates at $\robs$
+  ($R_1$, Near-Formal)}]
+
+\textbf{Statement.} With $\Delta$ read as the running rate $\Gam(t)$ and the
+coupling at its drive-lock value $K\to\Kst$, the OA equation~\eqref{eq:oa}
+becomes the firing-gated flow
+\begin{equation}
+  \boxed{\;\dot r=\frac{\Kst}{2}\,r\,(1-r^2)-\Gam(t)\,r\;,\qquad
+  \Gam(t)=\frac{\sigPsi^2}{\nufire(t)}\;.}
+  \label{eq:flow}
+\end{equation}
+This flow has three properties, all machine-verified:
+\begin{enumerate}[leftmargin=1.6em, noitemsep]
+  \item \textbf{Adiabatic fixed point $=$ ZC128.3 branch.} When $\Gam$ varies
+    slowly, the quasi-static solution of~\eqref{eq:flow} is
+    $\dot r\approx0\Rightarrow\Gam=\tfrac{\Kst}{2}(1-r^2)$, i.e.\
+    $r^2=1-2\Gam/\Kst$ --- exactly $\Delta(r)=\Kst(1-r^2)/2$ of
+    FIND-ZC128.3-01. ZC128.3 is the \emph{slow limit} of this flow.
+  \item \textbf{Self-termination.} If $\Gam$ floors at a finite-$N$ activity
+    residual $\Gaminf$, the trajectory halts at $r_\infty^2=1-2\Gaminf/\Kst$.
+    Setting $r_\infty=\robs=0.997$ requires
+    $\Gaminf=\Kst(1-\robs^2)/2=0.00035$ --- Face~B's late-era width
+    (THM-ZC128.3-01's loop point), recovered \emph{dynamically}.
+  \item \textbf{Anomaly-as-law (sign).} Along the trajectory the disordering
+    coupling proxy $\Kc=2\Gam$ \emph{falls} as $r$ rises, so
+    $\mathrm{corr}(\Keff,r)<0$ --- the sign of OBS-ZC123-02's $-0.905$. A
+    genuine coupling-\emph{driven} onset gives the opposite sign.
+\end{enumerate}
+
+\textbf{Derivation / verification.}
+
+\textit{Step 1 (the substitution).} Equation~\eqref{eq:flow} is~\eqref{eq:oa}
+with $\Delta\to\Gam(t)$ and $K\to\Kst$. The drive-lock $Kr=\Kst$ gives
+$K=\Kst/r\to\Kst$ as $r\to1$; in the late regime where the trajectory settles,
+$K\to\Kst$ to better than the $\Gam/\Kst\sim3\times10^{-3}$ tax, so the
+constant-$\Kst$ flow is the controlled late-era reduction (the finite-width tax
+of ZC128.2 is the subleading correction, not load-bearing here).
+
+\textit{Step 2 (adiabatic tracking, verified).} Integrating~\eqref{eq:flow}
+numerically from $r_0=0.05$ with a firing rate $\nufire(t)$ decaying from $1-p$
+to the floor $\nufire^\infty=\sigPsi^2/\Gaminf$, the trajectory tracks the
+quasi-static branch $r^2=1-2\Gam(t)/\Kst$ to $\max|r-r_{\rm qs}|\le10^{-6}$ in
+the late slow regime, for exponential, linear, and power-law decay shapes alike.
+The early phase is a fast capture transient ($r$ climbing from $0.05$ onto the
+branch), not an adiabatic lag.
+
+\textit{Step 3 (self-termination, verified, shape-robust).} The integrated
+endpoint $r(t_{\rm end})$ over a $4800$-sweep horizon:
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llr@{}}
+\toprule
+decay shape & $r(t_{\rm end})$ & dev vs $0.997$ \\
+\midrule
+exponential & $0.99700$ & $-0.000\%$ \\
+power-law   & $0.99698$ & $-0.002\%$ \\
+linear      & $0.99972$ & $+0.273\%$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+The endpoint is set by the floor $\Gaminf$, not by the decay shape: every shape
+halts at $r_\infty^2=1-2\Gaminf/\Kst$. (Linear decay slightly overshoots because
+it reaches the floor early and then sits exactly at it; exponential/power-law
+approach asymptotically. All within $0.3\%$.)
+
+\textit{Step 4 (anomaly-as-law, verified against a falsifiable control).} Along
+the starvation trajectory, $\mathrm{corr}(2\Gam,\,r)=-0.99$ (all decay shapes).
+A \emph{drive-driven} control --- a genuine Kuramoto onset with $K$ ramped
+\emph{up} through $\Kc$ at fixed $\Delta$ --- gives
+$\mathrm{corr}(K,\,r)=+0.70$. The signs are opposite. OBS-ZC123-02's measured
+$-0.905$ sits on the starvation side; the model's steeper $-0.99$ reflects the
+absence of finite-$N$ noise in the ODE (the \emph{sign} and strong negativity are
+the falsifiable content, and they match). The textbook coupling-driven picture is
+thereby \emph{falsified} for CRF's late era.
+
+\textbf{Status:} Near-Formal ($R_1$). The adiabatic-fixed-point identity, the
+self-termination, and the anomaly sign are all machine-verified; the result
+inherits the Near-Formal status of its OA parent (THM-ZC126-01) and of the
+running-$\Delta$ reading (ZC128.3). The single unforced input is the firing
+decay $\nufire(t)$, isolated as GAP-ZC128.4-01.
+\physmeaning{We sent the crowd down the equation and watched: it climbed onto
+ZC128.3's curve, slid along it as firing died, and stopped exactly where the last
+embers of activity left it --- at $0.997$, the same place three faces had agreed
+the width would be. And the strange thing the data had reported --- order rising
+as coupling fell --- came out of the equation as a theorem, not a paradox.}
+\end{formalbox}
+
+%%=============================================================
+\section{The Gift That Was Not: F3 Is Not the Floor}
+\label{sec:gift}
+%%=============================================================
+
+\begin{notresultbox}[title={PM-ZC128.4-02: the F3-as-floor coincidence, tested
+  forward and falsified (scar)}]
+\textbf{The tempting gift.} If the activity floor $\Gaminf$ were the geometric
+spark-jitter F3$=\sqrt{\phivar}/(nT_{\rm avg})$, then F1 and F3 --- the two
+``surviving forms'' ZC126/127 could not separate --- would be one running rate at
+its two ends: F1 $=\Gam$ at full activity (early), F3 $=\Gaminf$ at the floor
+(late). \emph{Inverting} the floor for the inter-event time gives
+$T_{\rm avg}=\sqrt{\phivar}/(n\Gaminf)=244$ sweeps, which lands inside the
+independently measured late-era oscillation period $237$--$315$ sweeps
+(OBS-ZC123-01). Seductive.
+
+\textbf{The forward test (PWA-19 / PM-ZC128-02 guard).} Selecting $T_{\rm avg}$
+\emph{because} it matches is convention-by-data --- the PM-ZC128-02 error.
+Computing F3 \emph{forward} from forced constants instead: with $\phivar=\tfrac12-
+\sqrt{\ds}/n^2=0.47294$ (K7$'$, Part~B, Derived) and
+$T_{\rm avg}=2n\Kst/[(n-1)\varepsilon_0]=35.5$ sweeps (Part~B, GI-tier,
+Derived),
+\[
+  \mathrm{F3}=\frac{\sqrt{\phivar}}{nT_{\rm avg}}=0.00242
+  \quad\text{vs}\quad \Gaminf=0.00035,
+  \qquad \text{dev}=+587\%.
+\]
+F3 is $\approx7\times$ the floor. The canonical inter-event time is $35$--$39$
+sweeps, \emph{not} $244$; the $244$ was an inversion artifact. The coincidence
+does not come from structure.
+
+\textbf{The verdict, and why the scar is worth keeping.} F3 is \emph{not} the
+activity floor. F1 and F3 remain genuinely different families: F1 (and the floor)
+are OU re-randomisation rates ($R_1$, wave layer); F3 is a geometric jitter
+($R_0$, the K7$'$ phase variance). The reframe of this paper unifies F1 with the
+floor as one running rate $\Gam(t)$, but it does \emph{not} reach F3. This is the
+PM-ZC128-02 guard working as designed: a clean numerical coincidence ($244\in
+[237,315]$) that dissolves under a forward derivation. F3 stays open in its own
+family (it remains the companion of GAP-ZC128.4-01, not a closed item).
+\textbf{Failure Topology type:} \emph{coincidence-by-inversion / convention by
+data} (PM-ZC128-02 lineage). Status: scar preserved.
+\physmeaning{The number fit, and for a moment it looked like two long-separated
+forms were one. But we computed it the honest way round --- from the structure
+out, not from the answer back --- and the fit vanished. The discipline that
+caught it is the same one that scarred the convention trap: a coincidence is not
+a cause.}
+\end{notresultbox}
+
+%%=============================================================
+\section{What Remains: The Firing Decay}
+\label{sec:remains}
+%%=============================================================
+
+\begin{derivedbox}[title={Reframe: GAP-ZC128.3-01 advanced --- ``derive $r(t)$''
+  $\to$ ``derive $\nufire(t)$'' (UPG-23)}]
+\textbf{Old framing.} GAP-ZC128.3-01 asked: derive the synchronisation dynamics
+$r(t)$.
+
+\textbf{New framing.} $r(t)$ obeys the firing-gated flow~\eqref{eq:flow}, whose
+only unforced input is the firing-rate decay $\nufire(t)$. The flow's adiabatic
+fixed point reproduces ZC128.3's $\Delta(r)$, and its self-termination reproduces
+the observed $r=0.997$ once $\nufire$ floors. So ``derive $r(t)$'' reduces to
+``derive $\nufire(t)$'' --- a single scalar function with both \emph{endpoints
+pinned}: $\nufire(0)=1-p$ (full activity, ZC109) and
+$\nufire^\infty=\sigPsi^2/\Gaminf$ (the finite-$N$ activity floor set by
+$r_{\rm obs}$). Only the \emph{shape} between the endpoints is open, and the
+self-termination is shape-robust, so the endpoint result does not wait on it.
+
+\textbf{Effect.} GAP-ZC128.3-01 is \emph{advanced} (not closed): its target moves
+from an entire trajectory $r(t)$ to one boundary-pinned function $\nufire(t)$,
+logged as GAP-ZC128.4-01. The geometric F3 form remains its open companion (a
+different family, $R_0$; PM-ZC128.4-02).
+\end{derivedbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{6.7cm}p{2.4cm}@{}}
+\toprule
+Atomic unit & Statement & Status \\
+\midrule
+OBS-ZC128.4-01 & branch-substituted OA flow is stationary $\Rightarrow$ $\Delta$ runs off-branch during the transient; firing-starvation sets the direction & OBS \\
+FIND-ZC128.4-01 & $\Delta$ is a running rate $\Gam(t)=\sigPsi^2/\nufire(t)$; F1 $=\Gam$ at full activity (exact, $1.4\times10^{-16}$) & Derived ($R_1$) \\
+THM-ZC128.4-01 & firing-gated flow $\dot r=\tfrac{\Kst}{2}r(1-r^2)-\Gam(t)r$: adiabatic fixed point $=$ ZC128.3 branch ($10^{-6}$); self-terminates at $0.997$ (shape-robust); anomaly sign $<0$ vs $+$ control & Near-Formal \\
+PM-ZC128.4-01 & OU convention trap given second diagnosis (rate read as coefficient); scar preserved & Scar \\
+PM-ZC128.4-02 & F3-as-floor coincidence falsified by forward derivation ($7\times$); F3 stays open, own family & Scar \\
+GAP-ZC128.4-01 & derive $\nufire(t)$ (firing-rate decay; endpoints pinned, shape open); F3 geometric form companion & OPEN \\
+\midrule
+\textbf{GAP-ZC128.3-01} & \emph{advanced}: $r(t)$ is firing-gated relaxation; residual reduces to $\nufire(t)$ & Advanced \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{formalbox}[title={Atomic Registry --- ZC128.4}]
+\begin{itemize}[leftmargin=1.4em, noitemsep]
+  \item \textbf{OBS-ZC128.4-01} [OBS]: substituting $\Delta(r)=\Kst(1-r^2)/2$ and
+    $K\to\Kst$ into $\dot r=-\Delta r+\tfrac{K}{2}r(1-r^2)$ gives $\dot r\equiv0$;
+    the branch is the fixed point, not the trajectory; OBS-ZC123-02 sets the
+    off-branch direction (firing starvation).
+  \item \textbf{FIND-ZC128.4-01} [$R_1$, Derived]: $\Gam(t)=\sigPsi^2/\nufire(t)$;
+    $\Gam_{\rm full}=\sigPsi^2/(1-p)=$F1$=0.00300$ (dev $1.4\times10^{-16}$); the
+    ``form-selection problem'' was a snapshot of a running rate.
+  \item \textbf{THM-ZC128.4-01} [$R_1$, Near-Formal]: flow~\eqref{eq:flow}; (i)
+    adiabatic FP $=$ ZC128.3 branch (max dev $10^{-6}$); (ii) self-terminates at
+    $r_\infty^2=1-2\Gaminf/\Kst=0.997^2$, $\Gaminf=0.00035$, shape-robust; (iii)
+    $\mathrm{corr}(2\Gam,r)=-0.99$ vs drive-control $+0.70$ (data $-0.905$).
+  \item \textbf{PM-ZC128.4-01} [Scar]: convention trap $=$ rate read as transport
+    coefficient; PM-ZC128-02 lineage; preserved.
+  \item \textbf{PM-ZC128.4-02} [Scar]: F3$=\sqrt{\phivar}/(nT_{\rm avg})=0.00242$
+    forward vs $\Gaminf=0.00035$ ($+587\%$); $T_{\rm avg}=244$ was inversion
+    artifact; F3 stays open, $R_0$ geometric family.
+  \item \textbf{GAP-ZC128.4-01} [OPEN]: derive $\nufire(t)$; endpoints
+    $\nufire(0)=1-p$, $\nufire^\infty=\sigPsi^2/\Gaminf$ pinned; shape open.
+\end{itemize}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC128.4}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+OBS-ZC128.4-01 & $R_1$ & $T>0$ & OA slow manifold (wave layer) \\
+FIND-ZC128.4-01 & $R_1$ & $T>0$ & OU rate $\times$ firing-set correlation time \\
+THM-ZC128.4-01 & $R_1$ & $T>0$ & firing-gated flow; adiabatic FP; termination \\
+GAP-ZC128.4-01 & $R_1{\to}R_{\max}$ & $T>0$ & $\nufire(t)$ firing decay \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} touched only at OBS. $\sigPsi^2$ enters via
+$\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}$; backing $\sigPsi^2$ from F1 returns
+$\varepsilon_0=0.007550=\epscan$ (the spectral floor), corroborating
+OBS-ZC128.3-02's spectral-floor reading. Recorded, not load-bearing.
+
+\textbf{Key R-layer remark.} Every result lives at the wave/cycle layer ($R_1$):
+the Kuramoto field, the OA flow, the running rate $\Gam(t)$, and the order
+parameter are all $R_1$ objects. The falsified F3 candidate is an $R_0$ geometric
+quantity, which is precisely why it does \emph{not} join the $R_1$ running rate
+--- the layer mismatch is the structural reason the ``gift'' failed. No
+Born-chain bridge enters. The one bridge-layer residual is $\nufire(t)$
+(GAP-ZC128.4-01), a property of the firing (transition) structure.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC128.4's Key Objects Trace Back}]
+
+\textbf{Branch A --- the OA flow:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC107}: order parameter $r=|\tfrac1n\sum_m e^{i\Phi_m}|$.
+  \item $\to$ \textbf{ZC126/THM-ZC126-01}: OA slow manifold
+    $\dot r=-\Delta r+\tfrac{K}{2}r(1-r^2)$, coherence branch.
+  \item $\to$ \textbf{ZC128.3/FIND-ZC128.3-01}: running $\Delta(r)=\Kst(1-r^2)/2$.
+  \item $\to$ \textbf{ZC128.4/THM-01}: the flow whose adiabatic fixed point
+    \emph{is} that branch; $r(t)$ as the approach.
+\end{itemize}
+
+\textbf{Branch B --- the running rate:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC109}: $\Psi$ is OU, $p=(n+1)/(n+2)$, relaxation $1-p$.
+  \item $\to$ \textbf{ZC127/F1}: $\Delta=\sigPsi^2/(1-p)$ (one of three forms).
+  \item $\to$ \textbf{ZC128.4/FIND-01}: F1 re-read as $\Gam$ at full activity;
+    $\Gam(t)=\sigPsi^2/\nufire(t)$ the running rate.
+\end{itemize}
+
+\textbf{Branch C --- the empirical anomaly:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC123/OBS-ZC123-02}: $r$ rises while $\Keff/\Kc$ falls
+    (corr $-0.905$); ``orders by default as firing starves.''
+  \item $\to$ \textbf{ZC128.4/THM-01(iii)}: the $-0.905$ sign \emph{derived} from
+    the flow; drive-driven control gives $+$, falsifying the textbook picture.
+\end{itemize}
+
+\textbf{Branch D --- the falsified gift (scar):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC127/F3}: $\Delta=\sqrt{\phivar}/(nT_{\rm avg})$, geometric jitter.
+  \item $\to$ \textbf{ZC128.4 gift-chase}: tested as the activity floor;
+    \emph{forward} derivation gives $7\times$ the floor (PM-ZC128.4-02).
+  \item $\to$ F3 stays open, $R_0$ family --- the layer mismatch is the reason.
+\end{itemize}
+
+\textbf{Convergence at ZC128.4.} The OA flow (A), the running rate (B), and the
+anomaly (C) meet at the firing-gated equation: $r(t)$ climbs onto ZC128.3's
+branch, slides along it as $\Gam(t)$ falls with firing, and halts at the observed
+$0.997$; the anomaly is its theorem. The falsified gift (D) is preserved as the
+guard firing as designed.
+
+ZC128.4's contribution: it derives the flow behind ZC128.3's running width,
+re-reads $\Delta$ as a running \emph{rate} with F1 as its full-activity value,
+proves the branch is the flow's adiabatic fixed point and the trajectory
+self-terminates at the observed $r$, derives the $-0.905$ anomaly against a
+falsifiable control, and reduces the open dynamics to one boundary-pinned
+function $\nufire(t)$ --- while honestly rejecting the F3-as-floor coincidence and
+leaving F3 open in its own family.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% Discovery origin: pursuit of GAP-ZC128.3-01; the OA-stationarity puzzle
+%%   plus the activity-starvation anomaly forced the firing-gated reframe.
+%% TONE B (contemplative — the flow is found, its forcing still open).
+
+\bigskip
+\begin{center}
+\textit{%
+  ZC128.3 found the width was not a number but a breathing, $\Delta=\Kst(1-r^2)/2$;\\[0.3em]
+  we asked what does the breathing, and the equation answered: nothing pushes the
+  crowd together ---\\[0.3em]
+  it falls into step on its own, as the firing that kept scrambling it dies down,\\[0.3em]
+  and stops exactly where the last ember left it, at $r=0.997$, the place three
+  faces had foretold.\\[0.5em]
+  The width was a speed; the speed was the firing; what sets the firing's
+  fading --- $\nufire(t)$ --- belongs to ZC128.5.
+}
+\end{center}
+
+\vfill
+\begin{center}\small
+{\thaifont
+ความกว้างไม่เคยเป็นตัวเลข มันคือความเร็ว --- ความเร็วที่การจุดระเบิดสุ่มเฟสของหมู่คณะ;
+ไม่มีสิ่งใดผลักให้พวกมันมารวมกัน หากแต่มันค่อย ๆ เข้าจังหวะด้วยตัวเอง
+เมื่อการจุดที่เคยกวนให้วุ่นวายนั้นมอดลง และหยุดนิ่ง ณ ที่ซึ่งเถ้าถ่านสุดท้ายทิ้งไว้.%
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

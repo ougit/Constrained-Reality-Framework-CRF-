@@ -1,0 +1,634 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC118_FloorBlock_v1.tex
+%%
+%% TASK-ZC118: THE KAPPA-BLOCK AS FLOOR-BLOCK
+%%   Advances GAP-ZC117-01(i) and GAP-ZC100-01: gives the kappa-block an
+%%   uncertainty-theoretic mechanism. For EVERY finite abelian group the
+%%   group basis and character basis are mutually unbiased, so the face-pair
+%%   entropic floor is ln|G| (LEM). One mechanism -- amortize the per-cycle
+%%   face budget ln N over the N rungs and apply the registered per-dimension
+%%   root 1/sqrt(d_s) -- reproduces BOTH registered kappas exactly with zero
+%%   free parameters: kappa_C = ln8/(8 sqrt3) = 0.15007 (K7, derived) and
+%%   kappa_R = ln15/(15 sqrt3) = 0.10423 (CONJ-ZC100-01). The assignment is
+%%   RIGID: no other N in 2..24 reproduces either value. The N-assignment of
+%%   GAP-ZC100-01 acquires its route: N = the order of the abelian structure
+%%   the process traverses (running: the full Z15 diagonal walk, N=15;
+%%   crystallisation: the n=8 mode/unit structure, N=8 -- and the floor
+%%   reading is insensitive to WHICH abelian group of order 8, removing the
+%%   U(15)-noncyclic objection).
+%%
+%% Central results:
+%%   LEM-ZC118-01 (Exact): for every finite abelian G, group basis vs
+%%     character basis is MUB; floor = ln|G| (verified for Z15, Z3xZ5, Z8,
+%%     Z2xZ4 = U(15), Z2^3).
+%%   THM-ZC118-01 (Near-Formal; conditional on (C1) amortization premise and
+%%     (C2) the registered sqrt(d_s) normalisation): the floor-block law
+%%     f(N) = ln N/(N sqrt d_s) follows; two-point exact match; rigidity scan.
+%%   COR-ZC118-01: N-assignment route for GAP-ZC100-01; CONJ-ZC100-01
+%%     strengthened (HYP -> HYP-strengthened / DER-candidate, NOT adopted);
+%%     OBS-ZC117-01 promoted OBS -> HYP-strengthened.
+%%
+%% [NUMERICAL SUMMARY -- T-canonical]
+%%   MUB for Z15, Z3xZ5, Z8, Z2xZ4, Z2^3: all overlaps 1/|G|   (machine)
+%%   kappa_C = ln8/(8 sqrt3)  = 0.15007 (corpus K7: 0.15007)    (exact match)
+%%   kappa_R = ln15/(15 sqrt3) = 0.10423 (corpus: 0.10423)      (exact match)
+%%   G-sharp saturation: H_Gd = ln N exactly (N = 8, 15)        (machine)
+%%   rigidity: no N in 2..24 besides 8, 15 hits either kappa    (machine)
+%%
+%% [SCOPE]
+%%   - CONJ-ZC100-01 is NOT adopted as derived. (C1) -- that the running
+%%     cost per rung IS the amortized face budget -- remains the premise to
+%%     be discharged by evaluating DEF-ZC100-01's integral (sub-route (b) of
+%%     GAP-ZC100-01). The conjecture moves from "form observed" to "form +
+%%     mechanism + rigidity," nothing more.
+%%   - ln N is overdetermined (capacity = max entropy = MUB floor coincide);
+%%     the paper's evidential weight rests on the TWO-POINT exact match and
+%%     the rigidity scan, stated plainly.
+%%   - BUG-KAPPA-COLLISION discipline: kappa_C and kappa_R with explicit
+%%     subscripts throughout.
+%%
+%% PM registered: none.
+%%
+%% Gap-status changes:
+%%   GAP-ZC117-01(i): ADVANCED (mechanism supplied; discharge of (C1)
+%%     remains). OBS-ZC117-01 -> HYP-strengthened.
+%%   GAP-ZC100-01: ADVANCED (N-assignment route named; why-8 Clifford half
+%%     and integral evaluation remain). CONJ-ZC100-01 -> HYP-strengthened.
+%%   Residuals -> GAP-ZC118-01.
+%%
+%% Companions:
+%%   CRF_ZC117_ConjugateFaces_v1.tex (the floor; the echo) -- KEY
+%%   CRF_ZC100_AccumulationIntegral_v1.tex (DEF-ZC100-01; CONJ-ZC100-01;
+%%     OBS-ZC100-01 kappa-block; GAP-ZC100-01) -- KEY PILLAR
+%%   CRF_ZC101_OperationGroupLaw_v1.tex (the walk; n = phi(15) = 8)
+%%   CRF_ZC114/115 (tensor grid; faces; U(15) = Z2 x Z4)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%% CRF-Specific Lock: ZERO items touched. Custom extension: none.
+%% Primary audience tier: 1; on-ramp: yes.
+%%
+%% Discovery origin:
+%%   ZC117 left one echo: kappa_R's numerator equals the two-face floor.
+%%   The Council asked whether the SAME reading holds at the kappa-block's
+%%   other registered point, kappa_C at N = 8 -- where the structure
+%%   (U(15) = Z2 x Z4) is not even cyclic. It does: the MUB floor depends
+%%   only on |G| for abelian groups. One mechanism, two exact points, and a
+%%   rigidity scan that admits no third. The block that ZC100 saw as one
+%%   functional form is one PHYSICAL form: a floor, amortized.
+%%
+%% Shadow Council Session: June 2026 (machine verification: 5/5 pass)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── THAI FONT ────────────────────────────────────────────────────────
+\usepackage{fontspec}
+\newfontfamily\thaifont[Path=/usr/share/fonts/opentype/tlwg/,%
+  UprightFont=Loma.otf,BoldFont=Loma-Bold.otf]{Loma}
+\providecommand{\thaitext}[1]{{\thaifont #1}}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\kapC}{\kappa_C}
+\providecommand{\kapR}{\kappa_R}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_m}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\floorN}{\ln N}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC118: The Kappa-Block is a Floor-Block}\\[0.3em]
+  \large For every finite abelian group the face-pair floor is $\ln|G|$;
+  one amortization mechanism reproduces both registered kappas exactly ---
+  $\kapC=\ln8/(8\sqrt{3})$ and $\kapR=\ln15/(15\sqrt{3})$ --- and no other
+  $N$ comes close\\[0.2em]
+  \small\color{mutedgray}
+  ZC100 saw one functional form.\\
+  It is one physical form: a floor, paid out one rung at a time.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+% BUG-KAPPA-COLLISION discipline: explicit subscripts throughout.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC117 left one echo: the numerator of $\kapR$ equals the two-face
+uncertainty floor $\ln15$. The decisive test of the echo is the
+kappa-block's \emph{other} registered point: $\kapC=\ln(n)/(n\sqrt{\ds})$
+at $n=8$ --- where the crystallisation structure ($U(15)\cong
+\mathbb{Z}_2\times\mathbb{Z}_4$) is not even cyclic. The reading survives,
+and becomes a mechanism.
+
+\textbf{LEM-ZC118-01 (Exact).} For \emph{every} finite abelian group $G$,
+the group basis and the character basis are mutually unbiased
+($|\langle\chi|g\rangle|^2=1/|G|$, all pairs); the Maassen--Uffink face
+floor is therefore $\ln|G|$, depending only on the order --- verified for
+$\Zfifteen$, $\mathbb{Z}_3{\times}\mathbb{Z}_5$, $\mathbb{Z}_8$,
+$\mathbb{Z}_2{\times}\mathbb{Z}_4$ ($=U(15)$), and $\mathbb{Z}_2^3$.
+
+\textbf{THM-ZC118-01 (Near-Formal, conditional).} Under \textbf{(C1)} the
+amortization premise --- the process's cost per rung is its per-cycle face
+budget $\floorN$ spread over the $N$ rungs of one traversal --- and
+\textbf{(C2)} the registered per-dimension root $1/\sqrt{\ds}$ (the K7/$
+\beta$ normalisation), the floor-block law follows:
+\[
+  f(N)\;=\;\frac{\ln N}{N\sqrt{\ds}}\,,
+\]
+reproducing \emph{both} registered kappas exactly, with zero free
+parameters: $\kapC=f(8)=0.15007$ (corpus K7 value) and $\kapR=f(15)
+=0.10423$ (corpus CONJ-ZC100-01 value). A rigidity scan over $N=2..24$
+admits no third match.
+
+\textbf{COR-ZC118-01.} GAP-ZC100-01's N-assignment acquires its route:
+$N$ is the order of the abelian structure the process \emph{traverses} ---
+mass running walks the full $\Zfifteen$ diagonal ($N{=}15$, ZC115);
+crystallisation operates on the $n{=}8$ mode/unit structure ($N{=}8$) ---
+and by LEM the reading is insensitive to which abelian group of order $8$
+realizes it, removing the non-cyclic objection. Statuses moved honestly:
+OBS-ZC117-01 $\to$ HYP-strengthened; CONJ-ZC100-01 $\to$ HYP-strengthened
+(form $+$ mechanism $+$ rigidity), explicitly \emph{not} adopted as
+derived --- the discharge of (C1) by evaluating DEF-ZC100-01's integral
+remains the single open step.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Testing the Echo at the Block's Other Point}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF carries two coupling constants with one shape: $\kapC$, the
+crystallisation coupling, equal to $\ln8/(8\sqrt{3})$; and $\kapR$, the
+mass-running constant, conjectured equal to $\ln15/(15\sqrt{3})$. ZC100
+named this shared shape the \emph{kappa-block} and posed its riddle: why
+$8$ for one process and $15$ for the other? ZC117 added a clue: $\ln15$
+is exactly the \emph{uncertainty floor} between the two faces of the
+fifteen-state matter structure --- the unavoidable trade-off between
+knowing the dial's position and knowing its charge. This paper tests
+whether the clue is a coincidence by asking the same question at $8$.
+The crystallisation structure of order $8$ is not a simple dial (it is
+$\mathbb{Z}_2\times\mathbb{Z}_4$), so if the floor reading were a quirk of
+dials, it would die here. It does not: for \emph{any} finite abelian
+structure, position-knowledge and frequency-knowledge trade off by
+$\ln(\text{size})$, no matter the internal shape. One mechanism --- pay
+the floor once per full traversal, spread it over the rungs, normalise by
+the corpus's per-dimension root --- then reproduces both constants
+exactly, and a scan shows no other size could have produced either.
+Terms needed: \emph{kappa-block} ($f(N)=\ln N/(N\sqrt{\ds})$);
+\emph{face pair / MUB / floor} (ZC117); \emph{amortization} (a one-time
+cost spread over the steps that incur it); \emph{rigidity} (the match
+fails everywhere else).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC118 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.6cm}p{3.6cm}p{2.8cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value / form} & \textbf{Status} \\
+\midrule
+MUB overlap, all abelian $G$ tested & $1/|G|$, all pairs & machine \\
+$\kapC=f(8)=\ln8/(8\sqrt3)$ & $0.15007$ (corpus: $0.15007$) & exact match \\
+$\kapR=f(15)=\ln15/(15\sqrt3)$ & $0.10423$ (corpus: $0.10423$) & exact match \\
+$G$-sharp saturation, $N{=}8,15$ & $H_{\widehat G}=\ln N$ exactly & machine \\
+rigidity scan $N=2..24$ & only $8\to\kapC$, $15\to\kapR$ & machine \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What Was Already Known Before ZC118}
+
+\begin{keybox}[title={Pre-ZC118 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC100: DEF-ZC100-01 (the accumulation integral, set up, not
+    evaluated); CONJ-ZC100-01 (HYP --- $\kapR=f(15)$, $0.23\%$ residual,
+    ``the $N{=}15$ assignment is observed, not yet forced'');
+    OBS-ZC100-01 (the kappa-block); GAP-ZC100-01 (derive the
+    N-assignment).
+  \item K7: $\kapC=\ln(n)/(n\sqrt{\ds})$ at $n=8$ --- \emph{derived}
+    ($0.047\%$).
+  \item ZC117: the $(X_{15},Z_{15})$ face pair; floor $\ln15$;
+    OBS-ZC117-01 (the numerator echo).
+  \item ZC114/115: $U(15)\cong\mathbb{Z}_2\times\mathbb{Z}_4$ (order $8$,
+    non-cyclic); the walk traverses the full $\Zfifteen$ diagonal.
+\end{itemize}
+\textbf{Open:} whether the floor reading survives at $N{=}8$
+(non-cyclic), and whether a mechanism ties the block together
+(GAP-ZC117-01~i; GAP-ZC100-01).
+\end{keybox}
+
+\begin{keybox}[title={What ZC118 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{CONJ-ZC100-01 is not adopted as derived.} Premise (C1)
+    --- cost per rung $=$ amortized face budget --- is exactly what
+    evaluating DEF-ZC100-01's integral must confirm or refute (sub-route
+    (b) of GAP-ZC100-01). The conjecture moves from ``form observed'' to
+    ``form $+$ mechanism $+$ rigidity,'' nothing more.
+  \item \textbf{$\ln N$ is overdetermined} --- orbit capacity, maximal
+    entropy, and the MUB floor coincide --- and the paper says so
+    plainly. The evidential weight rests on the \emph{two-point exact
+    match} and the \emph{rigidity scan}, not on the existence of a
+    reading.
+  \item It does \textbf{not} close the why-$8$ half of GAP-ZC100-01 (why
+    crystallisation traverses the $8$-structure is a Clifford-side
+    derivation, registered as GAP-ZC118-01~iii).
+  \item BUG-KAPPA-COLLISION discipline: explicit subscripts throughout;
+    no symbol $\kappa$ appears bare.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC118}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC118} \\
+\midrule
+\texttt{CRF\_ZC117\_..\_v1} & the floor; the echo (OBS-ZC117-01) --- \textbf{KEY} \\
+\texttt{CRF\_ZC100\_..\_v1} & the integral, the conjecture, the block,
+  the gap --- \textbf{KEY PILLAR} \\
+\texttt{CRF\_ZC101\_..\_v1} & the walk; $n=\varphi(15)=8$ \\
+\texttt{CRF\_ZC114/115\_..\_v1} & $U(15)\cong\mathbb{Z}_2{\times}
+  \mathbb{Z}_4$; the traversed diagonal \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+The echo's decisive test was always the block's other point. If
+``numerator $=$ floor'' were a fact about dials, it would fail at $8$,
+where the structure is $\mathbb{Z}_2\times\mathbb{Z}_4$. The lemma below
+shows the floor never cared about the internal shape --- only the size
+--- and the two registered kappas then sit on one mechanism with nothing
+tuned. ZC100 saw one functional form; today it is one physical form: a
+floor, paid out one rung at a time.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-15)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC118}]
+Scanned before writing: ZC100 header and CONJ/OBS/GAP statements
+(verbatim, this session); ZC117 floor theorem and echo; ZC101 ($n=8$);
+ZC114/115 ($U(15)$ structure; the traversed diagonal).
+
+\textbf{PWA-8}: triggered --- all statements $R_0$; the only
+$R_{\max}$ contact is the extracted $\kapR$ comparison, quoted with its
+corpus residual.\\
+\textbf{PWA-10}: triggered --- the paper must exceed ``$\ln N$ appears
+twice'': the content is the abelian-generality lemma (which the
+non-cyclic $U(15)$ makes nontrivial), the single mechanism, and the
+rigidity scan.\\
+\textbf{PWA-14}: triggered --- the corpus values were re-read before
+comparison ($\kapC$ derived $0.15007$; $\kapR$ conjectured $0.10423$
+vs.\ extracted $0.1045$, residual $0.23\%$ --- quoted as such).\\
+\textbf{Machine verification:} five checks passed (abelian MUB for five
+groups; two-point identity; $G$-sharp saturation at both $N$; capacity
+$=$ floor; rigidity scan $N=2..24$).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Floor Depends Only on the Order\quad(LEM-ZC118-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC118-01: Abelian Face Pairs are Always MUB;
+  Floor $=\ln|G|$ ($R_0$, Exact)}]
+\textbf{Statement.} Let $G$ be any finite abelian group, $\{|g\rangle\}$
+the group basis of $\mathbb{C}[G]$ and $\{|\chi\rangle\}$ its character
+basis. Then $|\langle\chi|g\rangle|^2=1/|G|$ for every pair, so the two
+bases are mutually unbiased and the Maassen--Uffink face floor is
+\[
+  H_G+H_{\widehat G}\;\ge\;\ln|G|,
+\]
+depending only on the \emph{order} of $G$, not its internal structure.
+In particular the floor at order $8$ is $\ln 8$ for $\mathbb{Z}_8$,
+$\mathbb{Z}_2\times\mathbb{Z}_4$ ($=U(15)$, ZC114), and
+$\mathbb{Z}_2^3$ alike.
+
+\textbf{Proof.} Characters of a finite abelian group are products of
+roots of unity: $|\chi(g)|=1$ for all $g$, so
+$|\langle\chi|g\rangle|=|\chi(g)|/\sqrt{|G|}=1/\sqrt{|G|}$ uniformly;
+Maassen--Uffink gives $-2\ln(1/\sqrt{|G|})=\ln|G|$. Machine-verified for
+the five groups listed (all $|G|^2$ overlaps each). \hfill$\square$
+
+\textbf{Status:} Exact ($R_0$).
+\end{formalbox}
+
+\physmeaning{Whatever the shape of the wheel assembly --- one dial of
+fifteen, a pair of three-and-five, or the $2{\times}4$ gearbox of the
+units --- the price of knowing both the position and the frequencies is
+the logarithm of how many states there are. The floor reads the size,
+never the shape.}
+
+This is the lemma that makes the echo testable at the block's other
+point: $\kapC$'s structure is non-cyclic, and the floor does not care.
+
+%%=============================================================
+\section{The Floor-Block Mechanism\quad(THM-ZC118-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC118-01: One Mechanism, Two Exact Points
+  (Near-Formal; Conditional on (C1)--(C2))}]
+\textbf{Premises.}
+\begin{enumerate}[leftmargin=2.2em, noitemsep]
+  \item[\textbf{(C1)}] \emph{Amortization.} The process's cost per rung
+    is its per-cycle face budget spread over one traversal: a process
+    that traverses an abelian structure of order $N$ pays the face floor
+    $\floorN$ once per full cycle, i.e.\ $\floorN/N$ per rung. (The
+    saturation anchor is exact: a $G$-sharp state carries
+    $H_{\widehat G}=\floorN$ precisely, machine-verified at $N=8,15$.)
+  \item[\textbf{(C2)}] \emph{The registered root.} Costs are normalised
+    by the corpus's per-dimension root $1/\sqrt{\ds}$ (the K7/$\beta$
+    normalisation, already carried by the \emph{derived} $\kapC$).
+\end{enumerate}
+
+\textbf{Statement.} Under (C1)--(C2) the kappa-block law follows:
+\[
+  f(N)\;=\;\frac{\ln N}{N\sqrt{\ds}}\,,
+\]
+and evaluates to \emph{both} registered constants exactly, with zero
+free parameters:
+\[
+  \kapC=f(8)=\frac{\ln 8}{8\sqrt3}=0.15007
+  \qquad\text{(corpus K7, derived: }0.15007\text{)},
+\]
+\[
+  \kapR=f(15)=\frac{\ln 15}{15\sqrt3}=0.10423
+\]
+(corpus CONJ-ZC100-01: $0.10423$; extracted $0.1045$, residual $0.23\%$).
+\emph{Rigidity:} scanning $N=2..24$, no $N$ other than $8$ reproduces
+$\kapC$ and none other than $15$ reproduces $\kapR$ (tolerance
+$5\times10^{-4}$): the assignment is forced by the values, not fitted to
+them.
+
+\textbf{Proof.} (C1) gives $\floorN/N$ per rung (LEM-ZC118-01 supplies
+$\floorN$ for any abelian structure); (C2) appends $1/\sqrt{\ds}$;
+arithmetic and the scan are machine checks~2--5. \hfill$\square$
+
+\textbf{Status:} Near-Formal --- exact given (C1)--(C2). (C1) is the
+identification DEF-ZC100-01's integral must confirm (its evaluation is
+the named discharge); (C2) is carried by the already-derived $\kapC$.
+\end{formalbox}
+
+\physmeaning{Each full turn of a structure costs one floor; each rung
+pays its share. The running constant of the mass tower and the coupling
+of crystallisation are the same toll, on roads of different lengths.}
+
+%%=============================================================
+\section{The N-Assignment Route and the Promotions
+  \quad(COR-ZC118-01)}
+\label{sec:cor}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC118-01: N $=$ Order of the Traversed
+  Structure; Statuses Moved Honestly}]
+\textbf{Statement.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \emph{The route for GAP-ZC100-01.} On the mechanism, $N$ is the
+    order of the abelian structure the process \emph{traverses}: mass
+    running walks the full $\Zfifteen$ diagonal --- every rung a tick of
+    the order-$15$ generator (ZC115) --- so $N{=}15$; crystallisation
+    operates on the $n{=}8$ mode/unit structure of ZC101/K7, so
+    $N{=}8$. By LEM-ZC118-01 this reading is insensitive to which
+    abelian group of order $8$ realizes the crystallisation structure
+    --- the non-cyclic $U(15)$ poses no obstacle.
+  \item \emph{Promotions.} OBS-ZC117-01: OBS $\to$
+    \textbf{HYP-strengthened} (two-point exact match $+$ mechanism $+$
+    rigidity). CONJ-ZC100-01: HYP $\to$ \textbf{HYP-strengthened /
+    DER-candidate} --- explicitly \emph{not} adopted as derived; the
+    single remaining step is the discharge of (C1) by evaluating
+    DEF-ZC100-01's integral (sub-route (b) of GAP-ZC100-01), whose
+    target value is now sharply predicted: the integral must yield
+    $\floorN/N$ per rung.
+  \item \emph{Falsification signature (inherited and sharpened).} If the
+    integral evaluates to anything other than $\ln15/15$ per rung, both
+    the conjecture and this mechanism fail together --- one clean test.
+\end{enumerate}
+
+\textbf{Status:} as itemized; E4 respected (promotion stops below DER
+until the integral speaks).
+\end{formalbox}
+
+%%=============================================================
+\section{GAP-ZC118-01: What Remains}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC118-01: Three Items}]
+\textbf{Statement.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Discharge (C1):} evaluate DEF-ZC100-01's accumulation
+    integral and test the sharp prediction (per-rung cost
+    $=\ln15/15$). Success lifts CONJ-ZC100-01 to DER and makes the
+    floor-block structural; failure kills both cleanly.
+  \item \textbf{Derive (C2)'s carryover:} why the per-dimension root
+    attaches to the amortized floor (presently inherited from the
+    derived $\kapC$).
+  \item \textbf{The why-$8$ half:} derive from the Clifford side that
+    crystallisation traverses the order-$8$ structure (the remaining
+    half of GAP-ZC100-01); inherited edges of GAP-ZC117-01(ii) and
+    GAP-ZC116-01 unchanged.
+\end{enumerate}
+\textbf{Status:} Open.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.7cm}p{2.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+LEM-ZC118-01 (abelian MUB; floor $=\ln|G|$) & Exact ($R_0$)
+  & five groups machine-verified \\[3pt]
+THM-ZC118-01 (floor-block; two exact points; rigid) & Near-Formal
+  & conditional on (C1)--(C2) \\[3pt]
+COR-ZC118-01 (N-assignment route; promotions) & as itemized
+  & E4: stops below DER \\[3pt]
+GAP-ZC118-01 (integral; root; why-$8$) & Open
+  & item (1) carries a sharp prediction \\
+\midrule
+OBS-ZC117-01 & \textbf{HYP-strengthened} & this paper \\
+CONJ-ZC100-01 & \textbf{HYP-strengthened} & not adopted; one test remains \\
+GAP-ZC117-01(i) / GAP-ZC100-01 & \textbf{Advanced} & route named \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC118}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC118}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC118-01
+  & Group/character bases MUB for every finite abelian $G$; face floor
+    $=\ln|G|$ (order only, not shape); holds for $U(15)=\mathbb{Z}_2
+    {\times}\mathbb{Z}_4$
+  & Exact \\[3pt]
+THM-ZC118-01
+  & Floor-block law $f(N)=\ln N/(N\sqrt{\ds})$ from (C1) amortization
+    $+$ (C2) registered root; $\kapC=f(8)$, $\kapR=f(15)$ exact;
+    rigidity scan $N{=}2..24$
+  & Near-Formal \\[3pt]
+COR-ZC118-01
+  & $N=$ order of traversed structure (running $15$, crystallisation
+    $8$); OBS-ZC117-01 and CONJ-ZC100-01 $\to$ HYP-strengthened; sharp
+    prediction for the integral
+  & as itemized \\[3pt]
+GAP-ZC118-01
+  & (1) evaluate DEF-ZC100-01 (predict $\ln15/15$ per rung);
+    (2) derive the root carryover; (3) why-$8$ from Clifford
+  & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC118}]
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC118-01 & $R_0$ & $0$ & character theory \\
+THM-ZC118-01 & $R_0$ & $0$ & amortized floor \\
+COR-ZC118-01 & $R_0\!\to\!R_{\max}$ & --- & values compared to extraction \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} The block's two constants live where the
+extraction lives ($R_{\max}$: fitted slopes, measured couplings), but the
+mechanism proposed for them is pure $R_0$: a floor of the face pair,
+amortized. If GAP-ZC118-01(1) confirms it, the kappa-block becomes the
+first place in the corpus where an \emph{uncertainty} quantity sets a
+\emph{running} rate --- the conjugate faces of ZC117 reaching into the
+mass tower of Part~M.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC118's Key Objects Trace Back}]
+
+\textbf{Branch A --- The block (Part M):} ZC100 (DEF-ZC100-01;
+CONJ-ZC100-01 HYP; OBS-ZC100-01; GAP-ZC100-01) on K7's derived
+$\kapC=\ln(n)/(n\sqrt{\ds})$.
+
+\textbf{Branch B --- The floor (this arc):} ZC114/115 (the structure and
+its faces) $\to$ ZC117 (the conjugate pair; floor $\ln15$; the echo).
+
+\textbf{Branch C --- This paper:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{LEM-ZC118-01}: the floor reads only the order ---
+    the non-cyclic $U(15)$ is no obstacle.
+  \item $\to$ \textbf{THM-ZC118-01}: one mechanism, two exact points,
+    rigid scan.
+  \item $\to$ \textbf{COR-ZC118-01}: the N-assignment route; honest
+    promotions; a sharp prediction handed to the integral.
+\end{itemize}
+
+\textbf{Convergence at ZC118:} the quantum arc and the Part-M mass arc
+--- which began as separate expeditions --- now touch: the uncertainty
+floor of the conjugate faces is, on this mechanism, the toll that sets
+the mass tower's running rate. Whether the touch is a weld is exactly
+one integral away, and the integral now knows what number it must
+produce.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence (bilingual)}
+%%=============================================================
+
+\bigskip
+\needspace{14\baselineskip}
+\begin{center}
+%% --- TONE B (contemplative; bilingual per style guide) ---
+\textit{%
+  Two constants, two processes, one shape ---\\
+  and beneath the shape, perhaps, one toll:\\[0.3em]
+  every full turn of a structure costs one floor,\\
+  and every rung pays its share of the turning.}\\[0.6em]
+{\thaifont
+  สองค่าคงที่ สองกระบวนการ หนึ่งรูปแบบ ---\\
+  และใต้รูปแบบนั้น อาจมีค่าผ่านทางเดียว:\\[0.3em]
+  ทุกรอบเต็มของโครงสร้าง จ่ายหนึ่ง floor\\
+  และทุกขั้นบันได จ่ายส่วนแบ่งของการหมุนนั้น.\par}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7. BUG-KAPPA-COLLISION discipline observed.
+
+\end{document}

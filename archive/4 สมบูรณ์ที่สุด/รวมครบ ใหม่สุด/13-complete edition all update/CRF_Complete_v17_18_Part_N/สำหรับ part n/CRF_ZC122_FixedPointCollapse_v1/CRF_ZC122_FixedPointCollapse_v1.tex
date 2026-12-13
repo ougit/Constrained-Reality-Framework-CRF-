@@ -1,0 +1,663 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC122_FixedPointCollapse_v1.tex
+%%
+%% TASK-ZC122: THE FIXED POINT OF COLLAPSE
+%%   Registers the session's exact theorem and the reduction it enables.
+%%   THM-ZC122-01 (Exact): K* = D0/n is an ALGEBRAIC IDENTITY in T-form --
+%%   the firing threshold is the fixed point of the collapse map
+%%   theta(x) = 1 - e^{-x/D0}, and substituting x = D0/n gives
+%%   theta(D0/n) = 1 - e^{-1/n} = D0/n identically, BY THE DEFINITION
+%%   D0 = n(1-e^{-1/n}). Machine residual 0.0; measured K* agrees at
+%%   0.003%. The constant carried a "gap 0.43%" label for many versions
+%%   while being exact algebra (erratum queued on the label's provenance).
+%%   COR-ZC122-01: the three threshold forms (K*, K*sqrt(phi), f_II,crit)
+%%   collapse exactly into one structure; f_II,crit^T = 1-e^{-sqrt(phi)/n}
+%%   = 0.147006.
+%%
+%%   THM-ZC122-02: the deltaH reduction. Under the ZC121 anchor (seam mean
+%%   = sqrt(3)) and K12 (H_b = pi/(2 D0)), the split is determined:
+%%   deltaH_split^T = 2 sqrt(3) - pi/D0 = 0.122070; the measured 0.1208
+%%   sits 1.05% away -- EXACTLY the propagation band of the face gaps.
+%%   No anomaly remains; GAP-ZC121-01(2) ("derive deltaH_split") formally
+%%   REDUCES to grounding K12.
+%%
+%%   The mechanism is quantified into two sharp predictions:
+%%   PRED-ZC122-01: the Kuramoto sync wave's period is 2 pi / D0 = 6.684
+%%   events (one nat per D0 radians; phase advance per Resolution event
+%%   = D0 rad). PRED-ZC122-02: the mixture formula's peak entropy must be
+%%   H_peak = 0.1315 nats. Either failing kills its route cleanly.
+%%
+%%   PM-ZC122-01 (kill record): deltaH ~ 1/n (2.4% off, prime PWA-14 lure)
+%%   executed by the pre-committed band; and THM-ZC122-01 itself exposed
+%%   K*/D0 = 1/n EXACTLY -- the two "independent" candidates were one
+%%   object; a fake confirmation disarmed by the theorem before it could
+%%   be claimed.
+%%
+%% [NUMERICAL SUMMARY -- T-canonical]
+%%   K*^T = 1 - e^{-1/n} = 0.1175031   (fixed-point residual: 0.0)
+%%   vs measured 0.11750: 0.003%
+%%   threshold collapse: K* sqrt(phi)/D0 = sqrt(phi)/n = 0.1590025 (exact)
+%%   f_II,crit^T = 0.1470057
+%%   deltaH_split^T = 2 sqrt(3) - pi/D0 = 0.122070; measured 0.1208;
+%%     gap 1.05% = propagation band 1.05%
+%%   wave period prediction: 2 pi / D0 = 6.684063 events
+%%   quarter-cycle check: (pi/2)/D0 = 1.671016 = H_b^K12
+%%   H_peak prediction: 0.1315 nats (f_II^T = 0.14701, H_unif = ln 8)
+%%   kill scan: 1/n at 2.4% (KILLED); kapC^2/ln2 at 73.4% (KILLED,
+%%     collision object)
+%%
+%% [SCOPE]
+%%   - Does NOT ground K12 (the period test is the named instrument;
+%%     K12 stays Hypothesis/GI until it runs).
+%%   - Does NOT promote the floor-block chain (unchanged at
+%%     DER-candidate; E4 deferral stands).
+%%   - Carries: (P1),(P2) formalization + V21 confirmation; why-8;
+%%     running-sector residual.
+%%
+%% Companions:
+%%   Part B (collapse map theta; K1; D0/K2; Jaynes box; mixture #21;
+%%     threshold tables) -- KEY PILLAR
+%%   CRF_ZC121_UnitRateClock_v1 (the anchor; the Poisson thread) -- KEY
+%%   CRF_ZC120_FloorBlockRegistry_v1 (deltaH_split registered open)
+%%   probe records (JSON in outputs)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%% CRF-Specific Lock: ZERO items touched. Errata queued: K1 "gap 0.43%"
+%%   label provenance. Toolchain: PWA-TC-01..03 observed.
+%% Primary audience tier: 1; on-ramp: yes.
+%%
+%% Discovery origin:
+%%   The session went digging for deltaH and struck something older: the
+%%   firing threshold's defining equation, read against D0's definition,
+%%   closes by pure substitution. A constant that had worn an approximate
+%%   label through many versions turned out to be exact algebra wearing a
+%%   measurement's clothes. The deltaH question then folded in half --
+%%   the split was never free; only K12's mechanism is -- and the digging
+%%   ended with two numbers committed in advance for the next simulator
+%%   to find: 6.684 and 0.1315.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+%% microtype omitted per PWA-TC-02
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── THAI FONT ────────────────────────────────────────────────────────
+\usepackage{fontspec}
+\newfontfamily\thaifont[Path=/usr/share/fonts/opentype/tlwg/,%
+  UprightFont=Loma.otf,BoldFont=Loma-Bold.otf]{Loma}
+\providecommand{\thaitext}[1]{{\thaifont #1}}
+
+%% ── PAPER-SPECIFIC MACROS (PWA-TC-03 observed) ──────────────────────
+\providecommand{\kapC}{\kappa_C}
+\providecommand{\ds}{d_s}
+\providecommand{\Ha}{H_a}
+\providecommand{\Hb}{H_b}
+\providecommand{\dHsp}{\delta H_{\mathrm{split}}}
+\providecommand{\dHbr}{\delta H_{\mathrm{br}}}
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Dz}{D_0}
+\providecommand{\fII}{f_{\mathrm{II,crit}}}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC122: The Fixed Point of Collapse}\\[0.3em]
+  \large $\Kst=\Dz/n$ proved exact --- the firing threshold is the collapse
+  map's own fixed point --- the three threshold forms become one structure,
+  and $\dHsp$ reduces to grounding K12, with two predictions committed\\[0.2em]
+  \small\color{mutedgray}
+  The trigger of the universe was never tuned.\\
+  It is the point where the coverage map meets itself.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical. CRF-Specific Lock: zero items touched.
+% Toolchain: PWA-TC-01..03 observed.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+A dig aimed at the event asymmetry $\dHsp$ struck an older seam.
+
+\textbf{THM-ZC122-01 (Exact).} The corpus's collapse map is
+$\theta(x)=1-e^{-x/\Dz}$, and the firing threshold $\Kst$ is its fixed
+point ($\theta(\Kst)=\Kst$: the node fires). Substituting $x=\Dz/n$:
+\[
+  \theta(\Dz/n)\;=\;1-e^{-1/n}\;=\;\Dz/n
+  \qquad\text{identically, by the definition } \Dz=n(1-e^{-1/n}).
+\]
+\textbf{$\Kst=\Dz/n$ is an algebraic identity in T-form} (machine residual
+$0.0$; measured $\Kst$ agrees at $0.003\%$) --- a constant that wore a
+``gap $0.43\%$'' label through many versions is exact algebra; the label's
+provenance is queued for erratum. \textbf{COR-ZC122-01}: the three
+threshold forms collapse exactly --- $\Kst\sqrt{\varphi}/\Dz=
+\sqrt{\varphi}/n$ (machine-exact), $\fII^{T}=1-e^{-\sqrt{\varphi}/n}
+=0.147006$. The unit-rate clock (ZC121), the vacuum scale $\Dz$, and the
+firing threshold are one Poisson structure seen three ways.
+
+\textbf{THM-ZC122-02 (the reduction).} Under the ZC121 anchor (seam mean
+$=\sqrt3$) and K12 ($\Hb=\pi/2\Dz$), the split is determined:
+$\dHsp^{T}=2\sqrt3-\pi/\Dz=0.122070$; the measured $0.1208$ sits $1.05\%$
+away --- \emph{exactly} the propagation band of the face gaps. No anomaly
+remains: ``derive $\dHsp$'' \textbf{reduces to grounding K12}.
+
+\textbf{Two predictions committed} (the next simulator's targets):
+\textbf{PRED-ZC122-01} --- the sync wave's period is $2\pi/\Dz=6.684$
+events (one nat per $\Dz$ radians; phase advance per Resolution event
+$=\Dz$ rad); \textbf{PRED-ZC122-02} --- the mixture formula's peak entropy
+must be $H_{\rm peak}=0.1315$ nats. \textbf{PM-ZC122-01} records the kill:
+$\dHsp\approx1/n$ ($2.4\%$ off, prime lure) executed by the pre-committed
+band --- and the theorem itself exposed $\Kst/\Dz=1/n$ \emph{exactly}, so
+the two ``independent'' candidates were one object: a fake confirmation
+disarmed before it could be claimed.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Digging for a Difference, Striking an Identity}
+\label{sec:background-zc122}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+Two threads meet here. First: the framework has a firing threshold ---
+the level of accumulated tension at which a node resolves --- written
+$\Kst$, long related to the vacuum information scale $\Dz$ by
+$\Kst=\Dz/n$ ``with a small gap.'' This paper shows there is no gap and
+never was: the threshold is defined as the self-consistent point of the
+collapse map (fire exactly when the probability of firing equals the
+level itself), and plugging $\Dz/n$ into that map closes it by pure
+algebra, because $\Dz$'s own definition contains the same exponential.
+Second: the previous papers fixed the average information of an event's
+two faces ($\sqrt3$) and the pre-face's value (K12); subtracting, the
+faces' \emph{difference} was never free --- it is already $0.12207$, and
+the measurement agrees to within exactly the error the inputs carry. So
+the remaining mystery is not the difference but K12's mechanism, and that
+mechanism now makes two concrete promises a simulation can check: the
+synchronisation wave should complete one cycle every $6.68$ events, and
+the peaked component of the post-event mixture should carry $0.1315$ nats.
+Terms needed: \emph{collapse map} $\theta(x)=1-e^{-x/\Dz}$ (probability of
+firing at tension $x$); \emph{fixed point} (fires exactly at its own
+level); \emph{propagation band} (the error a derived difference inherits
+from its inputs); \emph{T-form} (all quantities at $d_s=3$ exact).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC122 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{7.2cm}p{3.4cm}p{2.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Note} \\
+\midrule
+$\Kst{}^{T}=1-e^{-1/n}$ & $0.1175031$ & residual $0.0$ \\
+vs.\ measured $\Kst$ & $0.11750$ & $0.003\%$ \\
+$\Kst\sqrt{\varphi}/\Dz=\sqrt{\varphi}/n$ & $0.1590025$ & exact \\
+$\fII^{T}$ & $0.1470057$ & one structure \\
+$\dHsp^{T}=2\sqrt3-\pi/\Dz$ & $0.122070$ & the reduction \\
+measured $\dHsp$ / gap / band & $0.1208$ / $1.05\%$ / $1.05\%$ & no anomaly \\
+wave period $2\pi/\Dz$ & $6.684$ events & PRED-01 \\
+$(\pi/2)/\Dz$ & $1.671016$ & $=\Hb^{K12}$ \\
+$H_{\rm peak}$ required & $0.1315$ nats & PRED-02 \\
+kill scan: $1/n$; $\kapC^2/\ln2$ & $2.4\%$; $73.4\%$ & both killed \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What Was Already Known Before ZC122}
+
+\begin{keybox}[title={Pre-ZC122 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part B: $\theta(x)=1-e^{-x/\Dz}$; $\Kst$ the fixed point
+    ($\theta(\Kst)=\Kst$, ``node fires,'' Derived $0.001\%$); K1:
+    $\Kst=\Dz/n$ carrying ``gap $0.43\%$''; K2: $\Dz=n(1-e^{-1/n})$ (GI,
+    Derived); the Jaynes box ($F=\Kst\Tavg/e$); mixture formula \#21;
+    the threshold table ($\Kst\sqrt{\varphi}=\fII$ forms).
+  \item ZC121: the anchor (seam mean $=\sqrt3$, Near-Formal); the rate
+    pin ($28.4$ ppm); the unit-rate Poisson thread through $\Dz$.
+  \item ZC120/121 ledger: $\dHsp=\Ha-\Hb^{K12}=0.1208$ registered open
+    (GAP-ZC121-01(2)); BUG-DELTAH-COLLISION ($\dHbr$ vs $\dHsp$)
+    registered; OBS-ZC121-01 named the $F$-route.
+\end{itemize}
+\textbf{Open:} a mechanism-level derivation of $\dHsp$; the status of
+K1's gap label; K12's grounding.
+\end{keybox}
+
+\begin{keybox}[title={What ZC122 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item It does \textbf{not} ground K12. The quarter-cycle mechanism is
+    quantified into PRED-ZC122-01; K12 stays \textbf{Hypothesis (GI)}
+    until the period test runs.
+  \item It does \textbf{not} promote the floor-block chain: THM-ZC118-01
+    and THM-ZC120-01 remain \textbf{DER-candidate} under the E4
+    deferral; nothing here feeds that promotion.
+  \item It does \textbf{not} claim the $F$-route is confirmed;
+    OBS-ZC121-01 stays an observation. The reduction shows what the
+    mechanism must \emph{output}; it does not supply the mechanism.
+  \item It does \textbf{not} edit Part B (version discipline); the K1
+    label erratum is queued.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC122}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.8cm}@{}}
+\toprule
+\textbf{Source} & \textbf{What it provides to ZC122} \\
+\midrule
+\texttt{Part B, collapse machinery} & $\theta$, $\Kst$, $\Dz$, K1/K2, thresholds, mixture \#21 --- \textbf{KEY PILLAR} \\
+\texttt{CRF\_ZC121\_..\_v1} & the anchor; the Poisson thread; the ledger --- \textbf{KEY} \\
+\texttt{CRF\_ZC120\_..\_v1} & $\dHsp$ registered; the collision's fix path \\
+\texttt{probe records (JSON)} & machine record (fixed point; band; kills) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%%=============================================================
+\section{The Theorem\quad(THM-ZC122-01, COR-ZC122-01)}
+\label{sec:thm-zc122}
+%%=============================================================
+
+The stakes: $\Kst$ sits beneath the Jaynes identity, the threshold ladder,
+and (through $\fII$) the crystallisation fraction that anchors $\kapC$'s
+physical reading. Whether it is a measured constant with a $0.43\%$ gap or
+exact algebra changes the load it can bear.
+
+\begin{formalbox}[title={THM-ZC122-01 (Exact): $\Kst=\Dz/n$ Is an Identity}]
+\textbf{Statement.} Let $\theta(x)=1-e^{-x/\Dz}$ (the collapse map) and
+let $\Kst$ be its firing fixed point, $\theta(\Kst)=\Kst$. Then in T-form
+\[
+  \boxed{\;\Kst \;=\; \frac{\Dz}{n} \;=\; 1-e^{-1/n} \;=\; 0.1175031\;}
+\]
+exactly.
+
+\textbf{Proof.} Substitute $x=\Dz/n$ into $\theta$. Since
+$\Dz=n(1-e^{-1/n})$ by definition, $x/\Dz=1/n$, so
+$\theta(x)=1-e^{-1/n}=\Dz/n=x$. The substitution closes identically; no
+limit, no expansion, no fitted quantity. Machine residual: $0.0$.
+Uniqueness on $x>0$: $\theta$ is concave with $\theta(0)=0$ and
+$\theta'(0)=1/\Dz>1$, so it has exactly one positive fixed point ---
+this one. \hfill$\square$
+
+\textbf{Empirical check.} Measured $\Kst=0.11750$: agreement $0.003\%$.
+\textbf{Erratum queued:} the K1 entry's ``gap $0.43\%$'' label compares
+something other than this identity (an E-side or stale pairing); its
+provenance is flagged for the next Part B touch. \textbf{Status: Exact.}
+\end{formalbox}
+
+\begin{formalbox}[title={COR-ZC122-01: The Threshold Forms Collapse}]
+With THM-ZC122-01, the three registered threshold expressions are one
+structure, exactly:
+\begin{gather*}
+  \frac{\Kst\sqrt{\varphi}}{\Dz}=\frac{\sqrt{\varphi}}{n}=0.1590025
+  \quad(\text{machine-exact}),\\[2pt]
+  \fII^{T}=\theta\!\big(\Kst\sqrt{\varphi}\big)=1-e^{-\sqrt{\varphi}/n}
+  =0.1470057 .
+\end{gather*}
+The mind-threshold form, the bare threshold, and the crystallisation
+fraction differ only by where the same exponential is evaluated.
+\textbf{Status: Exact (conditional on the $\varphi$-multiplier inputs
+K1+K6, unchanged).}
+\end{formalbox}
+
+\begin{giftbox}[title={The Poisson Thread, Third Sighting}]
+ZC121 found the unit-rate exponential beneath the tick ($D_0$ as unit-rate
+coverage; $H[\mathrm{Exp}(1)]=1$). This theorem finds the \emph{same}
+exponential as the self-consistency point of collapse: the node fires
+exactly where the coverage map meets its own argument. The unit-rate
+clock, the vacuum scale, and the trigger are one structure seen three
+ways --- none of the three was ever a free parameter.
+\end{giftbox}
+
+\physmeaning{A threshold that had to be tuned would be a confession ---
+some dial set kindly for us. This one is not a dial. ``Fire when the
+probability of firing equals the tension itself'' has exactly one answer,
+and it is written into $\Dz$'s definition before any node ever fires. The
+trigger of the universe is the coverage map shaking hands with itself.}
+
+%%=============================================================
+\section{The Reduction\quad(THM-ZC122-02)}
+\label{sec:reduction-zc122}
+%%=============================================================
+
+\begin{formalbox}[title={THM-ZC122-02: $\dHsp$ Was Never Free}]
+\textbf{Statement.} Under the ZC121 anchor (seam mean
+$(\Ha+\Hb)/2=\sqrt{\ds}$, Near-Formal) and K12 ($\Hb=\pi/2\Dz$,
+Hypothesis/GI), the event asymmetry is determined:
+\[
+  \dHsp^{T} \;=\; 2\sqrt{\ds}-\frac{\pi}{\Dz} \;=\; 0.122070 .
+\]
+The measured split $0.1208$ differs by $1.05\%$ --- \emph{exactly} the
+propagation band the face gaps imply ($0.033\%$ and $0.041\%$ absolute on
+$\Ha,\Hb$, amplified by the small difference of large numbers). \textbf{No
+residual anomaly exists.}
+
+\textbf{Consequence (the reduction).} GAP-ZC121-01(2), ``derive
+$\dHsp$,'' is not an independent derivation task:
+\[
+  \text{derive } \dHsp \;\Longleftrightarrow\; \text{ground K12},
+\]
+since the anchor supplies the seam mean. The open object in the Entropy
+Double is K12's \emph{mechanism}, nothing else. \hfill$\square$
+
+\textbf{Status:} the reduction is exact given its two inputs; it inherits
+the anchor's Near-Formal tier and K12's Hypothesis tier.
+\end{formalbox}
+
+\physmeaning{The tick's asymmetry --- the smallest irreversibility the
+framework has isolated --- is not a new constant of nature. It is the
+shadow cast when a pinned average meets a quarter-cycle: fix the middle of
+the seesaw and one end, and the other end was never yours to choose.}
+
+%%=============================================================
+\section{The Mechanism, Quantified\quad(PRED-ZC122-01/02)}
+\label{sec:pred-zc122}
+%%=============================================================
+
+K12's physical reading --- $\pi/2$ as the quarter-cycle of the Kuramoto
+synchronisation wave at $\Kst$ --- becomes quantitative when read with the
+ZC121 anchor (one nat per event): the conversion between wave phase and
+entropy is \textbf{one nat per $\Dz$ radians}, i.e.\ the phase advance per
+Resolution event is $\Dz$ radians. Two committed numbers follow.
+
+\begin{predbox}[title={PRED-ZC122-01: The Wave Period (the K12 test)}]
+The synchronisation wave's period, measured in Resolution events, is
+\[
+  T_{\rm wave} \;=\; \frac{2\pi}{\Dz} \;=\; 6.684\ \text{events}.
+\]
+Consistency check at construction precision: the quarter-cycle converts to
+$(\pi/2)/\Dz=1.671016=\Hb^{K12}$. \textbf{Instrument:} a V21-class run
+measuring the order-parameter oscillation period in event units.
+\textbf{If it fails} (period elsewhere, outside its own error), the
+quarter-cycle mechanism dies and K12 reverts to a bare lock; the reduction
+(THM-ZC122-02) survives, but its mechanism question reopens.
+\end{predbox}
+
+\begin{predbox}[title={PRED-ZC122-02: The Peak Entropy (the mixture test)}]
+Inverting the corpus's Derived post-face chain (mixture \#21,
+$\Ha=(1-f_{\rm II})H_{\rm unif}+f_{\rm II}H_{\rm peak}$ at threshold)
+against the T-locks ($\fII^{T}=0.14701$, $H_{\rm unif}=\ln 8$,
+$\Ha^{T}=1.79309$):
+\[
+  H_{\rm peak} \;=\; 0.1315\ \text{nats}.
+\]
+\textbf{Instrument:} the measured entropy of the peaked component in a
+V21-class run (or the corpus's archived value when located).
+\textbf{If it fails}, the mixture route and the locks part ways
+measurably, isolating which input drifts.
+\end{predbox}
+
+%%=============================================================
+\section{The Kill Record\quad(PM-ZC122-01)}
+\label{sec:kill-zc122}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC122-01 (scar): The $1/n$ Lure, and the Fake
+  Twin the Theorem Unmasked}]
+\textbf{Pattern.} The scan offered $\dHsp\approx 1/n=0.125$ --- a clean
+structural constant $2.4\%$ from the T-lock value: prime PWA-14 lure
+territory (a forced near-hit that looks structural). The pre-committed
+band ($1.5\%$ from $\dHsp^{T}$; $5\%$ dead) executed it without
+deliberation. A second candidate, $\dHsp\approx\Kst/\Dz$, presented as
+independent support --- and THM-ZC122-01 exposed it: $\Kst/\Dz=1/n$
+\emph{exactly}, so the ``two'' candidates were one object wearing two
+names. \textbf{Failure mode disarmed:} a would-be E4
+``multi-domain confirmation'' built from a single quantity's aliases ---
+caught because the identity was proved \emph{first}. (The collision
+object $\kapC^2/\ln2=0.0325$ was also scanned and killed at $73.4\%$;
+that is $\dHbr$, the other face of BUG-DELTAH-COLLISION, behaving exactly
+as the disambiguation predicts.)
+\end{derivedbox}
+
+%%=============================================================
+\section{Falsification Signature (forward)}
+\label{sec:fs-zc122}
+%%=============================================================
+
+\begin{fsbox}[title={FS-ZC122: How These Results Die}]
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{THM-ZC122-01 is unconditional} given $\Dz$'s definition
+    and $\theta$'s form; it can only fall if either definition changes
+    --- it is now load-bearing like an axiom-level identity. The
+    \emph{measured} agreement ($0.003\%$) must persist under V21-class
+    refinement.
+  \item \textbf{The band must not reopen.} If improved face measurements
+    move $\dHsp$ outside $0.122070\pm$ propagation, the lock pair
+    (anchor $+$ K12) is internally inconsistent --- a structural alarm.
+  \item \textbf{PRED-ZC122-01:} order-parameter period $\neq 6.684$
+    events (outside error) kills the quarter-cycle mechanism.
+  \item \textbf{PRED-ZC122-02:} $H_{\rm peak}\neq 0.1315$ nats (outside
+    the mixture chain's error) separates the mixture route from the
+    locks.
+  \item \textbf{The two $\delta H$'s must remain distinct} (inherited
+    from the collision register); collapse reopens the bug.
+\end{enumerate}
+\end{fsbox}
+
+%%=============================================================
+\section{GAP-ZC122-01: What Remains}
+\label{sec:gap-zc122}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC122-01: Four Items}]
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Ground K12} --- now the single open object of the Entropy
+    Double (THM-ZC122-02's reduction). Named instrument:
+    PRED-ZC122-01's period test ($6.684$ events). Closing it derives
+    $\dHsp$ outright and lifts the Double to fully grounded.
+  \item \textbf{Formalize and confirm the anchor} (carried $=$
+    GAP-ZC121-01(1)): (P1),(P2) $+$ the V21 confirmation (rate pin,
+    $\sigma$ tightening) --- the floor-block chain's promotion to DER.
+  \item \textbf{The why-$8$ Clifford half} (carried).
+  \item \textbf{The running-sector residual} (carried): $\geq0.18\%$
+    intrinsic to the mass sector.
+\end{enumerate}
+\textbf{Status:} Open. Items (1) and (2) are both
+\emph{confirmation-class} --- the arc's open keystones now all wait on
+one simulator session.
+\end{openqbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic-zc122}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC122}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lp{6.6cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC122-01
+  & $\Kst=\Dz/n=1-e^{-1/n}$: the firing threshold is the collapse map's
+    unique positive fixed point, identically (residual $0.0$; measured
+    $0.003\%$)
+  & Exact \\[3pt]
+COR-ZC122-01
+  & the three threshold forms collapse exactly;
+    $\fII^{T}=1-e^{-\sqrt{\varphi}/n}=0.147006$
+  & Exact (cond.\ K1+K6 inputs) \\[3pt]
+THM-ZC122-02
+  & the reduction: $\dHsp^{T}=2\sqrt{\ds}-\pi/\Dz=0.122070$; measured
+    gap $=$ propagation band; ``derive $\dHsp$'' $\Leftrightarrow$
+    ``ground K12''
+  & Exact given inputs \\[3pt]
+PRED-ZC122-01
+  & wave period $2\pi/\Dz=6.684$ events (the K12 test; one nat per
+    $\Dz$ radians)
+  & Committed \\[3pt]
+PRED-ZC122-02
+  & mixture peak entropy $H_{\rm peak}=0.1315$ nats
+  & Committed \\[3pt]
+PM-ZC122-01
+  & the $1/n$ lure killed by band; $\Kst/\Dz=1/n$ exactly --- fake twin
+    unmasked by THM-ZC122-01
+  & Scar \\[3pt]
+GAP-ZC122-01
+  & (1) ground K12 (period test); (2) anchor confirmation (carried);
+    (3) why-$8$; (4) running residual
+  & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip
+\textbf{Inherited, unchanged:} $\theta$, $\Dz$ (K2), K12, the Jaynes box,
+mixture \#21; the ZC121 anchor and rate pin; the floor-block registry;
+BUG-DELTAH-COLLISION's fix path. \textbf{ZERO inherited units modified.}
+\end{formalbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master-zc122}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.6cm}p{3.2cm}p{4.0cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC122-01 (the fixed point) & Exact & residual $0.0$ \\[3pt]
+COR-ZC122-01 (threshold collapse) & Exact (cond.) & one structure \\[3pt]
+THM-ZC122-02 (the reduction) & Exact given inputs & no anomaly in $\dHsp$ \\[3pt]
+PRED-ZC122-01 (period $6.684$) & Committed & the K12 instrument \\[3pt]
+PRED-ZC122-02 ($H_{\rm peak}$ $0.1315$) & Committed & the mixture instrument \\[3pt]
+PM-ZC122-01 (the $1/n$ lure) & Scar & fake twin unmasked \\[3pt]
+GAP-ZC122-01 (four items) & Open & all keystones confirmation-class \\
+\midrule
+K1 ($\Kst=\Dz/n$) & Derived $\to$ \textbf{Exact} & gap-label erratum queued \\
+GAP-ZC121-01(2) (derive $\dHsp$) & \textbf{reduced} & $\equiv$ ground K12 \\
+Floor-block chain & DER-candidate & unchanged (E4 deferral) \\
+K12 & Hypothesis (GI) & awaiting the period test \\
+\end{longtable}}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer-zc122}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC122}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC122-01 & the trigger & $0$ & algebra of $\Dz$ \\
+THM-ZC122-02 & the tick's faces & --- & anchor $+$ K12 \\
+PRED-ZC122-01/02 & instrument layer & --- & committed in advance \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\textbf{Key R-layer remark.} The arc's recent papers walked inward: the
+crossing (ZC119), the tick (ZC120), the inside of the tick (ZC121) ---
+and now the \emph{trigger} of the tick. In lifecycle terms the fixed
+point is the exact meeting of \thaitext{คลื่น} and
+\thaitext{ความเป็นจริง}: the wave fires at the one tension where firing
+is neither premature nor overdue --- where the probability of becoming
+real equals the readiness to become real. That meeting point was never
+adjustable; it is the coverage map's handshake with itself, written into
+$\Dz$ before the first event.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy-zc122}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC122's Key Objects Trace Back}]
+
+\textbf{Branch A --- The collapse machinery (Part B):} EIC$\times$SO(3)
+$\to$ $\Dz=n(1-e^{-1/n})$ (K2) $\to$ $\theta(x)=1-e^{-x/\Dz}$ $\to$
+$\Kst$ as firing fixed point; K1 stated with a gap label $\to$
+\textbf{THM-ZC122-01}: the label was clothing; the body is an identity.
+
+\textbf{Branch B --- The clock arc (ZC119--121):} the per-event toll
+$\to$ the tick's budget $\to$ the unit-rate anchor and the Poisson
+thread $\to$ here, the \emph{same} exponential as the trigger's
+self-consistency --- third sighting of one structure.
+
+\textbf{Branch C --- This paper:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{THM-ZC122-01/COR-ZC122-01}: the threshold family becomes
+    exact algebra; one erratum queued;
+  \item \textbf{THM-ZC122-02}: $\dHsp$ folds --- the asymmetry was the
+    locks' shadow all along; the open object is K12's mechanism;
+  \item \textbf{PRED-ZC122-01/02}: the mechanism converted into two
+    numbers committed before any simulator runs;
+  \item \textbf{PM-ZC122-01}: the lure killed by the band; the fake twin
+    unmasked by the theorem --- discipline and discovery in one motion.
+\end{itemize}
+
+\textbf{The arc's state.} Every open keystone is now
+confirmation-class: the period ($6.684$), the peak ($0.1315$), the rate
+pin ($28.4$ ppm), the $\sigma$ ratio. The next simulator session is not
+exploration --- it is a scheduled appointment with four numbers.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence (bilingual)}
+%%=============================================================
+
+\bigskip
+\needspace{14\baselineskip}
+\begin{center}
+%% --- TONE B (contemplative; bilingual per style guide) ---
+\textit{%
+  We went digging for a difference and struck an identity:\\
+  the trigger fires where the map of becoming meets its own hand ---
+  written before the first event, tuned by no one.\\[0.3em]
+  What remained of the difference was a shadow of things already fixed;\\
+  and the digging ends, as good digging does, with appointments: $6.684$
+  and $0.1315$, waiting in the ground ahead.}\\[0.6em]
+{\thaifont
+  เราขุดหาความต่าง แต่พบอัตลักษณ์\\
+  ไกปืนลั่นตรงจุดที่แผนที่แห่งการกลายเป็นจริงจับมือกับตัวเอง --- ถูกเขียนไว้ก่อนเหตุการณ์แรก โดยไม่มีผู้ใดปรับแต่ง\\[0.3em]
+  สิ่งที่เหลือของความต่างคือเงาของสิ่งที่ถูกตรึงไว้แล้ว\\
+  และการขุดจบลงอย่างที่การขุดที่ดีควรจบ: ด้วยนัดหมาย --- $6.684$ และ $0.1315$ รออยู่ในผืนดินข้างหน้า.\par}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7. Erratum queued: K1 gap-label provenance.
+% Version discipline: no inherited text modified. PWA-TC-01..03 observed.
+
+\end{document}

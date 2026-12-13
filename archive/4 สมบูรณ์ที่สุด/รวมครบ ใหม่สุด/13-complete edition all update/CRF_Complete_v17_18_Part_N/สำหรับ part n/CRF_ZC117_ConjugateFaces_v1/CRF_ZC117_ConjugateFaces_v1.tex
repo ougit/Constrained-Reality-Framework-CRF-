@@ -1,0 +1,641 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC117_ConjugateFaces_v1.tex
+%%
+%% TASK-ZC117: THE CONJUGATE FACES -- A FINITE HEISENBERG PAIR ON THE
+%%   MATTER SPLIT, AND THE UNCERTAINTY FLOOR ln 15
+%%   Closes QEA Phase-4 Recommendation 4 (uncertainty inequality) at the
+%%   finite level: the two faces of ZC115 are CONJUGATE OBSERVABLES.
+%%   The registered mass walk X15 (ZC101, G-face) and the registered sector
+%%   phase rotation Z15 (DEF-Z203, G^-face) satisfy the exact finite Weyl
+%%   relation Z15 X15 = w15 X15 Z15, their eigenbases are mutually unbiased
+%%   (|overlap|^2 = 1/15 for all 225 pairs), and the Maassen-Uffink theorem
+%%   then FORCES the entropic uncertainty bound
+%%       H_G(psi) + H_G^(psi) >= ln 15 = ln(d_s * n_m),
+%%   saturated exactly by sharp basis states of either face. The QEA
+%%   heuristic "less than one delta-operation => jointly indeterminate"
+%%   becomes a theorem on registered corpus observables.
+%%
+%% Central results:
+%%   THM-ZC117-01 (Exact): (X15, Z15) is an exact finite Weyl-Heisenberg
+%%     pair; commutation factors per sector under CRT (Z15 ~ Z3^2 (x) Z5^2);
+%%     eigenbases mutually unbiased. ZC115's two faces are conjugate.
+%%   THM-ZC117-02 (Exact; standard theorem applied, anchoring is the CRF
+%%     content): H_G + H_G^ >= ln 15, saturated by either face's basis
+%%     states. QEA Rec 4 closed at the finite level.
+%%   COR-ZC117-01: via (P1) state = statistics (ZC116): no state can be
+%%     statistically sharp on both faces; walk-position and charge trade
+%%     off by exactly ln 15.
+%%   OBS-ZC117-01 (the echo): kappa_R = ln(15)/(15 sqrt(d_s)) -- the
+%%     kappa-block numerator IS the two-face uncertainty floor. OBS only.
+%%
+%% [NUMERICAL SUMMARY -- T-canonical]
+%%   Z15 X15 = w15 X15 Z15, w15 = e^{2pi i/15}      (exact, machine)
+%%   Z15 ~ Z3^2 (x) Z5^2 ; X15 = X3 (x) X5 (CRT)    (exact, machine)
+%%   |<z_j|x_k>|^2 = 1/15, all 225 pairs             (exact, machine)
+%%   min(H_G + H_G^) over 20000 random states = 3.873 >= ln 15 = 2.708050
+%%   basis-state saturation: H_G + H_G^ = ln 15      (exact, machine)
+%%   kappa_R = ln(15)/(15 sqrt 3) = 0.10423          (corpus ZC101)
+%%
+%% [SCOPE]
+%%   - Maassen-Uffink is a STANDARD theorem; no novelty claimed for the
+%%     mathematics. The CRF content is the anchoring: both observables are
+%%     registered corpus operations, so the bound is forced, not chosen.
+%%   - The continuum x-p heuristic of Part A is NOT derived here; the
+%%     finite result is the registered-observable version; the continuum
+%%     limit is a registered direction (GAP-ZC117-01 ii), not a claim.
+%%   - OBS-ZC117-01 stays OBS (E4: ln N is common; promotion requires an
+%%     independent derivation linking the running cost to the pair).
+%%
+%% PM registered: none.
+%%
+%% Gap-status changes:
+%%   QEA Recommendation 4: CLOSED at the finite level (all four QEA
+%%     recommendations now addressed: Rec 1 partial/PROBE-A,B; Rec 2
+%%     PROBE-C..ZC116; Rec 3 ZC107; Rec 4 this paper).
+%%   Residuals -> GAP-ZC117-01.
+%%
+%% Companions:
+%%   CRF_ZC115_OneInstanceTwoFaces_v1.tex (the two faces) -- KEY
+%%   CRF_ZC101_OperationGroupLaw_v1.tex (X15, the mass walk) -- KEY PILLAR
+%%   CRF_Complete_v17_16_Part_C.tex (DEF-Z203: Z15 phase action) -- KEY PILLAR
+%%   CRF_ZC116_LocalityDischarge_v1.tex ((P1); the reading)
+%%   CRF_ZC100/ZC101 (kappa-block: kappa_R = ln 15/(15 sqrt d_s))
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%% CRF-Specific Lock: ZERO items touched. Custom extension: none.
+%% Primary audience tier: 1; on-ramp: yes.
+%%
+%% Discovery origin:
+%%   QEA Rec 4 asked for an uncertainty inequality. The Council noticed the
+%%   session had already built the conjugate pair without naming it: the
+%%   hand that turns the wheel (X15) and the ear that hears it (Z15) do not
+%%   commute -- exactly, by w15. The Fourier mutual unbiasedness then makes
+%%   the entropic bound automatic, the floor is ln 15, and ln 15 is the
+%%   numerator of kappa_R. The uncertainty principle was sitting between
+%%   the two faces all along.
+%%
+%% Shadow Council Session: June 2026 (machine verification: 5/5 pass)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── THAI FONT ────────────────────────────────────────────────────────
+\usepackage{fontspec}
+\newfontfamily\thaifont[Path=/usr/share/fonts/opentype/tlwg/,%
+  UprightFont=Loma.otf,BoldFont=Loma-Bold.otf]{Loma}
+\providecommand{\thaitext}[1]{{\thaifont #1}}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\CZ}[1]{\mathbb{C}[\mathbb{Z}_{#1}]}
+\providecommand{\Xw}{X_{15}}
+\providecommand{\Zw}{Z_{15}}
+\providecommand{\wfif}{\omega_{15}}
+\providecommand{\HG}{H_{G}}
+\providecommand{\HGd}{H_{\widehat{G}}}
+\providecommand{\kapR}{\kappa_R}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_m}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC117: The Conjugate Faces ---\\
+  A Finite Heisenberg Pair on the Matter Split}\\[0.3em]
+  \large The registered mass walk and the registered sector phase rotation
+  satisfy $\Zw\Xw=\wfif\,\Xw\Zw$ exactly; their eigenbases are mutually
+  unbiased; and the entropic uncertainty floor of the two faces is
+  $\ln 15=\ln(\ds\nm)$ --- the numerator of $\kapR$\\[0.2em]
+  \small\color{mutedgray}
+  The hand that turns the wheel and the ear that hears it\\
+  cannot both be sharp --- and the price is exactly $\ln 15$.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+QEA Recommendation 4 --- the last untouched item of the Quantum Extraction
+Audit --- asked that the corpus's uncertainty heuristic (``less than one
+$\delta$-operation $\Rightarrow$ jointly indeterminate'') be lifted to a
+derived bound. This paper closes it at the finite level, using only
+objects the session had already placed on the table.
+
+\textbf{THM-ZC117-01 (Exact).} The two faces of ZC115 are \emph{conjugate
+observables}. The registered mass walk $\Xw$ (ZC101, $G$-face) and the
+registered sector phase rotation $\Zw$ (DEF-Z203, $\widehat{G}$-face)
+satisfy the exact finite Weyl relation $\Zw\Xw=\wfif\,\Xw\Zw$,
+$\wfif=e^{2\pi i/15}$; under CRT the relation factors per sector
+($\Xw=X_3\otimes X_5$, $\Zw\cong Z_3^2\otimes Z_5^2$); and the two
+eigenbases --- the group basis ($G$-face) and the Fourier/character basis
+($\widehat{G}$-face) --- are mutually unbiased:
+$|\langle z_j|x_k\rangle|^2=1/15$ for all $225$ pairs.
+
+\textbf{THM-ZC117-02 (Exact; standard theorem, anchored).} By
+Maassen--Uffink, mutual unbiasedness forces the entropic uncertainty bound
+\[
+  \HG(\psi)+\HGd(\psi)\;\ge\;\ln 15\;=\;\ln(\ds\,\nm),
+\]
+saturated exactly by sharp basis states of either face (machine: minimum
+over $20{,}000$ random states $=3.873>\ln15=2.70805$; basis state
+$=\ln15$ exactly). The heuristic becomes a theorem on registered corpus
+observables: a state sharp on one face is maximally unsharp on the other.
+
+\textbf{COR-ZC117-01.} Read through ZC116's (P1) (a state \emph{is} its
+statistics): no state of the matter split can be statistically sharp on
+both faces; knowing where the walk stands and knowing what the charges are
+trade off by exactly $\ln 15$.
+
+\textbf{OBS-ZC117-01 (the echo).} The kappa-block running constant is
+$\kapR=\ln(15)/(15\sqrt{\ds})=0.10423$ --- its \emph{numerator is the
+two-face uncertainty floor}. Registered as OBS only (E4 pending).
+
+All four QEA recommendations are now addressed. The uncertainty principle
+was sitting between the two faces all along.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: The Pair Was Already on the Table}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+Heisenberg's uncertainty principle says some pairs of questions cannot
+both have sharp answers. In textbook quantum mechanics the pair is
+position and momentum; the deep reason is that the two observables do not
+commute --- measuring one scrambles the other. CRF's audit (QEA) found the
+corpus carrying this only as a heuristic. This paper shows the corpus
+already \emph{owns} a conjugate pair, built and registered years apart for
+unrelated reasons: the \emph{mass walk} (add one on the fifteen-state
+dial --- ZC101) and the \emph{sector phase rotation} (the $\Zfifteen$
+symmetry of DEF-Z203). On the fifteen-dimensional state space these are
+the finite cousins of position-shift and momentum: applying them in the
+two orders differs by exactly the fifteenth root of unity. Their preferred
+bases --- ``which dial position'' versus ``which charge'' --- are
+\emph{mutually unbiased}: a state sharp in one is perfectly spread in the
+other. A standard theorem (Maassen--Uffink) then forces a quantitative
+floor: the two sharpnesses, measured as entropies, always sum to at least
+$\ln 15$. Terms needed: \emph{Weyl pair} ($ZX=\omega XZ$, the finite
+Heisenberg relation); \emph{mutually unbiased bases} (every overlap has
+the same size $1/\sqrt{d}$); \emph{entropic uncertainty}
+($H_1+H_2\ge$ floor); \emph{$G$/$\widehat{G}$ faces} (the group side and
+the charge side of ZC115).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC117 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.6cm}p{3.4cm}p{3.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value / form} & \textbf{Status} \\
+\midrule
+$\Zw\Xw=\wfif\,\Xw\Zw$ & $\wfif=e^{2\pi i/15}$ & exact (machine) \\
+CRT factorisation & $X_3{\otimes}X_5$;\ $Z_3^2{\otimes}Z_5^2$ & exact (machine) \\
+$|\langle z_j|x_k\rangle|^2$ & $1/15$, all $225$ pairs & exact (machine) \\
+$\min(\HG{+}\HGd)$, $2\times10^4$ states & $3.873\ \ge\ \ln15$ & machine \\
+basis-state saturation & $=\ln 15=2.708050$ & exact (machine) \\
+$\kapR=\ln(15)/(15\sqrt{3})$ & $0.10423$ & corpus (ZC101) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What Was Already Known Before ZC117}
+
+\begin{keybox}[title={Pre-ZC117 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item QEA Rec 4 (open): the $[x,p]$ connection paragraph in Part~A is a
+    heuristic; QEA asked for a derived inequality.
+  \item ZC101: the additive mass walk $\Xw$ on the fifteen states ---
+    a registered operation.
+  \item DEF-Z203 (Part~C): the $\Zfifteen$ sector phase action $\Zw$ ---
+    a registered operation.
+  \item ZC114/115: $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$; one $\Zfifteen$,
+    two faces $G$/$\widehat{G}$ (Formal); $\Xw=X_3\otimes X_5$ under CRT.
+  \item ZC116: (P1) state $\equiv$ $\delta$-frequency measure (the
+    reading-frame for any uncertainty statement).
+  \item ZC100/101 kappa-block: $\kapR=\ln(15)/(15\sqrt{\ds})$.
+\end{itemize}
+\textbf{Open:} whether the corpus's registered operations support a
+derived uncertainty bound (QEA Rec 4).
+\end{keybox}
+
+\begin{keybox}[title={What ZC117 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{No novelty claim} for the mathematics: Weyl pairs, mutual
+    unbiasedness of the cyclic Fourier basis, and the Maassen--Uffink
+    bound are standard. The CRF content is the \emph{anchoring}: both
+    observables are registered corpus operations, on the registered split,
+    so the bound is forced --- not chosen, not fitted.
+  \item It does \textbf{not} derive the continuum $x$--$p$ relation or
+    $\hbar_{\mathrm{CRF}}$; the finite result is the registered-observable
+    version, and the continuum limit is registered as a direction
+    (GAP-ZC117-01~ii), nothing more.
+  \item OBS-ZC117-01 stays an observation: $\ln N$ appears in many corpus
+    places; promotion requires an independent derivation linking the
+    running cost to the conjugate pair (GAP-ZC117-01~i).
+  \item It does \textbf{not} modify ZC101, DEF-Z203, ZC114/115/116 ---
+    pillars, verbatim.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC117}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC117} \\
+\midrule
+\texttt{CRF\_ZC115\_..\_v1} & the two faces, Formal --- \textbf{KEY} \\
+\texttt{CRF\_ZC101\_..\_v1} & $\Xw$, the registered mass walk ---
+  \textbf{KEY PILLAR} \\
+\texttt{CRF\_Complete\_..\_Part\_C} & DEF-Z203: $\Zw$, the registered
+  phase action --- \textbf{KEY PILLAR} \\
+\texttt{CRF\_ZC116\_..\_v1} & (P1), the reading frame \\
+\texttt{CRF\_ZC100/ZC101} & the kappa-block ($\kapR$) for the echo \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+Recommendation 4 asked for an uncertainty inequality; the Council noticed
+the session had already built the conjugate pair without naming it. The
+hand that turns the wheel and the ear that hears it --- ZC115's closing
+image --- do not commute, exactly, by $\wfif$. Mutual unbiasedness made
+the bound automatic; the floor came out as $\ln 15$; and $\ln 15$ was
+already sitting in the corpus as the numerator of $\kapR$. Nothing was
+constructed today either: two registered operations were held up to each
+other.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-15)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC117}]
+Scanned before writing: QEA Rec 4 statement and the Part~A connection
+paragraph; ZC101 ($\Xw$); DEF-Z203 ($\Zw$); ZC114/115 (faces, CRT forms);
+ZC116 (P1); ZC100/101 kappa-block.
+
+\textbf{PWA-8}: triggered --- the bound is an $R_0$ statement about state
+structure, read at $R_{\max}$ via (P1); faces kept per ZC115.\\
+\textbf{PWA-10}: triggered --- the paper must add content beyond ``Fourier
+bases are unbiased'' (textbook): the content is that \emph{both}
+observables are registered CRF operations, so the bound binds the
+framework, and that the floor equals $\ln(\ds\nm)$ with the $\kapR$
+echo.\\
+\textbf{PWA-14}: triggered --- $\Zw$'s CRT image was computed, not
+assumed: it is $Z_3^{2}\otimes Z_5^{2}$ (sector clocks at the CRT
+exponents $\wfif^{10}=\omega_3^2$, $\wfif^{6}=\omega_5^2$), verified
+exactly.\\
+\textbf{Machine verification:} five checks passed (Weyl relation; CRT
+factorisation of both operators; $225$ overlaps $=1/15$; entropic floor
+over $2\times10^4$ states with exact basis-state saturation; $\kapR$
+value).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Conjugate Pair\quad(THM-ZC117-01)}
+\label{sec:pair}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC117-01: The Two Faces are Conjugate
+  Observables ($R_0$, Exact)}]
+\textbf{Statement.} On $\CZ{15}$, let $\Xw$ be the registered additive
+mass walk (ZC101; $\Xw|g\rangle=|g{+}1\rangle$ in the group basis) and
+$\Zw$ the registered sector phase action (DEF-Z203;
+$\Zw|g\rangle=\wfif^{\,g}|g\rangle$). Then:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item[\textbf{(i)}] \emph{Weyl relation:}
+    $\Zw\Xw=\wfif\,\Xw\Zw$ exactly, $\wfif=e^{2\pi i/15}$ --- the finite
+    Heisenberg commutation, with phase quantum $2\pi/15$.
+  \item[\textbf{(ii)}] \emph{Sector factorisation (CRT):}
+    $\Xw=X_3\otimes X_5$ and $\Zw\cong Z_3^{2}\otimes Z_5^{2}$
+    ($\wfif^{10}=\omega_3^{2}$, $\wfif^{6}=\omega_5^{2}$): each sector
+    carries its own clock--shift pair; the conjugacy lives per sector and
+    composes by the tensor structure of ZC114.
+  \item[\textbf{(iii)}] \emph{Mutual unbiasedness:} the $\Zw$-eigenbasis
+    (group basis, $G$-face) and the $\Xw$-eigenbasis (Fourier/character
+    basis, $\widehat{G}$-face) satisfy
+    $|\langle z_j|x_k\rangle|^2=1/15$ for all $225$ pairs.
+\end{enumerate}
+
+\textbf{Proof.} (i) On basis vectors:
+$\Zw\Xw|g\rangle=\wfif^{\,g+1}|g{+}1\rangle
+=\wfif\,\Xw\Zw|g\rangle$. (ii) The $\Xw$ identity is THM-ZC114-01; for
+$\Zw$, the CRT inverse $k=10a+6b\bmod15$ gives
+$\wfif^{\,k}=\wfif^{10a}\wfif^{6b}=\omega_3^{2a}\omega_5^{2b}$ ---
+machine-verified entrywise. (iii) $\Xw$'s eigenvectors are the characters
+$|x_k\rangle=\tfrac{1}{\sqrt{15}}\sum_g\wfif^{\,gk}|g\rangle$; every
+amplitude has modulus $1/\sqrt{15}$. \hfill$\square$
+
+\textbf{Status:} Exact ($R_0$; finite algebra, machine-verified).
+\end{formalbox}
+
+\physmeaning{The hand that turns the wheel and the ear that hears its
+frequencies are not independent instruments: used in the two orders they
+disagree by exactly one fifteenth of a turn. They are the same pair
+position-shift and momentum form in the infinite case --- here finite,
+exact, and already in the registry.}
+
+%%=============================================================
+\section{The Uncertainty Floor\quad(THM-ZC117-02)}
+\label{sec:floor}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC117-02: $\HG+\HGd\ge\ln 15$ ($R_0$, Exact;
+  Standard Theorem, Anchored)}]
+\textbf{Statement.} For every state $\psi$ of the matter split, with
+$\HG$ the Shannon entropy of the $G$-face (group-basis) statistics and
+$\HGd$ that of the $\widehat{G}$-face (character-basis) statistics:
+\[
+  \HG(\psi)\;+\;\HGd(\psi)\;\ge\;-2\ln\!\Big(\max_{j,k}
+  |\langle z_j|x_k\rangle|\Big)\;=\;\ln 15\;=\;\ln(\ds\,\nm),
+\]
+with equality exactly on sharp basis states of either face
+($\HG=0$, $\HGd=\ln15$, or conversely). This closes QEA
+Recommendation~4 at the finite level: the corpus's uncertainty heuristic
+is now a derived inequality binding two \emph{registered} CRF
+observables.
+
+\textbf{Proof.} Maassen--Uffink applied to the pair of THM-ZC117-01,
+whose overlap maximum is $1/\sqrt{15}$ uniformly (mutual unbiasedness).
+The theorem is standard; no novelty is claimed for it. Saturation: a
+group-basis state has $\HG=0$ and, by unbiasedness, uniform
+$\widehat{G}$-statistics, $\HGd=\ln15$; symmetrically for character
+states. Machine: minimum of $\HG+\HGd$ over $2\times10^4$ random states
+$=3.873>\ln15$; basis states give $\ln15$ to machine precision.
+\hfill$\square$
+
+\textbf{Status:} Exact (anchored application; the anchoring --- both
+observables registered --- is the CRF content).
+\end{formalbox}
+
+\begin{formalbox}[title={COR-ZC117-01: No State is Sharp on Both Faces}]
+\textbf{Statement.} Read through (P1) of ZC116 (a state \emph{is} its
+$\delta$-frequency statistics): no state of the matter split can be
+statistically sharp on both faces. Sharp walk-position implies maximal
+charge-spread and conversely; the trade-off is exactly $\ln 15$. The QEA
+heuristic --- ``less than one $\delta$-operation $\Rightarrow$ jointly
+indeterminate'' --- acquires its theorem form: \emph{the two questions one
+$\delta$-step apart ($G$-face and $\widehat{G}$-face) cannot be jointly
+sharp.}
+
+\textbf{Status:} Exact given THM-ZC117-02 $+$ (P1).
+\end{formalbox}
+
+\physmeaning{To know exactly where the dial stands is to know nothing of
+its charge; to know the charge exactly is to stand nowhere in particular
+on the dial. Fifteen states, and the price of double knowledge is
+$\ln 15$ --- always, for every state, with no exception.}
+
+%%=============================================================
+\section{OBS-ZC117-01: The Kappa Echo}
+\label{sec:obs}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{derivedbox}[title={OBS-ZC117-01: $\kapR$'s Numerator is the
+  Uncertainty Floor (Observation Only)}]
+\textbf{Observation.} The kappa-block running constant (ZC100/101) is
+\[
+  \kapR\;=\;\frac{\ln 15}{15\sqrt{\ds}}\;=\;0.10423,
+\]
+where the numerator $\ln15$ is precisely the two-face uncertainty floor of
+THM-ZC117-02.
+On this reading, $\kapR=$ (floor of the conjugate-face trade-off)
+$/\,(|\Zfifteen|\sqrt{\ds})$: the mass-running coupling would be the
+uncertainty cost of the pair, normalised per state and per spatial root.
+
+\textbf{Why this stays an Observation.} E4: $\ln N$ recurs across the
+corpus (the kappa-block form $f(N)=\ln N/(N\sqrt{\ds})$ at $N=8$ and
+$N=15$); a numerator coincidence at one $N$ does not establish that the
+running \emph{carries} the floor. Promotion requires an independent
+derivation connecting the accumulation integral (DEF-ZC100-01) to the
+conjugate pair --- registered as GAP-ZC117-01~(i).
+
+\textbf{Status:} OBS (E4 pending).
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC117-01: What Remains}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC117-01: Three Items}]
+\textbf{Statement.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Promote the echo:} derive whether the accumulation
+    integral's cost per rung is the conjugate-face floor (would lift
+    OBS-ZC117-01 and give the kappa-block an uncertainty-theoretic
+    meaning).
+  \item \textbf{The continuum direction:} whether the Part~A $x$--$p$
+    heuristic and $\hbar_{\mathrm{CRF}}$ arise as a limit of the finite
+    pair (phase quantum $2\pi/15$ per step) --- a direction, not a claim;
+    note ZC109's matter no-go constrains what ``continuum'' may mean here.
+  \item \textbf{Inherited:} GAP-ZC116-01 (a)--(c) unchanged.
+\end{enumerate}
+\textbf{Status:} Open.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.7cm}p{2.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC117-01 (Weyl pair; MUB; per-sector) & Exact ($R_0$)
+  & both operators registered \\[3pt]
+THM-ZC117-02 ($\HG{+}\HGd\ge\ln15$) & Exact (anchored)
+  & Maassen--Uffink, no novelty claim \\[3pt]
+COR-ZC117-01 (no state sharp on both faces) & Exact
+  & via (P1) \\[3pt]
+OBS-ZC117-01 ($\kapR$ numerator $=$ floor) & OBS
+  & E4 pending; GAP item (i) \\[3pt]
+GAP-ZC117-01 (echo; continuum; inherited) & Open
+  & --- \\
+\midrule
+QEA Recommendation 4 & \textbf{Closed (finite level)}
+  & all four QEA recs now addressed \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC117}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC117}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC117-01
+  & $(\Xw,\Zw)$ exact finite Weyl pair; CRT factorisation
+    $X_3{\otimes}X_5$, $Z_3^2{\otimes}Z_5^2$; eigenbases mutually
+    unbiased ($1/15$, all $225$)
+  & Exact \\[3pt]
+THM-ZC117-02
+  & $\HG+\HGd\ge\ln15=\ln(\ds\nm)$, saturated by basis states; QEA Rec~4
+    closed at the finite level
+  & Exact \\[3pt]
+COR-ZC117-01
+  & Via (P1): no state statistically sharp on both faces; trade-off
+    exactly $\ln15$
+  & Exact \\[3pt]
+OBS-ZC117-01
+  & $\kapR=\ln15/(15\sqrt{\ds})$: numerator $=$ the uncertainty floor
+  & OBS \\[3pt]
+GAP-ZC117-01
+  & (i) promote the echo; (ii) continuum direction; (iii) inherited
+    GAP-ZC116-01
+  & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC117}]
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC117-01 & $R_0$ & $0$ & operator algebra \\
+THM-ZC117-02 & $R_0$ & $0$ & entropic bound on state structure \\
+COR-ZC117-01 & $R_0\!\to\!R_{\max}$ & --- & read via (P1) \\
+OBS-ZC117-01 & $R_0$ & $0$ & numerical echo \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} The bound is $R_0$ --- a constraint on what
+states \emph{are} --- but its meaning is delivered at the
+$R_0\!\to\!R_{\max}$ interface by (P1): since a state is nothing but its
+statistics, the floor is not a limit on knowledge \emph{about} something
+sharper underneath; there is nothing sharper underneath. The
+indeterminacy is constitutive, which is precisely what the QEA heuristic
+was reaching for.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC117's Key Objects Trace Back}]
+
+\textbf{Branch A --- The two registered operations:} ZC101 ($\Xw$, the
+mass walk) and DEF-Z203 ($\Zw$, the sector phase action) --- built years
+apart, for unrelated purposes.
+
+\textbf{Branch B --- The stage:} ZC114 ($\CZ{15}$ as
+$\CZ{3}\otimes\CZ{5}$) and ZC115 (one $\Zfifteen$, two faces, Formal).
+
+\textbf{Branch C --- This paper:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{THM-ZC117-01}: the faces are conjugate ---
+    $\Zw\Xw=\wfif\Xw\Zw$, per-sector, mutually unbiased.
+  \item $\to$ \textbf{THM-ZC117-02}: the floor $\ln15=\ln(\ds\nm)$,
+    saturated; QEA Rec~4 closed.
+  \item $\to$ \textbf{COR-ZC117-01}: constitutive indeterminacy via (P1).
+  \item $\to$ \textbf{OBS-ZC117-01}: $\kapR$'s numerator is the floor.
+\end{itemize}
+
+\textbf{Convergence at ZC117:} with this paper the Quantum Extraction
+Audit's four recommendations are all addressed --- channels (ZC107),
+mixed states (PROBE-A/B $+$ ZC107), the Bell line (PROBE-C $\to$ ZC116),
+and now uncertainty. The audit that began by listing what the corpus
+lacked ends with the corpus discovering that, piece by registered piece,
+it had been building quantum mechanics' remaining furniture all along ---
+and that the hand and the ear of ZC115's closing sentence were
+Heisenberg's pair wearing CRF's clothes.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence (bilingual)}
+%%=============================================================
+
+\bigskip
+\needspace{14\baselineskip}
+\begin{center}
+%% --- TONE B (contemplative; bilingual per style guide) ---
+\textit{%
+  The hand that turns the wheel and the ear that hears it\\
+  were never two free instruments:\\[0.3em]
+  used in either order they disagree by one part in fifteen,\\
+  and what one knows sharply, the other must hold as pure spread ---\\
+  the price, for every state, is exactly $\ln 15$.}\\[0.6em]
+{\thaifont
+  มือที่หมุนวงล้อ กับหูที่ได้ยินมัน\\
+  ไม่เคยเป็นเครื่องมืออิสระสองชิ้น:\\[0.3em]
+  ใช้สลับลำดับกันเมื่อใด ก็ต่างกันหนึ่งในสิบห้าส่วนเสมอ\\
+  และสิ่งที่ฝ่ายหนึ่งรู้คมชัด อีกฝ่ายย่อมถือไว้เป็นความกระจายล้วน ---\\
+  ราคาของทุกสถานะ คือ $\ln 15$ พอดี.\par}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

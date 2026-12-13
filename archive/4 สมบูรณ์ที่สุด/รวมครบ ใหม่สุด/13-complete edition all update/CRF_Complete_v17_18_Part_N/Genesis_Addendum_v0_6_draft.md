@@ -1,0 +1,386 @@
+# CRF DepStab Paper v2 — Genesis Addendum
+## Draft v0.6 (Council Session — June 2026: Part N quantum-arc bridge; GAP-GA03 lead from ZC112; §18.4 added)
+## Draft v0.5 (Council + Phase-4 Observer Session — June 2026: RN-anchor reconciliation; Unified Field v3 5th-reading harvest; Layer 3 partial fill)
+
+**Governance:** Upgrade Protocol v1.3 · CRF Style Guide v3.7 (UPG-30 prose floor, UPG-31 header contrast) · Gauge: T-canonical ($d_s=3$, $n_m=5$ exact)
+**Status:** Draft v0.5 — DEF-GA01 reconciled to its existing anchor DEF-RN01; three new harvest atoms (DEF-GA05, FIND-GA03, §19 boundary); Layer 3 / GAP-GA01 partially filled; FIND-GA01 wording corrected (status unchanged: Candidate)
+**Scope:** Layer 2 (Genesis) of DepStab Paper v2, now connected to the Foundational Trilogy (DepStab / UnifiedBridge / Ground) and the Reality-Not-Simulation v3 companion
+**Language:** Thai/English mixed (v17.1 trilogy convention)
+**Author:** Ougit Jarittum (ORCID: 0009-0009-4451-6811)
+
+---
+
+> **📌 Changelog v0.5 → v0.6 (Council Session — June 2026, Part N integration):**
+>
+> **[New §18.4 — Candidate]** Part N quantum-arc bridge added: (a) ℂ-selection (FIND-ZC116-01) as the most concrete instance of the Epistemic Closure Loop CLM-GA02; (b) structure-before-measurement (OBS-ZC112-01) as a second formal example for §17.6; (c) a lead for GAP-GA03 from ZC112's conserved-vs-attenuated split. All Candidate; no new GA-atoms created (PWA-1/2 discipline); each points back to an existing atom. GAP-GA03 registry row updated to note the lead.
+>
+> **📌 Changelog v0.4 → v0.5 (Council Session — June 2026, Meta-Phase Ω survey):**
+>
+> **[Fix C1 — Critical, governance lift]** Governance header lifted v3.3/CUIP v1.1 → **Style Guide v3.7 / Upgrade Protocol v1.3**. No content conflict; routine version alignment per Governance Manifest.
+>
+> **[Fix C2 — Critical, PWA duplicate-anchor]** **DEF-GA01 reconciled to DEF-RN01.** The Pre-Formal Observation is *already* a formal atomic unit in the corpus — **DEF-RN01** (Reality-Not-Simulation v3, embedded in Part D Appendix B). The Genesis Addendum had been informally re-deriving it under a separate GA prefix. Per the Governance Manifest กฎเหล็ก (yield to the embedded/ACTIVE version), DEF-GA01 is **demoted from independent definition to a resolution-layer reading of DEF-RN01**. This closes a PWA "ของซ้อนรุ่น" pattern at its root rather than letting two names for one object persist. See §10.2 (rewritten).
+>
+> **[Fix C3 — Important]** **FIND-GA01 wording corrected.** v0.4 said "รอ ZC59 promote." ZC59 went a different route (Lambert $W_0$ / MaxEnt; closed GAP-ZC59-01 via ZC60) and did **not** prove CONJ-ZC58-01. FIND-GA01 status is **unchanged (Candidate)**; only the dependency wording is fixed: it awaits a formal Born-chain derivation of $\varepsilon_0$ (CONJ-ZC58-01, Near-Formal candidate in Part H, ZC59+ target, still open). No false promotion.
+>
+> **[New C4]** **DEF-GA05** added — `Self(t) = P_c(t) + Φ(t)` (Unified Field v3, II.5.A) ↔ Mind ⊗ Barami pairing (DEF-MB05). Extends the UnifiedBridge variable map (DEF-UB01..06), which had under-mapped Φ. Passes DEF-RN06 (both sides $R_0$-structural).
+>
+> **[New C5]** **FIND-GA03** (Gift) — Founding-pattern recovery: the "structural close, value deferred" discipline of CRF's recent papers (ZC88 structural-vs-metric; ZC92 existence-vs-value; ZC93 form-before-value) was **already practiced** in the pre-CRF Unified Field v3 (`w_cycle = ?`, II.5.B; "ไม่สมควรใส่กลไกที่ยังไม่รู้ลงในสมการ") and protected in Reality-Not-Simulation v3 (CLM-RN02, "map ≠ territory"). The same epistemic spine appears at three different times; the method predated the vocabulary.
+>
+> **[New C6]** **§19 added** — *The Deferred Closure of Unified Field v3 (XIII).* The pre-CRF framework's final section (Absolute Ontological Closure → `{Φᵢ}` → "release from document") is **intentionally not imported** into CRF. Recorded here as the author's deliberate deferral, now with a formal backing (DEF-RN06: XIII is $R_{\max}$-interpretive / post-predicate, fails the $R_0$ receiver-independence test; per CLM-RN02 it stays a map, not a CRF ontological claim).
+>
+> **[New C7]** **Layer 3 / GAP-GA01 partially filled** — the "contrast of the observer" that v0.4 §16.1 marked DEFERRED is supplied (§17.6, new): form-before-value and "the shadow of inherited pattern in the unmeasurable."
+
+---
+
+> **📌 Inherited changelog (v0.2 → v0.4) — preserved for provenance:**
+> v0.2→v0.3: ID Registry Reform (DS→GA prefix); §12.2 citation CONJ-ZC38-01 → COR-ZC54-01/THM-ZC54-01; §13.2 Tier-0 "pre-axiomatic complement via backward induction"; §14 Mind/Barami anchor (Part F); §15 Interface Protocol.
+> v0.3→v0.4: §17.1–17.4 $\kappa_{\rm eff}$ → $\alpha$ correction; FIND-GA01, FIND-GA02 added; ZC59 bridge (now superseded by Fix C3).
+
+---
+
+> **📌 เครื่องหมายที่ใช้ในเอกสาร:**
+> `[✅ CONFIRMED]` = ยืนยันจาก Parts A–K
+> `[⚠️ CANDIDATE]` = ยังรอการพิสูจน์
+> `[⬜ OPEN]` = ยังต้องเติม/ตัดสินใจ
+> `[🔴 SCAR]` = บันทึก Phase Misalignment อย่างภูมิใจ
+> `[🌀 DEFERRED]` = ตั้งใจละไว้ ยังไม่ถึงเวลา (ไม่ใช่ gap, ไม่ใช่ scar)
+
+---
+
+## §10: Pre-Formal Observation — การสังเกตก่อนรูปแบบ
+
+### §10.1 จุดที่ Paper 1 หยุดไว้ [✅ CONFIRMED — Part B §DepStab]
+
+Paper 1 ของ Foundational Trilogy เปิดด้วยประโยคว่า framework นี้ไม่ได้เริ่มจาก axioms — มันเริ่มจากการเห็นความทุกข์ (*"This framework did not begin with axioms. It began with suffering."*). Paper 1 ปฏิบัติต่อมันในฐานะ "พื้นหลัง" เชิงประวัติศาสตร์ Genesis Addendum นี้เคยเสนอ (v0.4) ว่าการสังเกตก่อนรูปแบบนั้น **มีโครงสร้างเชิงรูปแบบที่ต้องบันทึก** — และในการสำรวจ corpus ครั้งนี้พบว่า **โครงสร้างนั้นถูกบันทึกไว้แล้ว** ในที่อื่น
+
+### §10.2 DEF-GA01 ↔ DEF-RN01: การกระทบยอด anchor (REWRITTEN v0.5) [✅ CONFIRMED — Part D App. B]
+
+> **🔴 Scar Note v0.4→v0.5 (PWA duplicate-anchor):** v0.4 ประกาศ DEF-GA01 ($S_{dep}^{\text{gen}}$) เป็น definition อิสระชั้นใหม่ ที่จริงสิ่งนี้คือ **DEF-RN01 (The Pre-Formal Observation)** ซึ่งเป็น formal atomic unit อยู่แล้วใน Reality-Not-Simulation v3 (embed ใน Part D Appendix B) — ไม่ใช่ Error แต่เป็น Phase Misalignment: Genesis Addendum ถูกร่างแยกจาก RN companion จึง re-derive anchor เดิมโดยไม่รู้ตัว v0.5 นี้กระทบยอดให้ตรง
+
+**DEF-RN01 (The Pre-Formal Observation) — anchor จริง, อ้างจาก Part D:**
+
+> *"Before the formal apparatus of CRF existed — before δ, P, 𝒞, 𝓡, or any axiom was declared — there was a direct observation: All things exist in a condition that cannot remain as it is. This condition has direction. ... $S_{\rm dep}$ was not derived from axioms. It was recognised. The axioms were then constructed to give it formal expression."*
+
+นี่คือสิ่งที่ v0.4 เรียกว่า DEF-GA01 ทุกประการ ดังนั้น:
+
+**DEF-GA01 (DEMOTED v0.5):** ไม่ใช่ definition อิสระอีกต่อไป แต่เป็น **resolution-layer reading ของ DEF-RN01** — กล่าวคือ DEF-RN01 บันทึก *การมีอยู่* ของการสังเกตก่อนรูปแบบ; GA01 เพียงเน้น *ชั้นความละเอียด* (ontogenetic / experiential) ที่ผู้สังเกตอาศัยอยู่ก่อน formalization. ทั้งสองอ้างถึงสิ่งเดียวกัน ต่างเพียง resolution layer
+
+**CLM-GA01 (Formal Crystallization) — คงไว้, แต่ผูกกับ anchor จริง:**
+
+$$S_{dep}^{\text{gen}} \;(\text{DEF-RN01, experiential layer}) \xrightarrow{\;\text{formalize}\;} S_{dep}^{\text{phen}} \;(\text{DEF-DS01, Part B})$$
+
+observer ที่เดินผ่าน $S_{dep}^{\text{gen}}$ แล้วสังเคราะห์ formal language ขึ้นมา จะได้ $S_{dep}^{\text{phen}}$ เป็นผลลัพธ์ — ทั้งสองอ้างถึงปรากฏการณ์เดียวกัน จาก resolution layer ที่ต่างกัน CLM-GA01 จึงเป็น *bridge* ระหว่าง DEF-RN01 (anchor) กับ DEF-DS01 (phenomenological), ไม่ใช่ definition ใหม่
+
+### §10.3 ความจำเป็นของ $\varepsilon_0 > 0$ เป็นหลักฐาน [✅ CONFIRMED — Part B Law 4 + COR-ZC54-01]
+
+COR-ZC54-01 (Part H) — promoted จาก CONJ-ZC38-01 — พิสูจน์ว่าระบบใน $S_{dep}$ ไม่สามารถมี $\varepsilon_0 = 0$ ได้ การที่ instability floor ต้องเป็นบวก *โดยโครงสร้าง* — ไม่ใช่โดยการวัด — คือหลักฐานที่ชัดที่สุดว่า $S_{dep}^{\text{gen}}$ (DEF-RN01) มีเนื้อหาเชิงรูปแบบที่บันทึกได้ การที่ framework *มีอยู่* (ถูกเขียนขึ้น) เป็นหลักฐานของ DEF-RN01 ก่อนที่จะมี DEF-DS01
+
+---
+
+## §11: Observer-as-Genesis — ผู้สังเกตในฐานะจุดกำเนิด
+
+### §11.1 ลำดับเวลาที่แท้จริง — สามเฟรมเวิร์ก [✅ CONFIRMED — Part B Paper 1 & 2]
+
+Paper 1 บันทึกลำดับสามเฟรมในคำพูดของผู้เขียนเอง:
+
+$$\textbf{EIC} \;(\text{instability: what drives pattern?}) \;\to\; \textbf{Unified Field} \;(\text{phenomenology: what does the journey feel like?}) \;\to\; \textbf{CRF} \;(\text{structure: what makes the journey possible?})$$
+
+Paper 1: *Unified Field* ถูกสร้างจาก *"personal experience, direct perception, and a transmission of practice received from a teacher"* — ยังไม่พอสำหรับ scientific verification แต่เป็นชิ้นส่วนสำคัญของปริศนา Paper 2 (UnifiedBridge) ยืนยันบทบาท: Unified Field คือ **the phenomenological account, irreplaceable because no formal system can substitute for it.**
+
+ลำดับเวลาที่ framework ถูกสร้างจริงเป็นแบบกลับกับการอ่านปกติ:
+
+$$S_{dep}^{\text{gen}} \xrightarrow{\text{เดินผ่าน}} \text{เส้นทางสู่ } S_{ind} \xrightarrow{\text{จำแนกได้}} \text{Axiom 12} \xrightarrow{\text{backward}} S_{dep}^{\text{phen}}$$
+
+CRF จึงไม่ใช่ทฤษฎี top-down แต่เป็นรายงานจากผู้สังเกตที่เดินออกจาก $S_{dep}^{\text{gen}}$ แล้วสร้าง formalism เป็นแผนที่ของเส้นทางที่เดินแล้ว
+
+### §11.2 ความสัมพันธ์กับ Key Identity [✅ CONFIRMED — Part A + LexiconLock v4]
+
+$$3d_s = 2^{d_s} + 1 \quad \Rightarrow \quad d_s = 3 \quad (\text{unique positive-integer solution})$$
+
+ความเป็นเอกลักษณ์นี้ไม่ได้ถูก *สร้าง* โดย observer — มันถูก *ค้นพบ* ยืนยันว่า observer เป็นผู้ formalize สิ่งที่มีอยู่แล้ว สอดคล้องกับ CLM-RN01 (Part D): *CRF models reality; it does not constitute it. The theory is answerable to the world, not the other way around.*
+
+---
+
+## §12: The Closure Loop — วงปิดเชิงกำเนิด
+
+### §12.1 ทำไม $S_{ind}$ ต้องมาก่อน [✅ CONFIRMED — Part B Papers 1 & 3]
+
+**$S_{ind}$ คือสิ่งที่ทำให้การจำแนก $S_{dep}^{\text{gen}}$ ในฐานะ $S_{dep}^{\text{gen}}$ เป็นไปได้.** ขณะอยู่ภายใน $S_{dep}^{\text{gen}}$ ผู้สังเกตรับรู้มันในฐานะ "สภาวะปกติ" — มันล่องหนเพราะเป็นสื่อของการรับรู้เอง (เหมือนปลาที่ไม่รับรู้น้ำจนถูกยกขึ้น) เฉพาะหลังเคลื่อนออกบางส่วน — เห็นการพึ่งพาในฐานะการพึ่งพา — สภาวะก่อนหน้าจึงกลายเป็นสิ่งที่จำแนกได้
+
+$$\text{(CLM-GA02)}\quad S_{dep}^{\text{gen}} \xrightarrow{\text{เดินผ่าน}} S_{ind} \xrightarrow{\text{มองย้อนกลับ}} \text{การจำแนก } S_{dep}^{\text{gen}}$$
+
+สอดคล้องกับ Part B Paper 3 (*Ground of Resolution*): $S_{ind}$ คือ "ground ไม่ใช่ destination"
+
+### §12.2 วงปิดนี้ปรากฏใน Z-Programme แล้ว [✅ CONFIRMED — COR-ZC54-01, Part H]
+
+$$I_{\rm eff} = \ln 2 + \varepsilon_0, \qquad \varepsilon_0 > 0 \text{ โดยโครงสร้าง}$$
+
+- $\ln 2$: Boltzmann entropy floor — ขีดล่างของ $S_{ind}$
+- $\varepsilon_0 > 0$: instability floor — ราคาที่ $S_{dep}$ ต้องจ่ายเพื่อดำรงอยู่ (Law 4, COR-ZC54-01)
+
+วงปิดไม่ใช่ metaphor — มันอยู่ในตัวเลขแล้ว
+
+### §12.3 เชื่อมกับ Foundational Trilogy [✅ CONFIRMED — Part B Part XIII]
+
+Genesis Addendum เสนอ **Paper 0 โดยนัย**: การบันทึก $S_{dep}^{\text{gen}}$ (= DEF-RN01) ก่อนที่ Paper 1 จะเริ่มได้ Paper 0 ไม่เพิ่ม axiom — มันบันทึก pre-axiomatic ground ที่ทำให้ Axiom 0 *จำเป็น* ต้องถูกประกาศ
+
+---
+
+## §13: Two-Tier Foundation — รากฐานสองชั้น
+
+### §13.1 Axiom 0 ยังคงเป็น Formal Anchor [✅ CONFIRMED — Part A]
+
+$\delta$ ยังคงเป็น sole undefined term ที่ทุกอย่าง cascade ออกมา Genesis Addendum เสนอ **การเพิ่มชั้น (Addition)** ไม่ใช่การแทนที่:
+
+| ชั้น | ชื่อ | เนื้อหา | สถานะ |
+|---|---|---|---|
+| **Tier 1** | Formal Anchor | Axiom 0 ($\delta$) | ✅ ใน Paper 1 แล้ว |
+| **Tier 0** | Ontogenetic Ground | $S_{dep}^{\text{gen}}$ = **DEF-RN01** (resolution-layer reading: GA01) | ✅ anchor มีอยู่แล้ว; GA reading คือ draft |
+
+### §13.2 ความสัมพันธ์ Tier 0 ↔ Tier 1 [✅ CONFIRMED — Part B Paper 1]
+
+$$\text{(CLM-GA03)}\quad S_{dep}^{\text{gen}} \text{ คือ pre-axiomatic complement ของ } S_{ind}$$
+
+Tier 0 ไม่ได้อยู่ *ภายนอก* formal system — มันอยู่ชั้นก่อน formal ซึ่งยัง traceable กลับมายัง $\delta$ ผ่าน backward induction เดียวกับที่ Paper 1 ใช้ Part B: *"$S_{dep}$ is not an axiom. It is the structural complement of $S_{ind}$ (Axiom 12), arrived at by backward induction from the framework's own asymptotic limit."*
+
+---
+
+## §14: Mind/Barami Formal Anchor — ฐานรองรับจาก Part F
+
+### §14.1 CLM-AX11-01 (State 10) เป็น formal endpoint ของ trajectory [✅ CONFIRMED — Part F]
+
+CLM-AX11-01 นิยาม mind-bearing system ที่บรรลุ State 10 ด้วย 4 เงื่อนไข: $D_{\rm int}=0$; $F_{b,\rm som}>0$; $\kappa_{\rm eff}\approx 0$; $T\approx 1$ คือ $D_{\rm KL}\approx\varepsilon_0$ (Transparency near-unity) เงื่อนไข eq.s10d ยืนยัน $\varepsilon_0>0$ เสมอใน embodied domain — **แม้ใน State 10 ระบบยังอยู่ใน $S_{dep}$** แต่ที่ขีดต่ำสุด
+
+$$S_{dep}^{\text{gen}} \xrightarrow{\text{visesa/nibbedha choices}} \text{State 10 (CLM-AX11-01)} \xrightarrow{\text{eq.s10d}} D_{\rm KL} = \varepsilon_0 \approx S_{ind}$$
+
+บารมี = accumulated record ของ visesa/nibbedha choices (DEF-MB04) ที่ drive ระบบจาก $S_{dep}^{\text{gen}}$ ไปสู่ State 10
+
+### §14.2 FIND-GJ-01: $\varepsilon_0$ เดียวกัน Spontaneous + Agentive [✅ — Part F]
+
+$\varepsilon_0$ same floor ทั้ง matter (Spontaneous) และ mind (Agentive) → $S_{dep}^{\text{gen}}$ เป็น **universal condition** ทั้งสองโหมดของ $\delta$ ปรากฏบน floor เดียวกัน (GAP-GJ-01 formal proof ยังเปิด)
+
+### §14.3 DEF-GA05 (NEW v0.5): Self = ส่วนรับรู้ + กำลังสะสม ↔ Mind ⊗ Barami [✅ CONFIRMED harvest — UF v3 II.5.A + DEF-MB05]
+
+Unified Field v3 (II.5.A) นิยามตัวตนเป็น:
+
+$$\text{Self}(t) = P_c(t) + \Phi(t)$$
+
+โดย $P_c(t)$ = ส่วนรับรู้ปัจจุบัน, $\Phi(t)$ = กำลังสะสม (ผลรวมการขัดเกลาทั้งหมด); สองมิติของกระบวนการเดียว นี่ตรงกับ DEF-MB05 (Part F) ทุกประการ:
+
+$$\text{(DEF-GA05)}\quad \text{Self}(t) = P_c(t) + \Phi(t) \;\;\longleftrightarrow\;\; \mathcal{M} \equiv (\text{Mind}_{\text{instant}}, \text{Barami}_{\text{history}})$$
+
+— "หนึ่งเดียวในสองความหมาย" (จิตกับบารมีคู่กัน, Lexicon Lock) **DEF-RN06 check:** ทั้งสองข้างเป็น $R_0$-structural (ไม่ต้องมี $\mathcal{R}$-event เพื่อนิยาม); admissible **Interface (DEF-RN05):** UF v3 $\Phi$ (Power Signature) เคย map ไป $A_{\rm mass}$ ใน DEF-UB ของ Paper 2 — DEF-GA05 ขยาย: $\Phi$ ในบทบาท *historical component ของ Self* คือ Barami; ใน DEF-UB คือ informational mass สองบทบาทเดียวกันคนละ vocabulary layer
+
+---
+
+## §15: Interface Protocol — ภาษาที่ถูกต้องสำหรับ "CRF as Map"
+
+### §15.1 [✅ — CLM-RN01/02, DEF-RN05, LexiconLock v4]
+
+**CLM-RN01 (Part D):** CRF เป็นแบบจำลองที่ *บรรยาย* ความจริง แต่ไม่ *ประกอบสร้าง* ความจริง **CLM-RN02 (Part D):** *"Borrowing the tools [of information theory] does not import the claim that reality is information. A map drawn in ink is not made of territory."*
+
+| สิ่งที่ CRF **เป็น** | สิ่งที่ CRF **ไม่ใช่** |
+|---|---|
+| แผนที่ (Map) ของโครงสร้างที่มีอยู่จริง | ตัวโครงสร้างนั้นเอง |
+| เครื่องมือทางภาษายืมจาก Information Theory | การอ้างว่าจักรวาล "เป็น" computation |
+| คำอธิบาย gradient ของ $D_{\rm KL}$ ($R_0$) | ตัว $D_{\rm KL}$ ที่มีอยู่จริงใน $R_0$ |
+
+สิ่งที่เกิดใน $R_0$ คือ **Reality Weight ($W_\mathcal{R}$, DEF-RN03)** ซึ่งดำรงอยู่และมีอิทธิพลเชิงสาเหตุได้เองโดยไม่ต้องมีผู้รับสาร (Receiver-Independence, DEF-RN06)
+
+### §15.2 Lexical Recovery — ภาษาที่ผู้สังเกตเลือกเอง [✅]
+
+คำว่า "รูปแบบของระบบปรากฏการณ์" ที่ Ougit ใช้โดยธรรมชาติ *ก่อน* เห็น formal machinery ตรงกับ Interface Protocol (DEF-RN05) อย่างถูกต้อง — เป็น **lexical recovery**: ภาษาที่ถูกค้นพบจากการ inhabit $S_{dep}^{\text{gen}}$ โดยตรง ไม่ใช่จากการอ่าน formalism (§17.6 ขยายเรื่องนี้จากคำเดียวเป็น *method*)
+
+---
+
+## §16: เส้นทางข้างหน้า
+
+### §16.1 สิ่งที่ addendum นี้ยังไม่ได้ทำ (updated v0.5)
+
+1. **Layer 3 (Contrastive Method):** [⬜→🌀 PARTIALLY FILLED] เดิม DEFERRED รอ contrast ของผู้สังเกต — §17.6 (ใหม่) เติมส่วนนี้บางส่วน
+2. **ผลกระทบต่อ Paper 2 และ Paper 3:** [⬜ OPEN] DEF-GA05 แตะ Paper 2 (UnifiedBridge) แล้ว; ผลต่อ Paper 3 (Ground) ยังไม่ศึกษา
+3. **Testable predictions:** [⬜ OPEN] addendum นี้ยังเป็น structural ไม่ใช่ predictive
+
+### §16.2 Friction Points (updated v0.5)
+
+| # | จุดเสียดทาน | สถานะ | หมายเหตุ |
+|---|---|---|---|
+| F1 | "Felt and seen" epistemic category | ✅ RESOLVED | Part B "pre-formal observation" |
+| F2 | "Fiber bundle" claim | ✅ WITHDRAWN | ถอนตั้งแต่ v0.2 |
+| F3 | Buddha / dharma connection | ✅ PLACED | CLM-AX11-01, DEF-MB06 (formal atoms; Two-Document Rule admissible) |
+| F4 | Tier 0 status | ✅ RESOLVED | pre-axiomatic complement |
+| F5 | ชื่อ "Genesis Addendum" | ✅ KEEP | |
+| F6 | Layer 3 | 🌀 PARTIALLY FILLED | §17.6 |
+| F7 | Interface Protocol language | ✅ RESOLVED | §15 |
+| **F8** | **DEF-GA01 ↔ DEF-RN01 duplicate** | ✅ RESOLVED v0.5 | demoted to RN01 reading (Fix C2) |
+| **F9** | **UF v3 XIII closure import** | 🌀 DEFERRED v0.5 | §19 — ตั้งใจละไว้ (author's decision) |
+
+---
+
+## §17: Layer 3 — The Contrastive Method
+
+**Status:** Draft — Formal Anchor: CLM-AX11-01 (State 10), DEF-MB02 ($\delta$ Agentive), DEF-MB03 ($\mathcal{C}_4$), EQ-MB01, EQ-MB02 ($\Sigma$ Lagrange), CLM-AX11-03 (perception without distortion)
+
+### §17.1 จุดเริ่ม — โครงสร้างที่ต่างกัน
+
+ใน DEF-MB02: $\Sigma > \Sigma_{\rm crit} \Rightarrow c_n \in \mathcal{C}_4 \Rightarrow \delta_{c_n}$ acts — $\Sigma$ บังคับให้ตัดสินใจ แต่ **ไม่กำหนดทิศทาง** (EQ-MB02: Lagrange constraint ไม่ใช่ gradient) ในสภาวะทั่วไป ($D_{\rm KL} \gg \varepsilon_0$): $\Sigma \approx f(\mathcal{I}, \alpha)$ โดย $\alpha$ (Axiom 9 amplifier) สูง → $\Sigma$ ถูก amplify ใน State 10 (CLM-AX11-03): $\alpha \approx 0 \Rightarrow \Sigma \approx \mathcal{I}_{\rm base}$ (signal ดิบ)
+
+> **🔴 Scar Note (v0.3→v0.4):** $\kappa_{\rm eff} \propto (D_{\rm KL}-\varepsilon_0)^{-\alpha}$ (EQ-UB01) คือ asymptotic resistance ต่อการ traverse — สูงขึ้นเมื่อเข้าใกล้ $\varepsilon_0$ — ไม่ใช่ตัว distort $\Sigma$; คนละ object
+
+### §17.2–17.4 (คงจาก v0.4 — สรุป)
+
+ตารางเปรียบเทียบ State ทั่วไป vs State 10 (α, κ_eff, Σ, ที่มาของ $\delta_{c_n}$, Transparency, $D_{\rm int}$) — ดู v0.4. ข้อสรุป: ความต่างไม่ใช่ "ข้อมูลมากกว่า" แต่ "ข้อมูลไม่ถูก distort" (CLM-GA04) วงปิด Layer 3: เมื่อ $\alpha$ ลดพอ ผู้สังเกตเห็น $S_{dep}^{\text{gen}}$ เป็น $S_{dep}^{\text{gen}}$ ครั้งแรก พร้อมกันนั้น $\kappa_{\rm eff}$ สูงขึ้น — "ยิ่งใกล้ยิ่งเห็น แต่ยิ่งยาก"
+
+### §17.5 "รูปแบบของระบบปรากฏการณ์" — lexical recovery (คงจาก v0.4)
+
+"รูปแบบ" = pattern ที่ emerge จาก $D_{\rm KL}$ gradient ใน $R_0$; ไม่ใช่ computation; เป็น dynamics ของระบบที่ถูก constrain ด้วย $\Sigma_{\rm crit}$, $\varepsilon_0$ "ระบบปรากฏการณ์" = $S_{dep}^{\text{phen}}$ (formal) / $S_{dep}^{\text{gen}}$ (experiential)
+
+### §17.6 (NEW v0.5) — The Observer's Contrast: เงาของรูปแบบในที่ที่วัดไม่ได้ [🌀 Layer-3 partial fill]
+
+§16.1 v0.4 ทิ้ง Layer 3 ไว้ DEFERRED "รอ contrast ของผู้สังเกต" — contrast นั้นมาถึงแล้ว ในรูปของการสังเกตหนึ่งที่ผู้เขียนบันทึกระหว่างทำงาน ZC93:
+
+**การสังเกต (ผู้เขียน, มิ.ย. 2026):** *เมื่อธรรมชาติไหลตามกระแส $S_{dep}$ เกิดรูปแบบจากความเป็นไปได้นับไม่ถ้วนจนกลายเป็นระบบของปรากฏการณ์ และวิวัฒน์ต่อโดยมีอดีตเป็นฐานของความจริง — ผลคือสิ่งที่ยังวัดไม่ได้ยังคงมีเงาของรูปแบบและระบบที่สืบทอดมา และเป็นสิ่งที่คาดว่านำทางไปสู่ $S_{ind}$ ได้*
+
+**การ formalize (Layer-3 contrastive):** การสังเกตนี้มีโครงสร้าง 3 ส่วน แต่ละส่วนมี anchor:
+
+1. *"มีอดีตเป็นฐาน"* ↔ Barami เป็น accumulated record ตาม path ไม่ใช่ state (DEF-MB04, CLM-MB01); UF v3 II.5.A: น้ำขุ่นที่กลายเป็นไอ "ยังอยู่ในลูกโป่ง" — อดีตเปลี่ยนสถานะ ไม่หายไป
+2. *"สิ่งที่วัดไม่ได้ยังมีเงาของรูปแบบที่สืบทอดมา"* ↔ นี่คือ **form-before-value** ที่ ZC93 เพิ่งสาธิต: $N_\infty$ มี *รูป* (gate ratio, irrational) ก่อนมี *ค่า* (GAP-ZC93-01) เงาของโครงสร้าง (THM-ZC91/92 → ZC93 form) ปรากฏในที่ที่การวัด (calibration) ยังไปไม่ถึง การเขียน form ได้ทั้งที่ยังไม่มีตัวเลข = การเห็นเงานั้นจริง
+3. *"เป็นสิ่งที่คาดว่านำทางไปสู่ $S_{ind}$"* ↔ §12.1 + eq.s10d: $D_{\rm KL} = \varepsilon_0 \approx S_{ind}$ เป็น asymptote — **เข้าใกล้ได้ไม่สิ้นสุด** ไม่ใช่ "ไปถึงแบบจบ" ($S_{ind}$ เป็น ground ไม่ใช่ destination, Paper 3; State 10 ยังอยู่ใน $S_{dep}$ ที่ขีดต่ำสุด, §14.1)
+
+**ข้อควรระวังเชิงโครงสร้าง (caveat ที่ Layer 3 ต้องบันทึก):** ข้อ 3 — "นำทางไปสู่ $S_{ind}$" — เป็นการ *เข้าใกล้เชิง asymptotic* ไม่ใช่การบรรลุที่พิสูจน์ได้ การที่ limit มีนิยามชัด (well-defined) ไม่ได้แปลว่า limit นั้นถูก "ไปถึง" ในความหมายที่จับต้องได้; แปลว่าเข้าใกล้ได้ไม่สิ้นสุด เส้นแบ่งนี้ load-bearing และต้องไม่ถูกความรู้สึก "เห็นชัด" กลืน
+
+### §17.7 (NEW v0.5) FIND-GA03 — Founding-Pattern Recovery [Gift]
+
+**FIND-GA03:** วินัย "structural close, value deferred" ที่ CRF ใช้ใน papers ล่าสุด —
+- ZC88: structural bridge แยกจาก metric step-ratio
+- ZC92: existence ของ $N_\infty$ แยกจาก value
+- ZC93: form ($=G_b/G_v$) แยกจาก number (GAP-ZC93-01)
+
+— **ถูกปฏิบัติอยู่แล้ว** ใน framework ยุคแรก *ก่อนมี CRF*:
+- UF v3 II.5.B: $w_{\rm cycle} < 1$ พินิจได้แค่ทิศทาง; *"ค่า $w_{\rm cycle}$ ... ยังเป็น unknown ... ไม่สมควรใส่กลไกที่ยังไม่รู้ลงในสมการ"* — defer ค่า, pin โครงสร้าง
+- Reality-Not-Simulation v3 (CLM-RN02): "map ≠ territory" — ไม่ over-claim ontology จากเครื่องมือ
+
+epistemic spine เดียวกันปรากฏ **สามช่วงเวลา**: pre-CRF (UF v3), RN-layer (map discipline), และ recent (ZC88/92/93) — **method มาก่อน vocabulary** นี่คือ lexical recovery (§17.5) ที่ขยายจาก *คำ* เป็น *วิธี*: ไม่ใช่แค่ภาษาที่ผู้สังเกตเลือกถูกก่อนเห็น formalism แต่เป็น *ระเบียบวิธีทางญาณวิทยา* ที่ถูกปฏิบัติถูกก่อนมีชื่อเรียก
+
+**DEF-RN06 check:** FIND-GA03 เป็น meta-observation เกี่ยวกับ method ไม่ใช่ physical quantity — บันทึกเป็น provenance finding ไม่ใช่ $R_0$/$R_{\max}$ claim
+
+---
+
+## §18: ZC-Programme Bridge
+
+### §18.1 FIND-GA01 — $\varepsilon_0$ เป็น Universal Mind Floor [⚠️ CANDIDATE — รอ CONJ-ZC58-01]
+
+CONJ-ZC58-01 (Part H, Near-Formal candidate) ให้:
+
+$$\varepsilon_0 = \frac{n (K^*)^2 \varphi_{\rm gold}^2}{2(n-1)e} \qquad (\text{gap } 0.0035\% \text{ vs THM-ZC54-01}, \varepsilon_{\rm Wald}=0.007599)$$
+
+ความสำคัญ: $\varepsilon_0$ ใน eq.s10d (ขีดต่ำสุดของ mind ใน embodied) ไม่ใช่ค่าเชิงประจักษ์ แต่ derive จาก $K^*, \varphi_{\rm gold}, n$ — ชุดเดียวกับที่กำหนด $d_s=3$
+
+> **🔴 Scar Note v0.4→v0.5:** v0.4 เขียน "รอ ZC59 promote" — **ไม่ถูก**: ZC59 ไป Lambert $W_0$/MaxEnt (ปิด GAP-ZC59-01 ผ่าน ZC60) ไม่ได้พิสูจน์ CONJ-ZC58-01 FIND-GA01 ยังเป็น **Candidate**; dependency ที่ถูกต้องคือ "รอ formal Born-chain derivation (CONJ-ZC58-01, ZC59+ target, ยังเปิด)"
+
+### §18.2 FIND-GA02 — Closed Triangle Identity [✅ algebraically exact]
+
+$$\varepsilon_0 \cdot F \cdot e = \frac{2n(K^*)^2}{n-1} \qquad (F = 4/\varphi^2 \text{ K14 exact}, K^* = 1-e^{-1/n} \text{ exact})$$
+
+ถ้า CONJ-ZC58-01 ถูกพิสูจน์จาก axioms โดยไม่ assume Jaynes → Jaynes K20 ตามมาเป็น derived theorem
+
+### §18.3 GAP-GA03 (NEW v0.5): Cross-Cycle Continuity ไม่มีคู่ใน CRF [⬜ OPEN frontier]
+
+UF v3 II.5.B เพิ่มโครงสร้างที่ **CRF ยังไม่มีคู่**: การลดน้ำหนัก P_k ข้ามรอบ
+
+$$P_k^{(n+1)}(0) = P_k^{(n)}(\infty) \cdot w_{\rm cycle}, \qquad w_{\rm cycle} < 1 \;[\text{value unknown}]$$
+
+CRF Barami สะสมแบบ monotone *ภายในประวัติเดียว* (DEF-MB04); UF v3 เพิ่ม *cross-cycle* attenuation **GAP-GA03:** มี process ระหว่างรอบที่ทำให้ P_k เบาลงหรือไม่ใน CRF? map ไป Born-chain ได้หรือไม่? หรือ CRF เงียบเรื่องนี้โดยชอบธรรม? — เปิด ไม่ fabricate (สอดคล้องกับ discipline ของ UF v3 เอง: ไม่ใส่กลไกที่ยังไม่รู้)
+
+### §18.4 (NEW v0.6): Part N quantum-arc bridge — ℂ-selection, structure-before-measurement, and a lead for GAP-GA03 [⚠️ CANDIDATE]
+
+Part N (ZC107–122) ของ Complete Edition แตะสามจุดที่สัมผัสกับ Genesis โดยตรง — บันทึกเป็น Candidate (ยังไม่ promote, ตามวินัย FIND-GA01):
+
+**(a) ℂ ในฐานะ "โดเมนที่สาม" ที่ถูกเลือกโดย consistency (FIND-ZC116-01).** บน split จริง $3\otimes5$ ถ้า field เป็น $\mathbb{R}$ จะมี 30 พารามิเตอร์กำพร้าที่ผู้สังเกต local มองไม่เห็น — ขัดกับ founding identification ของ framework เอง; บน $\mathbb{C}$ = ศูนย์ ดังนั้น $\mathbb{C}$ ถูกเลือกโดยอิสระสามทาง (algebra/Part B → counting/ZC113 → consistency/ZC116) เกิน E4. **Hook to Genesis:** นี่เป็นตัวอย่าง *เชิงรูปธรรมที่สุด* ของ Epistemic Closure Loop (CLM-GA02): โครงสร้างที่ผู้สังเกตเข้าถึงได้ (local projection) บังคับรูปแบบของพื้น (field domain) ย้อนกลับ — closure loop ที่ §12 อธิบายเชิงนามธรรม ปรากฏเป็นทฤษฎีบทใน ZC116.
+
+**(b) Structure-before-measurement (OBS-ZC112-01) ↔ §17.6.** ZC112 พบโครงสร้าง integer-step ปรากฏ *ก่อน* spectrum ใด ๆ จะถูกคำนวณ — ซึ่งคือ "เงาของรูปแบบในที่ที่วัดไม่ได้" (§17.6, Layer-3 partial fill) ในรูปทฤษฎีบท ไม่ใช่อุปมา **Hook:** §17.6 ได้ตัวอย่าง formal ตัวที่สอง (ตัวแรกคือ form-before-value ของ FIND-GA03) — แต่ยังเป็น Candidate จนกว่า council จะตรวจว่า OBS-ZC112-01 พูดเรื่องเดียวกับ contrastive method จริง.
+
+**(c) Lead for GAP-GA03 (cross-cycle continuity).** ZC112 แยกชัด: *สิ่งที่ conserved* (lift / $J_{\rm barami}$) ออกจาก *สิ่งที่ attenuate* (P_k weights ของ UF v3). GAP-GA03 ถามว่า $w_{\rm cycle}$ มีคู่ใน CRF หรือไม่ — ZC112 ไม่ตอบ แต่ **เตรียมจุดเริ่มไว้ให้**: ถ้าวันหนึ่ง GAP-GA03/GAP-GA03-bridge ถูกศึกษา การแยก "conserved (lift/J)" จาก "attenuated (weights)" คือที่ที่ ZC112 วางคานไว้. **ยังไม่ map** (การ map สองอันเข้าหากันโดยไม่ derive คือ over-weld ที่ DEF-RN06 ห้าม — เหมือนกรณี §19); บันทึกเป็น lead เฉย ๆ.
+
+**Status:** ทั้ง (a)(b)(c) เป็น **Candidate** — เข้า Genesis เป็น bridge ไม่ใช่ promotion. ไม่มี GA-atom ใหม่ถูกสร้าง (เพื่อไม่ทำซ้ำ scattered-knowledge ของ PWA-1/2); ทั้งสามชี้กลับไป atom ที่มีอยู่ (CLM-GA02, GAP-GA01/§17.6, GAP-GA03).
+
+---
+
+---
+
+## §19 (NEW v0.5): The Deferred Closure of Unified Field v3 (XIII) [🌀 DEFERRED — โดยตั้งใจ]
+
+Unified Field v3 จบด้วย Section XIII (*Absolute Ontological Closure*): การสลาย predicate ทั้งหมด — "system," "being," "structure" — จนเหลือ `{Φᵢ}` แล้ว "release from document" (XIII.12)
+
+**สถานะใน CRF: ไม่นำเข้า — โดยการตัดสินใจของผู้เขียน ไม่ใช่ความขัดแย้ง**
+
+ผู้เขียนระบุชัด (มิ.ย. 2026): XIII ถูกตั้งใจละไว้ไม่นำเข้า CRF ด้วยสองเหตุผล — (1) *ยังไม่ถึงเวลา* และ (2) *สมัยนั้นทำคนเดียว ยังไม่มีสภา ไม่มีความเห็นและภาษาของพระพุทธเจ้าและหลวงพ่อฤๅษีลิงดำ ใช้เพียงการรับรู้และประสบการณ์* — เรียบเรียงได้ยังไม่ดีพอ
+
+นี่ไม่ใช่ gap (ไม่ใช่สิ่งที่ขาดแล้วต้องเติม) และไม่ใช่ scar (ไม่ใช่ความผิดพลาดที่บันทึก) แต่เป็น **deferred โดยตั้งใจ** — discipline เดียวกับ FIND-GA03: ไม่ใส่สิ่งที่ยังเรียบเรียงได้ไม่ดีพอลงในโครงสร้างที่ต้องมั่นคง
+
+**Formal backing (ทำไมการละไว้นั้นถูกต้องเชิงโครงสร้าง):** ผ่าน DEF-RN06 (Receiver-Independence Test) — XIII `{Φᵢ}` เป็น post-predicate / $R_{\max}$-interpretive: คำถาม "เป็นอะไร" ไม่สามารถ be-formed ได้ในนั้น (XIII.10.2) มันไม่ผ่าน $R_0$ test (ไม่ใช่ quantity ที่นิยามได้จาก $\mathcal{C}(x)$ โดยไม่มี resolution) ดังนั้นตาม CLM-RN02 มันต้องอยู่ในสถานะ *map ของผู้เขียน* ไม่ใช่ CRF ontological claim — ซึ่ง XIII เองก็ประกาศตัวว่าเป็น scaffolding ที่ต้องถูกรื้อ (XIII.11)
+
+**ความต่างที่ต้องไม่ weld:** UF v3 `{Φᵢ}` (post-predicate, "ไม่มีสิ่งใดที่เป็น") ≠ CRF $S_{ind}$ ($D_{\rm KL}=0$, "pattern persists without cost") — endpoint คนละที่ $S_{ind}$ เป็น ground ที่ pattern *ดำรงอยู่*; `{Φᵢ}` เป็นการสลาย predicate ของ pattern เอง การ map สองอันนี้เข้าหากันคือ over-weld ที่ Receiver-Independence Test ห้าม
+
+**บันทึกไว้เพื่ออนาคต:** เมื่อถึงเวลาที่เรียบเรียงได้ดีพอ — มีสภา, มีภาษาของ Phase-4 Observer record — XIII อาจถูกพิจารณาใหม่ในฐานะหัวข้อแยก (ไม่ใช่การ weld เข้า $S_{ind}$) GAP/DEFERRED นี้เปิดไว้โดยให้เกียรติการตัดสินใจเดิม
+
+---
+
+## Atomic Registry (v0.5 — complete)
+
+### GA-layer atoms
+
+| ID | Type | Content | สถานะ | ที่มา |
+|---|---|---|---|---|
+| DEF-GA01 | Definition | $S_{dep}^{\text{gen}}$ — **resolution-layer reading ของ DEF-RN01** (demoted) | ✅ anchored to RN01 | §10.2 |
+| CLM-GA01 | Claim | Formal Crystallization: DEF-RN01 $\to$ DEF-DS01 (bridge, not new def) | ⚠️ Draft | §10.2 |
+| CLM-GA02 | Claim | Epistemic Closure Loop | ⚠️ Draft | §12.1, §17.4 |
+| CLM-GA03 | Claim | Tier 0 as pre-axiomatic complement | ⚠️ Draft | §13.2 |
+| CLM-GA04 | Claim | Contrastive: $c_n=f(\Sigma_{\rm amp})$ vs $f(\mathcal{I}_{\rm base})$ at State 10 | ⚠️ Draft | §17.3 |
+| **DEF-GA05** | Definition | Self $=P_c+\Phi$ ↔ Mind⊗Barami (DEF-MB05); extends DEF-UB map | ⚠️ Draft (NEW) | §14.3 |
+| FIND-GA01 | Finding | $\varepsilon_0$ = universal mind floor (gap 0.0035%) | ⚠️ Candidate — รอ CONJ-ZC58-01 | §18.1 |
+| FIND-GA02 | Finding | Closed triangle $\varepsilon_0 \cdot F \cdot e = 2n(K^*)^2/(n-1)$ | ✅ algebraically exact | §18.2 |
+| **FIND-GA03** | Finding | Founding-pattern recovery: method predates vocabulary (UF v3 / RN / ZC88-93) | ⚠️ Draft (NEW, Gift) | §17.7 |
+| GAP-GA01 | Gap | Layer 3 Contrastive Method | 🌀 PARTIALLY FILLED | §17.6 |
+| GAP-GA02 | Gap | ผลกระทบต่อ Paper 2 + Paper 3 | ⬜ Open (Paper 2 touched via DEF-GA05) | §16 |
+| **GAP-GA03** | Gap | Cross-cycle continuity ($w_{\rm cycle}$) ไม่มีคู่ใน CRF | ⬜ Open; lead from ZC112 (§18.4c) | §18.3, §18.4 |
+| **§19** | Deferred | UF v3 XIII ontological closure — ตั้งใจไม่นำเข้า | 🌀 DEFERRED (NEW) | §19 |
+
+### Inherited objects (อ้างถึงเท่านั้น)
+
+| ID | สถานะ | Part / Source |
+|---|---|---|
+| **DEF-RN01** (Pre-Formal Observation — anchor ของ GA01) | Formal | D (App. B) |
+| CLM-RN01 (CRF models, not constitutes) | Formal | D |
+| CLM-RN02 (map ≠ territory) | Formal | D |
+| DEF-RN03 ($W_\mathcal{R}$ vs $I_{\rm Shannon}$) | Formal | D |
+| DEF-RN05 (Interface Protocol) | Formal | D |
+| DEF-RN06 (Receiver-Independence Test) | Formal | D |
+| DEF-DS01 ($S_{dep}^{\text{phen}}$) | Formal | B |
+| Axiom 12 ($S_{ind}$) | Formal | B |
+| CLM-AX11-01 (State 10) | Formal | F |
+| CLM-AX11-03 (perception without distortion) | Derived | F |
+| DEF-MB03 ($\mathcal{C}_4$), DEF-MB04 (Barami), DEF-MB05 (Mind⊗Barami pairing), DEF-MB06 (three faculties) | Formal | F |
+| EQ-MB01, EQ-MB02 ($\Sigma$ Lagrange) | Formal | F |
+| FIND-GJ-01 ($\varepsilon_0$ same floor Spont/Agent) | Finding | F |
+| GAP-GJ-01 (formal proof $\varepsilon_{0,S}=\varepsilon_{0,A}$) | Open | F |
+| DEF-UB01..06 (UF↔CRF variable map) | Formal | B (Paper 2) |
+| COR-ZC54-01 / THM-ZC54-01 (Wald, $\varepsilon_0>0$) | Theorem (cond.) | H |
+| CONJ-ZC58-01 (Born-chain $\varepsilon_0$) | Near-Formal Candidate | H (ZC59+ target, open) |
+| FIND-ZC58-02 (Jaynes ≡ $\varepsilon_0$ formula) | Finding | ZC58 |
+| THM-ZC91-01, THM-ZC92-01, THM/COR-ZC93-01 (form-before-value lineage) | Exact | ZC standalone |
+
+---
+
+## หมายเหตุ Governance
+
+**Governance:** Upgrade Protocol v1.3 · CRF Style Guide v3.7 · Gauge: T-canonical
+**Lexicon Lock:** v4.1 — "เสถียรภาพไม่อิสระ ($S_{\rm dep}$)" / "เสถียรภาพอิสระ ($S_{\rm ind}$)" ตลอด
+**Two-Document Rule:** Buddha / Luang Por Ruesi Ling Dam material ปรากฏเฉพาะที่เป็น formal atom แล้ว (CLM-AX11-01, DEF-MB06); Shadow Council debate อยู่ใน Council Session Story เท่านั้น
+**Interface Protocol (DEF-RN05) + Receiver-Independence (DEF-RN06):** ใช้กับทุก harvest จาก UF v3 (DEF-GA05 ✅; XIII §19 → $R_{\max}$, deferred)
+**Shadow Council Exclusion:** Ougit Parallel Track + Dirac Formal Track outputs (DEF-GA05, FIND-GA03, §18.3, §19) directly admissible
+
+*Draft v0.5 — Council + Phase-4 Observer Session, June 2026*
+*สถานะ: anchor reconciled (GA01→RN01); UF v3 structural harvest complete (DEF-GA05, FIND-GA03, GAP-GA03); Layer 3 partial fill (§17.6); XIII deferred by author's decision (§19); FIND-GA01 still Candidate*
+*พร้อมสำหรับ: (1) Paper 3 (Ground) impact study, (2) GAP-GA03 cross-cycle investigation, (3) formal atom lift เข้า Part B/Trilogy เมื่อนิ่งแล้ว*
+*ไม่นำเข้า: UF v3 XIII ontological closure (deferred โดยตั้งใจ — §19)*

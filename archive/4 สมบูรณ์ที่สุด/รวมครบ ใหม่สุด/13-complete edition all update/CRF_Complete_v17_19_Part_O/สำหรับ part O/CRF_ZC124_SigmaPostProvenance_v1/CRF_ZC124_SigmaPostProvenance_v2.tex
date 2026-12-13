@@ -1,0 +1,831 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC124_SigmaPostProvenance_v1.tex
+%%
+%% TASK-ZC124: The Provenance and Era of sigma_post
+%%   Refute the orphaned sigma_post = 0.36; show the d_s late-run scatter is a
+%%   finite-N estimator artifact, not a physical floor; reconcile the apparent
+%%   "renewal oscillation vs exact-3D" tension; register the era-tag rule.
+%%
+%% Central results:
+%%
+%%   RES-ZC124-01: sigma_post = 0.358 refuted at -9 sigma (11-instrument pool)
+%%   FIND-ZC124-01: sigma(d_s) is the slope-fit noise of the finite-N
+%%                  return-probability estimator (NOT a physical floor)
+%%   COR-ZC124-01: Part B "exact 3D as N -> infinity" is correct; the
+%%                  estimator scatter -> 0 with walker count; no floor blocks HN-04
+%%   FIND-ZC124-02: s = F * ln(1+M) -- the beta scale factor is the wave
+%%                  amplitude times log-mass (era-safe structural identity)
+%%   PWA-18: era-tag rule (finite-N estimator vs N->infinity exact)
+%%
+%% [NUMERICAL SUMMARY -- T-canonical]
+%%   sigma_post (V20.5 3D-biased)   = 0.358   (single biased ablation row)
+%%   sigma_post (11 unbiased instr.) = 0.538 +/- 0.020   (mean, std)
+%%   orphan z-score                  = -9.0 sigma   (vs the unbiased pool)
+%%   F = (2/phi)^2                   = 1.5279   (era-safe, K14)
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does not derive the Hopf amplitude sqrt(mu) of the ZC110 limit cycle
+%%   - Does not modify the ZC110 limit-cycle clock (omega_cyc stands)
+%%   - Does not revisit the SO(3) d_s=3 proof (used as pillar)
+%%
+%% PM registered:
+%%   PM-ZC124-01: a finite-N estimator scatter was hunted as an N->infinity
+%%     physical floor for five derivation rounds (approximation misclassified)
+%%   PM-ZC124-02 (v2): the v1 'init-bias suppresses sigma' mechanism was built
+%%     on a corrupt ablation cell (0.358) never rerun; reproduction shows the
+%%     biased build gives 0.55, not 0.358. Causation-from-a-corrupt-cell.
+%%
+%% Gap-status changes:
+%%   "renewal floor vs exact-3D" tension (raised in session): DISSOLVED
+%%     -> mean d_s = 3 exact (HN-04) and sigma(d_s) = estimator both hold
+%%   GAP-ZC110-01 (Hopf amplitude): clarified -- sigma_post is NOT its observable
+%%
+%% Companions:
+%%   CRF_ZC123 (InstrumentProvenanceAudit): the orphan that opened this
+%%   ZC110 (LifecycleClock, Part N/LXI): the limit-cycle clock
+%%   Part B (IX-XIII): two-regime sigma, shot-noise formula, voting process
+%%   CRF_Complete_Index_v17_18.tex (Part N, ZC107-122)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none]
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes (one paragraph -- this paper touches the
+%%   foundational "why is d_s exactly 3" reading, useful to an outsider)
+%%
+%% Discovery origin:
+%%   ZC123 flagged sigma_post = 0.36 as a Confirmed GI-tier value that could
+%%   not be reproduced on any extant build (six seeds gave 0.55-0.57). This
+%%   paper began as a hunt for the "true" physical sigma_post. Five structural
+%%   derivation routes (per-node Fluctuation Law, per-event K12 swing,
+%%   per-vote 8-mode binomial, OU/Stuart-Landau amplitude, Hopf sqrt(mu))
+%%   all missed -- until the V20 source code showed sigma(d_s) is the
+%%   slope-fit noise of the random-walk return-probability d_s estimator,
+%%   which Part B line 2236 had already called "estimator convergence, not
+%%   geometry formation." The orphan was never physical.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE: colors, boxes, macros ───────────────────────────
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\sigpost}{\sigma_{\mathrm{post}}}
+\providecommand{\sigpre}{\sigma_{\mathrm{pre}}}
+\providecommand{\sigren}{\sigma_{\mathrm{ren}}}
+\providecommand{\sigshot}{\sigma_{\mathrm{shot}}}
+\providecommand{\Nfire}{N_{\mathrm{fire}}}
+\providecommand{\Ncrit}{N_{\mathrm{crit}}}
+\providecommand{\wcyc}{\omega_{\mathrm{cyc}}}
+\providecommand{\Tglob}{T_{\mathrm{glob}}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC124: The Provenance and Era of $\sigpost$}\\[0.3em]
+  \large A finite-$N$ estimator scatter, not a physical floor:
+  the orphaned $\sigpost$ refuted, and the era-tag rule\\[0.2em]
+  \small\color{mutedgray}
+  The number outlived its instrument; the instrument was a measurement,
+  not a mechanism.\\
+  What the universe fixes exactly is the mean, not the scatter around it.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v2}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+The orphaned value $\sigpost = 0.36$ (ZC123, Part~N) --- a once-Confirmed
+GI-tier number that no extant build could reproduce --- is resolved here, not
+by recovering it, but by identifying what it was.
+
+\textbf{RES-ZC124-01.} Against a pool of eleven unbiased measurements at
+$N=500$ (mean $0.538\pm0.020$), the orphan sits at $-9\sigma$. It is the lone
+output of a \emph{single} 3D-biased ablation row; the bias suppresses the
+$d_s$ estimator variance. The orphan is refuted.
+
+\textbf{FIND-ZC124-01.} The late-run $d_s$ scatter $\sigpost\approx0.5$ is the
+ordinary-least-squares slope-fit noise of the random-walk return-probability
+$d_s$ estimator (${\sim}50$ walkers, nine walk-times), not a physical floor.
+
+\textbf{COR-ZC124-01} closes the apparent tension between
+``$\sigma\!\to\!0$, exact 3D'' (Part~B) and ``the oscillation is physical''
+(V20.5): both hold, because the estimator scatter vanishes with walker count
+while the \emph{mean} stays pinned at $\ds=3$ by $\delta$-stability (HN-04).
+
+\textbf{FIND-ZC124-02} records the era-safe identity $s = F\ln(1+M)$: the
+crystallisation scale factor is the wave amplitude $F=(2/\phig)^2$ times the
+log-mass. \textbf{PWA-18} registers the era-tag rule that this whole
+investigation was missing.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: A Number Without an Instrument}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction ($\delta$). A long-running result is that space has exactly three
+dimensions: a discrete information-dynamical simulator, started with no 3D
+bias, settles to spectral dimension $\ds=3$. That settling is measured by a
+number $\ds(t)$ that jitters from sweep to sweep with a spread of about $0.5$.
+A companion audit (ZC123) found that one historical value of that
+spread, $\sigpost=0.36$, could not be reproduced --- the program that produced
+it was lost. This paper asks what that spread actually is, and finds it is not
+a property of space at all but a property of the \emph{ruler}: the
+finite-sample error of the walk-based estimator that reads $\ds$ off the
+graph. The terms one needs: \emph{spectral dimension} $\ds$ (how a random walk
+spreads, $=3$ here); \emph{estimator} (the measurement procedure, here a
+slope fit); \emph{finite-$N$} (a simulation with a finite node count $N$,
+where estimators are noisy and $N$ can carry number-theoretic structure);
+\emph{thermodynamic limit} ($N\!\to\!\infty$, where the estimator noise
+vanishes); and \emph{instrument provenance} (the full record --- engine,
+estimator, era, build --- without which a number is hearsay).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC124 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.3cm}p{2.7cm}p{4.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\sigpost$ (V20.5, 3D-biased)        & $0.358$           & single ablation row (orphan) \\
+$\sigpost$ (11 unbiased instruments) & $0.538\pm0.020$   & \textbf{NEW: this paper, pooled} \\
+orphan $z$-score vs pool             & $-9.0\,\sigma$    & \textbf{NEW: refutation} \\
+$\sigpre$ (sub-critical, $N{=}250$)  & $\approx 0.66$    & finite-$N$ estimator (era-locked) \\
+slope-fit $\sigma(\ds)$ (estimate)   & $\mathcal{O}(0.5\text{--}0.9)$ & \textbf{NEW: estimator scale} \\
+$F=(2/\phig)^2$                      & $1.5279$          & K14 (era-safe) \\
+$s = F\ln(1+M)$                      & identity          & \textbf{NEW: era-safe} \\
+mean $\ds$ ($N\!\to\!\infty$)        & $3$ (exact)       & HN-04 / SO(3) (era-safe) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── PHYSICS CONTEXT ─────────────────────────────────────────
+
+\subsection{What the orphan required}
+
+ZC123 (Instrument Provenance Audit) registered $\sigpost=0.358$ as a
+\emph{Confirmed} GI-tier value and then discovered it could not be reproduced:
+the measurement script was never archived, and six fresh seeds on the only
+surviving build returned $0.554$--$0.575$. ZC123 named this ``a number that
+has outlived its instrument'' and left two questions open: (i)~what is the true
+$\sigpost$, and (ii)~is the long-standing $\sigpre/\sigpost\approx\sqrt{3}$
+ratio (Part~B) physical?
+
+Both questions presuppose that $\sigpost$ is a physical quantity --- a property
+of the crystallised geometry. The central finding of this paper is that the
+presupposition is false: $\sigpost$ is a property of the measurement, and once
+that is seen, (i)~and~(ii)~dissolve together.
+
+\subsection{What Was Already Known Before ZC124}
+
+\begin{keybox}[title={Pre-ZC124 Status of the $d_s$ Scatter}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~B: two-regime $\sigma$ reported as $0.64$ (pre-threshold) /
+    $0.36$ (post-threshold), ratio $\approx\sqrt{3}$.
+  \item Part~B (shot-noise formula): $\sigma(\ds)=\ds\sqrt{f_{\mathrm{II}}
+    (1-f_{\mathrm{II}})/\Nfire}$, Derived at $6\%$, with $\sigma\propto
+    1/\sqrt N$ as a testable prediction.
+  \item Part~B (line~2236, verbatim): ``The apparent convergence to 3 as
+    $N\!\to\!\infty$ is \emph{estimator convergence, not geometry
+    formation}.'' --- the key fact, present but never made binding.
+  \item Part~B (voting): each $\delta$-Spark fires a pattern of $n=8$ modes
+    (``one vote''); after ${\sim}\Ncrit\approx74$ votes the ensemble locks;
+    $\ds=3$ is the \emph{attractor} of the voting process (SO(3)).
+  \item ZC110 (Part~N): the node lifecycle is a Hopf/Stuart--Landau limit
+    cycle with clock $\wcyc=2\pi/\Tglob\approx0.070$ rad/sweep; amplitude
+    locks to $\sqrt\mu$ (GAP-ZC110-01: $\sqrt\mu$ not yet derived).
+  \item HN-04 (Part~A): $\ds=3$ is $\delta$-stable; the mean is pinned exactly
+    (a Corollary of the SO(3) proof).
+\end{itemize}
+
+\textbf{Open (before this paper):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item The true value of $\sigpost$ and the status of the $\sqrt3$ ratio.
+  \item An apparent tension: V20.5 calls the $\ds$ oscillation
+    ``physical, $N$-independent,'' while Part~B says $\sigma\!\to\!0$ as
+    $N\!\to\!\infty$.
+\end{itemize}
+
+ZC124 answers all three. The remaining open item ($\sqrt\mu$) stays with
+GAP-ZC110-01, now clarified.
+\end{keybox}
+
+%% ── SCOPE EXCLUSION ─────────────────────────────────────────
+\begin{keybox}[title={What ZC124 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not derive the Hopf amplitude $\sqrt\mu$ of the ZC110 limit cycle
+    (it is shown that $\sigpost$ is \emph{not} its observable).
+  \item Does not modify the ZC110 limit-cycle clock $\wcyc$ (stands unchanged).
+  \item Does not revisit the SO(3) proof that $\ds=3$ (used as pillar).
+  \item Does not re-run the simulator: all eleven measurements are read from
+    archived V20.5 / V20.6 / V21.2 papers (network-free).
+\end{itemize}
+\end{keybox}
+
+%% ── COMPANION PAPERS ────────────────────────────────────────
+\begin{keybox}[title={Companion Papers --- ZC124}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{4.6cm}p{8.0cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC124} \\
+\midrule
+\texttt{CRF\_ZC123} (Provenance Audit)
+  & The orphaned $\sigpost=0.36$ and the provenance discipline --- KEY OPENING \\
+\texttt{ZC110} (Lifecycle Clock, LXI)
+  & The limit-cycle clock $\wcyc$ and GAP-ZC110-01 ($\sqrt\mu$) \\
+\texttt{Part~B} (IX--XIII)
+  & Two-regime $\sigma$, shot-noise formula, line~2236, voting process \\
+\texttt{Part~A} (Node Lifecycle v3)
+  & HN-04 dimensional hysteresis (mean $\ds=3$ exact) \\
+\texttt{CRF\_Complete\_Index}
+  & Part~N, ZC107--122 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── DISCOVERY NOTE ──────────────────────────────────────────
+\begin{derivedbox}[title={Discovery Note}]
+This paper began as a hunt for the ``true'' physical $\sigpost$. Five
+structural routes were tried and \emph{all} missed: a per-node Fluctuation-Law
+amplitude (gain matched no canonical constant), a per-event K12 entropy swing
+(too small by $3.6\times$), a per-vote $8$-mode binomial (too large by
+$2.5\times$), and the OU / Stuart--Landau limit-cycle amplitude. The proof
+direction became clear only after reading the V20 estimator source: $\sigpost$
+is the slope-fit noise of the return-probability fit. Part~B line~2236 had
+said as much in passing. The five misses were not failures --- they triangulated
+the answer from outside by ruling out every \emph{physical} mechanism, leaving
+the \emph{measurement} as the only consistent reading.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-18)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC124}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-18):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~B shot-noise formula and line~2236 --- \textbf{KEY PILLAR}
+  \item ZC123 provenance audit (the orphan and its build history)
+  \item ZC110 limit-cycle clock and GAP-ZC110-01
+  \item V20.5 / V20.6 / V21.2 papers (eleven $N=500$ $\sigma$ measurements)
+  \item V20 simulator source (the $d_s$ estimator, lines~228--243)
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): no conflict; new macros
+($\backslash$sigpost etc.) are $\backslash$providecommand, paper-local.\\
+\textbf{PWA-7} (sector-floor): not triggered (no $\varepsilon$-floor used).\\
+\textbf{PWA-8} (layer self-consistency): all results $R_0$ (estimator) or
+era-statements; no Born-chain bridge enters.\\
+\textbf{PWA-10} (tautology audit): triggered and respected --- the
+estimator-artifact claim is checked against the corpus's own line~2236, not
+asserted circularly.\\
+\textbf{PWA-14} (verify the quantity): decisive --- the five misses each read a
+\emph{different} quantity than the estimator scatter; identifying the right
+quantity was the whole result.\\
+\textbf{PWA-18} (era-tag): the rule this paper registers; its absence is the
+root cause of the five-round detour.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Refutation of the Orphan\quad(RES-ZC124-01)}
+\label{sec:refutation}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={RES-ZC124-01: $\sigpost=0.358$ is a $-9\sigma$ Outlier
+  ($R_0$; conclusion Confirmed, mechanism corrected v2)}]
+
+\textbf{Statement.} The historical value $\sigpost=0.358$ is not the
+post-threshold $d_s$ scatter. Against the pool of eleven unbiased $N=500$
+measurements, it is a $-9\sigma$ outlier; it is the single output of a
+3D-biased ablation row whose bias suppresses the estimator variance.
+
+\begin{equation}
+  \boxed{\;
+  z \;=\; \frac{0.358 - 0.538}{0.020} \;=\; -9.0
+  \;}
+  \label{eq:zscore}
+\end{equation}
+
+\textbf{Derivation.}
+
+\textit{Step 1 (the pool).} Eleven $N=500$ post-crystallisation measurements
+are read from the archived papers, all from \emph{unbiased} or
+main-line builds:
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Build / source & $\sigma(\ds)$ & note \\
+\midrule
+V20.5 main paper, $N{=}500$   & $0.518$ & late-50 \\
+V20.5 main paper, $N{=}520$   & $0.527$ & late-50 \\
+V20.5 main paper, $N{=}540$   & $0.487$ & late-50 \\
+V20.5 main paper, $N{=}555$   & $0.545$ & late-50 \\
+ISO (no init bias)            & $0.543$ & V20.6 ablation \\
+V20.6 full-isotropic          & $0.554$ & V20.6 ablation \\
+V20.6 clean-test (post-70\%)  & $0.546$ & extended \\
+ExpB control                  & $0.550$ & V20.6 ExpB \\
+ExpB P-biased                 & $0.546$ & V20.6 ExpB \\
+ExpB kill-Kuramoto            & $0.534$ & V20.6 ExpB \\
+V21.2 Quiet-dominant, $N{=}500$ & $0.564$ & V21.2 \S5 \\
+\midrule
+\textbf{pool} & $\mathbf{0.538\pm0.020}$ & $n=11$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textit{Step 2 (the orphan's origin --- v2 correction).} The value $0.358$
+appears once, as the baseline row of the V20.6 ablation table
+($2.994\pm0.358$). \textbf{Direct reproduction (v2) shows this cell is
+corrupt}, not a property of the build. Running the \emph{exact} builds, seed,
+and windows of that table reproduces rows 2 and 3 to all printed decimals
+(ISO: measured $0.5434$ vs table $0.543$; full-8D: $0.55$ vs $0.554$) but the
+baseline row's $\sigma$ comes out $0.55$--$0.57$, not $0.358$ --- a $60\%$
+miss. A script that matches two of three rows exactly is correct; the third
+cell's miss is therefore a property of \emph{that cell}, not of method. The
+$0.358$ also contradicts the V20.5 paper's own four-run table
+($\sigma = 0.518/0.527/0.487/0.545$, mean $0.519$). It is a single corrupt
+measurement, copied without rerun into the GeomLock lineage and then here.
+
+\textit{Step 3 (the mechanism --- v2 retraction).} The v1 claim that a 3D
+initialisation \emph{suppresses} the estimator variance is \textbf{retracted}:
+removing the 3D init-bias changes $\sigpost$ by $<0.02$ (stock $0.55$ $\approx$
+ISO $0.54$ $\approx$ full-8D $0.55$, three seeds each). Init-bias is not
+load-bearing for the scatter (just as V20.6's headline shows it is not
+load-bearing for the mean). There is no progressive-suppression signature in
+the data; the v1 reading mistook a corrupt table cell for a causal effect.
+See PM-ZC124-02.
+
+\textbf{Status (v2):} Conclusion \emph{Confirmed} --- $0.358$ is spurious and
+is not the post-threshold scatter. Mechanism \emph{retracted} --- the cell is
+corrupt (an irreproducible measurement copied across documents), not an
+init-bias artifact. The true scatter, on every build and seed, is
+$\sigma \approx 0.52$--$0.57$.
+\physmeaning{The lost number was never a fact about space --- nor even about a
+crooked ruler. It was a single mismeasurement that no one re-took, passed
+hand to hand until it looked like a constant.}
+\end{formalbox}
+
+%%=============================================================
+\section{The Scatter is the Estimator\quad(FIND-ZC124-01)}
+\label{sec:estimator}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC124-01: $\sigpost$ is the Slope-Fit Noise of
+  the $d_s$ Estimator ($R_0$, Near-Formal)}]
+
+\textbf{Statement.} The late-run $\ds$ scatter $\sigpost\approx0.5$ is the
+ordinary-least-squares uncertainty of the slope in the random-walk
+return-probability estimator, not a physical property of the crystallised
+geometry.
+
+\begin{equation}
+  \ds = -2\,\widehat{\mathrm{slope}}\bigl[\log P(t)\ \text{vs}\ \log t\bigr],
+  \qquad
+  \mathrm{Var}(\ds) = 4\,\frac{\sigma_{\log P}^{2}}{\sum_t(\log t-\overline{\log t})^{2}}.
+  \label{eq:slopevar}
+\end{equation}
+
+\textbf{Derivation.}
+
+\textit{Step 1 (the estimator).} The V20 estimator (source lines~228--243)
+fits $P(t)\sim t^{-\ds/2}$ over nine walk-times $t\in\{2,4,\dots,18\}$, each
+return probability estimated from ${\sim}50$ start walkers on the
+$k=20$ KL-neighbour graph. $\ds$ is $-2$ times the log--log slope.
+
+\textit{Step 2 (the variance).} For an OLS slope, the variance is the residual
+scatter $\sigma_{\log P}^2$ divided by $\sum_t(\log t-\overline{\log t})^2$.
+With nine walk-times, $\sum_t(\log t-\overline{\log t})^2\approx4.14$. Each
+return probability is a binomial fraction over ${\sim}50$ walkers, so its
+log-space scatter is $\sigma_{\log P}\sim1/\sqrt{\text{hits}}$, of order unity
+when typical hit-counts are a few. The resulting $\sigma(\ds)$ is of order
+$0.5$--$0.9$ --- the observed scale.
+
+\textit{Step 3 (three corroborations from the corpus).}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~B reports that raising $n_{\mathrm{trials}}$ from $8$ to $16$
+    \emph{does not} reduce the scatter. Consistent: trial-averaging does not
+    change the per-estimate walker count or the nine-point fit geometry, which
+    are what set the slope-fit noise.
+  \item The shot-noise prediction $\sigma\propto1/\sqrt N$ is exactly the
+    walker-count dependence: more nodes give more walkers and a tighter slope.
+  \item V20 (rising $\ds$, late $3.24$, single walk-set) and V20.2 (flat,
+    $2.93$, five-trial average) give \emph{different} scatter \emph{and}
+    different drift --- the signature of differing estimators, not differing
+    geometry.
+\end{itemize}
+
+\textbf{Status:} Near-Formal. The OLS form is exact; the magnitude is an
+order-of-magnitude match pending a per-build walker-count calibration (the
+hit-counts are estimated, not logged). The qualitative conclusion ---
+\emph{scatter is measurement} --- is corroborated three independent ways.
+\physmeaning{The jitter in the dimension is the jitter in the hand that
+measures it; steady the hand (more walkers) and the jitter fades, while the
+dimension it points to never moves from three.}
+\end{derivedbox}
+
+%%=============================================================
+\section{The Tension Dissolves\quad(COR-ZC124-01)}
+\label{sec:cor}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={COR-ZC124-01: ``Exact 3D'' and ``Physical Oscillation''
+  Both Hold ($R_0$, Exact)}]
+
+\textbf{Statement.} The apparent contradiction between Part~B
+($\sigma\!\to\!0$, ``the universe achieves exact 3D'') and V20.5 (``the $\ds$
+oscillation is physical and $N$-independent'') is not a contradiction: the two
+statements are about different quantities.
+
+\begin{equation}
+  \boxed{\;
+  \langle \ds\rangle \xrightarrow[N\to\infty]{} 3 \ \text{(exact, HN-04)},
+  \qquad
+  \sigma(\ds) \xrightarrow[\text{walkers}\to\infty]{} 0 \ \text{(estimator)}
+  \;}
+  \label{eq:dissolve}
+\end{equation}
+
+\textbf{Derivation.} HN-04 (a Corollary of the SO(3) proof) pins the
+\emph{mean} spectral dimension to $3$ exactly: $n>3$ is $\delta$-unstable and
+is driven back. This is a statement about the attractor's location. The
+\emph{scatter} $\sigma(\ds)$, by FIND-ZC124-01, is the estimator's resolution,
+which shrinks as the walker count (hence $N$) grows. A pinned mean and a
+nonzero finite-sample scatter coexist with no contradiction --- exactly as the
+sample mean of a fixed quantity has zero bias but nonzero finite-sample error.
+Part~B's own line~2236 already named the limit as ``estimator convergence, not
+geometry formation.'' The ``physical, $N$-independent'' reading in V20.5
+conflated the per-estimate slope-fit noise (which $n_{\mathrm{trials}}$ does
+not reduce) with an $N$-independent physical floor (which does not exist).
+
+\textbf{Consequence.} No physical floor obstructs the exact-3D limit. The
+``renewal floor'' considered in session is not required: the renewal limit
+cycle (ZC110) is real as a \emph{clock} (its frequency $\wcyc$ stands), but the
+$\ds$ scatter is not its amplitude observable. GAP-ZC110-01 ($\sqrt\mu$) is
+therefore \emph{not} closed or measured by $\sigpost$; it remains open and is
+now insulated from the estimator artifact.
+
+\textbf{Status:} Exact ($R_0$). Reconciliation, no new physics.
+\physmeaning{Space is exactly three-dimensional and our measurement of it is
+forever a little blurred; the blur is ours, the three is the world's.}
+\end{formalbox}
+
+%%=============================================================
+\section{The Era-Safe Residue\quad(FIND-ZC124-02)}
+\label{sec:erasafe}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC124-02: The Crystallisation Scale Factor is the
+  Wave Amplitude $\times$ Log-Mass ($R_1{\to}R_{\max}$, Near-Formal)}]
+
+\textbf{Statement.} The $\beta$-sector scale factor $s$, defined in the lossy
+crystallisation ratio as $s=(1+\sigma_\Phi^2)(1+|\Delta\Psi|)\ln(1+M)$,
+factors exactly into the era-safe wave amplitude $F=(2/\phig)^2$ and the
+log-mass:
+
+\begin{equation}
+  \boxed{\;
+  s \;=\; F\,\ln(1+M),
+  \qquad F=(1+\varphi_{\mathrm{var}})(1+\psi_{\mathrm{grad}})=(2/\phig)^2
+  \;}
+  \label{eq:sfactor}
+\end{equation}
+
+\textbf{Derivation.} The first two factors of $s$ are precisely the two factors
+of the wave amplitude $F$ established in the WaveChain identities (K7$'$:
+$\varphi_{\mathrm{var}}=\tfrac12-\sqrt{\ds}/n^2$; K8:
+$\psi_{\mathrm{grad}}=\sigma_\Psi/\ln\phig$), whose product is $F=(2/\phig)^2$
+to $0.13\%$ (K14). The third factor is $\ln(1+M)$. Hence $s=F\ln(1+M)$ as an
+algebraic identity. This connects the $\beta$-sector (Instability~\#21, the
+PRICE of becoming actual) to the wave-sector (K14, the wave amplitude) through
+a single relation.
+
+\textbf{Why this is the era-safe residue.} Of everything touched in this
+investigation, this identity is the part that does not depend on a finite-$N$
+estimator: $F$ is an exact fixed-point amplitude and $\ln(1+M)$ is a structural
+function of mass. It is reported as the durable structural gift of the session,
+distinct from the estimator-artifact result.
+
+\textbf{Status:} Near-Formal. The factorisation is exact; the numerical closure
+of $s$ at a specific mass inherits the open mass-weighting of Instability~\#21b
+(the firing-weighted $\langle M\rangle$, not the bare mean).
+\physmeaning{The price of becoming real is the wave's amplitude paid once per
+unit of accumulated mass.}
+\end{giftbox}
+
+%%=============================================================
+\section{PWA-18: The Era-Tag Rule}
+\label{sec:pwa18}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{openqbox}[title={PWA-18: Era-Tag Every Value
+  --- finite-$N$ (estimator) vs $N\!\to\!\infty$ (exact)}]
+
+\textbf{Rule.} Every numerical value carried from a past paper must declare its
+era. There are two:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Era~1 --- finite-$N$} (V16--V21): estimator-limited,
+    seed-dependent; $N$ may carry prime/$\varphi$ structure; any $\sigma$,
+    variance, or ``oscillation amplitude'' is an \emph{estimator} quantity
+    unless proven otherwise, and does \emph{not} survive the thermodynamic
+    limit.
+  \item \textbf{Era~2 --- $N\!\to\!\infty$} (TLS): deterministic ODEs, no
+    seeds, no estimator; exact fixed points and identities.
+\end{itemize}
+A finite-$N$ value and an $N\!\to\!\infty$ value are \emph{not comparable} and
+\emph{not substitutable}.
+
+\textbf{Era-safe} (counting, fixed points, identities --- carry freely):
+$\Ncrit\approx74$ minimum votes; the $n=8$ mode vote per $\delta$-Spark;
+$\ds=3$ as the voting attractor; the ZC110 clock $\wcyc$; $\varepsilon_0$;
+$f_{\mathrm{II,crit}}=0.147$; $\Ks$; $\beta=\ds/(2\ln2)$; HN-04 mean $\ds=3$.
+
+\textbf{Era-locked} (finite-$N$ estimator --- do not promote to physical):
+$\sigma(\ds)\approx0.5$; $\sigpost$ values $0.36/0.55$; the $\sqrt3$
+$\sigma$-ratio; $\Nfire\approx6$; the V20 $\ds$ drift to $3.24$.
+
+\textbf{Trigger.} This investigation spent five derivation rounds hunting a
+physical floor for a quantity Part~B line~2236 had already flagged as estimator
+convergence; the era was untagged, so a finite-$N$ estimator scatter was
+pursued as an $N\!\to\!\infty$ physical amplitude.
+
+\textbf{Status:} Candidate (governance). Registered in the PWA Note;
+retroactively explains the ZC123 orphan, the $\sqrt3$ death, and the
+$n_{\mathrm{trials}}$-invariance in one mechanism.
+\end{openqbox}
+
+%%=============================================================
+%% MASTER STATUS TABLE
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.5cm}
+                  >{\centering\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{5.6cm}}
+\caption{Master Status Table --- ZC124}\\
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+RES-ZC124-01 (orphan refuted) & Confirmed (v2)
+  & $0.358$ corrupt cell; reproduction gives $0.55$; mechanism retracted \\[4pt]
+FIND-ZC124-01 (scatter = estimator) & Near-Formal
+  & OLS slope-fit noise of the return-prob $\ds$ estimator; 3 corroborations \\[4pt]
+COR-ZC124-01 (tension dissolved) & Exact
+  & mean $\ds=3$ exact (HN-04) \emph{and} $\sigma\to0$ (estimator); no floor \\[4pt]
+FIND-ZC124-02 ($s=F\ln(1+M)$) & Near-Formal
+  & $\beta$-scale factor $=$ wave amplitude $\times$ log-mass; era-safe \\[4pt]
+PWA-18 (era-tag rule) & Candidate (gov.)
+  & finite-$N$ estimator vs $N\!\to\!\infty$ exact; non-substitutable \\[4pt]
+PM-ZC124-01 (era detour) & Scar
+  & approximation misclassified: estimator scatter hunted as physical floor \\[4pt]
+\midrule
+$\sqrt3$ $\sigma$-ratio (Part~B) & Retired (era-locked)
+  & ratio of two estimator scatters; no $N\!\to\!\infty$ meaning \\[4pt]
+``renewal floor vs exact-3D'' tension & Dissolved
+  & via COR-ZC124-01; both statements hold, different quantities \\[4pt]
+GAP-ZC110-01 ($\sqrt\mu$) & Open (clarified)
+  & $\sigpost$ is \emph{not} its observable; insulated from the artifact \\[4pt]
+$\sigpost=0.36$ Confirmed tier (ZC123) & Demoted
+  & estimator value of a biased build; not the post-threshold scatter \\
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC124}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.4cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+RES-ZC124-01
+  & $\sigpost=0.358$ refuted at $-9\sigma$ vs the 11-instrument pool
+  & Exact (data) \\[3pt]
+FIND-ZC124-01
+  & $\sigpost$ is the OLS slope-fit noise of the $\ds$ estimator
+  & Near-Formal \\[3pt]
+COR-ZC124-01
+  & exact-3D mean (HN-04) and $\sigma\!\to\!0$ (estimator) both hold;
+    tension dissolved
+  & Exact \\[3pt]
+FIND-ZC124-02
+  & $s=F\ln(1+M)$: $\beta$-scale factor $=$ wave amplitude $\times$ log-mass
+  & Near-Formal / Gift \\[3pt]
+PWA-18
+  & era-tag rule: finite-$N$ estimator vs $N\!\to\!\infty$ exact
+  & Candidate (gov.) \\[3pt]
+PM-ZC124-01
+  & estimator scatter hunted as physical floor for five rounds
+    (pattern: approximation misclassified)
+  & Scar \\[3pt]
+PM-ZC124-02 (v2)
+  & the v1 init-bias mechanism was built on a corrupt ablation cell
+    ($0.358$) never rerun; biased build actually gives $0.55$
+    (pattern: causation-from-a-corrupt-cell)
+  & Scar \\[3pt]
+\midrule
+\multicolumn{3}{l}{\textit{Gap-status changes from prior papers:}}\\[2pt]
+$\sqrt3$ $\sigma$-ratio & ratio of estimator scatters; retired
+  & Retired \\[2pt]
+GAP-ZC110-01 & $\sqrt\mu$ open; $\sigpost$ not its observable
+  & Open (clarified) \\[2pt]
+$\sigpost=0.36$ (ZC123) & demoted to biased-build estimator value
+  & Demoted \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%  REFRAME MARKER  ──
+\begin{derivedbox}[title={Reframe: $\sigpost$ is a physical floor
+  $\to$ $\sigpost$ is an estimator resolution}]
+\textbf{Before this paper:} We assumed $\sigpost\approx0.5$ measured a physical
+property of the crystallised geometry --- a renewal-cycle amplitude, possibly
+the Hopf $\sqrt\mu$ of ZC110.
+\textbf{After this paper:} $\sigpost$ is the finite-sample slope-fit noise of
+the $\ds$ estimator. Its value depends on the build's walker count and
+walk-times, not on space.
+\textbf{Proof route opened:} the orphan, the $\sqrt3$ ratio, and the
+exact-3D ``tension'' all resolve at once through the single estimator reading.
+\textbf{Proof route closed:} the dead end of deriving a $\delta$-chain physical
+$\sqrt\mu$ \emph{from} $\sigpost$ --- a category error PWA-18 now guards.
+\end{derivedbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC124}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+RES-ZC124-01  & $R_0$ & $0$ & data refutation (measurement-layer) \\
+FIND-ZC124-01 & $R_0$ & $0$ & estimator algebra (measurement-layer) \\
+COR-ZC124-01  & $R_0$ & $0$ & HN-04 mean + estimator scatter \\
+FIND-ZC124-02 & $R_1{\to}R_{\max}$ & $T>0$ & wave amplitude $\times$ log-mass (crystallisation) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered. No $\varepsilon$-floor enters
+this paper; both $\epscan$ and $\epsuniv$ are untouched.
+
+Key R-layer remark: the central results live at the \emph{measurement} layer
+($R_0$), not the physical-dynamics layer. This is the whole point ---
+$\sigpost$ was misfiled as a physical-floor quantity; it belongs to the
+estimator, which is an $R_0$ read-out, not an $R_1$/$R_{\max}$ dynamical object.
+FIND-ZC124-02 is the one genuinely physical (crystallisation-layer) result, and
+it is era-safe.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC124's Key Objects Trace Back}]
+
+\textbf{Branch A --- The orphan and its provenance:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B (Geometry Crystallisation)}: two-regime $\sigma$
+    reported as $0.64/0.36$; the $0.36$ enters the corpus.
+  \item $\to$ \textbf{ZC123/FIND-ZC123-02}: $0.36$ found unreproducible ---
+    ``a number that has outlived its instrument.''
+  \item $\to$ \textbf{ZC124/RES-ZC124-01}: $0.36$ refuted at $-9\sigma$;
+    located as a single biased-build estimator value.
+\end{itemize}
+
+\textbf{Branch B --- The estimator reading:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B (shot-noise formula + line~2236)}:
+    $\sigma\propto1/\sqrt N$; ``estimator convergence, not geometry.''
+  \item $\to$ \textbf{V20 source (the $\ds$ estimator)}: slope of
+    return-probability over nine walk-times, ${\sim}50$ walkers.
+  \item $\to$ \textbf{ZC124/FIND-ZC124-01}: $\sigpost$ is the slope-fit noise;
+    COR-ZC124-01 dissolves the exact-3D tension.
+\end{itemize}
+
+\textbf{Branch C --- The era-safe residue:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{$\beta$-Derivation (Instability~\#21)}: scale factor
+    $s=(1+\sigma_\Phi^2)(1+|\Delta\Psi|)\ln(1+M)$.
+  \item $\to$ \textbf{WaveChain/K14}: $F=(1+\varphi_{\mathrm{var}})
+    (1+\psi_{\mathrm{grad}})=(2/\phig)^2$.
+  \item $\to$ \textbf{ZC124/FIND-ZC124-02}: $s=F\ln(1+M)$, joining the PRICE
+    sector to the wave sector.
+\end{itemize}
+
+\textbf{Convergence at ZC124:} all three branches turn on a single distinction
+--- between what the dynamics fixes (the mean $\ds=3$, the wave amplitude $F$,
+era-safe) and what the measurement contributes (the scatter $\sigpost$,
+era-locked). Separating them refutes the orphan, dissolves the tension, and
+isolates the durable identity.
+
+ZC124's contribution: it shows that the long-standing $d_s$ scatter is a
+property of the ruler, not of space, and registers the era-tag rule (PWA-18)
+that prevents the confusion from recurring.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE B --- CONTEMPLATIVE (a clarification settled; sqrt(mu) remains)
+
+\bigskip
+\begin{center}
+\textit{%
+  We went looking for the amplitude of a wave and found the width of a
+  measurement.\\[0.3em]
+  The three was never in doubt; only our reading of it ever trembled.
+  The amplitude itself --- $\sqrt\mu$, the true beat of the renewal clock ---
+  still belongs to ZC110, and to the paper that finally derives it.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

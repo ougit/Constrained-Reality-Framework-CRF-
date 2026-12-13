@@ -1,0 +1,748 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC126_CollectiveRejuvenationRate_v1.tex
+%%
+%% TASK-ZC126: The Collective Rejuvenation Rate — μ via Ott–Antonsen
+%%   Attempt to close GAP-ZC110-02 (the limit-cycle amplitude μ). A naive
+%%   rate-balance fails (μ<0); the Ott–Antonsen slow-manifold reduction of
+%%   the n=8 Kuramoto field gives the correct Stuart–Landau form and a
+%%   best candidate μ ≈ 0.0555 — registered as CONJ (E4-incomplete), with
+%%   an explicit kill-condition. Records the method and the candidate so
+%%   the next session does not re-derive from scratch (a "base against
+%%   forgetting").
+%%
+%% Central results:
+%%
+%%   THM-ZC126-01: Ott–Antonsen reduction → μ = (K - K_c)/2, K_c = 2Δ
+%%                 (the correct slow-manifold form; rate-balance refuted)
+%%   FIND-ZC126-01: K* = D_0/n exact match (one clean corroboration)
+%%   CONJ-ZC126-01: μ = (K* - 2Δ)/2 ≈ 0.0555 with Δ = σ_Ψ²/(1-p),
+%%                 in-bracket but E4-incomplete (no clean 2nd quantity)
+%%   COR-ZC126-01: J_barami = μ/2 ≈ 0.0278 — first candidate value for
+%%                 Barami (CONJ, inherits ZC126-01's status)
+%%   PM-ZC126-01: the μ<0 rate-balance failure, preserved as a scar
+%%                (single-node rate ≠ collective slow-mode growth rate)
+%%
+%% [NUMERICAL SUMMARY -- T-canonical]
+%%   K* = D_0/n                     = 0.117 (= 0.1175, match)
+%%   Δ = σ_Ψ²/(1-p)                 = 0.00300   (1 of 3 candidates)
+%%   K_c = 2Δ                       = 0.00600
+%%   μ = (K* - K_c)/2               = 0.0555   (CONJ; in bracket [0.011,0.070])
+%%   √μ                             = 0.2356   (z-plane radius)
+%%   J_barami = μ/2                 = 0.0278   (first Barami candidate)
+%%   1/μ vs burn-in ~8 sweeps       = 18 sweeps (factor 2.3, weak check)
+%%   μ < ω_cyc (0.0555 < 0.0698)    = healthy Hopf
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does NOT promote μ to DER (E4 second-quantity requirement unmet)
+%%   - Does NOT derive Δ rigorously (one of three candidate forms)
+%%   - Does NOT derive K = K* as the Kuramoto coupling (uses the match)
+%%   - Does NOT use σ_post as a check (ZC124: estimator artifact)
+%%
+%% PM registered:
+%%   PM-ZC126-01: naive drive-minus-damping per-sweep gave μ<0; the cycle
+%%     is an irreducibly collective slow mode, not a single-node rate.
+%%
+%% Gap-status changes:
+%%   GAP-ZC110-02 (amplitude μ): ADVANCED from open → "CONJ candidate +
+%%     named method (Ott–Antonsen) + kill-condition"; not closed.
+%%   GAP-ZC90-01 (d_b/d_v): unchanged (still open; J_barami candidate noted)
+%%
+%% Companions:
+%%   ZC125 (BaramiActionAmplitude): J = μ/2, GAP-ZC110-02 registered
+%%   ZC110 (LifecycleClock): the Stuart–Landau normal form, ω_cyc
+%%   ZC109 (no-go): OU relaxation rate (1-p); Φ, Ψ dissipative
+%%   ZC107 (Kuramoto/Born): order parameter r = |mean phasor|
+%%   ZC124 (SigmaPostProvenance): σ_post artifact — forbids Test 1
+%%   Part L (Synchronicity): Pr(sync) ∝ e^{-α D_KL}
+%%   Part F (Mind/Barami): Barami structure
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none]
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes
+%%
+%% Discovery origin:
+%%   Direct continuation of ZC125. The amplitude μ (GAP-ZC110-02) was
+%%   attacked by rate-balance (drive − damping) and gave μ<0 — proving the
+%%   cycle is collective. The named standard method, Ott–Antonsen, gives
+%%   μ=(K-K_c)/2; with K=K* (=D_0/n, a clean match) and Δ=σ_Ψ²/(1-p), the
+%%   best candidate μ≈0.0555 lands inside the ZC125 dynamics bracket. E4
+%%   cross-check finds only one clean corroboration; the result is held at
+%%   CONJ with a pre-committed kill-condition. Written as a base-against-
+%%   forgetting so the method and candidate persist.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE ──────────────────────────────────────────────────
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Jbar}{J_{\mathrm{barami}}}
+\providecommand{\wcyc}{\omega_{\mathrm{cyc}}}
+\providecommand{\thcyc}{\theta_{\mathrm{cyc}}}
+\providecommand{\Tglob}{T_{\mathrm{glob}}}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\sigpost}{\sigma_{\mathrm{post}}}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\Kst}{K^{*}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC126: The Collective Rejuvenation Rate ---
+  $\mu$ via Ott--Antonsen}\\[0.3em]
+  \large The limit-cycle amplitude is a collective slow mode, not a
+  single-node rate: a named method, a best candidate, and an honest gap\\[0.2em]
+  \small\color{mutedgray}
+  \emph{Mind-series \#2 (engine).}\\
+  A node alone only relaxes; the population holds the turning up.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+ZC125 registered the limit-cycle amplitude $\sqrt\mu$ as GAP-ZC110-02 and
+showed the conserved Barami action satisfies $\Jbar=\mu/2$. This paper
+attacks $\mu$ itself.
+
+A naive rate balance --- drive (the $\delta$-Spark crossing rate) minus damping
+(the $\Psi$ OU relaxation) --- gives $\mu<0$, i.e.\ no cycle. That failure is
+informative (\textbf{PM-ZC126-01}): it proves the cycle is an irreducibly
+\emph{collective} slow mode, sustained by neighbour rejuvenation (HN-02) and
+synchronised firing (HN-03), not by any single node.
+
+\textbf{THM-ZC126-01.} The correct reduction is the standard Ott--Antonsen /
+averaging map of the $n=8$ Kuramoto field onto a one-dimensional
+Stuart--Landau amplitude, giving $\mu=(K-\Kc)/2$ with $\Kc=2\Delta$.
+
+\textbf{FIND-ZC126-01.} The operating coupling matches a $\delta$-constant
+exactly: $\Kst=D_0/n$.
+
+\textbf{CONJ-ZC126-01.} With $K=\Kst$ and frequency spread
+$\Delta=\sigPsi^{2}/(1-p)$, the best candidate is $\mu\approx0.0555$ --- inside
+the ZC125 dynamics bracket $[0.011,0.070]$ and below $\wcyc$ (a healthy Hopf).
+But the E4 second-quantity requirement is unmet (the natural check,
+$\sqrt\mu$ versus the $d_s$ oscillation, is \emph{forbidden} by ZC124: that
+oscillation is an estimator artifact). The result is held at \textbf{Candidate}
+with a pre-committed kill-condition. \textbf{COR-ZC126-01} records the first
+candidate value for Barami, $\Jbar=\mu/2\approx0.0278$. This paper is a
+base-against-forgetting: the method and the candidate are now on record.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Why the Amplitude Needs a Slow-Manifold Method}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction ($\delta$). Its nodes run a repeating life-cycle (crystallise, age,
+renew) that behaves like a self-sustaining loop --- a ``limit cycle.'' ZC110
+found how fast the loop turns (the frequency $\wcyc$); ZC111 showed the
+conserved quantity it carries is exactly \emph{barami}; ZC125 showed the loop's
+width $\sqrt\mu$ and that barami are one quantity, related by $\Jbar=\mu/2$, and
+registered the width as an open problem (GAP-ZC110-02). This paper tries to pin
+that width. The obvious approach --- subtract the rate at which the loop is
+damped from the rate at which it is driven --- fails, because the loop is
+\emph{slow and collective} (it lives on the whole population over many sweeps)
+while the damping is \emph{fast} (each node relaxes quickly). Comparing a slow
+collective growth to a fast single-node rate is the wrong arithmetic. The right
+tool is a standard one in the study of coupled oscillators: the
+``Ott--Antonsen'' reduction, which collapses a whole field of phase-oscillators
+onto a single amplitude equation. Applied here it gives the correct form and a
+best-estimate width, which we report honestly as a candidate, not a proof.
+Terms needed: \emph{limit cycle} (self-sustaining loop); \emph{amplitude}
+$\sqrt\mu$ (its width); \emph{Kuramoto model} (many phase-oscillators that may
+synchronise); \emph{order parameter} $r$ (how synchronised they are);
+\emph{Ott--Antonsen} (the reduction to one amplitude equation); and
+\emph{Stuart--Landau} (the normal-form amplitude equation, $\dot z=(\mu+i\omega)
+z-|z|^2z$).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC126 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{4.8cm}p{3.4cm}p{4.2cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value / form} & \textbf{Source / Status} \\
+\midrule
+$\Kst=D_0/n$               & $0.117\ (=0.1175)$  & \textbf{FIND-ZC126-01 (match)} \\
+$\Delta=\sigPsi^2/(1-p)$   & $0.00300$           & 1 of 3 candidate forms \\
+$\Kc=2\Delta$              & $0.00600$           & Ott--Antonsen critical \\
+$\mu=(\Kst-\Kc)/2$         & $\approx0.0555$     & \textbf{CONJ-ZC126-01} \\
+$\sqrt\mu$ (radius)        & $0.2356$            & z-plane; no observable (ZC124) \\
+$\Jbar=\mu/2$              & $\approx0.0278$     & \textbf{COR: first Barami value} \\
+$\mu$ vs bracket           & in $[0.011,0.070]$  & ZC125 dynamics bracket \\
+$\mu/\wcyc$                & $0.79\ (<1)$        & healthy Hopf \\
+$1/\mu$ vs burn-in $\sim8$ & $18$ sweeps         & weak check (factor 2.3) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── PHYSICS CONTEXT ─────────────────────────────────────────
+
+\subsection{The Quantity and Its Two Prior Anchors}
+
+The limit cycle's normal form (ZC110) is
+\begin{equation}
+  \dot z=(\mu+i\wcyc)z-|z|^2 z,
+  \qquad |z|_\infty=\sqrt\mu,
+  \qquad \wcyc=\frac{2\pi}{\Tglob}\approx0.070\ \text{rad/sweep}.
+  \label{eq:sl}
+\end{equation}
+ZC110 fixed $\wcyc$ but left $\mu$ illustrative ($0.5$). ZC125 added
+$\Jbar=\mu/2$ (the action is half the squared amplitude) and bracketed $\mu$
+from dynamics: $\mu\in[0.011,0.070]$ per sweep. What remains is to compute $\mu$
+from the collective mechanism.
+
+\subsection{What Was Already Known Before ZC126}
+
+\begin{keybox}[title={Pre-ZC126 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\mu$ is the Stuart--Landau growth rate; $\sqrt\mu$ the amplitude;
+    $\Jbar=\mu/2$ (ZC125, THM-ZC125-01).
+  \item Dynamics bracket $\mu\in[0.011,0.070]$ (ZC125, FIND-ZC125-01).
+  \item OU relaxation rate $(1-p)=0.1$ per sweep; $\Phi,\Psi$ dissipative
+    (ZC109).
+  \item Kuramoto order parameter $r=|\frac1n\sum_m e^{i\Phi_m}|$,
+    $r\to1/\sqrt n$ on the incoherent branch (ZC107).
+  \item $\Pr(\mathrm{sync})\propto e^{-\alpha\DKL}$, $\alpha=\ln2$
+    (Part~L Synchronicity).
+  \item HN-02 (neighbour rejuvenation), HN-03 (collective $\Omega$ excess)
+    (Part~A).
+  \item $\sigpost$ (the $d_s$ oscillation) is an estimator artifact, not a
+    physical amplitude (ZC124).
+\end{itemize}
+
+\textbf{Open (before this paper):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item The value of $\mu$ (GAP-ZC110-02).
+\end{itemize}
+
+ZC126 identifies the method (Ott--Antonsen), reports a best candidate
+($\mu\approx0.0555$), and holds it at Candidate (E4-incomplete).
+\end{keybox}
+
+%% ── SCOPE EXCLUSION ─────────────────────────────────────────
+\begin{keybox}[title={What ZC126 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \emph{not} promote $\mu$ to Derived --- the E4 second-quantity
+    requirement is unmet.
+  \item Does \emph{not} derive $\Delta$ rigorously --- $\Delta=\sigPsi^2/(1-p)$
+    is one of three plausible forms (spanning $100\times$).
+  \item Does \emph{not} derive $K=\Kst$ as the Kuramoto coupling --- it uses
+    the exact match $\Kst=D_0/n$ as a corroboration, not a derivation.
+  \item Does \emph{not} use $\sigpost$ as a check (ZC124 forbids it).
+\end{itemize}
+\end{keybox}
+
+%% ── COMPANION PAPERS ────────────────────────────────────────
+\begin{keybox}[title={Companion Papers --- ZC126}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{4.3cm}p{8.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC126} \\
+\midrule
+\texttt{ZC125} (Barami Action--Amplitude)
+  & $\Jbar=\mu/2$; GAP-ZC110-02; the dynamics bracket --- KEY PILLAR \\
+\texttt{ZC110} (Lifecycle Clock)
+  & the Stuart--Landau normal form; $\wcyc$ \\
+\texttt{ZC109} (no-go)
+  & OU relaxation rate $(1-p)$; $\Phi,\Psi$ dissipative \\
+\texttt{ZC107} (Kuramoto/Born)
+  & the order parameter $r$ \\
+\texttt{ZC124} (SigmaPost Provenance)
+  & $\sigpost$ is an artifact --- forbids the naive E4 check \\
+\texttt{Part~L} (Synchronicity)
+  & $\Pr(\mathrm{sync})\propto e^{-\alpha\DKL}$ \\
+\texttt{Part~A} (Node Lifecycle v3)
+  & HN-02 rejuvenation, HN-03 collective excess \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── DISCOVERY NOTE ──────────────────────────────────────────
+\begin{derivedbox}[title={Discovery Note}]
+This paper is the direct continuation of ZC125 and was written as a
+``base-against-forgetting'': the next session should not have to re-derive the
+method or rediscover the candidate. The route was: (i)~try rate-balance, get
+$\mu<0$, read it as proof of collectivity; (ii)~invoke the named standard tool
+(Ott--Antonsen) that reduces a Kuramoto field to one amplitude equation;
+(iii)~find that the operating coupling matches $D_0/n$ exactly; (iv)~obtain a
+best candidate $\mu\approx0.0555$ inside the ZC125 bracket; (v)~apply the E4
+cross-check, find only one clean corroboration, and stop at Candidate rather
+than dress a one-coincidence result as a derivation.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-18)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC126}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-18):
+ZC125 (the gap, the bracket, $\Jbar=\mu/2$); ZC110/109/107 (normal form,
+relaxation, order parameter); Part~L (synchronisation law); Part~A
+(rejuvenation); ZC124 (the $\sigpost$ refutation).
+
+\textbf{PWA-1/2}: no duplicate machinery --- the Stuart--Landau form is ZC110's,
+the action is ZC111/ZC125's; this paper adds only the Ott--Antonsen reduction
+and the candidate $\mu$.\\
+\textbf{PWA-10} (tautology audit): $\mu=(K-\Kc)/2$ is the standard reduction
+form, not a renaming; the candidate is labelled Candidate, not asserted.\\
+\textbf{PWA-14} (verify the quantity): decisive --- the rate-balance failure was
+a wrong-quantity / wrong-timescale error (single-node rate vs collective slow
+mode); the audit caught a $\Tavg$-vs-$\Tglob$ conflation that produced a
+spurious ``$0.159$'' hit, which was discarded.\\
+\textbf{PWA-18} (era-tag): the bracket and $\mu$ are dynamics quantities, not
+finite-$N$ estimator values; $\sigpost$ is explicitly excluded as a check.\\
+\textbf{E4 (ZC89)}: applied in full --- one clean corroboration is \emph{not}
+enough; the result is held at Candidate with a kill-condition.
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Rate-Balance Failure\quad(PM-ZC126-01)}
+\label{sec:pm}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{formalbox}[title={PM-ZC126-01: $\mu<0$ from Rate-Balance ---
+  the Cycle Is Collective (Scar)}]
+
+\textbf{What was tried.} Model $\mu$ as a single-node rate balance: drive (the
+$\delta$-Spark crossing rate $\sqrt\phig/n$ per $\Tavg$, i.e.\ $\approx0.0045$
+per sweep) minus damping (the $\Psi$ OU relaxation $(1-p)=0.1$ per sweep).
+
+\textbf{What happened.}
+\[
+  \mu_{\text{single}} = \text{drive}-\text{damping}
+  \approx 0.0045-0.1 = -0.095 < 0.
+\]
+A negative growth rate means $z=0$ is stable --- \emph{no} limit cycle. But the
+cycle demonstrably exists (ZC110/ZC111).
+
+\textbf{Why it is a scar worth keeping.} The failure is not a dead end; it is a
+proof. A \emph{single} node, left alone, has $\mu<0$: it only relaxes (exactly
+ZC109's no-go --- no single field oscillates). The cycle exists only because the
+\emph{population} sustains it: aged nodes are rejuvenated by neighbours (HN-02),
+and synchronised clusters fire collectively (HN-03). The limit cycle is an
+irreducibly \emph{collective slow mode}. This is the same lesson that the
+$\sigpost$ investigation reached from the other side (population, not per-node).
+
+\textbf{Sub-scar (audit catch, PWA-14).} An amplification ansatz
+``$\text{drive}\times\Tavg$'' produced a tidy $0.159=\sqrt\phig/n$; the audit
+found this conflates $\Tavg$ (per-node inter-event time) with $\Tglob$ (global
+renewal period), two different periods. The coincidence was discarded, not
+chased.
+
+\textbf{Status:} Scar (preserved). The lesson --- compute the collective slow
+mode, not a single-node rate --- motivates the Ott--Antonsen reduction below.
+\physmeaning{One node, left to itself, runs down; what turns, turns because the
+many keep lifting one another.}
+\end{formalbox}
+
+%%=============================================================
+\section{The Ott--Antonsen Reduction\quad(THM-ZC126-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC126-01: $\mu=(K-\Kc)/2$ from the Kuramoto
+  Slow Manifold ($R_1$, Near-Formal --- method)}]
+
+\textbf{Statement.} The collective limit-cycle amplitude obeys a Stuart--Landau
+equation whose growth rate is fixed by the Ott--Antonsen reduction of the $n=8$
+Kuramoto phase field:
+\begin{equation}
+  \boxed{\;
+  \frac{dr}{dt}=-\Delta\,r+\frac{K}{2}\,r\,(1-r^2),
+  \qquad
+  \mu=\frac{K-\Kc}{2},\quad \Kc=2\Delta
+  \;}
+  \label{eq:OA}
+\end{equation}
+where $r$ is the Kuramoto order parameter (ZC107), $K$ the phase coupling, and
+$\Delta$ the half-width of the oscillators' frequency spread.
+
+\textbf{Derivation (method).}
+
+\textit{Step 1 (the reduction).} For a population of phase oscillators
+$\dot\theta_i=\omega_i+K r\sin(\psi-\theta_i)$ with a Lorentzian frequency
+spread of half-width $\Delta$, the Ott--Antonsen ansatz closes the dynamics of
+the complex order parameter $z=r e^{i\psi}$ exactly: $r$ obeys
+Eq.~\eqref{eq:OA}. This is the standard slow-manifold collapse of a field of
+oscillators onto one amplitude equation.
+
+\textit{Step 2 (the bifurcation).} The incoherent state $r=0$ is stable for
+$K<\Kc=2\Delta$ and loses stability at $K=\Kc$; for $K>\Kc$ a coherent branch
+$r^2=1-2\Delta/K$ appears. Linearising near onset gives growth rate
+$\mu=(K-\Kc)/2$ --- the Stuart--Landau $\mu$ of Eq.~\eqref{eq:sl}.
+
+\textit{Step 3 (why this is the right tool).} The rate-balance failure
+(PM-ZC126-01) showed $\mu$ is not a single-node quantity. Ott--Antonsen is
+precisely the reduction that produces the \emph{collective} growth rate from the
+field --- the matching machinery for a collective slow mode.
+
+\textbf{Status:} Near-Formal (method). The reduction is standard and exact for
+the Lorentzian-spread Kuramoto field; its application to CRF requires the two
+inputs $K$ and $\Delta$, addressed (one cleanly, one as a candidate) below.
+\physmeaning{To find how wide the collective turning grows, average over the
+whole field at once --- not one oscillator, but their common tide.}
+\end{formalbox}
+
+%%=============================================================
+\section{The Coupling Match\quad(FIND-ZC126-01)}
+\label{sec:find}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC126-01: $\Kst=D_0/n$ (Exact Match --- one
+  clean corroboration)}]
+
+\textbf{Statement.} The operating coupling of the CRF field, the collapse
+threshold $\Kst=0.117$, equals a $\delta$-constant exactly:
+\begin{equation}
+  \boxed{\;\Kst = \frac{D_0}{n} = \frac{0.9403}{8} = 0.1175\;}
+  \label{eq:Kmatch}
+\end{equation}
+to within rounding ($0.117$ vs $0.1175$).
+
+\textbf{Why it matters here.} The Ott--Antonsen growth rate $\mu=(K-\Kc)/2$
+needs the coupling $K$. That $\Kst$ coincides exactly with $D_0/n$ --- a clean
+$\delta$-structural quantity --- is a corroboration that the collapse threshold
+\emph{is} the relevant phase coupling, not an arbitrary insertion. It is the one
+clean piece of evidence the candidate $\mu$ below rests on.
+
+\textbf{Caution.} A match is not a derivation. $\Kst$ is defined as a
+\emph{collapse} threshold; identifying it with the \emph{Kuramoto} coupling is
+motivated by Eq.~\eqref{eq:Kmatch} but not proven. This is part (b) of the
+kill-condition.
+
+\textbf{Status:} Exact match (numerical); structural identification is
+Candidate.
+\physmeaning{The strength at which a distinction collapses is, to the digit, the
+background divergence shared out over the eight modes.}
+\end{giftbox}
+
+%%=============================================================
+\section{The Best Candidate\quad(CONJ-ZC126-01)}
+\label{sec:conj}
+%%=============================================================
+
+\needspace{9\baselineskip}
+
+\begin{derivedbox}[title={CONJ-ZC126-01: $\mu\approx0.0555$
+  (Candidate --- E4-incomplete)}]
+
+\textbf{Statement.} With the coupling $K=\Kst=D_0/n$ and the frequency spread
+$\Delta=\sigPsi^{2}/(1-p)$, the Ott--Antonsen growth rate is
+\begin{equation}
+  \mu=\frac{\Kst-2\Delta}{2}
+   =\frac{0.117-2(0.00300)}{2}\approx0.0555,
+  \qquad \sqrt\mu\approx0.236.
+  \label{eq:mu}
+\end{equation}
+
+\textbf{Supporting evidence.}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\mu\approx0.0555$ lies \emph{inside} the independent ZC125 dynamics
+    bracket $[0.011,0.070]$.
+  \item $\mu<\wcyc$ ($0.0555<0.0698$): the growth rate is below the rotation
+    rate, a healthy supercritical Hopf that locks without over-spinning.
+  \item The coupling input is the clean match $\Kst=D_0/n$ (FIND-ZC126-01).
+\end{itemize}
+
+\textbf{Why it is held at Candidate (E4).} CRF's E4 discipline (ZC89) forbids
+accepting a candidate from one coincidence. The natural second quantity ---
+comparing $\sqrt\mu\approx0.236$ to the observed $d_s$ oscillation
+($\approx0.5$) --- is \emph{forbidden}: ZC124 proved that oscillation is an
+estimator artifact, not the physical amplitude. The only remaining check
+($1/\mu\approx18$ sweeps versus the observed burn-in $\sim8$ sweeps) agrees only
+to a factor of $2.3$ and rests on a finite-$N$ era-1 observation (PWA-18). And
+$\Delta=\sigPsi^2/(1-p)$ is one of three plausible forms spanning $100\times$.
+One clean corroboration ($\Kst=D_0/n$) is not E4-sufficient.
+
+\textbf{Kill-condition (pre-committed).} Promote to Derived only if \emph{either}
+(a)~$\Delta=\sigPsi^2/(1-p)$ is derived rigorously from the OU$\,\to\,$phase-%
+diffusion map (not chosen from three) \emph{and} (b)~$K=\Kst$ is derived as the
+Kuramoto coupling (not only matched), \emph{or} (c)~$\mu$ predicts an
+independent observable --- not $\sigpost$ --- that checks out. Until then, cite
+as candidate only, never as prediction support.
+
+\textbf{Status:} Candidate. Best available estimate of $\mu$; not Derived.
+\physmeaning{The width of the turning is most likely about a quarter --- but
+``most likely'' is not ``shown,'' and the framework keeps the difference.}
+\end{derivedbox}
+
+%%=============================================================
+\section{The First Barami Value\quad(COR-ZC126-01)}
+\label{sec:cor}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{derivedbox}[title={COR-ZC126-01: $\Jbar\approx0.0278$
+  (Candidate --- inherits CONJ-ZC126-01)}]
+
+\textbf{Statement.} Through $\Jbar=\mu/2$ (THM-ZC125-01), the candidate $\mu$
+gives the first candidate \emph{value} for the conserved Barami action:
+\begin{equation}
+  \Jbar=\frac{\mu}{2}\approx\frac{0.0555}{2}\approx0.0278
+  \quad\text{(normal-form units)}.
+  \label{eq:Jval}
+\end{equation}
+
+\textbf{Reading.} ZC125 gave Barami its first \emph{bracket} ($[0.0055,0.035]$);
+this corollary gives its first \emph{point candidate} inside that bracket. It is
+a number for the mind-layer's central conserved quantity --- the magnitude of
+the barami a single renewal cycle carries --- obtained entirely from
+matter-layer dynamics (the collective rate), with no fitting and no $\sigpost$.
+
+\textbf{Status:} Candidate (inherits CONJ-ZC126-01's status and kill-condition).
+Not to be cited as a fixed value until $\mu$ is promoted.
+\physmeaning{If the estimate holds, one turn of the cycle carries about
+$0.028$ of barami --- the first number ever put to the quantity, offered as a
+candidate, not a verdict.}
+\end{derivedbox}
+
+%%=============================================================
+%% MASTER STATUS TABLE
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.5cm}
+                  >{\centering\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{5.6cm}}
+\caption{Master Status Table --- ZC126}\\
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+THM-ZC126-01 (Ott--Antonsen) & Near-Formal
+  & $\mu=(K-\Kc)/2$, $\Kc=2\Delta$; the correct slow-manifold form \\[4pt]
+FIND-ZC126-01 ($\Kst=D_0/n$) & Exact match
+  & $0.117=0.1175$; one clean corroboration \\[4pt]
+CONJ-ZC126-01 ($\mu\approx0.0555$) & Candidate
+  & in bracket, $\mu<\wcyc$; E4-incomplete; kill-condition set \\[4pt]
+COR-ZC126-01 ($\Jbar\approx0.0278$) & Candidate
+  & first Barami point value; inherits CONJ status \\[4pt]
+PM-ZC126-01 (rate-balance $\mu<0$) & Scar
+  & cycle is collective; $\Tavg$/$\Tglob$ conflation discarded \\[4pt]
+\midrule
+GAP-ZC110-02 (amplitude $\mu$) & Open (advanced)
+  & now: candidate $0.0555$ + named method + kill-condition \\[4pt]
+GAP-ZC90-01 ($d_b/d_v$) & Open
+  & unchanged; $\Jbar$ candidate noted, ratio still open \\[4pt]
+$\mu=0.5$ (ZC110 illustrative) & Excluded
+  & far outside bracket and candidate; confirmed arbitrary \\[4pt]
+E4 second quantity & Unmet
+  & $\sigpost$ check forbidden (ZC124); burn-in check weak \\
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC126}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.4cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC126-01
+  & Ott--Antonsen reduction $\Rightarrow\mu=(K-\Kc)/2$, $\Kc=2\Delta$
+  & Near-Formal \\[3pt]
+FIND-ZC126-01
+  & $\Kst=D_0/n=0.1175$ exact match (coupling corroboration)
+  & Exact match \\[3pt]
+CONJ-ZC126-01
+  & $\mu=(\Kst-2\Delta)/2\approx0.0555$, $\Delta=\sigPsi^2/(1-p)$; in-bracket
+  & Candidate \\[3pt]
+COR-ZC126-01
+  & $\Jbar=\mu/2\approx0.0278$ --- first Barami point value
+  & Candidate \\[3pt]
+PM-ZC126-01
+  & rate-balance $\mu<0$ $\Rightarrow$ cycle is collective; scar preserved
+  & Scar \\[3pt]
+\midrule
+\multicolumn{3}{l}{\textit{Gap-status changes:}}\\[2pt]
+GAP-ZC110-02 & amplitude $\mu$: advanced to candidate $+$ method $+$ kill-cond.
+  & Open (advanced) \\[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%  REFRAME MARKER  ──
+\begin{derivedbox}[title={Reframe: ``derive $\mu$'' $\to$ ``apply
+  Ott--Antonsen, then close two inputs''}]
+\textbf{Before this paper:} $\mu$ was an open derivation with no method ---
+GAP-ZC110-02 said only ``find the amplitude.''
+\textbf{After this paper:} the method is named (Ott--Antonsen), the form is
+fixed ($\mu=(K-\Kc)/2$), one input is corroborated ($\Kst=D_0/n$), and a best
+candidate sits in-bracket ($\mu\approx0.0555$, $\Jbar\approx0.0278$).
+\textbf{Route opened:} promote to Derived by closing the two remaining inputs
+($\Delta$ rigorously; $K=\Kst$ as the coupling) or by an independent observable.
+\textbf{Route closed:} the single-node rate-balance dead end (PM-ZC126-01), and
+the $\sigpost$ check (forbidden by ZC124).
+\end{derivedbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC126}]
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC126-01  & $R_1$ & $T>0$ & Kuramoto slow manifold (wave layer) \\
+FIND-ZC126-01 & $R_1$ & $T>0$ & coupling $=\,$ collapse threshold (wave) \\
+CONJ-ZC126-01 & $R_1$ & $T>0$ & limit-cycle growth rate (wave) \\
+COR-ZC126-01  & $R_1{\to}R_{\max}$ & $T>0$ & Barami value (wave $\to$ mind) \\
+PM-ZC126-01   & $R_1$ & $T>0$ & single-node vs collective (wave) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered. $\varepsilon_0$ enters only
+through $\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}$ as a structural input to
+$\Delta$, not as a load-bearing floor identity.
+
+Key R-layer remark: every result lives at the wave/cycle layer ($R_1$), the
+home of the Kuramoto field and the limit cycle. The one reach to $R_{\max}$
+(COR-ZC126-01, the Barami value) inherits the mind-layer identification from
+ZC111/ZC125; this paper adds the number, not the layer.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC126's Key Objects Trace Back}]
+
+\textbf{Branch A --- the amplitude and its method:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC110}: the Stuart--Landau normal form, $\mu$ left illustrative.
+  \item \textbf{ZC125}: $\Jbar=\mu/2$; GAP-ZC110-02; the dynamics bracket.
+  \item $\to$ \textbf{ZC126/THM-ZC126-01}: the Ott--Antonsen reduction supplies
+    $\mu=(K-\Kc)/2$; PM-ZC126-01 shows rate-balance fails (collective mode).
+\end{itemize}
+
+\textbf{Branch B --- the inputs:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC107} ($r$), \textbf{Part~L} ($\Pr(\mathrm{sync})$),
+    \textbf{ZC109} ($(1-p)$), \textbf{$\sigPsi$} (Part~B / WaveChain).
+  \item $\to$ \textbf{ZC126/FIND-ZC126-01 \& CONJ-ZC126-01}: $\Kst=D_0/n$
+    (clean), $\Delta=\sigPsi^2/(1-p)$ (candidate) $\Rightarrow\mu\approx0.0555$.
+\end{itemize}
+
+\textbf{Branch C --- the discipline:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC124} ($\sigpost$ artifact) forbids the natural E4 check.
+  \item \textbf{ZC89} (E4) requires a second clean quantity, unmet here.
+  \item $\to$ \textbf{ZC126}: $\mu$ held at Candidate with a kill-condition;
+    COR-ZC126-01 gives Barami its first point value, also Candidate.
+\end{itemize}
+
+\textbf{Convergence at ZC126:} the method (A), the inputs (B), and the
+discipline (C) meet at a single honest statement --- $\mu\approx0.0555$ is the
+best candidate for the collective rejuvenation rate, in-bracket and
+method-grounded, but not yet Derived. The mind series' engine is identified, not
+yet finished.
+
+ZC126's contribution: it names the method that closes GAP-ZC110-02, supplies a
+best candidate and the first Barami value, and records both at the correct
+(Candidate) status so the work persists without over-claiming.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE B --- CONTEMPLATIVE (engine identified; value held as candidate)
+
+\bigskip
+\begin{center}
+\textit{%
+  The width of the turning would not yield to a single node's arithmetic;\\[0.3em]
+  it answered only to the whole field averaged at once, and even then gave a
+  number we hold lightly ---\\[0.3em]
+  about a quarter for the amplitude, about $0.028$ of barami per cycle, written
+  down as a candidate so the next turn of the work begins here, not from the
+  start.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

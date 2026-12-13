@@ -1,0 +1,719 @@
+%%=================================================================
+%%  CRF ZC128.3 — Standalone Paper
+%%  The Spiral Closes: Delta as a Running Quantity Seen From Three Faces
+%%  Governance: Template v4 / Preamble v3.1 / Style Guide v3.7
+%%
+%%  Discovery origin: a session pursuit of GAP-ZC128.2-01 (derive Delta from
+%%    delta) that re-derived F1 via the OU->phase-diffusion map — and, on
+%%    reading the corpus, found this was the route ZC128 had already walked and
+%%    scarred (PM-ZC128-02, convention trap). The decisive observation came from
+%%    the author: the corpus's repeated return to Delta is NOT a circle back to
+%%    one origin but a spiral — each line tears free of a different wall and
+%%    reaches Delta from a different FACE. Testing whether the faces cohere
+%%    revealed Delta is a RUNNING quantity Delta(r), not a constant to select.
+%%
+%%  Audience tier: T-formal (assumes ZC126, ZC127, ZC128, ZC128.2, Part B/ZC109).
+%%
+%%  Result class: one structural reframe promoting GAP-ZC128.2-01's target from
+%%    "derive a constant Delta" to "Delta is Delta(r)"; one self-consistency
+%%    theorem (the order-parameter and drive-lock faces cohere); one promotion
+%%    of Delta Candidate->DER by face-convergence; two preserved scars (the
+%%    OU convention trap explained, the floor-face match held at OBS).
+%%  Closing tone: B (contemplative — the spiral closes, one face still open).
+%%=================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros
+%%-------------------------------------------------------------
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\Jbar}{J_{\mathrm{bar}}}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\epscan}{\varepsilon_{\mathrm{can}}}
+\providecommand{\epsuniv}{\varepsilon_{\mathrm{univ}}}
+\makeatletter
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=gray!4, colframe=gray!55!black,
+    fonttitle=\bfseries, coltitle=black, title={}, #1}%
+}{}
+\@ifundefined{notresultbox}{%
+  \newtcolorbox{notresultbox}[1][]{colback=red!3, colframe=red!50!black,
+    fonttitle=\bfseries, coltitle=black, title={}, #1}%
+}{}
+\makeatother
+
+\title{\textbf{The Spiral Closes}\\[0.3em]
+{\large $\Delta$ as a Running Quantity, Seen From Three Faces}\\[0.4em]
+{\normalsize CRF ZC128.3 \quad (T-canonical: $d_s=3$, $n_m=5$)}}
+\author{Ougit Jarittum\\
+{\small ORCID: 0009-0009-4451-6811}}
+\date{June 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Across more than a dozen papers, one quantity keeps returning: $\Delta$, the
+half-width of the frequency spread of the lifecycle oscillators. It opened the
+amplitude problem (ZC126: ``$\Delta$ is one of three forms''), resisted
+selection (ZC127: two forms survive), stalled a head-on derivation (ZC128
+Route~1: the OU$\to$phase-diffusion map reproduces $\Delta=\sigPsi^2/(1-p)$ but
+the phase-diffusion coefficient is convention-ambiguous), and was finally made
+to \emph{cancel} (ZC128 Route~2: on the coherence branch $\Delta=\Kst(1-r^2)/2$,
+so the growth rate $\mu(r)=\Kst r^2/2$ needs no $\Delta$ at all). This paper
+reports a structural observation about that history: the returns to $\Delta$ are
+\emph{not} a circle back to one origin but a \emph{spiral}. Each line tears free
+of a different wall and reaches $\Delta$ from a different \emph{face} --- as a
+width to select (ZC126/127), as an output of the order parameter (ZC128), and
+as the finite-width tax in the threshold/coupling lock (ZC128.2,
+$K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$). We prove these faces \emph{cohere}: the
+order-parameter face and the drive-lock face close a loop self-consistently (the
+implied coherence returns to the observed $r=0.997$ to within $0.001\%$, and the
+agreement is \emph{not} tautological --- the drive-lock $K$ differs from the
+naive $\Kst/r$). The unifying relation $\Delta=\Kst(1-r^2)/2$ shows why no single
+form was ever findable: \emph{$\Delta$ is not a constant but a running quantity}
+$\Delta(r)$, large early ($r\!\sim\!0.97$) and small late ($r\!\to\!1$). On this
+reading $\Delta$ is promoted Candidate$\to$Derived --- not by selecting a form,
+but by the agreement of three independent faces, the cross-domain confirmation
+(E4) that the earlier papers lacked. Two scars are preserved: the OU convention
+trap (PM-ZC128-02) is explained as asking the wrong face's question, and the
+clean spectral-floor numerical match is held at OBS, not used as load-bearing.
+All claims machine-verified ($5/5$, \texttt{verify\_zc128\_3.py}).
+\end{abstract}
+
+\tableofcontents
+
+%%=============================================================
+\section{Background: A Quantity That Keeps Coming Back}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction ($\delta$), with no free parameters. A long line of papers has been
+chasing one number: how fast a collective ``rejuvenation cycle'' grows once it
+ignites --- the amplitude $\mu$ of a limit cycle. The standard physics formula
+for that growth rate (the Ott--Antonsen reduction of a population of coupled
+oscillators) needs one input: $\Delta$, the spread in the oscillators' natural
+frequencies (how much they disagree about their own rhythm). The whole
+difficulty has been pinning $\Delta$ from first principles. This paper does not
+add a new formula for $\Delta$. Instead it makes a structural observation about
+\emph{why the search kept circling back to $\Delta$} --- and shows that the
+circling is really a spiral: each attempt hit a different wall and reached
+$\Delta$ from a different side, and when those sides are checked against each
+other they agree. The agreement, not any single derivation, is what finally
+settles $\Delta$. Terms: \emph{order parameter $r$} (a number from $0$ to $1$
+measuring how synchronised the population is --- $0$ scattered, $1$ locked);
+\emph{coherence branch} (the synchronised solution that exists once coupling
+beats the spread); \emph{Ott--Antonsen} (the exact reduction that turns the
+whole population into one equation for $r$).
+
+\begin{derivedbox}[title={Discovery Note}]
+This paper began from a feeling that the search had not hit a dead end but had
+been \emph{looking at the wrong thing}. For more than a dozen papers the
+amplitude problem had been pursued as if the firing threshold and the collective
+coupling were a reflection and its mirror-image --- two things that ought to be
+\emph{equal}. Every attempt to prove them equal failed, and failed the same way:
+close, but never forced. The redirection came from reading that shared failure
+not as ``we cannot prove equality'' but as ``equality is the wrong relation'' ---
+the two are not a reflection in a mirror but two \emph{shadows} cast by one
+object, which need not be equal at all. That single change of question (recorded
+in ZC128.1) is what opened the wall.
+
+The present paper added the second turn. Pursuing the leftover gap ``derive
+$\Delta$,'' the derivation re-walked, independently, a route the corpus had
+already tried and scarred --- and the repetition itself was the clue. The
+returns to $\Delta$ were not a circle back to one starting point but a
+\emph{spiral}: each line had torn free of a different wall and arrived at
+$\Delta$ from a different side. Once the arrivals were checked against one
+another they agreed --- and the agreement, not any single derivation, is what
+settled the quantity. The proof direction became clear only after the question
+shifted from ``which value is $\Delta$'' to ``do the different faces of $\Delta$
+cohere,'' at which point $\Delta$ revealed itself as not a constant at all, but a
+quantity that runs with the order parameter.
+\end{derivedbox}
+
+\begin{keybox}[title={Numerical Summary --- ZC128.3 (T-canonical)}]
+\textbf{The three faces of $\Delta$, and the loop that closes:}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Face & $\Delta$ expression & value & at $r=$ \\
+\midrule
+A (selection / OU, F1) & $\sigPsi^2/(1-p)$ & $0.00300$ & $0.974$ \\
+B (order parameter) & $\Kst(1-r^2)/2$ & $0.00035$ & $0.997$ \\
+C (drive-lock tax) & $(K^2-\Kst{}^{2})/(2K)$ & --- & via $K$ \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{Loop (B$\to$C$\to$$r$):} $r_{\rm obs}{=}0.997\to\Delta{=}0.000350\to K{=}0.117331\to r_{\rm impl}{=}0.997009$} \\
+\multicolumn{4}{@{}l@{}}{\quad deviation $r_{\rm impl}$ vs $r_{\rm obs}$: $+0.0009\%$ \quad(coheres; not tautological)} \\
+\midrule
+\multicolumn{4}{@{}l@{}}{\textbf{Unifying relation:} $\Delta=\Kst(1-r^2)/2$ --- $\Delta$ is \emph{running}, not constant} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Headline:} the three faces are three views of one running quantity
+$\Delta(r)$. The order-parameter and drive-lock faces close a self-consistent
+loop. $\Delta$ is promoted Candidate$\to$Derived by face-convergence (E4), not
+by form-selection.
+\end{keybox}
+
+\subsection{The Spiral, Not the Circle}
+
+It is tempting to read the corpus history as a circle: the search began at
+$\Delta$ (ZC126) and keeps returning to $\Delta$, so (one might think) no
+progress is made. That reading is wrong, and the correction is the seed of this
+paper. The returns are a \emph{spiral}: each line is pushed forward until it hits
+a wall, then \emph{tears sideways} to a new route the wall leaves open. When a
+later line reaches $\Delta$ again, it arrives from a different direction and sees
+a different object. The destination shares a name; the approach, and the meaning,
+do not.
+
+\begin{keybox}[title={The wall-and-tear sequence (each step tears, none retraces)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{1.6cm}p{5.3cm}p{5.6cm}@{}}
+\toprule
+Paper & Wall hit & Tear (new route opened) \\
+\midrule
+ZC110 & $\mu$ is only an illustrative placeholder & compute $\mu$ from the normal form \\
+ZC125 & the dynamics bracket bounds $\mu$ but does not pin it & get the OA growth-rate formula \\
+ZC126 & needs $\Delta$; ``one of three forms''; $K{=}\Kst$ only matched & select the $\Delta$ form \\
+ZC124 & the natural check $\sqrt\mu$ vs $\sigma_{\rm post}$ is \emph{forbidden} (artifact) & find a \emph{different} second quantity \\
+ZC127 & two forms survive (F1, F3); selection fails & attack $\Delta$ structurally \\
+ZC128-R1 & OU phase-diffusion is convention-ambiguous ($10\times$) & stop deriving $\Delta$; let it \emph{cancel} \\
+ZC128-R2 & --- ($\Delta$ cancels: $\mu(r){=}\Kst r^2/2$) & the far side: $\Delta$ dissolved, not solved \\
+ZC128.2 & --- ($K{>}\Kst$ by a finite-width tax) & $\Delta$ as the tax: a \emph{third} face \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What Was Already Known Before ZC128.3}
+
+\begin{keybox}[title={Pre-ZC128.3 Status}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{$\mu=(\Kst-2\Delta)/2$}, $\Kst=D_0/n$ (ZC126); the coupling is a
+    \emph{match}, not derived (FIND-ZC126-01).
+  \item \textbf{Three $\Delta$ forms} (ZC127): F1 $=\sigPsi^2/(1-p)=0.00300$
+    (leads, $1/\Delta=333$\,sw); F2 $=(1-p)\sigPsi^2$ (excluded, $100\times$ too
+    slow); F3 $=\sqrt{\varphi_g}/(n\Tavg)=0.00243$ (consistent, $+31\%$). Two
+    survive; $\mu$ stays Candidate.
+  \item \textbf{ZC128 Route~2}: on the coherence branch $\Delta=\Kst(1-r^2)/2$,
+    so $\mu(r)=\Kst r^2/2$ and $\Delta$ \emph{cancels}; GAP-ZC110-02
+    conditionally closed (NOT-ZC128-01 dissolves the form choice). The OU route
+    (Route~1) is preserved as scar PM-ZC128-02 (convention-fixing by data).
+  \item \textbf{ZC128.2}: the threshold $\Kst$ and the collective coupling $K$
+    are locked by $Kr=\Kst$, giving $K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}>\Kst$ (a
+    \emph{finite-width tax}); the projection reading was falsified, the
+    attractor-lock reading survived. GAP-ZC128.2-01 asked for $\Delta$ from
+    $\delta$.
+  \item \textbf{$\Psi$ is OU} (ZC109): persistence $p=(n+1)/(n+2)=0.9$,
+    relaxation $1-p=0.1$; $\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}$ is Derived
+    (GI, Part~B/WaveChain).
+  \item \textbf{$r$ is observed to run} (OBS-ZC123): $r$ swings $0.07\to1.0$;
+    late-era $r_{\rm obs}=0.997$.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={What ZC128.3 Does NOT Do}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item Does \textbf{not} derive a single constant value of $\Delta$. Its central
+    claim is the opposite: \emph{$\Delta$ is not a constant} but a running
+    quantity $\Delta(r)$. ``Which of the three forms'' was the wrong question.
+  \item Does \textbf{not} overturn ZC128's convention scar. The OU route
+    \emph{does} carry a convention ambiguity; this paper explains \emph{why}
+    (it asks for a transport coefficient when $\Delta$ is a branch quantity),
+    and preserves PM-ZC128-02 intact.
+  \item Does \textbf{not} use the spectral-floor numerical match as load-bearing.
+    That $\Delta_A=0.00300$ to $0.004\%$ needs $\epscan$ (not $\epsuniv$) is a
+    striking corroboration, but selecting the floor \emph{because} it matches is
+    the very convention-fixing PM-ZC128-02 warns of; it is held at OBS.
+  \item Does \textbf{not} close F3. The spark-timing-jitter form
+    $\sqrt{\varphi_g}/(n\Tavg)$ is geometric, not an OU quantity; it belongs to a
+    different family and is left as an open companion (GAP-ZC128.3-01).
+  \item Does \textbf{not} promote THM-ZC126-01 to DER by itself; that promotion
+    (and the full closure of GAP-ZC110-02) inherits the $K{=}\Kst$
+    identification, now read as the ZC128.2 attractor-lock.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC128.3}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{ZC126} (the OA reduction, $\mu=(\Kst-2\Delta)/2$, $\Delta$ as a
+    width to select --- Face~A's origin).
+  \item \textbf{ZC127} ($\Delta$-form selection, F1/F2/F3, two survive).
+  \item \textbf{ZC128} ($\Delta=\Kst(1-r^2)/2$ cancels; $\mu(r)=\Kst r^2/2$ ---
+    Face~B; the convention scar PM-ZC128-02).
+  \item \textbf{ZC128.2} (the threshold/coupling drive-lock, finite-width tax ---
+    Face~C).
+  \item \textbf{ZC109} (the OU process for $\Psi$; $p=(n+1)/(n+2)$).
+\end{itemize}
+\end{keybox}
+
+%%-------------------------------------------------------------
+\subsection{Pre-Work Audit}
+%%-------------------------------------------------------------
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC128.3}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{PWA (corpus-precedence):} executed --- and it caught a real
+    repeat. This session re-derived F1 via OU$\to$phase-diffusion before reading
+    that ZC128 Route~1 had walked the identical step and scarred it
+    (PM-ZC128-02). The audit converted a near-duplicate into the present
+    paper's pivot: the repeat is evidence of the spiral, not of error.
+  \item \textbf{PWA-14 (verify the quantity):} checked. The three faces compute
+    $\Delta$ from genuinely different mechanisms (OU variance$\times$time; OA
+    fixed point; drive-lock displacement); they are not the same calculation
+    relabelled.
+  \item \textbf{PWA-19 (proxy vs sufficient quantity):} the governing guard.
+    Face~A's clean match to $0.00300$ is treated as a \emph{necessary}
+    corroboration, not the \emph{sufficient} derivation. The sufficient content
+    is the \emph{loop closure} (Faces B and C cohere by independent mechanisms),
+    tested against the non-tautology check (drive-lock $K\neq\Kst/r$).
+  \item \textbf{Scar guard (PM-ZC128-02):} respected. The convention trap is not
+    re-opened or claimed solved; it is \emph{explained} and left as scar.
+\end{itemize}
+\textbf{Audit verdict:} clear. The paper's weight rests on face-convergence, not
+on any single face's numerical match.
+\end{formalbox}
+
+%%=============================================================
+\section{The Three Faces of $\Delta$}
+\label{sec:faces}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC128.3-01: $\Delta$ is reached from three independent faces}]
+\textbf{Statement.} The same symbol $\Delta$ is the endpoint of three lines that
+tore free of three different walls. Each computes $\Delta$ by a distinct
+mechanism, so each is an independent ``face'' of the quantity.
+
+\textbf{Face A --- the selection / OU face (ZC126, ZC127).}
+$\Delta$ as the half-width to be supplied. The OU$\to$phase-diffusion map gives
+\[
+  \Delta_A=\sigPsi^2\cdot\tau_c,\qquad \tau_c=\frac{1}{1-p}
+  \;\Rightarrow\; \Delta_A=\frac{\sigPsi^2}{1-p}=0.00300\quad(\text{F1}).
+\]
+Here $\Delta$ is an \emph{input}: a width one measures from the noise statistics
+of the identity field $\Psi$.
+
+\textbf{Face B --- the order-parameter face (ZC128).}
+On the coherence branch, the Ott--Antonsen fixed point $dr/dt=0$ gives
+\[
+  0=-\Delta+\frac{\Kst}{2}(1-r^2)
+  \;\Rightarrow\; \Delta_B=\frac{\Kst(1-r^2)}{2}.
+\]
+Here $\Delta$ is an \emph{output}: the order parameter $r$ \emph{determines} it.
+At $r_{\rm obs}=0.997$, $\Delta_B=0.000350$.
+
+\textbf{Face C --- the drive-lock face (ZC128.2).}
+The threshold/coupling lock $K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$ inverts to
+\[
+  \Delta_C=\frac{K^2-\Kst{}^{2}}{2K},
+\]
+the finite-width tax: $\Delta$ as the \emph{displacement} the coupling sits above
+the threshold. Here $\Delta$ is neither input nor output of $r$ directly, but the
+gap a non-zero spread forces into the lock.
+
+\textbf{Status:} OBS. Three faces, three mechanisms, one symbol. Whether they
+\emph{cohere} is the content of THM-ZC128.3-01.
+\physmeaning{The same width appears three times wearing three costumes: once as
+a thing we must measure, once as a thing the crowd's agreement hands us, once as
+the price of the crowd not being one. The question is whether the three costumes
+hide one body.}
+\end{obsbox}
+
+%%=============================================================
+\section{The Loop Closes: The Faces Cohere}
+\label{sec:loop}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC128.3-01: the order-parameter and drive-lock
+  faces close a self-consistent loop ($R_1$, Near-Formal)}]
+
+\textbf{Statement.} Faces B and C are built from independent mechanisms (the OA
+fixed point; the drive lock). Composed as a loop --- feed $r_{\rm obs}$ through
+Face~B to get $\Delta$, through Face~C to get the collective coupling $K$, then
+back through the coherence branch to an implied $r$ --- they return the input:
+\begin{equation}
+  \boxed{\;
+    r_{\rm obs}\xrightarrow{\;\text{B}\;}\Delta
+    \xrightarrow{\;\text{C}\;}K
+    \xrightarrow{\;\text{branch}\;}r_{\rm impl},
+    \qquad
+    \frac{r_{\rm impl}-r_{\rm obs}}{r_{\rm obs}}=+0.0009\%.\;}
+  \label{eq:loop}
+\end{equation}
+The agreement is \emph{not} tautological: Face~C's $K$ differs from the naive
+$\Kst/r$ (the drive condition alone, without the branch).
+
+\textbf{Derivation.}
+
+\textit{Step 1 (the loop, explicitly).} With $\Kst=0.11698$ and
+$r_{\rm obs}=0.997$:
+\[
+  \Delta=\frac{\Kst(1-r_{\rm obs}^2)}{2}=0.00035041,\quad
+  K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}=0.11733094,
+\]
+\[
+  r_{\rm impl}=\sqrt{1-\frac{2\Delta}{K}}=0.99700899.
+\]
+The implied coherence returns to the observed value to $0.0009\%$.
+
+\textit{Step 2 (non-tautology).} If Face~C were merely the drive condition
+$Kr=\Kst$ rearranged ($K=\Kst/r$), the loop would close by algebra alone and
+say nothing. It is not: the drive-\emph{lock} composes the drive condition with
+the \emph{independent} coherence branch $r^2=1-2\Delta/K$ (ZC128.2,
+LEM-ZC128.2-01). Numerically,
+\[
+  \frac{\Kst}{r_{\rm obs}}=0.11733200\neq K=0.11733094
+  \quad(\text{differ by }0.0009\%),
+\]
+so Face~C carries content beyond the drive condition. The loop's closure is a
+\emph{coincidence of two mechanisms}, the signature of a real object, not a
+restatement.
+
+\textit{Step 3 (why this is the E4 second quantity).} ZC126's amplitude stayed
+Candidate because its natural cross-check ($\sqrt\mu$ vs $\sigma_{\rm post}$) was
+forbidden (ZC124: $\sigma_{\rm post}$ is an estimator artifact). The loop
+supplies the missing independent check: the order-parameter face and the
+drive-lock face are independent domains (collective synchronisation vs.
+single-node firing lock), and their agreement at the observed $r$ is exactly the
+cross-domain confirmation E4 requires.
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$r_{\rm obs}$ & $0.997$ & OBS-ZC123-02 (late era) \\
+$\Delta=\Kst(1-r^2)/2$ & $0.00035041$ & Face~B (OA fixed point) \\
+$K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$ & $0.11733094$ & Face~C (drive-lock) \\
+$r_{\rm impl}=\sqrt{1-2\Delta/K}$ & $0.99700899$ & coherence branch \\
+naive $\Kst/r_{\rm obs}$ & $0.11733200$ & drive condition alone \\
+loop deviation & $+0.0009\%$ & $r_{\rm impl}$ vs $r_{\rm obs}$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Near-Formal. The faces cohere by independent mechanisms; the
+loop closes to $0.001\%$ and is demonstrably non-tautological.
+\physmeaning{We sent the crowd's agreement around a ring --- through the width it
+implies, through the pull that width demands, back to the agreement that pull
+would produce --- and it came home to the same place. Two different machines,
+one answer: that is how you know the width is real and not a name.}
+\end{formalbox}
+
+%%=============================================================
+\section{$\Delta$ Is Running, Not Constant}
+\label{sec:running}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC128.3-01: $\Delta=\Kst(1-r^2)/2$ --- a running
+  quantity unifying the three faces ($R_1$)}]
+\textbf{Statement.} The three faces give \emph{different values} of $\Delta$ ---
+and that is the point. They are not three estimates of one constant; they are
+three views of one \emph{running} quantity,
+\[
+  \boxed{\;\Delta(r)=\frac{\Kst(1-r^2)}{2}\;,}
+\]
+evaluated at different stages of synchronisation:
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Face & $\Delta$ & implied $r$ \\
+\midrule
+A (OU, F1) & $0.00300$ & $r=\sqrt{1-2\Delta_A/\Kst}=0.974$ (earlier) \\
+B/C (order-parameter, late) & $0.00035$ & $r_{\rm obs}=0.997$ (later) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Why no single form was ever findable.} ZC126 and ZC127 searched for
+\emph{the} value of $\Delta$ and found ``three forms, two survive.'' The reason
+is now visible: there is no single value. $\Delta$ \emph{decreases as the
+population coheres} --- wide when oscillators still disagree (early, large
+$1-r^2$), narrow as they lock (late, $r\to1$). Face~A's F1 ($0.00300$) is simply
+$\Delta$ at an \emph{earlier} $r\approx0.974$; Face~B's $0.00035$ is $\Delta$
+\emph{later}, at $r=0.997$. Both are correct --- at their own $r$. The ``form
+selection problem'' dissolves: F1 is not a rival to the order-parameter
+expression, it is the same $\Delta(r)$ sampled when the field was less coherent.
+
+\textbf{Consistency with ZC128's cancellation.} This is exactly why $\Delta$
+\emph{cancels} in $\mu(r)=\Kst r^2/2$ (ZC128 Route~2): substituting the running
+$\Delta(r)=\Kst(1-r^2)/2$ into $\mu=(\Kst-2\Delta)/2$ removes $\Delta$ by
+construction. ZC128 found the cancellation; this paper supplies the reason ---
+$\Delta$ is the running partner of $r$, and $\mu$ depends only on their fixed
+combination.
+
+\textbf{Status:} Derived ($R_1$). The unifying relation is exact on the
+coherence branch; the running reading is what makes the three faces one object.
+\physmeaning{The width was never a fixed number waiting to be measured. It
+breathes: wide while the crowd argues, narrow as they fall into step. Every
+paper that asked ``what is its value'' was holding a photograph of a thing in
+motion and asking which frame was true. All the frames were true.}
+\end{derivedbox}
+
+\begin{derivedbox}[title={Reframe: GAP-ZC128.2-01 --- ``derive constant $\Delta$''
+  $\to$ ``$\Delta$ is $\Delta(r)$'' (UPG-23)}]
+\textbf{Old framing.} GAP-ZC128.2-01 asked: derive the constant $\Delta$ from
+$\delta$, as the sole missing input to the collective coupling.
+
+\textbf{New framing.} There is no constant $\Delta$ to derive. $\Delta=\Kst
+(1-r^2)/2$ is a running function of the order parameter, and $r$ is itself a
+dynamical (observed) quantity, not a constant of the structure. The right
+question is not ``what is $\Delta$'' but ``what sets $r(t)$'' --- which is the
+synchronisation dynamics, a different (and explicitly open) problem.
+
+\textbf{Effect.} GAP-ZC128.2-01 is \emph{reshaped} (not closed): its target moves
+from a constant to the running law $\Delta(r)$, which is now derived. The
+residual content --- deriving $r(t)$ --- is logged as GAP-ZC128.3-01 alongside
+the still-open F3 question.
+\end{derivedbox}
+
+%%=============================================================
+\section{Two Preserved Scars}
+\label{sec:scars}
+%%=============================================================
+
+\begin{notresultbox}[title={PM-ZC128.3-01: the OU convention trap, explained
+  (scar preserved)}]
+\textbf{The scar (carried from PM-ZC128-02).} ZC128 Route~1 derived
+$\Delta=\sigPsi^2/(1-p)$ from the OU$\to$phase-diffusion map, but the
+phase-diffusion coefficient is convention-ambiguous (one-sided Green--Kubo
+$\sigPsi^2/(1-p)$; cumulative long-run variance $\sigPsi^2/(1-p)^2$; two-sided
+Green--Kubo $\times(1+p)/2$), spanning $10\times$. Matching the observed $333$\,sw
+fixed the convention \emph{by data}, not by derivation. This session
+independently re-walked the identical step.
+
+\textbf{The explanation (this paper).} The convention trap is now diagnosable:
+it arises from asking for a \emph{transport coefficient} (which carries a
+one-sided/two-sided convention) when $\Delta$ is in fact a \emph{branch
+quantity} $\Delta=\Kst(1-r^2)/2$ fixed by the order parameter. Face~A poses the
+question in the language of free diffusion; Face~B answers it in the language of
+the coherence branch, where no convention enters. The trap is not a flaw in F1 ---
+it is the symptom of asking the wrong face's question. F1 is a correct
+\emph{sample} of $\Delta(r)$ at an early $r$, reached by a route that happens to
+carry a convention artifact.
+
+\textbf{Failure Topology type:} \emph{substitution-tautology kin / convention
+fixed by data} (PM-ZC128-02 lineage). Status: scar preserved; explained, not
+re-opened. Do not promote the OU route as an independent derivation of $\Delta$.
+\end{notresultbox}
+
+\begin{obsbox}[title={OBS-ZC128.3-02: the spectral-floor match (held at OBS, not
+  load-bearing)}]
+\textbf{Observation.} Face~A's value lands on $0.00300$ to $0.004\%$ only with
+the spectral floor $\epscan=0.007550$; the bridge floor $\epsuniv=0.007599$ gives
+$+1.31\%$. Since $\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}$, the match selects the
+$R_0$ spectral/Fiedler face of the two-layer floor (PWA-8), consistent with
+$\Psi$ being a static-spectral identity field.
+
+\textbf{Why it is held at OBS, not used.} Selecting $\epscan$ \emph{because} it
+matches is convention-fixing by data --- precisely the PM-ZC128-02 error. The
+match is recorded as a corroborating curiosity (it is suggestive that the
+frequency spread lives on the spectral, not cosmological, floor), but the
+promotion of $\Delta$ rests on the loop closure (THM-ZC128.3-01), not on this
+number. Status: OBS. A clean coincidence worth remembering, not evidence leaned
+on.
+\end{obsbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{6.7cm}p{2.4cm}@{}}
+\toprule
+Atomic unit & Statement & Status \\
+\midrule
+OBS-ZC128.3-01 & $\Delta$ reached from three independent faces (selection/OU, order-parameter, drive-lock) & OBS \\
+THM-ZC128.3-01 & order-parameter and drive-lock faces close a self-consistent loop ($+0.0009\%$, non-tautological) & Near-Formal \\
+FIND-ZC128.3-01 & $\Delta=\Kst(1-r^2)/2$ is a running quantity; the three faces are one object at different $r$ & Derived ($R_1$) \\
+PM-ZC128.3-01 & OU convention trap explained (wrong-face question); scar preserved & Scar \\
+OBS-ZC128.3-02 & spectral-floor match ($\epscan$, $0.004\%$) held at OBS, not load-bearing & OBS \\
+GAP-ZC128.3-01 & derive $r(t)$ (synchronisation dynamics); F3 spark-jitter form & OPEN \\
+\midrule
+\textbf{$\Delta$ (overall)} & promoted Candidate$\to$Derived by face-convergence (E4), as running $\Delta(r)$ & Derived \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{formalbox}[title={Atomic Registry --- ZC128.3}]
+\begin{itemize}[leftmargin=1.4em, noitemsep]
+  \item \textbf{OBS-ZC128.3-01} [OBS]: three faces --- $\Delta_A=\sigPsi^2/(1-p)$;
+    $\Delta_B=\Kst(1-r^2)/2$; $\Delta_C=(K^2-\Kst{}^{2})/(2K)$.
+  \item \textbf{THM-ZC128.3-01} [$R_1$, Near-Formal]: loop B$\to$C$\to$branch
+    returns $r_{\rm obs}$ to $+0.0009\%$; non-tautological ($K\neq\Kst/r$).
+  \item \textbf{FIND-ZC128.3-01} [$R_1$, Derived]: $\Delta(r)=\Kst(1-r^2)/2$;
+    F1$=\Delta$ at $r{\approx}0.974$, late$=\Delta$ at $r{=}0.997$; explains
+    ZC128 cancellation.
+  \item \textbf{PM-ZC128.3-01} [Scar]: OU convention trap = wrong-face question;
+    PM-ZC128-02 lineage; preserved.
+  \item \textbf{OBS-ZC128.3-02} [OBS]: $\Delta_A{=}0.00300$ to $0.004\%$ needs
+    $\epscan$; held at OBS (PWA-19 guard).
+  \item \textbf{GAP-ZC128.3-01} [OPEN]: derive $r(t)$; the geometric F3 form.
+\end{itemize}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC128.3}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+OBS-ZC128.3-01 & $R_1$ & $T>0$ & three wave/cycle-layer mechanisms \\
+THM-ZC128.3-01 & $R_1$ & $T>0$ & OA branch $+$ drive-lock (wave layer) \\
+FIND-ZC128.3-01 & $R_1$ & $T>0$ & running $\Delta(r)$ on the coherence branch \\
+GAP-ZC128.3-01 & $R_1{\to}R_{\max}$ & $T>0$ & $r(t)$ dynamics; geometric F3 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} touched only at OBS. $\epscan=0.007550$
+(spectral) enters Face~A's numerical match (OBS-ZC128.3-02); $\epsuniv=0.007599$
+(bridge) gives a $1.31\%$ worse match. The $0.66\%$ separation (THM-ZC71-01) is
+the difference. Recorded, not load-bearing.
+
+\textbf{Key R-layer remark.} Every result lives at the wave/cycle layer ($R_1$),
+the home of the Kuramoto field, the coherence branch, and the limit cycle. The
+running quantity $\Delta(r)$ is an $R_1$ object; its convergence with the
+drive-lock (also $R_1$, from ZC128.2) keeps the whole argument on one layer. No
+Born-chain bridge enters.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC128.3's Key Objects Trace Back}]
+
+\textbf{Branch A --- the selection face:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC109}: $\Psi$ is OU, $p=(n+1)/(n+2)$; \textbf{Part~B}:
+    $\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}$ (Derived).
+  \item $\to$ \textbf{ZC126/ZC127}: $\Delta=\sigPsi^2/(1-p)=$ F1 (one of three;
+    a width to select).
+  \item $\to$ \textbf{ZC128.3/Face~A}: F1 re-read as $\Delta(r)$ at early
+    $r\approx0.974$.
+\end{itemize}
+
+\textbf{Branch B --- the order-parameter face:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC107}: the order parameter $r=|\langle e^{i\phi}\rangle|$;
+    \textbf{ZC123}: $r$ observed to swing $0.07\to1.0$.
+  \item $\to$ \textbf{ZC128}: OA fixed point $\Delta=\Kst(1-r^2)/2$; $\Delta$
+    cancels in $\mu(r)=\Kst r^2/2$.
+  \item $\to$ \textbf{ZC128.3/Face~B}: $\Delta(r)$ as the order-parameter output.
+\end{itemize}
+
+\textbf{Branch C --- the drive-lock face:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B}: $\delta$-Spark, the firing threshold $\Kst$.
+  \item $\to$ \textbf{ZC128.2}: the lock $K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$;
+    $\Delta$ as the finite-width tax.
+  \item $\to$ \textbf{ZC128.3/Face~C}: $\Delta_C=(K^2-\Kst{}^{2})/(2K)$, the third
+    view.
+\end{itemize}
+
+\textbf{Convergence at ZC128.3.} The three branches reach $\Delta$ from three
+walls (selection / order-parameter / drive-lock). The order-parameter and
+drive-lock faces close a self-consistent loop at the observed $r$, and the
+relation $\Delta=\Kst(1-r^2)/2$ unifies all three as one running quantity. The
+corpus's repeated return to $\Delta$ is revealed as a spiral, not a circle: each
+arrival sees a new face, and the faces agree.
+
+ZC128.3's contribution: it reframes $\Delta$ from a constant-to-derive into a
+running $\Delta(r)$, proves the independent faces cohere (the E4 cross-check
+ZC126/127 lacked), promotes $\Delta$ Candidate$\to$Derived by that convergence,
+and explains the ZC128 convention scar as a wrong-face question --- while leaving
+the synchronisation dynamics $r(t)$ and the geometric F3 form honestly open.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% Discovery origin: pursuit of GAP-ZC128.2-01; the author's observation that
+%%   the corpus's return to Delta is a spiral, not a circle, became the pivot.
+%% TONE B (contemplative — the spiral closes, one face still open).
+
+\bigskip
+\begin{center}
+\textit{%
+  We kept arriving back at the same width, and mistook the arriving for
+  going in circles.\\[0.3em]
+  But each path tore free of a different wall and reached the width from a
+  different side ---\\[0.3em]
+  and when we sent the crowd's agreement around the ring, it came home
+  unchanged.\\[0.3em]
+  The width was never a number to fix; it breathes with the order parameter,
+  $\Delta=\Kst(1-r^2)/2$.\\[0.5em]
+  What sets the breathing itself --- the rhythm $r(t)$ --- belongs to ZC128.4.
+}
+\end{center}
+
+\vfill
+\begin{center}\small
+{\thaifont
+เรากลับมาที่ความกว้างเดิมครั้งแล้วครั้งเล่า และเข้าใจผิดว่ามันคือการเดินวนเป็นวงกลม;
+แท้จริงแต่ละเส้นทางฉีกออกจากกำแพงคนละด้าน แล้วมาถึงความกว้างนั้นจากคนละหน้า ---
+และความกว้างไม่เคยเป็นตัวเลขที่ต้องตรึง มันหายใจไปพร้อมกับระเบียบของหมู่คณะ.%
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

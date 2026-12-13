@@ -1,0 +1,734 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC108_UnitaryHalf_v1.tex
+%%
+%% TASK-ZC108: The Unitary Half of Quantum Dynamics --- Attempt and Obstruction
+%%   Attempt to derive i d_t psi = H psi from delta, parallel to ZC107's
+%%   derivation of the dissipative half. Result: the complex-structure bridge
+%%   is exact and reusable, but CRF lacks a delta-derived confining Hamiltonian
+%%   at the vacuum, so the unitary half is NOT closed. Honest negative finding.
+%%
+%% Central results:
+%%
+%%   LEM-ZC108-01 : the Kuramoto sector is a first-order gradient (dissipative)
+%%                  flow -> non-Hamiltonian. The unitary half cannot originate
+%%                  where the dissipative half (ZC107) did.
+%%   THM-ZC108-01 : the Clifford I_3 complex structure converts a second-order
+%%                  real conjugate pair (q,p) into a first-order Schrodinger
+%%                  equation i psi_dot = H psi (psi = omega q + I_3 p). EXACT,
+%%                  reusable bridge; confirms the Part B pseudoscalar role.
+%%   FIND-ZC108-01: (negative / gift) the CRF production-density Lagrangian
+%%                  rho_R = rho0 exp(-C^2/a^2 D0) is peaked at C=0, NOT a
+%%                  confining well at the vacuum C=alpha; for the CRF value
+%%                  D0~0.94<2 the quadratic coeff about the vacuum is negative.
+%%                  CRF currently supplies no delta-derived confining H.
+%%
+%% [NUMERICAL SUMMARY — T-canonical, fill before writing body]
+%%   n         = 8                (Cl(3,0) modes)
+%%   alpha     = ln2 = 0.69315    (vacuum baseline; delta-bit entropy)
+%%   D0        = n(1-e^{-1/n}) = 0.94002  (vacuum information scale)
+%%   D0 - 2    = -1.05998         (sign of phi^2 coeff at vacuum: NEGATIVE)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT close the unitary half; it proves the obstruction precisely.
+%%   - Does NOT modify ZC107 (dissipative half) — that stands.
+%%   - Does NOT modify the gravity chain (Part B Lagrangian used as-is, in its
+%%     own gravitational role; we only read its scalar structure).
+%%   - Does NOT introduce a confining potential (that would be a new axiom).
+%%
+%% PM registered:
+%%   PM-ZC108-01: a near-miss — the harmonic-oscillator Schrodinger derivation
+%%     (THM Test 3) tempts one to assert H = (p^2 + w^2 q^2)/2 as delta-derived.
+%%     The sign check (D0-2<0) caught that rho_R is not that well. Scar: do not
+%%     assert a confining H that the structure does not supply. (probe malformed
+%%     / approximation misclassified.)
+%%
+%% Gap-status changes:
+%%   GAP-ZC107-01 (item 1, unitary half): SHARPENED, not closed.
+%%     -> complex-structure bridge: derived (THM-ZC108-01)
+%%     -> confining H: shown ABSENT (FIND-ZC108-01); open as GAP-ZC108-01
+%%   QEA Category-C "quantum channel" (general CPTP, unitary part): remains open.
+%%
+%% Companions:
+%%   CRF_ZC107_CoherenceDynamics_v1.tex (dissipative half; the parallel)
+%%   CRF_Complete_v17_16_Part_A.tex (Kuramoto flow Phi_dot; vacuum C=alpha; D0)
+%%   CRF_Complete_v17_16_Part_B.tex (Cl(3,0)=M_2(C), I_3^2=-1; CRF Lagrangian
+%%     rho_R; Phi/Psi pair; Z2 Phi/Psi symmetry)
+%%   CRF_Complete_Index_v17_16.tex (Part A/B context)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none.
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes (quantum-foundations reader)
+%%
+%% Discovery origin:
+%%   ZC107 derived the DISSIPATIVE half of quantum dynamics (dephasing) from
+%%   the sub-threshold Kuramoto sector and left the UNITARY half open
+%%   (GAP-ZC107-01, item 1). The natural conjecture was that the unitary
+%%   generator H comes from the super-threshold / conservative sector of the
+%%   SAME Phi-field. Probing the source showed the Kuramoto flow is first-order
+%%   (dissipative, non-Hamiltonian), so the conjecture fails at its root; the
+%%   only variational structure CRF owns is the production-density Lagrangian
+%%   rho_R (Part B, gravity route), and a sign check showed rho_R is not a
+%%   confining well at the vacuum. The paper records the exact reusable bridge
+%%   (I_3 halves the time-order) and the precise missing piece (a confining H).
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Cliff}{\mathrm{Cl}(3,0)}
+\providecommand{\Mctwo}{M_2(\mathbb{C})}
+\providecommand{\rhoR}{\rho_{\mathcal{R}}}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\Kc}{K_c}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC108: The Unitary Half of Quantum Dynamics
+  --- Bridge and Obstruction}\\[0.3em]
+  \large The Clifford complex structure turns a real conjugate pair into the
+  Schr\"odinger equation; but CRF supplies no confining Hamiltonian at the
+  vacuum, so the unitary half stays open\\[0.2em]
+  \small\color{mutedgray}
+  The bridge across is built and sound;\\
+  it is the far bank --- a binding $H$ --- that is not yet there.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC107 derived the dissipative half of quantum dynamics --- decoherence as a
+CPTP phase-damping channel --- from the sub-threshold Kuramoto sector, and left
+the unitary half ($i\partial_t\psi=H\psi$) open. ZC108 attempts the unitary
+half by the natural parallel and reports an honest split outcome.
+
+\textbf{LEM-ZC108-01} shows the Kuramoto flow $\dot\Phi_i=-\partial V/\partial
+\Phi_i$ is a first-order gradient (dissipative) flow, hence non-Hamiltonian:
+the unitary half cannot come from where the dissipative half did.
+
+\textbf{THM-ZC108-01} establishes the reusable bridge. With the Clifford
+pseudoscalar $I_3$ as the imaginary unit ($\Cliff\cong\Mctwo$, Part~B), a
+second-order real conjugate pair $(q,p)$ assembled as $\psi=\omega q+I_3\,p$
+satisfies
+\[
+  i\,\dot\psi = H\psi \qquad (i=I_3),
+\]
+so the complex structure exactly halves the time-order (second-order real
+$\leftrightarrow$ first-order Schr\"odinger).
+
+\textbf{FIND-ZC108-01} is a negative finding (a gift): the only variational
+object CRF owns, the production density $\rhoR=\rho_0 e^{-\mathcal{C}^2/\alpha^2
+D_0}$, is peaked at $\mathcal{C}=0$ and is \emph{not} a confining well at the
+vacuum $\mathcal{C}=\alpha$; for the CRF value $D_0\approx0.94<2$ the quadratic
+coefficient there is negative. CRF supplies no $\delta$-derived confining $H$.
+
+\textbf{GAP-ZC108-01} records the precise missing piece. \textbf{PM-ZC108-01}
+preserves the near-miss the sign check caught.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: The Half ZC107 Left Open}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction ($\delta$). A companion paper, ZC107, showed how the
+\emph{coherences} of a quantum state (the off-diagonal entries of its density
+matrix, which encode superposition) lose their sharpness over time, and proved
+this ``decoherence'' is a legitimate quantum process built entirely from CRF's
+own ingredients. Decoherence is the \emph{dissipative} half of quantum
+dynamics. The other half is \emph{unitary} evolution --- the Schr\"odinger
+equation $i\partial_t\psi=H\psi$, which rotates a state smoothly without
+destroying coherence, and which needs an energy operator $H$ (the
+``Hamiltonian''). This paper asks whether CRF also forces that unitary half
+into existence. The answer is partly yes, partly no, and the ``no'' is
+informative: the bridge that would carry a CRF energy operator into
+Schr\"odinger form is built and sound, but CRF does not yet contain the
+energy operator itself. Five terms suffice: \emph{Hamiltonian} $H$ (energy,
+generates time evolution); \emph{conjugate pair} $(q,p)$ (a coordinate and its
+momentum, the minimal ingredients of a Hamiltonian); \emph{gradient flow}
+(motion straight downhill --- dissipative, the opposite of energy-conserving);
+\emph{confining potential} (a valley that holds a system near a point ---
+needed for a stable $H$); and the \emph{complex unit} $I_3$ (CRF's
+internally-derived ``$i$'').
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC108 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{3.0cm}p{4.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$n$ (Clifford modes)        & $8$            & $\Cliff$, T-canonical (Part~B) \\
+$\alpha=\ln 2$ (vacuum)     & $0.69315$      & $\delta$-bit entropy (Part~B) \\
+$D_0=n(1-e^{-1/n})$         & $0.94002$      & vacuum information scale (Part~B) \\
+$D_0-2$ (sign of $\varphi^2$ coeff) & $-1.05998$ & \textbf{negative $\Rightarrow$ not a well} \\
+unitary half                & \emph{open}    & \textbf{obstruction proved (this paper)} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+ZC107 closed half of GAP-ZC107-01: the dissipative generator of quantum
+dynamics is the CPTP phase-damping channel whose rate is the desynchronization
+of the $\delta$-derived Kuramoto phase field, sub-threshold. The remaining
+items were (1) the unitary half $i\partial_t\psi=H\psi$, (2) a proper density
+matrix, (3) a seconds-calibrated rate. This paper addresses item~(1).
+
+The natural hypothesis was symmetry with ZC107: if the dissipative half lives
+in the \emph{sub-threshold} sector of the $\Phi$-field, the unitary
+(conservative) half should live in its \emph{super-threshold / conservative}
+sector. Testing that hypothesis against the source is the content of
+LEM-ZC108-01 and FIND-ZC108-01; the algebraic machinery that would carry any
+CRF energy operator into Schr\"odinger form is THM-ZC108-01.
+
+\subsection{What Was Already Known Before ZC108}
+
+\begin{keybox}[title={Pre-ZC108 Status of the Unitary Half}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC107: dissipative half $=$ CPTP phase damping, $\delta$-derived from
+    sub-threshold Kuramoto; unitary half explicitly deferred (GAP-ZC107-01).
+  \item Part~A: the Kuramoto phase update
+    $\dot\Phi_i=(\Keff/k)\sum_j D_{\mathrm{KL},ij}\sin(\Phi_j-\Phi_i)$, with
+    $\Keff/\Kc=0.108$ (sub-threshold).
+  \item Part~B: $\Cliff\cong\Mctwo$, $I_3^2=-1$ (the imaginary unit); the CRF
+    Lagrangian / production density $\rhoR=\rho_0 e^{-\mathcal{C}^2/\alpha^2
+    D_0}$ (used to derive gravity); the real fields $\Phi$ (Kuramoto phase)
+    and $\Psi$ (identity), with a $\Phi/\Psi$ ($Z_2$) symmetry noted.
+  \item Part~B lists $i\partial_t\psi=H\psi$ as a Clifford ``consequence''
+    (flagged as asserted-but-underived in PM-ZC107-01).
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Whether any $\delta$-derived Hamiltonian $H$ exists to drive the
+    unitary evolution.
+  \item Whether the $\Phi/\Psi$ pair forms a Hamiltonian conjugate pair.
+\end{itemize}
+
+ZC108 settles the first sub-question negatively for the existing machinery
+(FIND-ZC108-01), supplies the bridge any future $H$ will use (THM-ZC108-01),
+and re-points the second sub-question as GAP-ZC108-01.
+\end{keybox}
+
+\begin{keybox}[title={What ZC108 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not close the unitary half; it proves \emph{why} the obvious route
+    fails and what is missing.
+  \item Does not modify ZC107 (dissipative half stands unchanged).
+  \item Does not modify the gravity chain; the Part~B Lagrangian $\rhoR$ keeps
+    its gravitational role --- ZC108 only reads its scalar shape.
+  \item Does not introduce a confining potential (doing so would be a new
+    axiom, forbidden).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC108}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC108} \\
+\midrule
+\texttt{CRF\_ZC107\_..\_v1}
+  & dissipative half (CPTP phase damping); the parallel this paper mirrors
+    --- \textbf{KEY PILLAR} \\
+\texttt{CRF\_Complete\_..\_Part\_A}
+  & Kuramoto flow $\dot\Phi$; vacuum $\mathcal{C}=\alpha$; $D_0$ value \\
+\texttt{CRF\_Complete\_..\_Part\_B}
+  & $\Cliff\cong\Mctwo$, $I_3^2=-1$; production density $\rhoR$; $\Phi/\Psi$
+    pair and $Z_2$ symmetry \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+This paper began as the natural sequel to ZC107: if decoherence is the
+sub-threshold sector of the Kuramoto field, surely unitary evolution is its
+super-threshold sector. Reading the source dissolved the symmetry --- the
+Kuramoto flow is first-order (a gradient descent), so it has no conjugate
+momentum and cannot be conservative at all. The proof direction then inverted:
+instead of \emph{deriving} the unitary half, the paper's job became to locate
+the exact obstruction and to bank the one piece that does survive --- the
+complex-structure bridge that would carry any future $\delta$-derived $H$ into
+Schr\"odinger form.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC108}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-10):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC107 (dissipative half, GAP-ZC107-01 item 1) --- \textbf{KEY PILLAR}
+  \item Part~A: Kuramoto phase update (first-order form); vacuum $=\alpha$; $D_0$
+  \item Part~B: $\Cliff\cong\Mctwo$, $I_3^2=-1$; $\rhoR$ Lagrangian; $\Phi/\Psi$
+  \item Part~B $Z_2$ $\Phi/\Psi$ symmetry note (candidate conjugate pair)
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): existing preamble macros + five local
+\texttt{\textbackslash providecommand}s; no patch conflict.\\
+\textbf{PWA-7} (sector-floor): not triggered.\\
+\textbf{PWA-8} (layer self-consistency): triggered --- the bridge is $R_0$
+algebra; a dynamical $H$ would be $R_0\to R_{\max}$. See R-Layer note.\\
+\textbf{PWA-9} (spectral convention): not triggered.\\
+\textbf{PWA-10} (tautology audit): \textbf{triggered and central} --- the
+harmonic-oscillator Schr\"odinger derivation is valid \emph{conditionally} on a
+confining $H$; asserting that $H$ exists without a source would be a smuggled
+axiom. The sign check ($D_0-2<0$) is the guard. See PM-ZC108-01.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Kuramoto Sector is Non-Hamiltonian\quad(LEM-ZC108-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC108-01: The Kuramoto Flow is a Dissipative
+  Gradient Flow ($R_0\to R_{\max}$, Exact)}]
+
+\textbf{Statement.}
+The $\delta$-derived Kuramoto phase update (Part~A) is the gradient flow of a
+potential,
+\begin{equation}
+  \boxed{\;
+  \dot\Phi_i = -\,\frac{\partial V}{\partial\Phi_i},
+  \qquad
+  V = -\frac{\Keff}{k}\sum_{i<j} D_{\mathrm{KL},ij}\cos(\Phi_j-\Phi_i)\;}
+  \label{eq:gradflow}
+\end{equation}
+hence it is \emph{dissipative} ($\dot V=-\sum_i(\partial V/\partial\Phi_i)^2\le0$)
+and is \emph{not} a Hamiltonian flow. Consequently the unitary half of quantum
+dynamics cannot originate in the sector that produced the dissipative half
+(ZC107).
+
+\textbf{Proof.}
+
+\textit{Step 1 (gradient form).} Differentiating $V$:
+$-\partial V/\partial\Phi_i=(\Keff/k)\sum_{j}D_{\mathrm{KL},ij}\sin(\Phi_j-\Phi_i)$,
+which is exactly the Part~A phase update. So $\dot\Phi=-\nabla V$.
+
+\textit{Step 2 (monotone dissipation).} Along the flow,
+$\dot V=\sum_i(\partial V/\partial\Phi_i)\dot\Phi_i
+=-\sum_i(\partial V/\partial\Phi_i)^2\le0$, with equality only at critical
+points. A Hamiltonian flow conserves $H$ ($\dot H=0$) and preserves phase-space
+volume (Liouville); a strictly dissipative gradient flow does neither.
+
+\textit{Step 3 (no conjugate momentum).} The Kuramoto state is the single field
+$\{\Phi_i\}$; there is no independent momentum $\{p_i\}$ with $\dot\Phi=\partial
+H/\partial p$, $\dot p=-\partial H/\partial\Phi$. A first-order flow on
+configuration space alone cannot be symplectic. $\square$
+
+\textbf{Status:} Exact Lemma. The flow is the gradient of the stated $V$;
+dissipation is its defining feature (and is exactly why it dephases in ZC107).
+\end{formalbox}
+
+\physmeaning{The Kuramoto field always rolls downhill; it never orbits. Downhill
+rolling is decoherence; orbiting would be unitary evolution --- and this field
+does not orbit.}
+
+%%=============================================================
+\section{The Complex-Structure Bridge to Schr\"odinger\quad(THM-ZC108-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC108-01: $I_3$ Halves the Time-Order
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Let $(q,p)$ be a Hamiltonian conjugate pair evolving under a quadratic
+Hamiltonian $H=\tfrac12(p^2+\omega^2q^2)$, so $\dot q=p$, $\dot p=-\omega^2 q$.
+Using the Clifford pseudoscalar $I_3$ as the imaginary unit
+($\Cliff\cong\Mctwo$, $I_3^2=-1$, Part~B), define the complex field
+$\psi=\omega q+I_3\,p$. Then
+\begin{equation}
+  \boxed{\;
+  i\,\dot\psi = \omega\,\psi = H\psi,
+  \qquad i\equiv I_3\;}
+  \label{eq:schrod}
+\end{equation}
+i.e.\ the second-order real system becomes a first-order Schr\"odinger
+equation. The complex structure exactly halves the order of the time
+evolution.
+
+\textbf{Proof.}
+
+\textit{Step 1 (combine the real equations).}
+$\dot\psi=\omega\dot q+I_3\dot p=\omega p+I_3(-\omega^2 q)
+=\omega\bigl(p-I_3\,\omega q\bigr)$.
+
+\textit{Step 2 (factor the complex unit).} Since $I_3^2=-1$,
+$-I_3\,\omega q=I_3\!\cdot\!(-I_3)(-\omega q)\cdot$\,$\ldots$ more directly:
+$-I_3\psi=-I_3(\omega q+I_3 p)=-I_3\omega q-I_3^2 p=p-I_3\omega q$. Hence
+$\dot\psi=\omega(-I_3\psi)=-I_3\,\omega\,\psi$, i.e.
+$I_3\dot\psi=-I_3^2\omega\psi=\omega\psi$. Writing $i=I_3$ gives
+$i\dot\psi=\omega\psi$. $\square$
+
+\textbf{Numerical verification (symbolic, T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Check & Result & Method \\
+\midrule
+$\dot\psi+i\omega\psi$ & $0$ & symbolic ($\psi=\omega q+I_3 p$) \\
+order in $t$ (real system) & $2$ & $\ddot q=-\omega^2 q$ \\
+order in $t$ (complex $\psi$) & $1$ & $i\dot\psi=\omega\psi$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Theorem ($R_0$, purely algebraic). This is a
+\emph{conditional} bridge: it presumes a quadratic conjugate pair. Whether CRF
+\emph{supplies} such a pair at the vacuum is the subject of FIND-ZC108-01.
+\end{formalbox}
+
+\physmeaning{CRF's own ``$i$'' (the pseudoscalar mode) is exactly the device
+that turns a vibrating real field into a phase-rotating quantum amplitude ---
+confirming Part~B's claim that Schr\"odinger structure \emph{can} live in
+$\Cliff$, once an energy operator is given.}
+
+%%=============================================================
+\section{FIND-ZC108-01: CRF Has No Confining Hamiltonian at the Vacuum}
+\label{sec:find}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC108-01: The Production Density is Not a
+  Binding Well (Negative Finding / Gift) ($R_0$, Exact)}]
+\textbf{Statement.} The only variational object in CRF, the production density
+\[
+  \rhoR(\mathcal{C}) = \rho_0\,e^{-\mathcal{C}^2/\alpha^2 D_0}
+  \qquad(\text{Part~B}),
+\]
+is a Gaussian \emph{peaked at $\mathcal{C}=0$} and monotonically decreasing in
+$|\mathcal{C}|$. The CRF vacuum is at $\mathcal{C}=\alpha=\ln2\approx0.693$,
+which lies on the \emph{slope}, not at an extremum that binds. Expanding the
+associated potential $V=-\rhoR$ about $\mathcal{C}=\alpha+\varphi$ gives a
+quadratic coefficient
+\[
+  \left.\frac{\partial^2 V}{\partial\varphi^2}\right|_{0}
+  \;\propto\; (D_0-2),
+\]
+which for the CRF value $D_0=n(1-e^{-1/n})=0.94002<2$ is \emph{negative}. A
+negative quadratic coefficient is not a confining (harmonic) well: $\rhoR$
+supplies no stable quadratic Hamiltonian at the vacuum.
+
+\textbf{Consequence.} The conditional bridge THM-ZC108-01 cannot be discharged
+with existing CRF structure: there is no $\delta$-derived confining $H$ to feed
+it. The unitary half of quantum dynamics is therefore \emph{not} closed by CRF
+as it stands.
+
+\textbf{Why this is a gift (E4 / Failure-Stance).} The result is a precise
+diagnosis, not a dead end. It states exactly what CRF lacks --- a
+$\delta$-derived confining Hamiltonian --- and rules out the two natural
+sources (the Kuramoto flow, by LEM-ZC108-01; the production density $\rhoR$, by
+this finding). It thereby concentrates all future effort on a single
+well-posed object: a binding $H$, with the $\Phi/\Psi$ ($Z_2$) pair the leading
+candidate (GAP-ZC108-01).
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Note \\
+\midrule
+$\alpha=\ln2$ & $0.69315$ & vacuum location \\
+$D_0=n(1-e^{-1/n})$ & $0.94002$ & vacuum information scale \\
+$D_0-2$ & $-1.05998$ & sign of $\varphi^2$ coeff: \textbf{negative} \\
+$\arg\max_{\mathcal{C}}\rhoR$ & $0$ & $\neq\alpha$: vacuum on slope \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact (negative) Finding. Sign and peak location are
+signature-independent structural facts.
+\end{derivedbox}
+
+%%=============================================================
+\section{PM-ZC108-01: The Harmonic-$H$ Near-Miss}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC108-01: A Confining $H$ Almost Asserted
+  (Failure Stance)}]
+\textbf{What happened.} THM-ZC108-01 produces the Schr\"odinger equation
+\emph{from} a quadratic $H=\tfrac12(p^2+\omega^2q^2)$. The temptation was to
+declare this $H$ ``$\delta$-derived'' by reading $\omega^2$ off the vacuum
+expansion of $\rhoR$ and announce the unitary half closed. The sign check
+caught it: the vacuum quadratic coefficient $\propto(D_0-2)$ is negative for
+$D_0\approx0.94$, so $\rhoR$ gives a \emph{tachyonic} (unstable) quadratic, not
+a confining one. No legitimate $\omega^2>0$ is available.
+
+\textbf{Why it was not an error.} Phase Misalignment: the bridge
+(THM-ZC108-01) is genuinely correct and genuinely reusable; the misstep would
+have been to pair it with a Hamiltonian the structure does not supply. Catching
+the sign \emph{before} asserting closure is the discipline working as intended.
+
+\textbf{Preservation.} Recorded so a future session does not resurrect ``$H$
+from $\rhoR$ at the vacuum'' as a closure. The honest state: bridge exact
+(THM-ZC108-01); confining $H$ absent (FIND-ZC108-01); unitary half open.
+
+\textbf{Pattern type:} approximation misclassified (a tachyonic quadratic was
+nearly read as a confining one) / probe malformed (expanding a production rate
+as if it were a binding potential).
+
+\textbf{Lesson --- PWA-10.} Before reading $\omega^2$ off any expansion, check
+its \emph{sign} and check that the expansion point is an extremum that binds,
+not a point on a slope.
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC108-01: A $\delta$-Derived Confining Hamiltonian}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC108-01: The Missing Binding $H$
+  (Priority~1; ZC109 target)}]
+\textbf{Statement.} CRF lacks a $\delta$-derived confining Hamiltonian $H$
+($\omega^2>0$ quadratic at a stable point) to drive unitary evolution through
+the THM-ZC108-01 bridge. Both natural sources are excluded: the Kuramoto flow
+is dissipative (LEM-ZC108-01); the production density $\rhoR$ is not a binding
+well at the vacuum (FIND-ZC108-01).
+
+\textbf{Why this is distinct.} ZC107 supplied the coherence-destroying
+generator; THM-ZC108-01 supplies the algebra that would carry a
+coherence-preserving generator into Schr\"odinger form. What is missing is the
+\emph{generator itself}: a stable, $\delta$-derived energy operator.
+
+\textbf{Approach candidates.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{$\Phi/\Psi$ conjugate pair.} Part~B carries two real fields,
+    $\Phi$ (Kuramoto phase) and $\Psi$ (identity), with a $Z_2$ $\Phi/\Psi$
+    symmetry. Test whether the cross-coupling between them defines a confining
+    quadratic $H(\Phi,\Psi)$ --- i.e.\ whether $\Psi$ is the conjugate momentum
+    to $\Phi$ the bridge needs. This is the leading route.
+  \item \textbf{Second-order sector of $\rhoR$ away from the vacuum.} Seek a
+    different stable point (or a constrained submanifold) where the quadratic
+    coefficient is positive.
+  \item \textbf{Constraint-conservation Noether charge.} If a $\delta$-derived
+    conserved quantity exists (a $\mathcal{C}$-conservation law), its generator
+    is a Hamiltonian candidate.
+\end{enumerate}
+
+\textbf{Status:} Open. Target: ZC109.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.7cm}p{2.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+LEM-ZC108-01 (Kuramoto $=$ gradient flow) & Exact ($R_0{\to}R_{\max}$)
+  & dissipative; non-Hamiltonian \\[3pt]
+THM-ZC108-01 ($I_3$ halves time-order) & Exact ($R_0$)
+  & conditional bridge; reusable \\[3pt]
+FIND-ZC108-01 ($\rhoR$ not a binding well) & Exact (negative)
+  & $D_0-2<0$; peak at $\mathcal{C}{=}0\neq\alpha$ \\[3pt]
+GAP-ZC108-01 (confining $H$ missing) & Open
+  & Target: ZC109; $\Phi/\Psi$ leading \\[3pt]
+PM-ZC108-01 (harmonic-$H$ near-miss) & Scar
+  & sign check caught a tachyon \\
+\midrule
+GAP-ZC107-01 item 1 (unitary half) & Sharpened
+  & bridge derived; $H$ shown absent \\
+QEA Cat-C (general CPTP / unitary) & Open
+  & awaits a $\delta$-derived $H$ \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC108}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC108}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC108-01
+  & Kuramoto flow $=$ gradient flow of $V$; dissipative, non-Hamiltonian
+  & Exact \\[3pt]
+THM-ZC108-01
+  & $I_3$ complex structure: 2nd-order real $(q,p)$ $\to$ 1st-order
+    $i\dot\psi=H\psi$ (conditional, reusable)
+  & Exact \\[3pt]
+FIND-ZC108-01
+  & $\rhoR$ peaked at $\mathcal{C}{=}0$, not confining at vacuum;
+    $\varphi^2$ coeff $\propto D_0-2<0$
+  & Exact (negative) \\[3pt]
+GAP-ZC108-01
+  & No $\delta$-derived confining $H$; $\Phi/\Psi$ pair leading candidate;
+    target ZC109
+  & Open \\[3pt]
+PM-ZC108-01
+  & Near-miss: a tachyonic quadratic almost read as confining (pattern:
+    approximation misclassified / probe malformed)
+  & Scar \\
+\midrule
+GAP-ZC107-01 (item 1) & unitary half sharpened: bridge derived, $H$ absent
+  & Sharpened \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC108}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC108-01 & $R_0\to R_{\max}$ & $T>0$ & dissipation is a bridge process \\
+THM-ZC108-01 & $R_0$ & $0$ & purely algebraic ($\Mctwo$, $I_3$) \\
+FIND-ZC108-01 & $R_0$ & $0$ & algebraic sign/peak of $\rhoR$ \\
+GAP-ZC108-01 & $R_0\to R_{\max}$ & $T>0$ & a dynamical $H$ would act on the bridge \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} The bridge (THM) and the obstruction (FIND) are
+$R_0$ algebra --- they concern the \emph{structure} available before any
+resolution. The Kuramoto dissipation (LEM) and any future Hamiltonian flow are
+$R_0\to R_{\max}$ bridge dynamics. No $\varepsilon$-floor enters; PWA-7/8 floor
+machinery is not used.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC108's Key Objects Trace Back}]
+
+\textbf{Branch A --- The complex unit (the bridge):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/Axiom~0}: $\delta$, $n=8$ modes.
+  \item $\to$ \textbf{Part~B/Clifford}: $\Cliff\cong\Mctwo$, $I_3^2=-1$.
+  \item $\to$ \textbf{ZC108/THM-ZC108-01}: $I_3$ converts a real conjugate
+    pair into the Schr\"odinger equation.
+\end{itemize}
+
+\textbf{Branch B --- The dissipative sector (why the obvious route fails):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A}: Kuramoto phase update $\dot\Phi$.
+  \item $\to$ \textbf{ZC107}: sub-threshold desync $=$ dephasing (dissipative).
+  \item $\to$ \textbf{ZC108/LEM-ZC108-01}: that flow is a gradient flow ---
+    non-Hamiltonian, so it cannot also be the unitary sector.
+\end{itemize}
+
+\textbf{Branch C --- The variational object (the obstruction):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B}: production density $\rhoR=\rho_0
+    e^{-\mathcal{C}^2/\alpha^2 D_0}$ (gravity route).
+  \item $\to$ \textbf{ZC108/FIND-ZC108-01}: peaked at $\mathcal{C}{=}0$, not a
+    binding well at the vacuum $\mathcal{C}{=}\alpha$ ($D_0-2<0$).
+\end{itemize}
+
+\textbf{Convergence at ZC108:} the complex unit (A) gives a sound bridge; the
+dissipative sector (B) is excluded as the unitary source; the variational
+object (C) is excluded as the binding well. The three converge on a single
+verdict: the bridge is ready, the generator is missing.
+
+ZC108's contribution: it proves the unitary half does not follow from existing
+CRF machinery, isolates the exact missing piece (a $\delta$-derived confining
+$H$), and banks the reusable complex-structure bridge for the paper that finds
+it.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+%% --- TONE B (contemplative: partial / negative, bridge to next) ---
+\textit{%
+  The pseudoscalar builds the bridge, and the bridge holds ---\\[0.3em]
+  but a field that only rolls downhill cannot be made to orbit,
+  and a rate that peaks at nothing cannot bind.\\[0.3em]
+  The energy that would turn the state, and not merely blur it,
+  waits for ZC109.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

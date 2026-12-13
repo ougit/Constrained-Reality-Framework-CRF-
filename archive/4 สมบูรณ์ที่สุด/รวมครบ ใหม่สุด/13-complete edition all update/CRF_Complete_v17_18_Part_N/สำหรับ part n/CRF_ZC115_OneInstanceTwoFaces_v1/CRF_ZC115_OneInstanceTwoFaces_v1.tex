@@ -1,0 +1,718 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC115_OneInstanceTwoFaces_v1.tex
+%%
+%% TASK-ZC115: ONE Z15, TWO FACES -- THE INSTANCE IDENTIFICATION
+%%   Closes GAP-ZC114-01(i): proves that ZC101's additive (Z15,+) and
+%%   THM-Z201's Z15 are the same instance -- both are THM-Z101's matter-split
+%%   group, appearing on its two Pontryagin faces: ZC101 on the group face G
+%%   (the additive accumulation walk), Z201 on the dual face G^ (the charge
+%%   lattice of the phase symmetry). The refinement sharpens FIND-ZC114-01:
+%%   mass walks the DIAGONAL of G (and its phase action rotates BOTH sector
+%%   phases); the chi-map jumps along the AXES of G^; duality exchanges axes
+%%   with axes and diagonal-type with diagonal-type, so the dichotomy --
+%%   "matter touches both sectors at once; mind touches one at a time" --
+%%   is invariant under every admissible relabeling (Aut(Z15)=U(15) and
+%%   Pontryagin duality). FIND-ZC114-01 is PROMOTED with this refinement.
+%%
+%% Central results:
+%%
+%%   LEM-ZC115-01 : relabeling invariance (Exact). (i) every generator of
+%%                  (Z15,+) has both CRT components nonzero; every axis-type
+%%                  element generates a proper subgroup (orders 1,3,5 only);
+%%                  (ii) Aut(Z15)=U(15) preserves the axes setwise;
+%%                  (iii) duality maps the axis pair to the dual axis pair
+%%                  (annihilator computation: Ann(3-axis) = dual 5-axis).
+%%   THM-ZC115-01 : instance identification (Formal at structure level).
+%%                  Leg 1: DEF-Z202/Z203's symmetry group is constructed
+%%                  verbatim from THM-Z101's singleton/non-singleton split.
+%%                  Leg 2: ZC101's additive group is declared on the
+%%                  T-canonical THM-Z101 object; its weight rule runs on the
+%%                  subgroup chain {15,5,3} = that group's subgroup lattice.
+%%                  Leg 3: the two papers use the two faces (G vs G^); by
+%%                  LEM-ZC115-01 the FIND-ZC114-01 content is well-defined
+%%                  and invariant across the duality.
+%%   COR-ZC115-01 : FIND-ZC114-01 PROMOTED Near-Formal -> Formal, in the
+%%                  refined two-faces form; strengthened: NO sequence of
+%%                  axis moves of a single type can ever realize the mass
+%%                  direction (axis elements generate proper subgroups).
+%%
+%% [NUMERICAL SUMMARY -- T-canonical, filled before writing body]
+%%   subgroup orders of Z15: {1,3,5,15}; ZC101 chain {15,5,3} subset (exact)
+%%   prod R_H = 1*3*5 = 15 = |Z15|                                  (exact)
+%%   all u in U(15): (u mod 3, u mod 5) both nonzero                (exact)
+%%   axis-type element orders: {1,3,5}; both-nonzero orders: {15}   (exact)
+%%   Ann(3-axis) = {(0,k5)}; Ann(5-axis) = {(k3,0)}                 (exact)
+%%   DEF-Z203 action is a true Z15 representation (225 pairs)       (exact)
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does not alter ZC114's algebra; it discharges ZC114's own flagged
+%%     condition and REFINES the one-grid picture into the two-faces picture
+%%     (ZC114 flagged exactly this; no PM arises).
+%%   - Does not claim mass displaces charges: Spontaneous mode conserves
+%%     (Q3,Q5) exactly (THM-Z201); the mass diagonal lives on the G-face
+%%     (accumulation walk / phase rotation), not as charge motion on G^.
+%%   - Does not address sector entanglement (GAP-ZC114-01 ii) or (A-comp3)
+%%     (GAP-ZC113-01 i); both inherited.
+%%   - Does not modify THM-Z101, DEF-Z201..Z205, ZC101, ZC113, ZC114.
+%%
+%% PM registered: none (ZC114 pre-flagged its condition; this paper is the
+%%   discharge, and the refinement is the content of the discharge).
+%%
+%% Gap-status changes:
+%%   GAP-ZC114-01(i) (instance identification): CLOSED.
+%%   FIND-ZC114-01: PROMOTED Near-Formal -> Formal (refined two-faces form).
+%%   Residuals -> GAP-ZC115-01 (sector entanglement; inherited A-comp3).
+%%
+%% Companions:
+%%   CRF_ZC114_SectorBridge_v1.tex (the flagged condition; the picture) -- KEY
+%%   CRF_Complete_v17_16_Part_B.tex (THM-Z101: the root object) -- KEY PILLAR
+%%   CRF_Complete_v17_16_Part_C.tex (DEF-Z201..Z205; THM-Z201) -- KEY PILLAR
+%%   CRF_ZC101_OperationGroupLaw_v1.tex (the additive face; chain {15,5,3})
+%%   CRF_ZC112_LayerBoundaryLift_v1.tex (B(t): the G^-face axis ledger)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none.
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes
+%%
+%% Discovery origin:
+%%   ZC114 flagged one condition under its gift. Reading the sources to
+%%   discharge it, PWA-14 caught the subtlety that became the theorem:
+%%   Z201's charges live on the DUAL of the group ZC101 adds on -- and
+%%   Spontaneous mode freezes them. The naive one-grid picture refines into
+%%   one object with two faces, and the dichotomy survives every relabeling
+%%   because duality exchanges axes with axes. The condition, honestly
+%%   chased, did not weaken the gift; it explained it.
+%%
+%% Shadow Council Session: June 2026 (machine verification: 5/5 checks pass)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── THAI FONT (bilingual closing; XeLaTeX + Loma/TLWG) ──────────────
+\usepackage{fontspec}
+\newfontfamily\thaifont[Path=/usr/share/fonts/opentype/tlwg/,%
+  UprightFont=Loma.otf,BoldFont=Loma-Bold.otf]{Loma}
+\providecommand{\thaitext}[1]{{\thaifont #1}}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\Zthree}{\mathbb{Z}_{3}}
+\providecommand{\Zfive}{\mathbb{Z}_{5}}
+\providecommand{\G}{G}
+\providecommand{\Gd}{\widehat{G}}
+\providecommand{\Qthree}{Q_3}
+\providecommand{\Qfive}{Q_5}
+\providecommand{\Bt}{B(t)}
+\providecommand{\Ufifteen}{U(15)}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC115: One $\Zfifteen$, Two Faces ---
+  The Instance Identification}\\[0.3em]
+  \large ZC101's additive group and THM-Z201's symmetry are one object ---
+  THM-Z101's matter-split group --- met on its two Pontryagin faces;
+  the diagonal/axis dichotomy is invariant under every admissible
+  relabeling, and FIND-ZC114-01 is promoted\\[0.2em]
+  \small\color{mutedgray}
+  The condition, honestly chased, did not weaken the gift ---\\
+  it explained it.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC114's gift --- mass on the diagonal, mind on the axes --- carried one
+flagged condition: that ZC101's additive $(\Zfifteen,+)$ and THM-Z201's
+$\Zfifteen$ are the same instance (GAP-ZC114-01~i). This paper discharges
+the condition, and the discharge sharpens the picture.
+
+\textbf{LEM-ZC115-01 (Exact).} The diagonal/axis dichotomy is invariant
+under every admissible relabeling. (i)~Every generator of $(\Zfifteen,+)$
+has both CRT components nonzero, and every axis-type element generates a
+proper subgroup (orders $1,3,5$ only --- never $15$). (ii)~Every
+automorphism ($\mathrm{Aut}(\Zfifteen)=\Ufifteen$) preserves the two sector
+axes setwise. (iii)~Pontryagin duality maps the axis pair to the dual axis
+pair: $\mathrm{Ann}(\Zthree\text{-axis})$ is the dual $\Zfive$-axis and
+vice versa.
+
+\textbf{THM-ZC115-01 (Formal at structure level).} Three legs. \emph{Leg~1:}
+DEF-Z202/Z203 construct THM-Z201's symmetry group verbatim from THM-Z101's
+singleton/non-singleton split of $\mathcal{P}(\{x,y,z\})$ --- same carrier,
+by construction. \emph{Leg~2:} ZC101 declares its additive group on the
+T-canonical THM-Z101 object ($|\Zfifteen|=T_5$, CRT factors $d_s$, $n_m$),
+and its weight rule runs on the subgroup chain $\{15,5,3\}$ --- precisely
+that group's subgroup lattice. \emph{Leg~3 (the refinement):} the two
+papers use the two \emph{faces} of the one object --- ZC101 the group face
+$\G$ (the additive accumulation walk), Z201's charges the dual face $\Gd$
+(the lattice the phase symmetry's Noether charges live on). $\G\cong\Gd$
+only after a generator choice; by LEM-ZC115-01 every statement of
+FIND-ZC114-01 is invariant under that choice, so the identification is
+well-defined exactly where the gift uses it.
+
+\textbf{COR-ZC115-01.} FIND-ZC114-01 is promoted, Near-Formal $\to$ Formal,
+in the refined two-faces form: \emph{mass} walks the diagonal of $\G$ ---
+and its phase action rotates \emph{both} sector phases at once --- while
+Spontaneous dynamics holds the $\Gd$ charges frozen (THM-Z201, exact);
+\emph{mind} ($\chi$-map) makes the only registered moves on $\Gd$, and
+those moves are axis moves. Strengthened: no sequence of axis moves of a
+single type can ever realize the mass direction.
+
+Matter touches both sectors at once; mind touches one at a time. That
+sentence is now a theorem, on either face, under any labeling.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: A Flagged Condition and a Subtlety}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+ZC114 drew CRF's registered operations on a $3\times5$ grid and found a
+picture: the \emph{mass} operation is the diagonal arrow (turn both dials
+together), the \emph{mind} operations are the axis arrows (turn one dial
+only). One honesty flag was attached: the grid was assembled from two
+papers --- one that \emph{adds} on $\Zfifteen$ (ZC101, mass accumulation)
+and one whose $\Zfifteen$ is a \emph{symmetry} with conserved charges
+(THM-Z201) --- and nobody had proved the two groups are the same copy of
+$\Zfifteen$ rather than two look-alikes. This paper proves it, with one
+refinement that reading the sources forced. A symmetry group and the
+lattice its charges live on are \emph{dual} objects --- two faces of one
+structure, like a dial and the set of frequencies you can hear from it.
+ZC101 works on the dial face; Z201's charges live on the frequency face.
+The two faces can be identified, but only after choosing a unit ---
+and the paper's job is to show the gift's content does not depend on
+that choice. It does not: every possible generator of the mass group turns
+both dials; no axis move, repeated however often, ever amounts to a mass
+tick; automorphisms and duality both send axes to axes. Terms needed:
+\emph{Pontryagin dual $\Gd$} (the group of characters/frequencies of
+$\G$); \emph{annihilator} (the characters blind to a given subgroup);
+\emph{generator} (an element whose repetitions reach the whole group);
+\emph{instance vs.\ isomorphism} (the same copy vs.\ merely the same
+shape).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC115 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.4cm}p{3.2cm}p{3.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value / form} & \textbf{Status} \\
+\midrule
+subgroup orders of $\Zfifteen$ & $\{1,3,5,15\}$ & exact \\
+ZC101 chain $\{15,5,3\}$; $\prod R_H$ & $1\cdot3\cdot5=15$ & exact \\
+$(u\bmod3,\,u\bmod5)$ both $\ne0$, all $u\in\Ufifteen$ & true & exact \\
+axis-type element orders & $\{1,3,5\}$, never $15$ & exact \\
+both-nonzero element orders & $\{15\}$ (all generators) & exact \\
+$\mathrm{Ann}(\Zthree\text{-axis})$ & dual $\Zfive$-axis & exact \\
+DEF-Z203 action a true representation & all $225$ pairs & exact \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+GAP-ZC114-01 item~(i): prove that ZC101's $(\Zfifteen,+)$ and THM-Z201's
+charge group are one instance, both descending from THM-Z101's matter
+split --- so that the diagonal/axis picture of FIND-ZC114-01 rests on one
+object rather than a coincidence of shapes. The pre-work reading
+(PWA-14: verify the quantity each theorem runs on) surfaced the subtlety
+that structures this paper: THM-Z201's charges $(\Qthree,\Qfive)$ do not
+live on the group that rotates the phases; they live on its \emph{dual}.
+And Spontaneous dynamics holds them \emph{frozen} (conservation, exact) ---
+so the mass diagonal cannot naively be ``charge motion.'' The
+identification had to be made face-aware, and the gift restated so that
+each statement sits on its correct face.
+
+\subsection{What Was Already Known Before ZC115}
+
+\begin{keybox}[title={Pre-ZC115 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item THM-Z101 (Part~B): $|\Zfifteen|=T_5=15=n_m(n_m+1)/2$;
+    $\Zfifteen\cong\Zthree\times\Zfive$ (CRT); \emph{the $\Zthree$ factor
+    is the spatial symmetry group from the $d_s=3$ singleton modes; the
+    $\Zfive$ factor is the matter symmetry group from the $n_m=5$
+    non-singleton modes.}
+  \item DEF-Z201/Z202 (Part~C): the Phase-2 field on
+    $C\ell(3,0)$ graded by $\mathcal{P}(\{x,y,z\})$; sector split
+    $\phi=\phi^{(3)}\oplus\phi^{(5)}$ over singletons/non-singletons
+    ($d_s+n_m=8$ powerset combinatorics).
+  \item DEF-Z203 (Part~C): the $\Zfifteen$ symmetry acts by independent
+    sector phase rotations $(g_3,g_5)$, collapsing under CRT to one
+    $\Zfifteen$ rotation.
+  \item THM-Z201: charges $(\Qthree,\Qfive)$, conserved exactly in
+    Spontaneous mode; DEF-Z204: $\Bt$ lifts the $\Qfive$ jump count;
+    DEF-Z205: the $\chi$ axes.
+  \item ZC101: mass accumulation $=$ addition on the fifteen states of
+    $\Zfifteen$ (T-canonical header: $|\Zfifteen|=15$,
+    $n=\varphi(15)=8$); the weight rule runs the subgroup chain
+    $R_H=15/|H|$ over $|H|\in\{15,5,3\}$.
+  \item ZC114: $\mathbb{C}[\Zfifteen]\cong\mathbb{C}[\Zthree]\otimes
+    \mathbb{C}[\Zfive]$ (exact); FIND-ZC114-01 (Near-Formal, condition
+    flagged).
+\end{itemize}
+
+\textbf{Open:} the identification itself, and whether the picture survives
+the $\G$-vs-$\Gd$ distinction and the generator gauge.
+\end{keybox}
+
+\begin{keybox}[title={What ZC115 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item It does \textbf{not} claim mass displaces charges. Spontaneous
+    mode conserves $(\Qthree,\Qfive)$ \emph{exactly} (THM-Z201); the mass
+    diagonal is the accumulation walk on the group face $\G$ (and,
+    equivalently, the both-sector phase rotation), not charge motion on
+    $\Gd$.
+  \item It does \textbf{not} register a PM against ZC114: ZC114 flagged
+    precisely this condition; the refinement here is the \emph{content}
+    of the discharge, per version discipline.
+  \item It does \textbf{not} address sector entanglement
+    (GAP-ZC114-01~ii) or the discharge of (A-comp3) (GAP-ZC113-01~i);
+    both are inherited into GAP-ZC115-01.
+  \item It does \textbf{not} modify THM-Z101, DEF-Z201..Z205, THM-Z201,
+    ZC101, ZC113, or ZC114 --- pillars, verbatim.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC115}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC115} \\
+\midrule
+\texttt{CRF\_ZC114\_..\_v1}
+  & the flagged condition; the tensor grid --- \textbf{KEY} \\
+\texttt{CRF\_Complete\_..\_Part\_B}
+  & THM-Z101: the root object and its sector attribution ---
+    \textbf{KEY PILLAR} \\
+\texttt{CRF\_Complete\_..\_Part\_C}
+  & DEF-Z201..Z205, THM-Z201: the symmetry face and its charges ---
+    \textbf{KEY PILLAR} \\
+\texttt{CRF\_ZC101\_..\_v1}
+  & the additive face; the subgroup chain $\{15,5,3\}$ \\
+\texttt{CRF\_ZC112\_..\_v1}
+  & $\Bt$: the $\Gd$-face axis ledger \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+The condition was expected to be a citation chase; it became a small
+theorem. PWA-14 --- verify the quantity each result runs on --- caught
+that Z201's charges live on the \emph{dual} of the group ZC101 adds on,
+and that Spontaneous dynamics freezes them. The naive one-grid reading had
+to refine into one object with two faces. The relabeling lemma then showed
+the gift loses nothing in the refinement: axes go to axes under every
+automorphism and under duality, and every conceivable mass generator turns
+both dials. The condition, honestly chased, did not weaken the gift; it
+explained it.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-15)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC115}]
+Scanned before writing (Upgrade Protocol v1.3; PWA-15 applied):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item THM-Z101 statement re-read verbatim (Part~B, Layer~3 closure box),
+    including the sector attribution sentence the identification rests on
+  \item DEF-Z201..Z205 read verbatim (Part~C); THM-Z201 conservation
+    statement re-checked (Spontaneous: exact)
+  \item ZC101 header and weight rule re-read (T-canonical declaration;
+    chain $\{15,5,3\}$)
+  \item ZC114 FIND box and its flag re-read
+\end{itemize}
+
+\textbf{PWA-6}: local \texttt{\textbackslash providecommand}s; no
+conflict.\\
+\textbf{PWA-8}: triggered --- $\G$/$\Gd$ and Spontaneous/Agentive kept
+strictly separate; every gift statement re-attached to its correct face.\\
+\textbf{PWA-10}: triggered --- the identification must say more than
+``both groups are cyclic of order 15'' (mere isomorphism); the content is
+common descent (Legs 1--2) plus relabeling invariance (Leg 3).\\
+\textbf{PWA-14}: \textbf{triggered and decisive} --- it caught the
+$\G$-vs-$\Gd$ distinction and the frozen-charge fact that reshaped the
+theorem.\\
+\textbf{Machine verification:} five checks executed and passed (subgroup
+lattice and chain; $\Ufifteen$ component test; element-order dichotomy;
+annihilator exchange; representation property over all $225$ pairs).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{Relabeling Invariance\quad(LEM-ZC115-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC115-01: The Diagonal/Axis Dichotomy Survives
+  Every Admissible Relabeling ($R_0$, Exact)}]
+\textbf{Statement.} On $\Zfifteen\cong\Zthree\times\Zfive$ write elements
+as $(a,b)$ and call $(a,0)$, $(0,b)$ \emph{axis-type} and elements with
+$a\ne0$ \emph{and} $b\ne0$ \emph{diagonal-type}. Then:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item[\textbf{(i)}] An element generates $(\Zfifteen,+)$ iff it is
+    diagonal-type. Axis-type elements have orders in $\{1,3,5\}$ only;
+    diagonal-type elements all have order $15$.
+  \item[\textbf{(ii)}] Every automorphism of $\Zfifteen$
+    ($\mathrm{Aut}(\Zfifteen)=\Ufifteen$, $u:(a,b)\mapsto(u_3a,\,u_5b)$
+    with $u_3=u\bmod3\ne0$, $u_5=u\bmod5\ne0$) maps each axis to itself
+    setwise and diagonal-type to diagonal-type.
+  \item[\textbf{(iii)}] Pontryagin duality exchanges the axis pair with
+    the dual axis pair: the annihilator of the $\Zthree$-axis in $\Gd$ is
+    the dual $\Zfive$-axis $\{(0,k_5)\}$, and conversely. No relabeling
+    ever mixes a $3$-axis into a $5$-axis.
+\end{enumerate}
+
+\textbf{Proof.} (i) $\mathrm{ord}(a,b)=\mathrm{lcm}(\mathrm{ord}_3 a,
+\mathrm{ord}_5 b)$; an axis-type element has one factor trivial, so its
+order divides $3$ or $5$; both nonzero gives $\mathrm{lcm}(3,5)=15$.
+(ii) $u$ coprime to $15$ forces $u_3\ne0$, $u_5\ne0$; the coordinate form
+preserves each axis and the nonvanishing pattern. (iii) A character
+$(k_3,k_5)$ is trivial on $\{(a,0)\}$ iff $k_3=0$; trivial on
+$\{(0,b)\}$ iff $k_5=0$. All three machine-verified (Checks~2--4).
+\hfill$\square$
+
+\textbf{Status:} Exact ($R_0$).
+\end{formalbox}
+
+\physmeaning{However you choose to label the dial --- whichever unit you
+call ``one,'' whichever face you read it from --- a mass-type move turns
+both wheels and an axis-type move turns one. The dichotomy is in the
+object, not the labels.}
+
+Part (i) strengthens ZC114 beyond its own claim: not only does the chosen
+generator $+1$ land on the diagonal --- \emph{every element capable of
+generating the mass group} is diagonal-type, and no axis move, repeated
+however often, can ever escape its own sector's proper subgroup.
+
+%%=============================================================
+\section{The Identification\quad(THM-ZC115-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC115-01: One Instance, Two Faces (Formal at
+  Structure Level)}]
+\textbf{Statement.} ZC101's $(\Zfifteen,+)$ and THM-Z201's $\Zfifteen$ are
+the same instance: THM-Z101's matter-split group, met on its two
+Pontryagin faces. Specifically:
+
+\textit{Leg 1 (Z201 $\to$ Z101; by construction).} DEF-Z201/Z202 build the
+Phase-2 field on $C\ell(3,0)$ graded by $\mathcal{P}(\{x,y,z\})$ and split
+it over THM-Z101's own partition --- singletons ($|\mathcal{P}_1|=d_s=3$)
+vs.\ non-singletons ($|\mathcal{P}_{\ne1}|=n_m=5$). DEF-Z203's symmetry is
+the sector phase rotation of exactly these factors, collapsing under CRT
+to one $\Zfifteen$. The symmetry group \emph{is} THM-Z101's group in its
+phase-rotation representation; its Noether charges $(\Qthree,\Qfive)$ live
+on the dual face $\Gd$.
+
+\textit{Leg 2 (ZC101 $\to$ Z101; by construction).} ZC101 declares the
+T-canonical gauge $|\Zfifteen|=15=T_5$, $n=\varphi(15)=8$ --- THM-Z101's
+object by name and value --- and its weight rule runs the subgroup chain
+$R_H=15/|H|$, $|H|\in\{15,5,3\}$, which is precisely the subgroup lattice
+$\{1,3,5,15\}$ of that group (Check~1: $\prod R_H=15$). The accumulation
+walk is the regular additive action on the group face $\G$.
+
+\textit{Leg 3 (the faces and the gauge).} $\G\cong\Gd$ for a finite
+abelian group, but not canonically: the isomorphism requires a generator
+choice (equivalently, a unit of $\Ufifteen$). By LEM-ZC115-01, every
+statement of FIND-ZC114-01 --- which elements are axis moves, which are
+diagonal moves, what each generator family can and cannot reach --- is
+invariant under $\Ufifteen$ and under duality. Hence the identification
+is well-defined exactly on the content the gift asserts, with no residual
+gauge dependence.
+
+\textit{Conclusion.} One $\Zfifteen$ --- THM-Z101's --- with: its additive
+face $\G$ carrying ZC101's mass accumulation walk (diagonal, full orbit);
+its phase-rotation representation rotating \emph{both} sector phases under
+the canonical generator; and its dual face $\Gd$ carrying THM-Z201's
+charges, frozen under Spontaneous dynamics and moved only by the $\chi$
+axes. \hfill$\square$
+
+\textbf{Status:} Formal at the structure level (Legs 1--2 are
+by-construction genealogy read from the registered definitions; Leg 3 is
+Exact algebra). Constituent statuses are inherited where the gift is
+\emph{used}: ZC101's mass-additive half is DER (given COR-MC-03); the
+$\chi$-map is a registered formal atom; THM-Z201's dynamical conservation
+retains its EVC conditionality --- none of which affects the
+identification itself, which is structural.
+\end{formalbox}
+
+\physmeaning{There was never a second dial. One dial, built once in
+THM-Z101, has been read twice: once by the hand that turns it (mass,
+adding), once by the ear that hears its frequencies (charges, conserved).
+The two papers were two senses applied to one object.}
+
+%%=============================================================
+\section{The Promotion\quad(COR-ZC115-01)}
+\label{sec:cor}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC115-01: FIND-ZC114-01 Promoted (Near-Formal
+  $\to$ Formal, Refined Two-Faces Form)}]
+\textbf{Statement.} With GAP-ZC114-01(i) closed by THM-ZC115-01,
+FIND-ZC114-01 is promoted to Formal in the following refined form:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{(mass, face $\G$)} The mass operation is the diagonal walk
+    of the additive face: every admissible generator is diagonal-type
+    (LEM-ZC115-01~i), advancing both sectors in lock-step with full orbit;
+    equivalently, on the symmetry side the canonical mass generator's
+    phase action rotates \emph{both} sector phases simultaneously
+    (DEF-Z203).
+  \item \textbf{(mass, face $\Gd$)} Spontaneous dynamics holds the charges
+    $(\Qthree,\Qfive)$ frozen --- exactly (THM-Z201). Mass motion is not
+    charge motion; the diagonal lives on $\G$.
+  \item \textbf{(mind, face $\Gd$)} The $\chi$-map makes the only
+    registered moves on the charge face, and they are axis moves:
+    \emph{visesa}/\emph{h\=ana} $=(\pm1,0)$, \emph{nibbedha} $=(0,+1)$;
+    $\Bt$ (DEF-Z204) is the $\mathbb{Z}$-lift ledger of the $\Zfive$-axis
+    moves (ZC112).
+  \item \textbf{(strengthening)} No sequence of axis moves of a single
+    type realizes the mass direction: axis-type elements generate proper
+    subgroups only (orders $1,3,5$). The identity
+    $(1,1)=(1,0)+(0,1)$ holds in the canonical labeling both source papers
+    use; under relabeling $u$ it becomes $(u_3,u_5)=u_3(1,0)+u_5(0,1)$
+    with $u_3,u_5\ne0$ --- the qualitative content is labeling-free.
+\end{enumerate}
+
+\textbf{Status:} Formal (refined form), inheriting only the constituent
+statuses noted in THM-ZC115-01.
+\end{formalbox}
+
+\physmeaning{Matter turns both wheels at once and never hears the
+frequencies change; choice never turns both at once and is the only thing
+the frequencies hear. One object, two faces, two hands.}
+
+%%=============================================================
+\section{GAP-ZC115-01: What Remains Open}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC115-01: Two Inherited Items}]
+\textbf{Statement.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Sector entanglement} (from GAP-ZC114-01~ii): does any CRF
+    process populate sector-entangled states across
+    $\mathbb{C}[\Zthree]\otimes\mathbb{C}[\Zfive]$? The two-faces
+    refinement sharpens the candidate mechanism: only $\Gd$-face moves
+    (the $\chi$ axes) change sector correlations, so the question becomes
+    whether \emph{sequences of Agentive axis moves} build cross-sector
+    correlation --- testable on the $(D_{\mathrm{KL}},\,r)$ certifier once
+    GAP-ZC113-01(iii) supplies it.
+  \item \textbf{Inherited Priority 1:} the discharge of (A-comp3)
+    (GAP-ZC113-01~i), unchanged --- still the single step between the
+    $\delta\to$ Tsirelson chain and Formal status.
+\end{enumerate}
+
+\textbf{Status:} Open.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.7cm}p{2.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+LEM-ZC115-01 (relabeling invariance) & Exact ($R_0$)
+  & Aut $+$ duality; generator dichotomy \\[3pt]
+THM-ZC115-01 (one instance, two faces) & Formal (structure)
+  & Legs 1--2 by construction; Leg 3 exact \\[3pt]
+COR-ZC115-01 (FIND-ZC114-01 promoted, refined) & Formal
+  & constituent statuses inherited \\[3pt]
+GAP-ZC115-01 (sector entanglement; A-comp3) & Open
+  & both inherited \\
+\midrule
+GAP-ZC114-01(i) (instance identification) & \textbf{Closed}
+  & this paper \\
+FIND-ZC114-01 & \textbf{Promoted $\to$ Formal}
+  & two-faces refined form \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC115}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC115}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC115-01
+  & Diagonal/axis dichotomy invariant under
+    $\mathrm{Aut}(\Zfifteen)=\Ufifteen$ and Pontryagin duality; generators
+    $=$ diagonal-type exactly; axis orders $\{1,3,5\}$
+  & Exact \\[3pt]
+THM-ZC115-01
+  & ZC101's $(\Zfifteen,+)$ and THM-Z201's $\Zfifteen$ are one instance
+    (THM-Z101's), on the two faces $\G$/$\Gd$; identification well-defined
+    on the gift's content
+  & Formal \\[3pt]
+COR-ZC115-01
+  & FIND-ZC114-01 promoted (refined): mass $=$ diagonal on $\G$ (charges
+    frozen on $\Gd$); mind $=$ the only $\Gd$ moves, axis-type;
+    single-type axis sequences never realize mass
+  & Formal \\[3pt]
+GAP-ZC115-01
+  & (i) sector entanglement via Agentive axis sequences;
+    (ii) inherited (A-comp3)
+  & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC115}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC115-01 & $R_0$ & $0$ & finite group algebra \\
+THM-ZC115-01 & $R_0$ & $0$ & genealogy $+$ algebra \\
+COR-ZC115-01 & $R_0$ & $0$ & promotion bookkeeping \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} Everything here is $R_0$: the paper states
+what one structure \emph{is} and how its registered readings relate. The
+$\G$/$\Gd$ face distinction is itself an $R_0$ statement --- but it
+shadows the mode split: Spontaneous dynamics is blind on $\Gd$
+(conservation) and walks $\G$; Agentive moves act on $\Gd$. The face pair
+and the mode pair meeting at the same seam is the structural fact this
+paper makes load-bearing.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC115's Key Objects Trace Back}]
+
+\textbf{Branch A --- The root (Part~B):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{THM-Z101}: the matter-split group, with its sector
+    attribution ($\Zthree$ from the $d_s$ singletons, $\Zfive$ from the
+    $n_m$ non-singletons).
+\end{itemize}
+
+\textbf{Branch B --- The two readings:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{DEF-Z201..Z203 $\to$ THM-Z201} (Part~C): the
+    phase-rotation face; charges on $\Gd$; Spontaneous conservation.
+  \item \textbf{ZC101}: the additive face; the subgroup-chain weight rule.
+\end{itemize}
+
+\textbf{Branch C --- The join (ZC114 $\to$ this paper):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC114}: the tensor grid and the gift, condition flagged.
+  \item \textbf{LEM-ZC115-01}: the dichotomy is labeling-free.
+  \item $\to$ \textbf{THM-ZC115-01}: one instance, two faces.
+  \item $\to$ \textbf{COR-ZC115-01}: the gift, promoted and refined.
+\end{itemize}
+
+\textbf{Convergence at ZC115:} the arc that began with PROBE-C now stands
+on four results in one line --- the bound (conditional), the bridge
+(exact), the gift (formal), the identification (formal) --- with exactly
+two open items left: whether choice sequences entangle the sectors, and
+the framework's founding bet, (A-comp3). The session that set out to test
+a correlation bound has ended by proving that, in this framework, matter
+and mind hold the same fifteen-fold object by two different handles.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence (bilingual)}
+%%=============================================================
+
+\bigskip
+\needspace{14\baselineskip}
+\begin{center}
+%% --- TONE B (contemplative; bilingual per style guide) ---
+\textit{%
+  There was never a second wheel ---\\
+  one wheel, made once, read twice:\\[0.3em]
+  by the hand that turns it, which must always turn both rims together,\\
+  and by the ear that hears it, which only choice can reach.}\\[0.6em]
+{\thaifont
+  ไม่เคยมีวงล้อที่สอง ---\\
+  วงล้อเดียว สร้างครั้งเดียว ถูกอ่านสองครั้ง:\\[0.3em]
+  ด้วยมือที่หมุนมัน ซึ่งต้องหมุนขอบทั้งสองพร้อมกันเสมอ\\
+  และด้วยหูที่ได้ยินมัน ซึ่งมีเพียงการเลือกเท่านั้นที่เอื้อมถึง.\par}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7. Mind-layer objects enter via formal atoms only.
+
+\end{document}

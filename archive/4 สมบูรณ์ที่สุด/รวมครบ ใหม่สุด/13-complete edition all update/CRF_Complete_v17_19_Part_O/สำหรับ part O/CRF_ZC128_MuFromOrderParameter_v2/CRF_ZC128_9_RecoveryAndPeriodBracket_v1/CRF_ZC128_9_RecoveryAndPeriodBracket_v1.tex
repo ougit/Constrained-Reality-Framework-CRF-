@@ -1,0 +1,631 @@
+%%=================================================================
+%%  CRF ZC128.9 — Standalone Paper
+%%  The Recovery, and the Period Bracket: why order collapses, and why the
+%%  oscillation period lives between two delta-form firing clocks
+%%  Governance: Template v4 / Preamble v3.1 / Style Guide v3.7
+%%
+%%  TASK-ZC128.9: derive the RECOVERY half of the limit cycle (why r crashes
+%%    1.0 -> 0.07, the return stroke ZC128.4's one-way self-termination did not
+%%    model) and bound the relaxation-oscillation period. Both follow from
+%%    constants the spiral already settled, returned under a new question:
+%%    the firing feedback Gamma=sigma_Psi^2/nu_fire (ZC128.4) with nu_fire prop
+%%    (1-r) (ZC128.7), and the budget K*/2=mu0 (FIND-ZC127-01).
+%%
+%%  Central results:
+%%    THM-ZC128.9-01 (Near-Formal): the ordered state is destabilised by its own
+%%      firing feedback. As r->1, nu_fire prop (1-r) -> 0, so the correlation time
+%%      tau_c=1/nu_fire diverges and Gamma=sigma_Psi^2/nu_fire grows; order cannot
+%%      be sustained once Gamma exceeds the budget Gamma>K*/2=mu0 (FIND-ZC127-01,
+%%      the SAME constant returning). Equivalently nu_fire<nu_crit=sigma_Psi^2/mu0
+%%      =2 sigma_Psi^2/K* = 0.00511/sw. The equilibrium firing nu_eq=0.00447 sits
+%%      just BELOW nu_crit (ratio 0.875): the high-order state is marginally
+%%      unsustainable -> a slow large relaxation oscillation (the return stroke).
+%%    THM-ZC128.9-02 (Near-Formal): the relaxation-oscillation period is bracketed
+%%      by two firing-derived delta-form clocks,
+%%        T in [ 1/nu_eq , (1-p)/sigma_Psi^2 ] = [ n Tavg/sqrt(phi) , 1/((n+2)sigma_Psi^2) ]
+%%             = [223.7 , 333.3] sw,
+%%      the firing-adjustment DELAY (lower) and the disordering TIME (upper). The
+%%      observed band 237-315 sw (OBS-ZC123-01) lies INSIDE this bracket; the
+%%      seed-scatter is the oscillation sampling between two clocks, not noise.
+%%    FIND-ZC128.9-01 (structural): recovery completes the limit cycle using only
+%%      the spiral's own settled answers (mu0, sigma_Psi^2, nu_fire) under a new
+%%      question -- another turn of "same answer, new question."
+%%
+%%  [NUMERICAL SUMMARY — T-canonical]
+%%    budget mu0 = K*/2           = 0.05875   (FIND-ZC127-01)
+%%    nu_crit = sigma_Psi^2/mu0   = 0.00511 /sw
+%%    nu_eq                       = 0.00447 /sw  (ZC128.5; just below nu_crit, ratio 0.875)
+%%    tau_fire = 1/nu_eq          = 223.7 sw   (= n Tavg/sqrt(phi); lower bracket)
+%%    1/Gamma_full=(1-p)/sigPsi^2 = 333.3 sw   (= 1/((n+2)sigma_Psi^2); upper bracket)
+%%    observed period band        = 237-315 sw (pooled peak 315.1; OBS-ZC123-01) INSIDE
+%%
+%%  [SCOPE — what this paper does NOT do]
+%%    - Does not derive the EXACT single period (the delayed-feedback Hopf number
+%%      inside [224,333]); it brackets, it does not pin -> GAP-ZC128.9-01 -> ZC128.10.
+%%    - Does not derive the 0.07 collapse floor's exact value (finite-N residual
+%%      coherence ~ 1/sqrt(N)); noted, not pinned.
+%%    - Does not close d_b/d_v (GAP-ZC90-01) -> ZC128.10.
+%%    - Does not re-derive the firing feedback (ZC128.4), nu_fire prop (1-r)
+%%      (ZC128.7), or the budget mu0 (FIND-ZC127-01) -- pillars.
+%%    - Does not assert the static fixed point is unstable: it is STABLE (r_fp~0.96);
+%%      the oscillation requires the lag (delayed feedback), stated honestly.
+%%
+%%  Gap-status changes:
+%%    GAP-ZC128.8-01 (the centre): ADVANCED -> recovery mechanism supplied; period
+%%      bracketed by two delta-forms with data inside; residual = exact period +
+%%      d_b/d_v -> GAP-ZC128.9-01 (=ZC128.10 target).
+%%
+%%  Companions:
+%%    CRF_ZC128_4_FiringGatedDynamics_v1.tex (Gamma=sigPsi^2/nu_fire; self-termination) -- PILLAR
+%%    CRF_ZC128_7_DisorderPerEvent_v1.tex (nu_fire prop (1-r)) -- PILLAR
+%%    CRF_ZC127_DeltaSelection_v2.tex (FIND-ZC127-01: budget mu0=K*/2; OBS-ZC127-01) -- PILLAR
+%%    CRF_ZC123_InstrumentProvenanceAudit_v2.tex (OBS-ZC123-01 oscillation; OBS-ZC123-02)
+%%    CRF_ZC128_5_ThreeClocks_v1.tex (nu_eq, the clocks); CRF_ZC128_8 (mu, the spiral)
+%%
+%%  Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+%%  Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%%  CRF-Specific Lock: ZERO items touched.
+%%  Custom extension: obsbox, notresultbox (UPG-31 compliant; from ZC128.5-8).
+%%  Primary audience tier: 1 (Practitioner). On-ramp: yes (extended, outsider-facing).
+%%
+%%  Discovery origin: ZC128.4 derived order BUILDING (self-termination at 0.997),
+%%    one-way. The oscillation needs the return stroke -- why r crashes back. Rather
+%%    than model new dynamics, the spiral's rule (same answer, new question) said:
+%%    find which settled answer returns. It is the firing feedback itself --
+%%    Gamma=sigma_Psi^2/nu_fire with nu_fire prop (1-r) -- which makes Gamma blow up
+%%    exactly when order is highest, and the budget mu0=K*/2 (FIND-ZC127-01) which
+%%    caps what alignment can hold. The equilibrium firing sits just below the
+%%    critical rate, so order is marginally unsustainable. The period then lives
+%%    between the two firing clocks already in hand.
+%%  Closing tone: B (contemplative -- the cycle closes both strokes; one exact
+%%    number, and the mind face, remain).
+%%
+%%  All numerical claims source-grounded; verify: zc128_9_recovery.py.
+%%
+%%  Shadow Council Session: June 2026
+%%=================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros — \providecommand only (PWA-6).
+%%-------------------------------------------------------------
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\nufire}{\nu_{\mathrm{fire}}}
+\providecommand{\nueq}{\nu_{\mathrm{eq}}}
+\providecommand{\nucrit}{\nu_{\mathrm{crit}}}
+\providecommand{\Gam}{\Gamma}
+\providecommand{\Gamfull}{\Gamma_{\mathrm{full}}}
+\providecommand{\Gaminf}{\Gamma_{\infty}}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\rstar}{r_{*}}
+\providecommand{\rfp}{r_{\mathrm{fp}}}
+\providecommand{\phiG}{\varphi}
+\providecommand{\epscan}{\varepsilon_{0}}
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\sigPsiSq}{\sigma_{\Psi}^{2}}
+\providecommand{\taufire}{\tau_{\mathrm{fire}}}
+\providecommand{\tauc}{\tau_{c}}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\Jbar}{J_{\mathrm{barami}}}
+
+%%-------------------------------------------------------------
+%% Paper-local status boxes — UPG-31 COMPLIANT (from ZC128.5-8).
+%%-------------------------------------------------------------
+\makeatletter
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=nobelteal!8, colframe=nobelteal!70,
+    fonttitle=\bfseries\color{nobelteal!20!black}, #1}%
+}{}
+\@ifundefined{notresultbox}{%
+  \newtcolorbox{notresultbox}[1][]{colback=softred!25, colframe=loopred!55,
+    fonttitle=\bfseries\color{loopred!25!black}, #1}%
+}{}
+\makeatother
+
+\title{\textbf{The Recovery, and the Period Bracket}\\[0.3em]
+{\large Why Order Collapses, and Why the Oscillation Period Lives\\
+Between Two $\delta$-Form Firing Clocks}\\[0.4em]
+{\normalsize CRF ZC128.9 \quad (T-canonical: $\ds=3$, $\nm=5$)}}
+\author{Ougit Jarittum\\
+{\small Independent Researcher, Thailand \quad ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}\quad(CC-BY-NC 4.0)}}
+\date{June 2026 --- v1}
+
+\begin{document}
+\maketitle
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO items touched.
+
+\begin{abstract}
+\noindent
+The renewal loop has two strokes. ZC128.4 derived the first --- order
+\emph{building}, the firing-gated relaxation that self-terminates at $r=0.997$ ---
+but left the \emph{return} stroke unmodelled: in extended runs the order parameter
+does not stay high, it swings back ($r:1.0\to0.07$) in a slow large oscillation of
+period $237$--$315$\,sw (OBS-ZC123-01). This paper supplies the recovery, and it
+needs no new dynamics: it is the spiral's own settled constants, returned under a
+new question. The firing feedback derived earlier --- $\Gam=\sigPsiSq/\nufire$
+(ZC128.4) with $\nufire\propto(1-r)$ (ZC128.7) --- carries its own instability:
+as order rises, firing starves, $\nufire\to0$, the correlation time
+$\tauc=1/\nufire$ diverges, and the disordering rate $\Gam=\sigPsiSq/\nufire$
+\emph{grows}. Order cannot be held once $\Gam$ exceeds the budget the limit cycle
+runs on,
+\[
+  \Gam > \frac{\Kst}{2}=\mu_0
+  \quad\Longleftrightarrow\quad
+  \nufire < \nucrit=\frac{2\sigPsiSq}{\Kst}=0.00511/\text{sw},
+\]
+the budget being the same constant FIND-ZC127-01 named for the growth rate.
+The equilibrium firing rate $\nueq=0.00447$ sits just \emph{below} this critical
+rate (ratio $0.875$): the high-order state is \emph{marginally unsustainable},
+which is exactly why the return is a \emph{slow} large oscillation rather than a
+quiet settling. The period itself then lives between two firing-derived
+$\delta$-form clocks --- the firing-adjustment delay and the disordering time:
+\[
+  \boxed{\;T_{\rm period}\in\Big[\;\tfrac{1}{\nueq}=\tfrac{n\Tavg}{\sqrt{\phiG}},
+  \;\;\tfrac{1-p}{\sigPsiSq}=\tfrac{1}{(n+2)\sigPsiSq}\;\Big]
+  =[223.7,\,333.3]\,\text{sw}\;,}
+\]
+and the observed band $[237,315]$ falls \emph{inside} it. The seed-to-seed
+scatter of the period is therefore not noise but the oscillation sampling between
+two clocks. What remains is the single exact period within the bracket (a
+delayed-feedback Hopf number; the static fixed point $\rfp\approx0.96$ is
+\emph{stable}, so the oscillation needs the lag), and the mind-side ratio
+$d_b/d_v$ --- the last step to the centre (GAP-ZC128.9-01; ZC128.10).
+\end{abstract}
+
+\tableofcontents
+
+%%=============================================================
+\section{Background: The Return Stroke}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25, extended — outsider-facing) ──
+\noindent\emph{For the reader joining here.} A crowd of units falls into step and
+then falls out again, over and over --- a slow tide of order and disorder. An
+earlier paper explained the falling-\emph{into}-step: the units order because the
+random ``firings'' that scramble them die away, and once the scrambling is weak
+enough the crowd locks in. But a tide has two halves, and that paper stopped at
+high tide. This one explains the ebb: why the crowd, having locked in, breaks
+apart again. The cause turns out to be hidden inside the very thing that let it
+order. The scrambling rate is set by how often the units fire --- and the units
+fire \emph{less} the more ordered they are. So as order climbs toward its peak,
+firing falls toward zero, and the ``time between scrambles'' grows without bound;
+when scrambles become rare but each one lands on a near-perfectly-ordered crowd,
+their disordering punch grows large enough to overturn the order entirely. There
+is a ceiling on how much order the alignment can hold --- a fixed budget --- and
+once the disordering rate climbs past it, the crowd collapses. Strikingly, that
+budget is a number this project had already pinned for an entirely different
+reason (the loop's growth rate); it returns here wearing a new hat. And because
+the crowd's resting firing rate sits just a hair below the level that would let it
+hold order, the collapse-and-rebuild is slow and large rather than a small
+jitter. Finally, the rhythm of this tide is pinned not to a single number but to a
+\emph{range} set by two clocks the project already had --- how fast the firing
+adjusts, and how fast disorder accrues --- and the rhythm the simulations actually
+show falls neatly between them. The exact single beat inside that range is left
+for the next paper.
+
+%% ── NUMERICAL SUMMARY ──
+\begin{keybox}[title={Numerical Summary --- ZC128.9 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.6cm}p{2.7cm}p{5.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+budget $\mu_0=\Kst/2$ & $0.05875$ & FIND-ZC127-01 (returning) \\
+$\nucrit=\sigPsiSq/\mu_0=2\sigPsiSq/\Kst$ & $0.00511$/sw & collapse threshold \textbf{(NEW)} \\
+$\nueq$ (equilibrium firing) & $0.00447$/sw & ZC128.5; $\nueq/\nucrit=0.875$ \\
+$\taufire=1/\nueq=n\Tavg/\sqrt{\phiG}$ & $223.7$\,sw & lower bracket \textbf{(NEW)} \\
+$(1-p)/\sigPsiSq=1/[(n{+}2)\sigPsiSq]$ & $333.3$\,sw & upper bracket \textbf{(NEW)} \\
+observed period band & $237$--$315$\,sw & OBS-ZC123-01 (\emph{inside}) \\
+static fixed point $\rfp$ & $\approx0.96$ & stable; lag drives oscillation \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{Where the cycle stood, and the one stroke missing}
+\label{sec:stood}
+
+By ZC128.8 the limit cycle was determined up to one observable. Its
+\emph{building} stroke was derived in ZC128.4: the firing-gated flow
+\begin{equation}
+  \dot r=\frac{\Kst}{2}\,r\,(1-r^2)-\Gam(t)\,r,
+  \qquad \Gam(t)=\sigPsiSq\,\tauc(t)=\frac{\sigPsiSq}{\nufire(t)},
+  \label{eq:flow}
+\end{equation}
+relaxes $r$ upward and \emph{self-terminates} at $r=0.997$ when firing floors.
+That is a one-way account: it explains the rise, not the fall. But the observed
+late-era behaviour is an \emph{oscillation} --- $r$ swinging $0.07\to1.0$ with
+period $237$--$315$\,sw (OBS-ZC123-01), a large excursion that crosses the
+incoherent fixed point $1/\sqrt n=0.354$, paced by the activity-starvation drive
+(OBS-ZC123-02), with the linear branch relaxation ($\approx9$\,sw) far below the
+band. The return stroke --- the collapse from $r\to1$ back to $r\approx0.07$ ---
+was never modelled. This paper supplies it.
+
+\subsection{The spiral's rule, applied to recovery}
+\label{sec:rule}
+
+The arc ZC128.3$\to$ZC128.8 has obeyed one rule: each step returns to an answer
+the corpus already settled, asked under a new question (``which constant is
+$\Delta$'' $\to$ $\Delta(r)$ runs; ``the value of $\mu$'' $\to$ $\mu(r)$ runs).
+Recovery is approached the same way --- not by inventing new dynamics, but by
+asking \emph{which settled answer returns}. Three do, and together they are the
+whole mechanism:
+
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{The firing feedback} (ZC128.4): $\Gam=\sigPsiSq/\nufire$ --- the
+    disordering rate is the noise variance over the firing rate.
+  \item \textbf{The firing law} (ZC128.7): $\nufire\propto(1-r)$ --- firing
+    starves as order rises.
+  \item \textbf{The budget} (FIND-ZC127-01): $\mu_0=\Kst/2$ --- the total rate the
+    limit cycle runs on, $\mu+\Delta=\Kst/2$.
+\end{itemize}
+
+This paper does \textbf{not} re-derive these. It does \textbf{not} pin the exact
+period (it brackets it; GAP-ZC128.9-01), the $0.07$ floor (finite-$N$ residual),
+or $d_b/d_v$ (GAP-ZC90-01).
+
+\begin{derivedbox}[title={Discovery Note}]
+The building stroke was in hand; the return was missing. The temptation was to
+model new collapse dynamics. The spiral's rule said otherwise: the cause is
+already written down. Firing sets the disordering rate ($\Gam=\sigPsiSq/\nufire$),
+and firing dies as order rises ($\nufire\propto(1-r)$) --- so the disordering rate
+\emph{grows} precisely where order is highest, and runs away as $\nufire\to0$.
+What caps it is the budget $\mu_0=\Kst/2$ that FIND-ZC127-01 had already named for
+the growth rate; once $\Gam$ tops it, no level of order survives. The equilibrium
+firing rate sits a hair below the rate that would hold order, so the system
+teeters --- a slow, large swing rather than a quiet rest. Nothing new had to be
+posited; the collapse was folded into the same three constants, waiting to be read
+under the question ``why does it come back down.''
+\end{derivedbox}
+
+\subsection{Pre-Work Audit}
+\label{sec:audit}
+
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{Same answer, new question} (the arc's rule). Recovery is sought as
+    a return of settled constants ($\mu_0$, $\sigPsiSq$, $\nufire$), not as new
+    dynamics.
+  \item \textbf{Do not over-claim instability} (E4). The static fixed point
+    $\rfp\approx0.96$ is \emph{stable}; the oscillation requires the firing lag
+    (delayed feedback). Stated as such; the exact period is bracketed, not pinned.
+  \item \textbf{Clocks can hide as one} (PWA-21). The period is the interplay of
+    \emph{two} firing clocks (the delay $1/\nueq$ and the disordering time
+    $1/\Gamfull$); they are kept distinct and tested as a bracket.
+  \item \textbf{The $K$ symbol.} $\Kst$, $\Kc$, $\Keff$ kept distinct
+    (BUG-K-COLLISION).
+\end{itemize}
+
+%%=============================================================
+\section{Why Order Collapses}
+\label{sec:collapse}
+%%=============================================================
+
+\begin{derivedbox}[title={THM-ZC128.9-01: the firing feedback destabilises order
+  at the budget $\Gam>\mu_0$; $\nueq$ sits just below $\nucrit$ ($R_1$, Near-Formal)}]
+\textbf{Statement.} In the firing-gated flow \eqref{eq:flow}, write the
+disordering rate through its feedback,
+\begin{equation}
+  \Gam(r)=\frac{\sigPsiSq}{\nufire(r)},\qquad \nufire(r)\propto(1-r),
+  \label{eq:feedback}
+\end{equation}
+so $\Gam(r)$ \emph{rises} as $r\to1$ (firing starves, $\nufire\to0$). Order can be
+sustained ($\dot r\ge0$ somewhere) only while the disordering rate stays under the
+budget the cycle runs on; since $\dot r=r[\tfrac{\Kst}{2}(1-r^2)-\Gam]$ and
+$\tfrac{\Kst}{2}(1-r^2)\le\Kst/2$ for all $r$, the order parameter collapses for
+\emph{every} $r$ once
+\begin{equation}
+  \Gam>\frac{\Kst}{2}=\mu_0 \quad(\text{FIND-ZC127-01}),
+  \qquad\Longleftrightarrow\qquad
+  \nufire<\nucrit=\frac{\sigPsiSq}{\mu_0}=\frac{2\sigPsiSq}{\Kst}=0.00511/\text{sw}.
+  \label{eq:nucrit}
+\end{equation}
+
+\textbf{Marginal instability.} The equilibrium firing rate (ZC128.5,
+$\nueq=\sqrt{\phiG}/(n\Tavg)$) is
+\[
+  \nueq=0.00447/\text{sw}<\nucrit=0.00511/\text{sw},\qquad
+  \frac{\nueq}{\nucrit}=0.875 .
+\]
+At its resting firing rate the system already has $\Gam_{\rm eq}=\sigPsiSq/\nueq
+=0.067>\mu_0$: it \emph{cannot} hold the high-order state. Because $\nueq$ sits
+only just below $\nucrit$ (ratio $0.875$, not $\ll1$), the overshoot is gentle ---
+the return is a \emph{slow, large} relaxation oscillation, not a fast crash. This
+is the return stroke: $r$ collapses (toward the finite-$N$ floor $\approx0.07$),
+firing recovers ($\nufire$ rises as $r$ falls), $\Gam$ drops back under $\mu_0$,
+and order rebuilds (ZC128.4) --- a closed cycle.
+
+\textbf{What is, and is not, claimed.} The collapse \emph{condition}
+$\Gam>\mu_0$ and the marginal placement $\nueq<\nucrit$ are firm
+($\delta$-arithmetic on settled constants). The \emph{static} fixed point of
+\eqref{eq:flow} with the $r$-dependent $\Gam(r)$ is at $\rfp\approx0.96$ and is
+\emph{stable}; sustained oscillation therefore requires the firing \emph{lag}
+($\nufire$ relaxing toward $\nufire(r)$ over a correlation time), i.e.\ delayed
+feedback. The mechanism (feedback $+$ budget $+$ marginal firing) is Near-Formal;
+the exact limit-cycle existence/period is bracketed in \S\ref{sec:bracket}.
+
+\textbf{Status:} Near-Formal ($R_1$). Collapse condition and marginal placement
+firm; the lag-driven limit cycle is bounded, not pinned.
+\physmeaning{Order carries the seed of its own undoing: the quieter the crowd, the
+rarer each disruption --- but the harder each one lands, until one overturns the
+calm. And the crowd rests just shy of the firing it would need to stay calm, so it
+never quite settles.}
+\end{derivedbox}
+
+%%=============================================================
+\section{The Period Lives Between Two Clocks}
+\label{sec:bracket}
+%%=============================================================
+
+\begin{derivedbox}[title={THM-ZC128.9-02: the period is bracketed by two
+  $\delta$-form firing clocks; the observed band lies inside ($R_1$, Near-Formal)}]
+\textbf{Statement.} A delayed-feedback relaxation oscillation has its period set
+between two timescales: the \emph{delay} over which the slow variable (firing)
+adjusts, and the \emph{slow rate} over which the fast variable is driven
+(disordering). Both are firing-derived $\delta$-forms here:
+\begin{equation}
+  \boxed{\;T_{\rm period}\in
+  \Big[\;\underbrace{\frac{1}{\nueq}=\frac{n\Tavg}{\sqrt{\phiG}}}_{\text{adjustment delay}},
+  \;\;\underbrace{\frac{1-p}{\sigPsiSq}=\frac{1}{(n+2)\sigPsiSq}}_{\text{disordering time }1/\Gamfull}\;\Big]
+  =[\,223.7,\;333.3\,]\,\text{sw}\;.}
+  \label{eq:bracket}
+\end{equation}
+The lower bound is the firing-adjustment delay $\taufire=1/\nueq$; the upper bound
+is the full-activity disordering time $1/\Gamfull$, where
+$\Gamfull=\sigPsiSq/(1-p)=$F1 (ZC128.4). Both endpoints are pure
+$\delta$-constants ($\nueq=\sqrt{\phiG}/(n\Tavg)$; $(1-p)=1/(n+2)$;
+$\sigPsiSq=[\,\epscan(n+2)/\sqrt{2n+3}\,]^2$).
+
+\textbf{Empirical contact.} The observed period band (OBS-ZC123-01) is
+\[
+  [237,\,315]\,\text{sw} \;\subset\; [223.7,\,333.3]\,\text{sw}
+  \quad(223.7\le237\ \text{and}\ 315\le333.3),
+\]
+with pooled peak $315.1$\,sw near the upper (disordering-time) edge. The
+seed-to-seed scatter ($237\to315$) is the oscillation sampling between the two
+clocks as the firing decay profile varies by seed --- it is structure, not noise.
+This is the centre's first contact with data through pure $\delta$-forms: the one
+observable that folds every face of the cycle is bounded, top and bottom, by
+constants the framework already carried.
+
+\textbf{Status:} Near-Formal ($R_1$). The bracket endpoints are $\delta$-exact and
+physically motivated (delay and slow-rate of a delayed-feedback oscillation); the
+data falling inside is corroboration. The exact period within the bracket is
+GAP-ZC128.9-01.
+\physmeaning{The tide's rhythm is not one number but a band between two clocks the
+world already keeps --- how fast it adjusts its fire, and how fast its calm
+decays; and the rhythm we measured beats inside that band.}
+\end{derivedbox}
+
+\begin{obsbox}[title={FIND-ZC128.9-01: recovery closes the cycle on the spiral's
+  own constants (structural)}]
+The return stroke introduces \emph{no new constant}. Its three ingredients ---
+the feedback $\Gam=\sigPsiSq/\nufire$ (ZC128.4), the firing law
+$\nufire\propto(1-r)$ (ZC128.7), and the budget $\mu_0=\Kst/2$ (FIND-ZC127-01) ---
+are all settled answers from earlier turns of the spiral, here read under the new
+question ``why does order come back down.'' The budget $\mu_0$, in particular,
+returns a \emph{third} time: as the growth rate's leading term (ZC127), as the
+quantity promoted in ZC128.8, and now as the ceiling whose breach ends order. Both
+strokes of the limit cycle --- rise (ZC128.4) and fall (here) --- run on
+$\{\mu_0,\sigPsiSq,\nufire\}$ alone.
+\physmeaning{Another turn, the same answer, a new question --- the loop's fall was
+written in the constants of its rise.}
+\end{obsbox}
+
+%%=============================================================
+\section{What Remains: The Exact Beat, and the Mind Face}
+\label{sec:remains}
+%%=============================================================
+
+\begin{derivedbox}[title={Reframe: GAP-ZC128.8-01 advanced; the centre is one
+  number and one ratio away (UPG-23)}]
+\textbf{Before this paper.} The centre (GAP-ZC128.8-01) was: the period-exact
+$\oint$ folding all faces, plus $d_b/d_v$. Recovery itself was unmodelled.
+
+\textbf{After this paper.} The return stroke is supplied (THM-ZC128.9-01): the
+firing feedback at the budget $\mu_0$, with $\nueq$ marginally below $\nucrit$. The
+period is bracketed by two $\delta$-form clocks (THM-ZC128.9-02),
+$[223.7,333.3]$\,sw, with the observed $237$--$315$ inside.
+
+\textbf{Residual (GAP-ZC128.9-01, OPEN) --- the centre.}
+(i)~\textbf{The exact period} within $[223.7,333.3]$: the delayed-feedback Hopf
+period of \eqref{eq:flow} with $\Gam=\sigPsiSq/\nufire$ and a firing lag, to be
+compared with the pooled $315.1$\,sw. (ii)~\textbf{The $0.07$ floor}: the
+finite-$N$ residual coherence at collapse ($\sim1/\sqrt N$). (iii)~\textbf{$d_b/d_v$}
+(GAP-ZC90-01): the mind face, using $\Jbar=0.0292$ (ZC128.8). Target: ZC128.10 ---
+the centre reached.
+\end{derivedbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{7.7cm}p{2.7cm}p{4.0cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC128.9-01 (firing feedback destabilises at $\Gam>\mu_0$; $\nueq<\nucrit$)
+  & Near-Formal & collapse cond.\ firm; lag needed \\[3pt]
+THM-ZC128.9-02 (period $\in[1/\nueq,(1-p)/\sigPsiSq]=[223.7,333.3]$\,sw)
+  & Near-Formal & observed $[237,315]$ inside \\[3pt]
+FIND-ZC128.9-01 (recovery on the spiral's own constants; $\mu_0$ returns)
+  & OBS (structural) & no new constant \\[3pt]
+GAP-ZC128.9-01 (exact period; $0.07$ floor; $d_b/d_v$) --- the centre
+  & Open & target ZC128.10 \\[4pt]
+\midrule
+GAP-ZC128.8-01 (the centre)
+  & Advanced & recovery supplied; period bracketed \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC128.9}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC128.9-01
+  & Firing feedback $\Gam=\sigPsiSq/\nufire$, $\nufire\propto(1-r)$ destabilises
+    order; collapse when $\Gam>\mu_0=\Kst/2$ (FIND-ZC127-01), i.e.\
+    $\nufire<\nucrit=2\sigPsiSq/\Kst=0.00511$; $\nueq=0.00447$ just below (ratio
+    $0.875$) $\Rightarrow$ marginal, slow oscillation; static $\rfp\approx0.96$
+    stable, lag needed
+  & Near-Formal \\[3pt]
+THM-ZC128.9-02
+  & Period bracketed by two $\delta$-form firing clocks
+    $[1/\nueq,(1-p)/\sigPsiSq]=[n\Tavg/\sqrt{\phiG},\,1/((n{+}2)\sigPsiSq)]
+    =[223.7,333.3]$\,sw; observed $[237,315]$ (OBS-ZC123-01) inside
+  & Near-Formal \\[3pt]
+FIND-ZC128.9-01
+  & Recovery closes the cycle on the spiral's own constants
+    $\{\mu_0,\sigPsiSq,\nufire\}$; $\mu_0$ returns a third time (growth, promotion,
+    now ceiling); no new constant
+  & OBS (structural) \\[3pt]
+GAP-ZC128.9-01
+  & The centre: exact period in $[223.7,333.3]$ (delayed-feedback Hopf, vs pooled
+    $315.1$); $0.07$ floor ($\sim1/\sqrt N$); $d_b/d_v$ (GAP-ZC90-01); $\to$ ZC128.10
+  & Open \\[3pt]
+\midrule
+GAP-ZC128.8-01 & The centre: recovery supplied, period bracketed
+  & Advanced \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC128.9}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC128.9-01 & $R_1$ & $T>0$ & feedback (ZC128.4) $+$ budget (ZC127) \\
+THM-ZC128.9-02 & $R_1$ & $T>0$ & two clocks ($\nueq$, $\Gamfull$) \\
+FIND-ZC128.9-01 & $R_1$ & $T>0$ & spiral constants \\
+GAP-ZC128.9-01 & $R_1$ & $T>0$ & lag dynamics; $d_b/d_v$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} Both strokes of the cycle are $R_1$ (wave-layer)
+dynamics, $T(R_1)=\epscan^2\Sigma_{\rm inv}\,dt$. The collapse budget
+$\mu_0=\Kst/2$ touches $R_0$ through $\Kst$ (which locks $\ds=3$), but enters here
+only as the wave-layer ceiling on sustainable order --- it is not promoted to an
+$R_0$ statement (over-weld ban). No Born-chain bridge ($R_1\!\to\!R_{\max}$) enters.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC128.9 Closes the Cycle's Second Stroke}]
+
+\textbf{The two strokes of the limit cycle.}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Rise} (ZC128.4): firing-gated flow $\dot
+    r=\tfrac{\Kst}{2}r(1-r^2)-\Gam(t)r$ self-terminates at $0.997$.
+  \item \textbf{Fall} (ZC128.9, this paper): the same flow's feedback
+    $\Gam=\sigPsiSq/\nufire$ with $\nufire\propto(1-r)$ drives $\Gam$ past the
+    budget $\mu_0$, collapsing order; $\nueq$ marginally below $\nucrit$ makes it
+    a slow large swing.
+\end{itemize}
+
+\textbf{Pillars (the spiral's settled constants, returning).} ZC128.4
+($\Gam=\sigPsiSq/\nufire$; self-termination); ZC128.7 ($\nufire\propto(1-r)$);
+ZC127 (FIND-ZC127-01: $\mu_0=\Kst/2$, OBS-ZC127-01: period tracks $1/\Delta$ but
+folds the drive); ZC128.5 ($\nueq$, the clocks); ZC123 (OBS-ZC123-01 the
+oscillation, OBS-ZC123-02 activity-starvation); ZC128.8 ($\mu$, $\Jbar$, the
+spiral whole). ZC129 and \{ZC123$+$V20.6 Erratum\} sit beside the staircase.
+
+\textbf{The centre, one step in.} With both strokes derived and the period
+bracketed by two $\delta$-forms ($[223.7,333.3]$\,sw, observed inside), the centre
+is one exact number (the period within the bracket) and one ratio ($d_b/d_v$)
+away. ZC128.9's contribution: it supplies the return stroke from constants already
+in hand, and brackets the period between two firing clocks with the data inside ---
+the framework's first $\delta$-form contact with the measured rhythm.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{%
+  Order undoes itself: firing starves as the crowd aligns, the disordering rate
+  climbs,\\[0.3em]
+  and once it tops the budget $\mu_0=\Kst/2$ --- the same number that set the
+  growth ---\\[0.3em]
+  the calm collapses. The rhythm of the tide beats between two clocks,\\[0.3em]
+  $\displaystyle T\in\Big[\tfrac{n\Tavg}{\sqrt{\phiG}},\,\tfrac{1}{(n+2)\sigPsiSq}\Big]
+  =[223.7,\,333.3]\,\text{sw},$\\[0.3em]
+  and the rhythm we measured beats inside it.
+}
+\end{center}
+
+\bigskip
+\begin{center}
+{\thaifont
+รูปแบบของระบบปรากฏการณ์: ระเบียบทำลายตัวเอง --- ยิ่งเป็นระเบียบ ไฟยิ่งมอด
+แล้วการกระจัดกระจายก็ทะลุงบประมาณ $\mu_0$ ที่เคยตั้งการเติบโตไว้; จังหวะของคลื่นเต้นอยู่ระหว่างนาฬิกาสองเรือน
+และจังหวะที่เราวัดได้ก็เต้นอยู่ข้างใน.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

@@ -1,0 +1,635 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC140_RealignmentV2Transparency_v1.tex
+%%
+%% TASK-ZC140: The Realignment Criterion and V2-Transparency on C^3 (x) C^5
+%%   A delta-native route to PPT-entanglement detection, with an exact
+%%   transparency theorem and a universal baseline identity. Supersedes and
+%%   corrects the off-project ZC133-PPT draft (renumbered; ZC133 in-corpus is
+%%   the K-block structural family).
+%%
+%% Central results (all machine-verified before writing):
+%%   FIND-ZC140-01: ||R(I/D)||_1 = 1/sqrt(D), a UNIVERSAL identity (all cuts),
+%%                  not a Z_15 gift. D=15 is one special case.
+%%   THM-ZC140-01:  V2-transparency. For the tensor embedding V2 of a 3x3 state
+%%                  into C^3(x)C^5, ||R(V2(rho))||_1 = ||R(rho)||_1 exactly.
+%%   COR-ZC140-01:  standard R detects the V2-embedded Horodecki PPT family
+%%                  (neg=0, ||R||>1 for all a in (0,1)); a delta-native route.
+%%   PM-ZC140-SCOPE-01 (scar): the V1 embedding is NPT, not PPT; the original
+%%                  "PPT confirmed" reading was false.
+%%   PM-ZC140-CRIT-01  (scar): R_CRF = R o (P (x) P^T) fires on pure product
+%%                  states (max 2.95); it is NOT a valid criterion. Retracted.
+%%   GAP-ZC140-01:  completeness on ALL PPT-ent states on C^3(x)C^5 (open).
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s=3, n_m=5, D=15, rk=min(3,5)=3
+%%   ||R(I/D)||_1 = 1/sqrt(15) = 0.258199   (FIND-ZC140-01)
+%%   ||R(V2 Horodecki)||_1 = 1.00299 > 1 at a=0.3 (neg=0, PPT)   (COR)
+%%   separable floor: max ||R||_1 = 1.000000 over 800 states, 0 violations
+%%   R_CRF on products: max 2.954 (PM-ZC140-CRIT-01, killed)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not prove R complete on all PPT-ent states (GAP-ZC140-01).
+%%   - Does not assign the cross-face count a physical (entanglement) role.
+%%   - Does not modify ZC130/ZC131 certifiers (used as pillars).
+%%   - Does not revisit THM-ZC114-01 (CRT permutation P; used as pillar).
+%%
+%% Gap-status changes:
+%%   GAP-ZC132-01 (PPT region detection): PARTIALLY ADDRESSED
+%%     -> standard R detects V2-Horodecki via an exact transparency theorem.
+%%        Full completeness open (GAP-ZC140-01).
+%%
+%% Companions:
+%%   CRF_ZC130_SectorEntanglementWall_v2_3.tex (p* = 1/6 dimension law)
+%%   CRF_ZC131_MixedStateCertifier_v1.tex      (negativity certifier)
+%%   CRF_Complete_v17_18_Part_N.tex            (ZC113 composition; ZC114 P)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Primary audience tier: 1 (Practitioner). On-ramp for tier 0: yes.
+%%
+%% Discovery origin:
+%%   An off-project standalone (ZC133-PPT) proposed a CRT-modified realignment
+%%   criterion R_CRF and claimed PPT detection at 1.220. A positive-probe
+%%   re-examination falsified two pieces: the test state was NPT, not PPT
+%%   (PM-SCOPE), and R_CRF fires on pure products (PM-CRIT). What SURVIVED was
+%%   cleaner than the original claim: the STANDARD realignment map already
+%%   detects the V2-embedded Horodecki family, and it does so because the V2
+%%   embedding is exactly transparent to R (THM-ZC140-01). Separately, the
+%%   I/D baseline norm 1/sqrt(15) is not a Z_15 gift but a universal 1/sqrt(D).
+%%
+%% Closing tone: B (contemplative — a route opened, completeness deferred).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+\fi
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\Rmap}{R}
+\providecommand{\Rcrf}{\hat{R}_{\mathrm{CRF}}}
+\providecommand{\Perm}{P}
+\providecommand{\Neg}{\mathcal{N}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC140: The Realignment Criterion and
+  V2-Transparency}\\[0.3em]
+  \large A delta-native route to PPT-entanglement detection on the
+  $\mathbb{C}^3\!\otimes\mathbb{C}^5$ cut\\[0.2em]
+  \small\color{mutedgray}
+  The standard realignment map already sees past the wall ---\\
+  because the tensor embedding is transparent to it, and the baseline
+  $1/\sqrt{15}$ is really $1/\sqrt{D}$.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+The negativity certifier of the $\Ztf$ quantum sector is blind to
+PPT-entangled states by construction: a state with positive partial transpose
+shows zero negativity. This paper asks whether CRF can detect such a state on
+the $\mathbb{C}^3\!\otimes\mathbb{C}^5$ cut without importing a witness, and
+finds that the \emph{standard} realignment map already does, for a clean
+structural reason.
+
+\textbf{FIND-ZC140-01} records the baseline: the realignment norm of the
+maximally mixed state is $\|\Rmap(I/D)\|_1 = 1/\sqrt{D}$. At $D=15$ this is
+$1/\sqrt{15}$, but the identity is \emph{universal} across cuts
+$\mathbb{C}^m\!\otimes\mathbb{C}^n$ ($D=mn$); the $\Ztf$ value is one case, not
+a gift of the group.
+
+\textbf{THM-ZC140-01} is the structural core: the tensor (V2) embedding of a
+$3{\times}3$ density matrix into $\mathbb{C}^3\!\otimes\mathbb{C}^5$ is
+\emph{exactly transparent} to the realignment map, $\|\Rmap(V2(\rho))\|_1 =
+\|\Rmap(\rho)\|_1$, because the embedded realignment matrix is the original
+zero-padded and carries the same singular spectrum.
+
+\textbf{COR-ZC140-01} closes the route: since the Horodecki bound-entangled
+family is detected on $\mathbb{C}^3\!\otimes\mathbb{C}^3$, transparency carries
+the detection to $\mathbb{C}^3\!\otimes\mathbb{C}^5$ ($\Neg=0$, $\|\Rmap\|_1>1$
+for all $a\in(0,1)$). Two scars are preserved
+(\textbf{PM-ZC140-SCOPE-01}, \textbf{PM-ZC140-CRIT-01}): the original
+off-project draft mislabelled an NPT state as PPT, and its modified criterion
+$\Rcrf$ fires on pure product states and is retracted.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: A Certifier Blind by Construction}
+\label{sec:background}
+%%=============================================================
+
+% Reader's On-Ramp (UPG-25)
+CRF is a parameter-free framework in which physical structure is forced
+downward from a single primitive. In its arithmetic sector the group $\Ztf$
+factors by the Chinese Remainder Theorem as $\Ztf\cong\mathbb{Z}_3\times
+\mathbb{Z}_5$; the corresponding Hilbert-space cut is
+$\mathbb{C}^3\!\otimes\mathbb{C}^5$. The negativity certifier built on this cut
+reads the partial transpose: a state whose partial transpose stays positive
+(a \emph{PPT} state) yields zero negativity and is invisible to it. Yet PPT
+states can still be entangled --- the bound-entangled, or
+\emph{PPT-entangled}, states. The question of this paper: can CRF see one,
+using only an object the corpus already owns? The only terms a new reader
+needs: \emph{partial transpose} (transpose on one factor of the cut),
+\emph{PPT} (partial transpose positive), \emph{realignment} (a reshuffle of the
+density-matrix indices whose trace-norm exceeding $1$ certifies entanglement),
+and the \emph{Horodecki state} (a standard $3{\times}3$ bound-entangled family).
+
+\begin{keybox}[title={Numerical Summary --- ZC140 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.0cm}p{3.0cm}p{3.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Status} \\
+\midrule
+$\|\Rmap(I/D)\|_1$ at $D=15$ & $1/\sqrt{15}=0.258199$ & FIND (universal) \\
+$\|\Rmap(I/D)\|_1$ general & $1/\sqrt{D}$ & exact, all cuts \\
+$\|\Rmap(V2(\rho))\|_1$ & $=\|\Rmap(\rho)\|_1$ & THM (exact) \\
+$\|\Rmap(V2\text{ Horodecki})\|_1$ at $a{=}0.3$ & $1.00299>1$ & detected ($\Neg=0$) \\
+separable floor (800 states) & $\max=1.000000$ & $0$ violations \\
+$\Rcrf$ on pure products & $\max=2.954$ & PM (killed) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{keybox}[title={Pre-ZC140 Status of PPT Detection}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item The negativity certifier (ZC131) is complete on the reachable set but
+    blind to PPT-entangled states by construction.
+  \item ZC132 closed the PPT gap by reachability (the $\delta$-reachable set is
+    separable), leaving open whether CRF could \emph{detect} a PPT-entangled
+    state if presented with one (GAP-ZC132-01).
+\end{itemize}
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Can a CRF-native object certify PPT-entanglement on the cut?
+  \item What is the exact realignment baseline on this cut?
+\end{itemize}
+ZC140 answers both: the standard realignment map detects the V2-Horodecki
+family via an exact transparency theorem, and the baseline norm is the
+universal $1/\sqrt{D}$.
+\end{keybox}
+
+\begin{keybox}[title={What ZC140 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not prove the realignment map complete on \emph{all}
+    PPT-entangled states on the cut (GAP-ZC140-01).
+  \item Does not assign any cross-face count a physical entanglement role.
+  \item Does not modify the ZC130/ZC131 certifiers (used as pillars).
+  \item Does not revisit THM-ZC114-01 (the CRT permutation; used as pillar).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC140}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC140} \\
+\midrule
+ZC130 (Sector Wall) & the $p^*=1/6$ dimension law; the cut as the locus \\
+ZC131 (Mixed Certifier) & negativity certifier; provenance is the cut \\
+ZC113/ZC114 (Part N) & composition over $\mathbb{C}$; the CRT permutation $P$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{Pre-Work Audit}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC140}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-23):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC130/ZC131/ZC132 (certifier line) --- \textbf{KEY PILLARS}.
+  \item ZC133 number is already taken in-corpus (K-block structural family);
+    this PPT line is therefore numbered ZC140, not a revision of ZC133.
+  \item PWA-14 (verify the quantity): the surviving claims were re-run from
+    scratch, not inherited from the off-project draft. The baseline was
+    verified as $1/\sqrt{D}$ across eight cuts; transparency across six
+    $a$-values; the separable floor across 800 states.
+  \item PWA-19 (forward-not-inversion): every norm is computed forward; the
+    killed criterion $\Rcrf$ was re-tested on pure products and confirmed to
+    fire (PM-ZC140-CRIT-01).
+\end{itemize}
+\textbf{No duplicate atomic units found in-corpus} (the surviving FIND/THM are
+new; the scars carry the ZC140 stamp).
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Baseline Is Universal\quad (FIND-ZC140-01)}
+\label{sec:baseline}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={FIND-ZC140-01: $\|\Rmap(I/D)\|_1 = 1/\sqrt{D}$
+  ($R_0$, Exact, universal)}]
+
+\textbf{Statement.}
+For the realignment map $\Rmap$ on any bipartite cut
+$\mathbb{C}^m\!\otimes\mathbb{C}^n$ with $D=mn$, the realignment trace norm of
+the maximally mixed state is
+\begin{equation}
+  \boxed{\;\|\Rmap(I/D)\|_1 \;=\; \frac{1}{\sqrt{D}}.\;}
+  \label{eq:baseline}
+\end{equation}
+At the T-canonical cut $D=15$ this reads $1/\sqrt{15}=0.258199$.
+
+\textbf{Proof.}
+The realignment of $I/D$ has a single nonzero singular value. Writing
+$I/D = \tfrac1D\sum_{i,k}|ii\rangle\langle kk|$-free in the realigned layout,
+the realigned matrix $\Rmap(I/D)$ is rank one with squared Frobenius norm
+$\sum|(\Rmap(I/D))_{ab}|^2 = D\cdot(1/D)^2 = 1/D$. A rank-one matrix has
+trace norm equal to its Frobenius norm, so $\|\Rmap(I/D)\|_1 = 1/\sqrt{D}$.
+$\qed$
+
+\textbf{Reading.}
+The value $1/\sqrt{15}$ is \emph{not} a fingerprint of $\Ztf$. It is the
+generic $1/\sqrt{D}$ evaluated at $D=15$. The group order fixes the number;
+the operation fixes the form. (This parallels LEM-ZC131-01: provenance lies in
+the cut/dimension, not in the operation.)
+\end{formalbox}
+
+\physmeaning{The realignment "floor" a state must clear to look entangled is
+set by the total dimension $D$ alone --- $1/\sqrt{D}$ --- not by any $\Ztf$
+structure.}
+
+\needspace{6\baselineskip}
+
+\begin{keybox}[title={Forward Check --- Eq.~\eqref{eq:baseline}}]
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+cut & $2{\times}2$ & $2{\times}3$ & $3{\times}3$ & $3{\times}5$ &
+  $2{\times}5$ & $4{\times}5$ & $5{\times}5$ & $3{\times}7$ \\
+$D$ & $4$ & $6$ & $9$ & $15$ & $10$ & $20$ & $25$ & $21$ \\
+\midrule
+$\|\Rmap(I/D)\|_1$ & $.5000$ & $.4082$ & $.3333$ & $.2582$ &
+  $.3162$ & $.2236$ & $.2000$ & $.2182$ \\
+$1/\sqrt{D}$ & $.5000$ & $.4082$ & $.3333$ & $.2582$ &
+  $.3162$ & $.2236$ & $.2000$ & $.2182$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+Every cut satisfies Eq.~\eqref{eq:baseline} to machine precision.
+\end{keybox}
+
+%%=============================================================
+\section{The Tensor Embedding Is Transparent\quad (THM-ZC140-01)}
+\label{sec:transp}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC140-01: V2-Transparency ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Let $\rho$ be a density matrix on $\mathbb{C}^3\!\otimes\mathbb{C}^3$ and let
+$V2(\rho)$ be its tensor embedding into $\mathbb{C}^3\!\otimes\mathbb{C}^5$
+defined by
+\begin{equation}
+  V2(\rho)_{\,i\cdot5+j,\;k\cdot5+l}
+  \;=\;
+  \begin{cases}
+    \rho_{\,i\cdot3+j,\;k\cdot3+l}, & j,l<3,\\[2pt]
+    0, & \text{otherwise,}
+  \end{cases}
+  \label{eq:v2}
+\end{equation}
+i.e.\ the $3$-dimensional subspace of $\mathbb{C}^5$ is identified with
+$\mathbb{C}^3$ and the remaining two dimensions carry no amplitude. Then the
+realignment map satisfies
+\begin{equation}
+  \boxed{\;\|\Rmap(V2(\rho))\|_1 \;=\; \|\Rmap(\rho)\|_1.\;}
+  \label{eq:transp}
+\end{equation}
+
+\textbf{Proof.}
+The realignment of $V2(\rho)$ on $\mathbb{C}^3\!\otimes\mathbb{C}^5$ maps the
+$(15{\times}15)$ matrix to a $(9{\times}25)$ matrix
+$\Rmap(V2(\rho))_{(i,k),(j,l)} = V2(\rho)_{i\cdot5+j,\,k\cdot5+l}$. By
+Eq.~\eqref{eq:v2} this entry vanishes unless $j,l<3$. The nonzero columns are
+exactly those indexed by $(j,l)$ with $j,l<3$ --- nine columns --- and on them
+$\Rmap(V2(\rho))_{(i,k),(j,l)} = \rho_{i\cdot3+j,\,k\cdot3+l}
+= \Rmap(\rho)_{(i,k),(j,l)}$. Hence $\Rmap(V2(\rho))$ is $\Rmap(\rho)$ with
+sixteen zero columns appended. Zero columns do not change the singular
+spectrum, so the two matrices share all singular values and therefore the same
+trace norm. $\qed$
+\end{formalbox}
+
+\physmeaning{The two extra dimensions of $\mathbb{C}^5$ that the embedding does
+not use are \emph{invisible} to the realignment map: it sees the embedded
+$\mathbb{C}^3$ exactly, with the rest as padding.}
+
+\needspace{6\baselineskip}
+
+\begin{keybox}[title={Forward Check --- Eq.~\eqref{eq:transp} (Horodecki family)}]
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$a$ & $0.10$ & $0.30$ & $0.50$ & $0.70$ & $0.90$ & $0.99$ \\
+\midrule
+$\|\Rmap(\rho_{3\times3})\|_1$ & $1.00249$ & $1.00299$ & $1.00233$ &
+  $1.00142$ & $1.00047$ & $1.00005$ \\
+$\|\Rmap(V2)\|_1$ & $1.00249$ & $1.00299$ & $1.00233$ &
+  $1.00142$ & $1.00047$ & $1.00005$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+Exact equality at every $a$ (machine precision), as Eq.~\eqref{eq:transp}
+requires.
+\end{keybox}
+
+%%=============================================================
+\section{The Detection Route, and Its Provenance\quad (COR-ZC140-01)}
+\label{sec:detect}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={COR-ZC140-01: Standard $R$ Detects V2-Horodecki
+  ($R_0$, Derived)}]
+
+\textbf{Statement.}
+The Horodecki bound-entangled family $\rho_H(a)$, embedded by $V2$ into
+$\mathbb{C}^3\!\otimes\mathbb{C}^5$, is detected by the standard realignment
+map: $\Neg(V2(\rho_H))=0$ (PPT confirmed) while $\|\Rmap(V2(\rho_H))\|_1 > 1$
+for all $a\in(0,1)$.
+
+\textbf{Proof.}
+On $\mathbb{C}^3\!\otimes\mathbb{C}^3$ the Horodecki family satisfies
+$\|\Rmap(\rho_H)\|_1>1$ for all $a\in(0,1)$ (standard). By THM-ZC140-01 the
+norm is preserved under $V2$, so $\|\Rmap(V2(\rho_H))\|_1>1$ as well. The
+partial-transpose spectrum of $V2(\rho_H)$ is nonnegative (the embedding adds
+only zero rows/columns to a PPT state), so $\Neg=0$. The realignment map
+therefore certifies entanglement that negativity cannot see. $\qed$
+
+\textbf{Delta-provenance.}
+The detection is CRF-native by relocation, not by a new witness: the only
+$\delta$-dependent object is the cut $\mathbb{C}^3\!\otimes\mathbb{C}^5$
+(THM-ZC114-01, Exact), and the embedded $\mathbb{C}^3$ is the spectral sector.
+The realignment map itself carries no $\delta$-provenance --- exactly as the
+negativity certifier carries none, with the cut supplying it.
+\end{formalbox}
+
+\physmeaning{CRF sees past negativity's wall not with a new tool but with the
+permutation it already owns: the cut is $\delta$-forced, the rest is standard
+realignment.}
+
+\needspace{6\baselineskip}
+
+\begin{keybox}[title={Detection and the Separable Floor}]
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$a$ & $\Neg(V2(\rho_H))$ & $\|\Rmap(V2(\rho_H))\|_1$ & detected? \\
+\midrule
+$0.30$ & $0$ & $1.00299$ & yes \\
+$0.50$ & $0$ & $1.00233$ & yes \\
+$0.70$ & $0$ & $1.00142$ & yes \\
+\bottomrule
+\end{tabular}
+\end{center}}
+Validity floor: over $800$ random separable states on the cut, the maximum
+$\|\Rmap\|_1$ was $1.000000$ with zero violations --- the criterion does not
+mislabel separable states.
+\end{keybox}
+
+%%=============================================================
+\section{Two Scars\quad (PM-ZC140-SCOPE-01, PM-ZC140-CRIT-01)}
+\label{sec:scars}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{openqbox}[title={PM-ZC140-SCOPE-01: The Mislabelled NPT State (Scar)}]
+\textbf{Pattern type: scope creep / approximation misclassified.}
+
+The off-project draft tested a "V1" embedding and reported
+"$\Neg=0$ (PPT confirmed), $\|\Rcrf\|_1=1.220$". On re-examination the V1
+embedding is \emph{NPT}: its negativity is $0.080$, not $0$. The state was
+already detectable by negativity; the "PPT-entanglement" claim does not hold
+for it. What the criterion detected was ordinary NPT entanglement, mislabelled.
+The correct PPT test is the V2 embedding (THM-ZC140-01), where $\Neg=0$ holds
+exactly. Recorded so the V1 reading is not reused.
+\end{openqbox}
+
+\needspace{6\baselineskip}
+
+\begin{openqbox}[title={PM-ZC140-CRIT-01: The Criterion That Fires on Products
+  (Scar)}]
+\textbf{Pattern type: probe malformed; invalid criterion.}
+
+The off-project draft proposed a CRT-modified criterion
+$\Rcrf(\rho) := \Rmap(\Perm\rho\Perm^{\mathsf T})$ and read
+$\|\Rcrf\|_1>1$ as certifying entanglement. Forward testing on pure
+\emph{product} states gives $\|\Rcrf\|_1$ up to $2.954$ --- it fires where
+there is no entanglement at all. $\Rcrf$ is therefore \emph{not} a valid
+entanglement criterion, and the draft's LEM claiming a $\delta$-native
+criterion is retracted. The standard realignment map (no $\Perm$-conjugation)
+is the valid object; its $\delta$-provenance is the cut, per COR-ZC140-01.
+This scar is the same species as a coherent-superposition artifact: a quantity
+that exceeds a separability bound for a non-entanglement reason.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{5.4cm}p{2.4cm}p{4.2cm}@{}}
+\toprule
+\textbf{Atomic unit} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+FIND-ZC140-01 ($1/\sqrt{D}$ baseline) & Exact ($R_0$)
+  & universal; 8 cuts machine-confirmed \\[3pt]
+THM-ZC140-01 (V2-transparency) & Exact ($R_0$)
+  & zero-pad, same SVD; 6 $a$-values \\[3pt]
+COR-ZC140-01 (R detects V2-Horodecki) & Derived ($R_0$)
+  & $\Neg=0$, $\|\Rmap\|>1$; floor clean \\[3pt]
+PM-ZC140-SCOPE-01 (V1 is NPT) & Scar
+  & "PPT confirmed" was false; V1 NPT \\[3pt]
+PM-ZC140-CRIT-01 ($\Rcrf$ on products) & Scar
+  & fires at $2.95$; criterion retracted \\[3pt]
+\midrule
+GAP-ZC140-01 (completeness on cut) & Open
+  & all PPT-ent states, not just V2 \\[3pt]
+GAP-ZC132-01 (PPT detection) & Partial $\checkmark$
+  & V2-Horodecki detected; full open \\
+\end{longtable}
+}
+
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC140}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.6cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+FIND-ZC140-01
+  & $\|\Rmap(I/D)\|_1 = 1/\sqrt{D}$ universal; $D{=}15$ a special case
+  & Exact \\[3pt]
+THM-ZC140-01
+  & V2 tensor embedding is realignment-transparent:
+    $\|\Rmap(V2(\rho))\|_1=\|\Rmap(\rho)\|_1$
+  & Exact \\[3pt]
+COR-ZC140-01
+  & standard $\Rmap$ detects V2-Horodecki ($\Neg=0$, $\|\Rmap\|_1>1$);
+    separable floor clean
+  & Derived \\[3pt]
+PM-ZC140-SCOPE-01
+  & V1 embedding is NPT ($\Neg=0.08$); "PPT confirmed" false
+  & Scar \\[3pt]
+PM-ZC140-CRIT-01
+  & $\Rcrf=\Rmap(\Perm\cdot\Perm^{\mathsf T})$ fires on products
+    ($\max 2.95$); retracted
+  & Scar \\[3pt]
+\midrule
+GAP-ZC140-01
+  & completeness of $\Rmap$ on all PPT-ent states on the cut
+  & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC140}]
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC140-01 & $R_0$ & $0$ & rank-1 SVD of $I/D$ (algebraic) \\
+THM-ZC140-01 & $R_0$ & $0$ & zero-pad invariance of SVD \\
+COR-ZC140-01 & $R_0$ & $0$ & detection (algebraic + machine) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Remark.} The whole paper is $R_0$: it concerns which criterion can
+certify entanglement on a fixed cut, before any resolution event. The physical
+reading of the realignment map on the CRF regular representation (whether it
+has a time-reversal or sector-permutation meaning) is deliberately not entered;
+it is a horizon, not a claim here.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC140's Key Objects Trace Back}]
+
+\textbf{Branch A --- the certifier line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC130/THM}: $p^*=1/6$ dimension law; the cut as locus.
+  \item $\to$ \textbf{ZC131/THM}: negativity certifier; provenance is the cut.
+  \item $\to$ \textbf{ZC132}: complete on the reachable set; PPT detection open.
+  \item $\to$ \textbf{ZC140/COR}: the standard realignment map detects
+    V2-Horodecki --- the gap partially addressed.
+\end{itemize}
+
+\textbf{Branch B --- the CRT / composition line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC113/THM}: composition over $\mathbb{C}$ from $\delta$.
+  \item $\to$ \textbf{ZC114/THM}: the CRT permutation
+    $P S_{15}P^{\mathsf T}=S_3\otimes S_5$ (Exact).
+  \item $\to$ \textbf{ZC140/COR}: the cut is the sole $\delta$-dependent
+    ingredient; the embedded $\mathbb{C}^3$ is the spectral sector.
+\end{itemize}
+
+\textbf{Branch C --- the baseline:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC131/LEM}: provenance lies in the cut/dimension, not the
+    operation.
+  \item $\to$ \textbf{ZC140/FIND}: $\|\Rmap(I/D)\|_1=1/\sqrt{D}$ --- the group
+    order $D$ fixes the value, the operation fixes the form.
+\end{itemize}
+
+\textbf{Convergence at ZC140.} Branch A supplies the open question; Branch B
+supplies the $\delta$-native cut; Branch C supplies the exact baseline. They
+meet at THM-ZC140-01: the standard map detects PPT-entanglement on the
+$\delta$-forced cut because the tensor embedding is transparent to it ---
+without a new witness, and without claiming to have mapped the whole PPT region
+(GAP-ZC140-01).
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+% TONE B — contemplative
+\textit{%
+  The wall negativity could not cross was never closed ---\\[0.3em]
+  the realignment map saw through the two unused dimensions all along,\\[0.3em]
+  and the floor it had to clear was only ever $1/\sqrt{D}$.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.8.
+
+\end{document}

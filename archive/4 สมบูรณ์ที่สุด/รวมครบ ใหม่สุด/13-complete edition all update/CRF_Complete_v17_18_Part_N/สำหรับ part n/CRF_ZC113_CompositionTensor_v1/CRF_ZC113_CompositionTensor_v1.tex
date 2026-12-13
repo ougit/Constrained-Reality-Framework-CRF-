@@ -1,0 +1,855 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC113_CompositionTensor_v1.tex
+%%
+%% TASK-ZC113: COMPOSITION FROM DELTA -- WHY TWO POSSIBILITY SPACES
+%%   COMPOSE AS A TENSOR PRODUCT
+%%   Closes GAP-PROBE-C-01 (conditionally): derives that the joint
+%%   possibility space of two CRF systems is P_A (x) P_B, from (A-comp1)
+%%   closure under delta, (A-comp2) independence-additivity of D_KL
+%%   (corpus-anchored: THM-DC01/Z201 factorisation), and (A-comp3) the
+%%   no-orphaned-parameters principle (every state parameter has a
+%%   delta-frequency signature in projection-local R-events) -- the last
+%%   being a DER-candidate from Born-as-theorem, honestly flagged as the
+%%   remaining load-bearing assumption.
+%%
+%% Central results:
+%%
+%%   LEM-ZC113-01 : multiplicativity of state-parameter counts selects the
+%%                  COMPLEX field uniquely: K_d = d^2 multiplicative;
+%%                  real d(d+1)/2 and quaternionic d(2d-1) fail for all d>=2
+%%   THM-ZC113-01 : (conditional) under (A-comp1)-(A-comp3), d_AB = d_A*d_B
+%%                  and P_AB ~ P_A (x) P_B -- composition is tensor product
+%%   FIND-ZC113-01: (Gift) SECOND independent role of the pseudoscalar I_3:
+%%                  the Cl(3,0)-derived complex structure is exactly and
+%%                  uniquely what makes composition consistent; the orphaned
+%%                  real-QM direction is sy(x)sy -- the doubly-I_3 one.
+%%                  E4: C selected from two independent domains (algebra +
+%%                  operational counting).
+%%   COR-ZC113-01 : the delta -> Tsirelson chain: with (x) derived, PROBE-C
+%%                  Branch 1 upgrades from ASSUMED to Conditional; CRF
+%%                  inherits CHSH <= 2*sqrt(2) as a theorem-chain from delta.
+%%   OBS-ZC113-01 : the 3x5=15 echo (d_A=3, d_B=5 -> d_AB=15; matter split
+%%                  Z3 x Z5 ~ Z15). Observation only.
+%%
+%% [NUMERICAL SUMMARY -- T-canonical, filled before writing body]
+%%   K_d(complex) = d^2 ; multiplicative for all 2<=d<=6   (exact)
+%%   K_d(real) = d(d+1)/2 ; 2x2: joint 10 vs product 9     (fails, +1 orphan)
+%%   K_d(quat) = d(2d-1) ; 2x2: joint 28 vs product 36     (fails)
+%%   orphaned direction (real, 2x2) = sy (x) sy             (rank 9/10)
+%%   ||rho+ - rho-||_1 = 2.0 with ZERO local difference     (real QM)
+%%   D_KL additivity over product distributions             (exact, 1e-12)
+%%   CHSH chain: 2*sqrt(2) = 2.828427 saturated, no excess  (PROBE-C)
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does not claim novelty for the local-tomography mathematics (a known
+%%     result in quantum foundations); the CRF content is the ANCHORING:
+%%     which assumptions are corpus-derived vs newly required.
+%%   - Does not assert (A-comp3) as derived; it is a DER-candidate from
+%%     Born-as-theorem, registered with its gap (GAP-ZC113-01 i).
+%%   - Does not claim THM-Z201's sector factorisation IS an instance of the
+%%     derived (x) (bridge registered as GAP-ZC113-01 ii, not asserted).
+%%   - Does not modify the Born/Gleason section, the entanglement
+%%     definition, or I_3 machinery (all used verbatim as pillars).
+%%
+%% PM registered: none (no Phase Misalignment occurred in this session arc).
+%%
+%% Gap-status changes:
+%%   GAP-PROBE-C-01 (composition from delta): CLOSED CONDITIONALLY
+%%     -> tensor product derived under (A-comp1)-(A-comp3) (THM-ZC113-01)
+%%     -> residual: discharge (A-comp3) -> GAP-ZC113-01 (i)
+%%   PROBE-C Branch 1 (Tsirelson 2*sqrt(2)): upgraded ASSUMED -> Conditional
+%%
+%% Companions:
+%%   CRF_QEA_PROBE_C_CHSH_Result_v1.md (the target gap; phase-blindness) -- KEY
+%%   CRF_Complete_v17_16_Part_A.tex (Born Rule as Theorem / Gleason;
+%%     entanglement = low D_KL; SO(3)-projection locality) -- KEY PILLAR
+%%   CRF_Complete_v17_16_Part_B.tex (pseudoscalar I_3, Cl(3,0)) -- KEY PILLAR
+%%   CRF_Complete_v17_16_Part_C.tex (THM-DC01/Z201 factorisation; the
+%%     corpus's derived independence-additivity instance)
+%%   CRF_ZC107_CoherenceDynamics_v1.tex (r_jk = off-diagonal scale; the
+%%     phase-sensitive partner for the criterion upgrade)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none.
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes
+%%
+%% Discovery origin:
+%%   PROBE-C found CRF's 2*sqrt(2) hanging on one ASSUMED postulate: tensor
+%%   composition. The Council recognized that the foundations literature ties
+%%   tensor composition to LOCAL TOMOGRAPHY, which holds in complex QM only
+%%   -- and CRF had already derived complexity from I_3 (Cl(3,0)). Machine
+%%   verification then surfaced the gift: the single orphaned direction of
+%%   real QM is sy(x)sy, the doubly-imaginary one -- the pseudoscalar is not
+%%   merely the source of phases; it is the unique repair that makes "state =
+%%   delta-frequency measure" survive composition. The chain d_s=3 ->
+%%   Cl(3,0) -> I_3 -> C -> (x) -> Tsirelson closed in one session.
+%%
+%% Shadow Council Session: June 2026 (machine verification: 5/5 checks pass)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── THAI FONT (bilingual closing; XeLaTeX + Loma/TLWG) ──────────────
+\usepackage{fontspec}
+\newfontfamily\thaifont[Path=/usr/share/fonts/opentype/tlwg/,%
+  UprightFont=Loma.otf,BoldFont=Loma-Bold.otf]{Loma}
+\providecommand{\thaitext}[1]{{\thaifont #1}}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\PA}{P_{\!A}}
+\providecommand{\PB}{P_{\!B}}
+\providecommand{\PAB}{P_{\!AB}}
+\providecommand{\dA}{d_A}
+\providecommand{\dB}{d_B}
+\providecommand{\dAB}{d_{AB}}
+\providecommand{\Kd}{K_d}
+\providecommand{\Ithree}{I_3}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\Tsir}{2\sqrt{2}}
+\providecommand{\Qthree}{Q_3}
+\providecommand{\Qfive}{Q_5}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC113: Composition from $\delta$ ---
+  Why Two Possibility Spaces Tensor}\\[0.3em]
+  \large The Cl(3,0) complex structure is the unique number field under which
+  ``state $=$ $\delta$-frequency measure'' survives composition;
+  under three named assumptions the joint space is $\PA\otimes\PB$,
+  and Tsirelson $\Tsir$ follows as a chain from $\delta$\\[0.2em]
+  \small\color{mutedgray}
+  The pseudoscalar was hired to make the phases ---\\
+  it turns out it also holds two systems together.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+PROBE-C left the quantum line hanging on one postulate: CRF inherits and
+saturates Tsirelson's bound $\Tsir$ \emph{if} two systems compose as a tensor
+product --- a structure nowhere derived in the corpus (GAP-PROBE-C-01). This
+paper derives it, conditionally, and finds that the decisive ingredient was
+already in the corpus for an entirely different reason.
+
+\textbf{LEM-ZC113-01.} The number of real parameters of a $d$-dimensional
+state space is $\Kd=d^2$ over $\mathbb{C}$, $d(d+1)/2$ over $\mathbb{R}$,
+$d(2d-1)$ over $\mathbb{H}$. Only the complex count is multiplicative:
+$K_{\dA\dB}=K_{\dA}K_{\dB}$ holds for all dimensions over $\mathbb{C}$ and
+fails for all dimensions over $\mathbb{R}$ and $\mathbb{H}$.
+
+\textbf{THM-ZC113-01 (conditional).} Under \textbf{(A-comp1)} closure (the
+composite of two CRF systems is a CRF system --- $\delta$ has no off switch;
+the subsystem split is SO(3)-projection bookkeeping), \textbf{(A-comp2)}
+independence-additivity ($\DKL$ adds over independent preparations; the
+corpus's own factorisation theorem THM-DC01/Z201 is the in-corpus instance),
+and \textbf{(A-comp3)} no orphaned parameters (every state parameter of the
+composite has a $\delta$-frequency signature in projection-local R-events and
+their correlations --- a DER-candidate from Born-as-theorem), the joint space
+satisfies $\dAB=\dA\dB$ and $\PAB\cong\PA\otimes\PB$.
+
+\textbf{FIND-ZC113-01 (Gift).} The pseudoscalar $\Ithree=e_1e_2e_3$ acquires a
+\emph{second, independent} role. Its first role (Part~B) was algebraic:
+$\Ithree^2=-1$ supplies complex amplitudes. This paper shows the complex field
+is also the \emph{unique} one under which composition is consistent with
+``state $=$ $\delta$-frequency measure'': in real QM exactly one direction of
+the two-system state space is invisible to every projection-local observer ---
+and machine verification identifies it as $\sigma_y\!\otimes\!\sigma_y$, the
+\emph{doubly-$\Ithree$} direction. Two real states at maximal trace distance
+($\|\rho_+-\rho_-\|_1=2$) produce \emph{identical} statistics for all local
+measurements. The framework's own Born-as-theorem forbids such statistically
+orphaned structure; $\mathbb{C}$ is the unique repair. E4 is satisfied for the
+selection of $\mathbb{C}$: algebra (Cl(3,0), Part~B) and operational counting
+(this paper) converge independently.
+
+\textbf{COR-ZC113-01.} The chain closes: $d_s=3 \to \mathrm{Cl}(3,0) \to
+\Ithree^2=-1 \to \mathbb{C} \to$ multiplicativity $\to \otimes \to$ Gleason
+$\to$ CHSH $\le\Tsir$ (saturated). PROBE-C Branch~1 upgrades from ASSUMED to
+Conditional on (A-comp1)--(A-comp3).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: One Postulate Between $\delta$ and Tsirelson}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) derives, for a \emph{single} system,
+everything quantum theory usually postulates about states: a Hilbert space
+(the Possibility Space $P$), the Born probability rule (as a theorem, via
+Gleason), and complex amplitudes (from the Clifford pseudoscalar
+$\Ithree$, $\Ithree^2=-1$). What it never derived is how \emph{two} systems
+share a description. Standard quantum mechanics postulates the answer ---
+the tensor product, the rule under which the joint space is larger than the
+two parts side by side, making room for entangled states --- and PROBE-C
+showed that CRF's famous correlation bound ($\Tsir$, Tsirelson) hangs
+entirely on that one postulate. This paper derives the postulate. The key is
+a counting fact: ask how many numbers it takes to specify a state. Over the
+complex numbers the count for a joint system exactly equals the product of
+the counts for its parts --- every joint parameter is reachable by measuring
+the parts and their correlations. Over the real numbers it does not: one
+parameter of the pair is \emph{invisible} to everyone who measures locally.
+CRF cannot tolerate an invisible parameter, because in CRF a state \emph{is}
+its measurement statistics (the Born rule is a theorem about
+$\delta$-counting, not an axiom about something behind the statistics). So
+the complex structure CRF already derived for one reason (phases) turns out
+to be the only choice under which two systems can compose at all --- and
+composition then forces the tensor product. Terms needed:
+\emph{tensor product $\otimes$} (the quantum composition rule);
+\emph{local tomography} (joint states determined by local-and-correlation
+statistics); \emph{state parameters $\Kd$} (real numbers needed to specify a
+state); \emph{pseudoscalar $\Ithree$} (the Cl(3,0) element playing the role
+of $i$); \emph{orphaned parameter} (a state parameter with no measurement
+signature --- forbidden here).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC113 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.6cm}p{3.4cm}p{4.2cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value / form} & \textbf{Source / Status} \\
+\midrule
+$\Kd$ over $\mathbb{C}$ & $d^2$, multiplicative & LEM-ZC113-01 (exact) \\
+$\Kd$ over $\mathbb{R}$, $2{\times}2$ & joint $10$ vs product $9$ & fails ($+1$ orphan) \\
+$\Kd$ over $\mathbb{H}$, $2{\times}2$ & joint $28$ vs product $36$ & fails \\
+orphaned direction ($\mathbb{R}$) & $\sigma_y\!\otimes\!\sigma_y$ & rank $9/10$ (machine) \\
+$\|\rho_+-\rho_-\|_1$, local diff & $2.0$ vs $0.00$ & machine (Check~3) \\
+$\DKL$ additivity (products) & exact ($<10^{-12}$) & machine (Check~4) \\
+CHSH chain & $\Tsir=2.828427$, no excess & PROBE-C Branch~1 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+GAP-PROBE-C-01: \emph{derive from $\delta$ how two possibility spaces
+compose}. The corpus supplies, per system: Hilbert structure with
+$\dim\ge3$ (SO(3)); the Born measure as the unique $\delta$-frequency frame
+function (Gleason; qubit closed via $\DKL$-continuity); and the complex
+phase from $\Ithree$. It supplies, for the \emph{pair}: only the
+entanglement definition ($\DKL(\mathcal{C}_1\|\mathcal{C}_2)\to0$ in $P$;
+adjacency; ``the separation existed only in the projection'') --- which
+PROBE-C proved phase-blind --- and zero occurrences of any composite-state
+formalism. The derivation below therefore had to locate composition
+constraints already implied by the corpus, add the minimum that is genuinely
+new, and name it honestly.
+
+\subsection{What Was Already Known Before ZC113}
+
+\begin{keybox}[title={Pre-ZC113 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~A: Born Rule as Theorem --- $\Pr(s)$ is $\delta$-frequency; by
+    Gleason ($\dim\ge3$) the unique frame function is
+    $\mathrm{Tr}(\rho\,|s\rangle\langle s|)$; \textbf{a state is identified
+    with its measure}. Qubit closed by $\DKL$-continuity (Busch).
+  \item Part~B: $\Ithree=e_1e_2e_3$, $\Ithree^2=-1$ --- complex structure
+    \emph{emerges} from Cl(3,0); U(1) phase $\psi\to e^{i\theta}\psi$.
+  \item Part~A: entanglement $=$ low $\DKL$ in $P$; separated systems are
+    adjacent in $P$; \emph{the split into subsystems is SO(3)-projection
+    bookkeeping}.
+  \item Part~C (THM-DC01/Z201): for the $\mathbb{Z}_3\times\mathbb{Z}_5$
+    sector split, the Phase-2 action \emph{factorises} ($\mathcal{L}_2=
+    \mathcal{L}_2^{(3)}+\mathcal{L}_2^{(5)}$, MI $\le0.003$ bits) --- the
+    corpus's one derived instance of independence-additivity.
+  \item PROBE-C: CHSH $=\Tsir$ saturated under ASSUMED $\otimes$; the
+    $\DKL$ criterion alone is capped at $2$ (phase-blind); the violating
+    resource lives in the $\Ithree$ sector.
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Whether $\otimes$ can be derived rather than assumed
+    (GAP-PROBE-C-01).
+  \item What, exactly, the complex structure is \emph{for}, beyond phases.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={What ZC113 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item The mathematics of LEM-ZC113-01 and the
+    local-tomography$\,\to\,\otimes$ implication is \textbf{standard in the
+    quantum-foundations literature} (operational reconstructions). ZC113
+    claims no novelty for it. The CRF content is the \emph{anchoring}: which
+    hypotheses are corpus-derived (complexity, Gleason, projection-locality,
+    an in-corpus additivity instance) and which one is genuinely new
+    ((A-comp3)) --- so that the conditionality is exact, not vague.
+  \item It does \textbf{not} assert (A-comp3) as derived. It is argued as a
+    DER-candidate \emph{from} Born-as-theorem, and registered with its own
+    gap (GAP-ZC113-01~i). THM-ZC113-01 is Near-Formal, not Formal.
+  \item It does \textbf{not} claim THM-Z201's sector factorisation \emph{is}
+    an instance of the derived $\otimes$ (group sectors vs Hilbert factors
+    are different objects); the bridge is registered as GAP-ZC113-01~(ii),
+    not asserted.
+  \item It does \textbf{not} modify the Born/Gleason section, the
+    entanglement definition, $\Ithree$ machinery, or THM-DC01/Z201 ---
+    all pillars, verbatim.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC113}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC113} \\
+\midrule
+\texttt{CRF\_QEA\_PROBE\_C\_..\_v1}
+  & the target gap; phase-blindness of the $\DKL$ criterion --- \textbf{KEY} \\
+\texttt{CRF\_Complete\_..\_Part\_A}
+  & Born-as-theorem (Gleason); state $=$ $\delta$-frequency measure;
+    projection-locality --- \textbf{KEY PILLAR} \\
+\texttt{CRF\_Complete\_..\_Part\_B}
+  & $\Ithree$, Cl(3,0) complex structure --- \textbf{KEY PILLAR} \\
+\texttt{CRF\_Complete\_..\_Part\_C}
+  & THM-DC01/Z201: the corpus's derived independence-additivity instance \\
+\texttt{CRF\_ZC107\_..\_v1}
+  & $r_{jk}$ (off-diagonal scale): the phase-sensitive partner for the
+    criterion upgrade (GAP-ZC113-01 iii) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+PROBE-C ended with one postulate standing between $\delta$ and Tsirelson.
+The Council's opening move was to recall that, in the foundations
+literature, tensor composition is tied to \emph{local tomography} --- and
+that local tomography distinguishes the complex field from the real and
+quaternionic ones. CRF had already derived complexity, from Cl(3,0), for a
+different reason. Machine verification then produced the session's gift: the
+single direction of the real two-qubit state space that no local observer
+can see is $\sigma_y\!\otimes\!\sigma_y$ --- the doubly-imaginary one. The
+pseudoscalar hired to make the phases turns out to be what holds two systems
+together.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-15)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC113}]
+Scanned before writing (Upgrade Protocol v1.3; PWA-15 applied as proposed in
+ZC112 --- the named workstream's status tables were read first):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~A Born Rule as Theorem (read verbatim in PROBE-C session);
+    entanglement definition (line-level); SO(3)-projection locality
+  \item Part~B pseudoscalar section; Part~C Z2 pipeline (THM-DC01/Z201)
+  \item PROBE-C result note (kill conditions, findings, gap statement)
+  \item Corpus-wide grep: $\otimes$ for paired quantum systems $=$ 0 hits
+    (the two $\otimes$ families found are mind-layer ledger and metric outer
+    products); CHSH/Bell/Tsirelson $=$ 0 hits --- no duplicate machinery
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): local \texttt{\textbackslash
+providecommand}s; no conflict.\\
+\textbf{PWA-8} (layer self-consistency): triggered --- all statements are
+matter-layer/R$_0$ structural; no mind-layer object used.\\
+\textbf{PWA-10} (tautology audit): triggered --- the derivation must not
+smuggle $\otimes$ into (A-comp3); the assumption is stated in measurement
+language only (statistics determine states), and the tensor structure
+appears in the \emph{conclusion} via counting.\\
+\textbf{PWA-14} (verify the quantity): triggered --- $\Kd$ counts
+\emph{real} parameters of unnormalized Hermitian forms; real/quaternionic
+counts taken from the corresponding symmetric/quaternion-Hermitian forms.\\
+\textbf{Machine verification:} five checks executed and passed
+(multiplicativity table $2\le d\le6$; rank $9/10$ with orphan
+$=\sigma_y\!\otimes\!\sigma_y$; $\rho_\pm$ locally identical at trace
+distance $2$; $\DKL$ additivity to $10^{-12}$; dimension chain
+$\dAB=\dA\dB$).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{Multiplicativity Selects the Complex Field
+  \quad(LEM-ZC113-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+The composition question becomes sharp the moment states are counted. A
+state, in CRF, is a frame function --- a measure over resolutions (Gleason).
+Specifying the measure takes a definite number of real parameters, and that
+number depends on the underlying number field. Composition is consistent
+with ``measure determined by measurements'' exactly when the joint count
+equals the product of the local counts. This section records the counting
+fact; the next section turns it into the composition theorem.
+
+\begin{formalbox}[title={LEM-ZC113-01: Only $\mathbb{C}$ Composes
+  Multiplicatively ($R_0$, Exact)}]
+\textbf{Statement.} Let $\Kd$ be the number of real parameters of the
+(unnormalized) state space of a $d$-dimensional system: the dimension of the
+real vector space of Hermitian forms. Then
+\[
+  \Kd^{\mathbb{C}} = d^2,\qquad
+  \Kd^{\mathbb{R}} = \tfrac{d(d+1)}{2},\qquad
+  \Kd^{\mathbb{H}} = d(2d-1).
+\]
+The multiplicativity condition $K_{\dA\dB}=K_{\dA}K_{\dB}$ holds for all
+$\dA,\dB\ge2$ over $\mathbb{C}$, and fails for all $\dA,\dB\ge2$ over
+$\mathbb{R}$ and over $\mathbb{H}$.
+
+\textbf{Proof.} Over $\mathbb{C}$:
+$(\dA\dB)^2=\dA^2\dB^2$, an identity. Over $\mathbb{R}$:
+$\frac{\dA\dB(\dA\dB+1)}{2}$ vs
+$\frac{\dA(\dA+1)}{2}\cdot\frac{\dB(\dB+1)}{2}$; equality requires
+$2(\dA\dB+1)=(\dA+1)(\dB+1)$, i.e.\ $\dA\dB+1=\dA+\dB$, impossible for
+$\dA,\dB\ge2$ (the joint count exceeds the product: real composition has
+\emph{surplus} parameters). Over $\mathbb{H}$:
+$\dA\dB(2\dA\dB-1)$ vs $\dA(2\dA-1)\dB(2\dB-1)$; equality requires
+$2\dA\dB-1=(2\dA-1)(2\dB-1)$, i.e.\ $\dA\dB=\dA+\dB-1+\dA\dB$ minus
+rearrangement gives $2\dA\dB-2\dA-2\dB+2=0$, i.e.\
+$(\dA-1)(\dB-1)=0$, impossible for $\dA,\dB\ge2$ (quaternionic composition
+has \emph{deficit} parameters). Machine verification: all $2\le d\le6$
+(Check~1). \hfill$\square$
+
+\textbf{Status:} Exact ($R_0$; linear algebra over the three associative
+normed division algebras).
+\end{formalbox}
+
+\physmeaning{Count the dials on one machine, count the dials on another, and
+ask whether the pair has exactly the product. Over the complex numbers, yes,
+always. Over the reals the pair has a dial nobody installed; over the
+quaternions, fewer dials than the parts brought with them.}
+
+The sign of the failures matters. The real surplus ($10>9$ at
+$2{\times}2$) means a joint-state parameter exists that \emph{no}
+combination of local measurements reaches --- the orphan exhibited
+concretely in the next section. The quaternionic deficit means independent
+local descriptions over-determine the pair. Only $\mathbb{C}$ makes the pair
+exactly the sum of its locally measurable parts.
+
+%%=============================================================
+\section{The Composition Theorem\quad(THM-ZC113-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC113-01: $\PAB\cong\PA\otimes\PB$ (Conditional
+  on (A-comp1)--(A-comp3))}]
+\textbf{Assumptions.}
+\begin{enumerate}[leftmargin=2.4em, noitemsep]
+  \item[\textbf{(A-comp1)}] \emph{Closure.} The composite of two CRF systems
+    is itself a CRF system: $\PAB$ carries Hilbert structure with a Gleason
+    frame-function state space over the same number field. \emph{Grounding:}
+    Axiom~0 --- $\delta$ operates without cessation and does not distinguish
+    ``one system'' from ``two''; the corpus states the subsystem split is
+    SO(3)-projection bookkeeping (``the separation existed only in the
+    projection,'' Part~A). The field is the corpus-derived $\mathbb{C}$
+    ($\Ithree$, Part~B); by the Key Identity $d_s=3$ is unique, so one and
+    the same pseudoscalar serves both factors and the composite.
+  \item[\textbf{(A-comp2)}] \emph{Independence-additivity.} Independent
+    preparations compose with additive $\DKL$ (equivalently, product
+    probability distributions; equivalently, additive action). \emph{Grounding:}
+    $\DKL$ additivity over products is an identity (Check~4); the corpus's
+    own factorisation theorem THM-DC01/Z201 derives exactly this pattern for
+    its sector split ($\mathcal{L}_2=\mathcal{L}_2^{(3)}+
+    \mathcal{L}_2^{(5)}$, MI $\le0.003$ bits) --- an in-corpus instance, not
+    a proof for arbitrary subsystems; the extrapolation is flagged.
+  \item[\textbf{(A-comp3)}] \emph{No orphaned parameters.} Every real
+    parameter of a composite state has a $\delta$-frequency signature in
+    projection-local R-events and their correlations; equivalently, joint
+    states are determined by local-and-correlation statistics (local
+    tomography). \emph{Grounding (DER-candidate, not yet derived):} in
+    Part~A the Born rule is a \emph{theorem} identifying the state with the
+    unique $\delta$-frequency frame function --- the state \emph{is} its
+    measure. A parameter carrying no statistical signature for any
+    projection-local observer would be state structure beyond all
+    $\delta$-statistics, against the very identification that makes the Born
+    rule a theorem rather than a postulate. This argument motivates but does
+    not yet formally derive (A-comp3); the discharge is GAP-ZC113-01~(i).
+\end{enumerate}
+
+\textbf{Statement.} Under (A-comp1)--(A-comp3): $\dAB=\dA\dB$, and the
+joint possibility space is the tensor product, $\PAB\cong\PA\otimes\PB$,
+with independent preparations mapped to product states and the Born measure
+of the composite restricting to product Born measures on them.
+
+\textbf{Proof.}
+
+\textit{Step 1 (count the joint).} By (A-comp1), $\PAB$ is a complex Gleason
+state space of some dimension $\dAB$, so its state-parameter count is
+$K_{AB}=\dAB^2$ (LEM-ZC113-01).
+
+\textit{Step 2 (count what is measurable).} By (A-comp3), states of the
+composite are separated exactly by the expectations of projection-local
+R-events and their correlations. The real span of
+$\{A_i\otimes B_j\}$ over local Hermitian bases has dimension
+$\dA^2\cdot\dB^2$ (each factor contributes its full $\Kd^{\mathbb{C}}=d^2$
+Hermitian basis). Hence $K_{AB}=\dA^2\dB^2$.
+
+\textit{Step 3 (equate).} $\dAB^2=\dA^2\dB^2\Rightarrow\dAB=\dA\dB$.
+This step is where the number field is load-bearing: over $\mathbb{R}$,
+Step~1 gives $\frac{\dAB(\dAB+1)}{2}$ and Step~2 gives
+$\frac{\dA(\dA+1)}{2}\frac{\dB(\dB+1)}{2}$, which LEM-ZC113-01 shows can
+never match --- composition is \emph{inconsistent} with (A-comp3) over
+$\mathbb{R}$ (and over $\mathbb{H}$). Over the corpus-derived $\mathbb{C}$
+it matches identically.
+
+\textit{Step 4 (identify the space).} A complex Hilbert space of dimension
+$\dA\dB$ containing, for every pair of local states, a joint state with
+product Born statistics (A-comp2), whose full state space is spanned by
+local-product expectations (Step~2), is canonically $\PA\otimes\PB$:
+map each product preparation to $\psi_A\otimes\psi_B$; bilinearity and
+dimension matching extend the map to a unitary isomorphism. Superpositions
+of product states --- entangled states --- are then present automatically,
+as the closure of the span. \hfill$\square$
+
+\textbf{Status:} Near-Formal (Conditional) --- exact given
+(A-comp1)--(A-comp3); (A-comp3) is the genuinely new assumption
+(DER-candidate), and (A-comp2)'s corpus anchor is an instance, not a general
+proof.
+\end{formalbox}
+
+\physmeaning{Two systems compose the way bookkeeping demands: the joint
+ledger must have exactly the entries that local audits and their
+cross-checks can fill. Only complex amplitudes make the ledger balance ---
+and a balanced ledger of that size is the tensor product, entangled pages
+included.}
+
+%%=============================================================
+\section{FIND-ZC113-01: The Second Role of the Pseudoscalar (Gift)}
+\label{sec:find}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC113-01: $\Ithree$ Holds Two Systems Together
+  (Gift; E4 Satisfied for the Selection of $\mathbb{C}$)}]
+\textbf{Statement.} The complex structure that Part~B derives from the
+Cl(3,0) pseudoscalar ($\Ithree^2=-1$) --- introduced there to supply
+amplitudes and the U(1) phase --- is also the unique number-field choice
+under which composition is consistent with ``state $=$ $\delta$-frequency
+measure'' (Steps~1--3 above). The failure of the real field is not abstract:
+machine verification (Checks~2--3) locates the single orphaned direction of
+the real two-qubit state space as
+\[
+  \sigma_y\otimes\sigma_y \quad\text{--- the doubly-imaginary direction ---}
+\]
+(rank $9/10$ of the local-product span), and exhibits two real states
+$\rho_\pm=\tfrac14(\mathbb{1}\pm\sigma_y\!\otimes\!\sigma_y)$ at
+\emph{maximal} trace distance $\|\rho_+-\rho_-\|_1=2$ whose statistics agree
+\emph{exactly} (difference $0$ to machine precision) on every real local
+observable and every correlation of them. In real QM, a projection-local
+world contains maximally distinct states no observer can tell apart. The
+$\Ithree$ structure supplies precisely the missing direction.
+
+\textbf{E4 (cross-domain).} $\mathbb{C}$ is now selected twice,
+independently: (i) \emph{algebraically} --- Cl(3,0) at the corpus-derived
+$d_s=3$ produces $\Ithree$ with $\Ithree^2=-1$ (Part~B); (ii)
+\emph{operationally} --- composition counting under Born-as-theorem admits
+only $\mathbb{C}$ (this paper). Two domains, one selection. This is the E4
+cross-domain confirmation that the complex structure is structural, not
+notational.
+
+\textbf{Status:} Near-Formal (the counting half is exact; the
+``CRF forbids orphans'' half rides on (A-comp3)'s DER-candidate status).
+\end{derivedbox}
+
+\physmeaning{The same $\Ithree$ that turns oscillation into phase is what
+lets two systems share one honest set of books. Hire the imaginary unit for
+the waves, and it moonlights as the glue.}
+
+%%=============================================================
+\section{COR-ZC113-01: The $\delta\to$ Tsirelson Chain}
+\label{sec:cor}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC113-01: CHSH $\le\Tsir$ as a Conditional
+  Theorem-Chain from $\delta$}]
+\textbf{Statement.} With THM-ZC113-01, the PROBE-C Branch~1 result upgrades
+from ``ASSUMED tensor composition'' to ``Conditional on
+(A-comp1)--(A-comp3)'': the chain
+\begin{align*}
+  \delta
+  \;\to\; d_s=3\ (\text{Key Identity})
+  \;\to\; \mathrm{Cl}(3,0)\to\Ithree^2=-1
+  \;\to\; \mathbb{C}\qquad\qquad&\\[-0.1em]
+  \;\to\; \otimes\ (\text{THM-ZC113-01})
+  \;\to\; \text{Gleason/Born}
+  \;\to\; \mathrm{CHSH}\le\Tsir&
+\end{align*}
+holds with zero free parameters, the bound is saturated by maximally
+entangled states at optimal settings ($|S|=2.828427$, PROBE-C Check), and no
+excess above $\Tsir$ exists ($20{,}000$ random settings). CRF
+\emph{reproduces} Tsirelson --- neither violating nor under-shooting ---
+conditionally on the three named assumptions.
+
+\textbf{Status:} Conditional (inherits THM-ZC113-01).
+\end{formalbox}
+
+The phase-blindness finding of PROBE-C is unchanged and now better lit: the
+$\DKL$ adjacency criterion sees the distribution sector, while both the Bell
+violation \emph{and} the very possibility of composition live in the
+$\Ithree$ sector. One object, two states --- the pattern of ZC112's lift,
+recurring at the composition seam.
+
+%%=============================================================
+\section{OBS-ZC113-01: The $3\times5=15$ Echo}
+\label{sec:obs}
+%%=============================================================
+
+\begin{derivedbox}[title={OBS-ZC113-01: Dimension Chain Echo (Observation
+  Only)}]
+\textbf{Observation.} The dimension chain of THM-ZC113-01 at
+$\dA=3$, $\dB=5$ gives $\dAB=15$ --- the same arithmetic
+($3\times5=15$, $\mathbb{Z}_3\times\mathbb{Z}_5\cong\mathbb{Z}_{15}$) as the
+matter split and the Noether sector pair $(\Qthree,\Qfive)$ of THM-Z201.
+Group orders and Hilbert dimensions are different objects; whether the
+sector factorisation is a genuine instance of the derived $\otimes$ is
+GAP-ZC113-01~(ii), \emph{not} asserted here. Registered per E4 as a
+single-domain echo.
+
+\textbf{Status:} OBS.
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC113-01: What Remains Open}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC113-01: Three Items (Priority 1 first)}]
+\textbf{Statement.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Discharge (A-comp3).} Derive ``no orphaned parameters'' from
+    existing axioms --- candidate route: formalize the Born-as-theorem
+    identification (state $\equiv$ unique $\delta$-frequency frame function)
+    together with projection-locality of observers into a no-go for
+    statistically invisible state structure. Success upgrades THM-ZC113-01
+    and COR-ZC113-01 from Conditional to Formal and closes GAP-PROBE-C-01
+    absolutely.
+  \item \textbf{The sector bridge.} Determine whether THM-Z201's
+    $\mathbb{Z}_3\times\mathbb{Z}_5$ factorisation is a formal instance of
+    the derived $\otimes$ (group algebra
+    $\mathbb{C}[\mathbb{Z}_{15}]\cong\mathbb{C}[\mathbb{Z}_3]\otimes
+    \mathbb{C}[\mathbb{Z}_5]$ is the natural candidate statement), which
+    would also promote OBS-ZC113-01.
+  \item \textbf{The criterion upgrade.} Replace the phase-blind entanglement
+    criterion with the $(\DKL,\,r)$ pair using ZC107's $r_{jk}$
+    (off-diagonal scale), and test whether the pair is sufficient to certify
+    Bell violation.
+\end{enumerate}
+
+\textbf{Status:} Open.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.7cm}p{2.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+LEM-ZC113-01 (only $\mathbb{C}$ multiplicative) & Exact ($R_0$)
+  & division-algebra counting \\[3pt]
+THM-ZC113-01 ($\PAB\cong\PA\otimes\PB$) & Near-Formal (cond.)
+  & conditional on (A-comp1)--(A-comp3) \\[3pt]
+FIND-ZC113-01 (second role of $\Ithree$; orphan $=\sigma_y{\otimes}\sigma_y$)
+  & Near-Formal & E4 met for selection of $\mathbb{C}$ \\[3pt]
+COR-ZC113-01 ($\delta\to\Tsir$ chain) & Conditional
+  & PROBE-C Branch~1 upgraded \\[3pt]
+OBS-ZC113-01 ($3\times5=15$ echo) & OBS
+  & promotion path: GAP item (ii) \\[3pt]
+GAP-ZC113-01 (discharge (A-comp3); sector bridge; $(\DKL,r)$) & Open
+  & item (i) is Priority 1 \\
+\midrule
+GAP-PROBE-C-01 (composition from $\delta$) & Closed (cond.)
+  & residual $=$ GAP-ZC113-01 (i) \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC113}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC113}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC113-01
+  & $K_{\dA\dB}=K_{\dA}K_{\dB}$ holds over $\mathbb{C}$ ($\Kd=d^2$) for all
+    $d\ge2$; fails over $\mathbb{R}$ (surplus) and $\mathbb{H}$ (deficit)
+  & Exact \\[3pt]
+THM-ZC113-01
+  & Under (A-comp1) closure, (A-comp2) independence-additivity,
+    (A-comp3) no orphaned parameters: $\dAB=\dA\dB$ and
+    $\PAB\cong\PA\otimes\PB$
+  & Near-Formal \\[3pt]
+FIND-ZC113-01
+  & Second role of $\Ithree$: $\mathbb{C}$ uniquely consistent with
+    composition; real orphan $=\sigma_y{\otimes}\sigma_y$;
+    $\rho_\pm$ locally identical at trace distance $2$; E4 met
+  & Near-Formal \\[3pt]
+COR-ZC113-01
+  & $\delta\to d_s{=}3\to\Ithree\to\mathbb{C}\to\otimes\to$ Gleason
+    $\to$ CHSH $\le\Tsir$ (saturated); PROBE-C upgraded
+  & Conditional \\[3pt]
+OBS-ZC113-01
+  & $\dA{=}3,\dB{=}5\to\dAB{=}15$ echo of
+    $\mathbb{Z}_3{\times}\mathbb{Z}_5{\cong}\mathbb{Z}_{15}$
+  & OBS \\[3pt]
+GAP-ZC113-01
+  & (i) discharge (A-comp3); (ii) sector bridge
+    $\mathbb{C}[\mathbb{Z}_{15}]$; (iii) $(\DKL,r)$ criterion upgrade
+  & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC113}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC113-01 & $R_0$ & $0$ & algebraic counting \\
+THM-ZC113-01 & $R_0$ & $0$ & state-space structure \\
+FIND-ZC113-01 & $R_0$ & $0$ & orphan direction is structural \\
+COR-ZC113-01 & $R_0\!\to\!R_{\max}$ & $T>0$ & CHSH is measured statistics \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} The composition theorem is $R_0$: it concerns
+what the joint possibility space \emph{is}, before any resolution. Its
+hypothesis (A-comp3), however, is a statement \emph{about} the
+$R_0\!\to\!R_{\max}$ interface --- that all $R_0$ structure casts an
+$R_{\max}$ statistical shadow for projection-local observers. The real-QM
+counterexample ($\rho_\pm$) is exactly an $R_0$ difference with no
+$R_{\max}$ shadow; CRF's Born-as-theorem is the claim that no such thing
+exists. The discharge of (A-comp3) is therefore an interface theorem ---
+the natural home of the framework's operational core.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC113's Key Objects Trace Back}]
+
+\textbf{Branch A --- The single-system quantum core (Parts A--B):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A}: Born Rule as Theorem (Gleason, $\dim\ge3$; qubit by
+    $\DKL$-continuity); state $=$ $\delta$-frequency measure;
+    projection-locality of the subsystem split.
+  \item \textbf{Part~B}: $\Ithree=e_1e_2e_3$, $\Ithree^2=-1$ --- the complex
+    structure (first role: phases).
+\end{itemize}
+
+\textbf{Branch B --- The composition question (QEA $\to$ PROBE-C):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{QEA}: Bell/CHSH/Tsirelson $=$ the most conspicuous absence.
+  \item \textbf{PROBE-C}: $\Tsir$ saturated under ASSUMED $\otimes$;
+    $\DKL$ criterion phase-blind (cap $2$); GAP-PROBE-C-01 posed.
+\end{itemize}
+
+\textbf{Branch C --- The convergence (this paper):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{LEM-ZC113-01}: only $\mathbb{C}$ counts multiplicatively.
+  \item $\to$ \textbf{THM-ZC113-01}: closure $+$ additivity $+$ no orphans
+    $\Rightarrow$ $\otimes$ --- with the corpus's $\Ithree$-derived
+    $\mathbb{C}$ as the load-bearing field.
+  \item $\to$ \textbf{FIND-ZC113-01}: the orphan of real QM is
+    $\sigma_y{\otimes}\sigma_y$ --- the pseudoscalar's second job.
+  \item $\to$ \textbf{COR-ZC113-01}: $\delta\to\Tsir$, conditional, zero
+    free parameters.
+\end{itemize}
+
+\textbf{Convergence at ZC113:} the quantum line that QEA opened now runs in
+one unbroken (conditional) chain from the primitive to the correlation
+bound. What remains between ``conditional'' and ``formal'' is one interface
+theorem: that nothing real hides from statistics --- which is, stated
+plainly, the framework's founding bet.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence (bilingual)}
+%%=============================================================
+
+\bigskip
+\begin{center}
+%% --- TONE B (contemplative; bilingual per style guide) ---
+\textit{%
+  The unit hired to carry the phases\\
+  turns out to be what lets two systems keep one set of books ---\\[0.3em]
+  and a world whose states are nothing but their statistics\\
+  has no choice, when it composes, but to tensor.}\\[0.6em]
+{\thaifont
+  หน่วยจินตภาพที่ถูกจ้างมาเพื่อแบกเฟส\\
+  กลับกลายเป็นสิ่งที่ทำให้สองระบบลงบัญชีเล่มเดียวกันได้ ---\\[0.3em]
+  และโลกที่สถานะคือสถิติของมันเองล้วน ๆ\\
+  เมื่อประกอบกัน ย่อมไม่มีทางเลือกอื่นนอกจากเทนเซอร์.\par}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

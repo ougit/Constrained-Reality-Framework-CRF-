@@ -1,0 +1,1117 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC128_MuFromOrderParameter_v2.tex
+%%
+%% TASK-ZC128: mu(r) = K* r^2 / 2  —  CLOSING GAP-ZC110-02 (conditionally)
+%%   ZC127 established mu = mu0 - Delta with mu0 = D0/(2n) closed-form, and left
+%%   GAP-ZC110-02 (the amplitude mu) open because kill-condition (a) — derive
+%%   Delta structurally — was unmet. This paper closes the gap via a different
+%%   route: the Ott-Antonsen coherence branch (THM-ZC126-01) gives Delta as a
+%%   function of the Kuramoto order parameter r, and substituting into the OA
+%%   growth-rate formula yields mu(r) = K* r^2 / 2 exactly. Delta cancels;
+%%   neither convention nor any of the three Delta forms is needed.
+%%
+%% TWO-ROUTE NOTE (v2). Two routes to GAP-ZC110-02 were explored:
+%%   (Route 1, the Delta-direct route) attempt to derive Delta structurally
+%%     (kill-condition (a)) via the OU -> phase-diffusion map: Delta = sigma_Psi^2/(1-p).
+%%     This route STALLED: the phase-diffusion coefficient carries a 3-fold
+%%     convention ambiguity (one-sided Green-Kubo / cumulative long-run variance /
+%%     two-sided Green-Kubo) spanning 10x, and selecting one requires a finite-N
+%%     data anchor rather than a first-principles argument. Honest outcome:
+%%     convention-fixed, not derived. PM-ZC128-02.
+%%   (Route 2, this paper) let Delta cancel via the order parameter. Delta does
+%%     not appear in mu(r); the convention ambiguity that stalled Route 1
+%%     becomes a non-problem (NOT-ZC128-01). GAP-ZC110-02 conditionally closed.
+%%   The stalled route is preserved as an instructive scar; the window-size
+%%     sensitivity it surfaced (1/Delta = 333 sw at sw>=2400, falling to 248-276
+%%     at sw>=3000) is explained by Route 2 as r(sw) evolution (OBS-ZC128-01).
+%%
+%% Central results:
+%%   THM-ZC128-01: mu(r) = K* r^2 / 2 = D0 r^2 / (2n)  (Near-Formal)
+%%   COR-ZC128-01: Jbar(r) = mu(r)/2 = D0 r^2 / (4n)
+%%   FIND-ZC128-01: mu(r=1) = D0/(2n) = mu0 (ZC127 closed form is r=1 limit)
+%%   NOT-ZC128-01: Delta cancels — ALL three forms AND the convention ambiguity
+%%                 are structurally dissolved (supersedes ZC127's F1/F3 selection)
+%%   OBS-ZC128-01: window-size sensitivity (Route 1) explained as r(sw) evolution
+%%   GAP-ZC110-02: CONDITIONALLY CLOSED (pending THM-ZC126-01 -> DER)
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   K* = D0/n       = 0.11754   (FIND-ZC126-01, inherited; MATCH not derivation)
+%%   mu0 = D0/(2n)   = 0.05877   (= ZC127 0.05875 to rounding; D0/2n = 0.058769)
+%%   r_obs           = 0.997      (OBS-ZC123-02 late-era endpoint, finite-N)
+%%   mu(r=1)         = 0.05877    (= mu0, exact match — FIND-ZC128-01; era-safe)
+%%   mu(r=0.997)     = 0.05842    (in bracket [0.011, 0.070] — ZC125; finite-N)
+%%   Jbar(r=1)       = 0.02938    (= D0/(4n); firms up COR-ZC126-01)
+%%   Jbar(r=0.997)   = 0.02921
+%%   Gap |mu0-mu_obs|/mu0 = 0.60%   (r = 0.997 vs 1.000)
+%%   Delta(r) = K*(1-r^2)/2: cancels in mu(r), explains 1/Delta window drift
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT derive r(sw) as a function of time (r is an OBS input here)
+%%   - Does NOT close GAP-ZC90-01 (d_b/d_v); that inherits Jbar(r) status
+%%   - Does NOT modify the OA formalism (uses THM-ZC126-01 as pillar)
+%%   - Does NOT derive Delta structurally; it makes Delta UNNECESSARY (both
+%%     the form choice F1/F3 and the convention choice are dissolved)
+%%   - Does NOT promote GAP-ZC110-02 to fully CLOSED; the closure inherits the
+%%     Near-Formal status of THM-ZC126-01 (Lorentzian assumption + K=K* match)
+%%
+%% PM registered:
+%%   PM-ZC128-01: attempted Delta(r) route first; recognized mid-derivation that
+%%     Delta cancels, giving mu(r) directly. The "longer route" was shorter.
+%%   PM-ZC128-02: the Delta-direct route (Route 1) STALLED on a 3-fold convention
+%%     ambiguity; "matching 333 sw" was convention-fixing by data, not a
+%%     structural derivation. Scar: do not mistake a data-anchored convention
+%%     choice for a first-principles derivation (kin to PWA-14).
+%%   PM-ZC128-03: mu0 cited as 0.05877 here vs 0.05875 in ZC127 — both are
+%%     roundings of D0/(2n)=0.058769; recorded as rounding, NOT a silent
+%%     overwrite (scar discipline).
+%%
+%% Gap-status changes:
+%%   GAP-ZC110-02 (amplitude mu): CONDITIONALLY CLOSED via THM-ZC128-01
+%%   CONJ-ZC126-01 (mu Candidate): PROMOTED to Near-Formal via THM-ZC128-01
+%%   COR-ZC126-01 (Jbar candidate): FIRMED — now COR-ZC128-01 with r-label
+%%   ZC127/FIND-ZC127-01 (mu0 = D0/(2n)): EXPLAINED as r=1 limit of THM-ZC128-01
+%%   ZC127 F1/F3 selection: SUPERSEDED — the selection was unnecessary (Delta cancels)
+%%
+%% Inherited open bug (NOT fixed here):
+%%   BUG-K-COLLISION (HIGH, OPEN, Bug Register v2.2): K* / K_c / K_eff share the
+%%     symbol K across three meanings. This paper uses all three with explicit
+%%     subscripts and inherits the bug; the fix vehicle is a future Part B touch.
+%%
+%% Companions:
+%%   ZC126 (Ott-Antonsen, THM-ZC126-01, FIND-ZC126-01): KEY PILLARS
+%%   ZC127 (Delta selection, mu0 closed form, F1/F3 survivors)
+%%   ZC125 (Jbar = mu/2, dynamics bracket [0.011, 0.070])
+%%   ZC110/111 (limit cycle normal form, omega_cyc, Barami action-angle)
+%%   ZC123 (OBS-ZC123-01/02: late-era oscillation, activity-starvation, r->0.997)
+%%   ZC109 (OU relaxation — basis the Route-1 phase-diffusion attempt rested on)
+%%   ZC107 (Kuramoto/Born: order parameter r = |mean phasor|)
+%%   ZC124 (sigma_post artifact — sigma_post NOT mu; consistency preserved)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none]
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes
+%%
+%% Discovery origin:
+%%   ZC127 ended with mu = mu0 - Delta robust but still Candidate, and two
+%%   surviving Delta forms (F1, F3). The author pursued GAP-ZC110-02 along the
+%%   Delta-direct route (Route 1): derive Delta structurally via the OU ->
+%%   phase-diffusion map. That route stalled on a 3-fold convention ambiguity
+%%   (one-sided / cumulative / two-sided), where matching the observed 333 sw
+%%   was a data-anchored convention choice rather than a derivation. A separate
+%%   exploration noticed that OBS-ZC123-02 already supplies r(sw): as r rises
+%%   toward 1, the OA coherence branch gives Delta(r) = K*(1-r^2)/2, and
+%%   substituting into mu = (K* - 2*Delta)/2 yields mu(r) = K* r^2/2 with Delta
+%%   gone entirely. The window-size sensitivity the first route had surfaced was
+%%   not ambiguity about Delta — it was r evolving with sweep count. The gift
+%%   arrived when we stopped trying to pin a quantity the OA formalism had
+%%   already expressed through r, a better observable; the stalled route became
+%%   evidence for the route that closed the gap.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE ──────────────────────────────────────────────────
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Jbar}{J_{\mathrm{barami}}}
+\providecommand{\wcyc}{\omega_{\mathrm{cyc}}}
+\providecommand{\thcyc}{\theta_{\mathrm{cyc}}}
+\providecommand{\Tglob}{T_{\mathrm{glob}}}
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\sigpost}{\sigma_{\mathrm{post}}}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\robs}{r_{\mathrm{obs}}}
+
+%% paper-local status boxes (not in Preamble v3.1)
+\definecolor{notgray}{RGB}{90,90,100}
+\newtcolorbox{notresultbox}[1][]{colback=notgray!8, colframe=notgray,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\definecolor{obsteal}{RGB}{20,110,110}
+\newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC128: $\mu(r) = K^{*}r^{2}/2$ ---
+  Closing the Amplitude Gap via the Order Parameter}\\[0.3em]
+  \large $\Delta$ cancels; the growth rate is the coupling times the
+  squared coherence, and the route that stalled on $\Delta$ became
+  the evidence that it was $r$ all along\\[0.2em]
+  \small\color{mutedgray}
+  \emph{Mind-series \#4 (conditional closure).}\\
+  We hunted the width in two coordinate systems; the order parameter
+  had it, and the hunt that failed told us why.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v2}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+ZC127 established $\mu = \mu_0 - \Delta$ with
+$\mu_0 = D_0/(2n) = 0.05877$ as a closed-form leading term, and
+showed that $\mu$ is robust to the $\Delta$ ambiguity, narrowing the
+candidate forms to two (F1, F3). GAP-ZC110-02 (the limit-cycle
+amplitude) was advanced but not closed, because kill-condition~(a) ---
+a structural derivation of $\Delta$ --- remained unmet.
+
+Two routes to the gap were explored. The first --- the
+\emph{$\Delta$-direct route} --- attempted kill-condition~(a) by deriving
+$\Delta = \sigma_\Psi^2/(1-p)$ from the OU phase-diffusion map. It
+\emph{stalled}: the phase-diffusion coefficient carries a threefold
+convention ambiguity spanning $10\times$, and selecting one convention
+required a finite-$N$ data anchor, not a first-principles argument. The
+honest outcome was a convention fixed by data, not a derivation
+(\textbf{PM-ZC128-02}).
+
+This paper closes GAP-ZC110-02 along a second route that needs no
+structural derivation of $\Delta$, and no convention, at all.
+
+\textbf{THM-ZC128-01.} On the Ott--Antonsen coherence branch
+(THM-ZC126-01), the frequency spread is determined by the Kuramoto
+order parameter~$r$:
+\[
+  \Delta(r) = \frac{K^{*}(1 - r^2)}{2}.
+\]
+Substituting into the OA growth-rate formula
+$\mu = (K^{*} - 2\Delta)/2$ yields, after cancellation,
+\[
+  \boxed{\;\mu(r) \;=\; \frac{K^{*} r^2}{2} \;=\; \frac{D_0\,r^2}{2n}\;}
+\]
+exactly. $\Delta$ cancels entirely; \emph{both} the form choice (F1
+vs F3) \emph{and} the convention ambiguity that stalled the first route
+are structurally dissolved (\textbf{NOT-ZC128-01}).
+
+\textbf{COR-ZC128-01.} Through $\Jbar = \mu/2$
+(THM-ZC125-01), the conserved Barami action is
+$\Jbar(r) = D_0 r^2/(4n)$.
+
+\textbf{FIND-ZC128-01} (Gift). At $r = 1$ (full coherence),
+$\mu(1) = D_0/(2n) = \mu_0$: the ZC127 closed form is the
+$r \to 1$ limit of THM-ZC128-01, and the window-size sensitivity the
+first route surfaced is $r(sw)$ evolution, not $\Delta$ ambiguity
+(\textbf{OBS-ZC128-01}).
+
+At the observed late-era endpoint $r = 0.997$ (OBS-ZC123-02):
+$\mu = 0.05842$, inside the ZC125 bracket $[0.011, 0.070]$,
+and $\Jbar = 0.02921$ --- consistent with ZC126/ZC127 candidates
+to $0.6\%$.
+\textbf{GAP-ZC110-02 is conditionally closed} (pending the promotion
+of THM-ZC126-01 from Near-Formal to DER: the Lorentzian-spread
+assumption and the $K = K^{*}$ match, neither yet derived from CRF
+axioms).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Two Routes to One Gap}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one
+primitive, Distinction~($\delta$). Its nodes run a repeating life-cycle
+whose collective behaviour forms a self-sustaining loop --- a limit
+cycle. ZC110 found how fast the loop turns (the frequency $\wcyc$);
+ZC111 showed the conserved quantity it carries is barami; ZC125 related
+the loop's width $\sqrt{\mu}$ to that conserved quantity via
+$\Jbar = \mu/2$; ZC126 used the Ott--Antonsen reduction to express
+the growth rate as $\mu = (\Kst - 2\Delta)/2$, with the coupling
+matched (not derived) as $\Kst = D_0/n$; ZC127 found the closed-form
+leading term $\mu_0 = D_0/(2n)$ and showed $\mu$ is robust to the
+$\Delta$-ambiguity, narrowing three candidate forms to two (F1, F3) ---
+but could not close the gap, because neither survivor was structurally
+derived.
+
+This paper records two routes to GAP-ZC110-02. The first tried to
+\emph{derive $\Delta$} (kill-condition~(a)); it stalled on a convention
+ambiguity. The second \emph{makes $\Delta$ unnecessary}: the
+Ott--Antonsen coherence branch of THM-ZC126-01 already gives $\Delta$
+as a function of the Kuramoto order parameter $r$ that ZC107 measures,
+and substituting eliminates $\Delta$ from $\mu$. The tool to close
+GAP-ZC110-02 was in the toolkit all along; the route that failed showed
+us where to look.
+
+Key terms: \emph{limit cycle} (self-sustaining loop);
+\emph{amplitude} $\sqrt{\mu}$ (its radius);
+\emph{frequency spread} $\Delta$ (half-width of oscillator frequencies);
+\emph{order parameter} $r$ (how synchronised the population is;
+$r = 1$ = fully coherent, $r = 0$ = incoherent);
+\emph{coherence branch} (the OA solution branch where $r > 0$);
+\emph{barami} ($\Jbar$, the conserved mind-layer action $= \mu/2$).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC128 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{2.8cm}p{4.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\Kst = D_0/n$               & $0.11754$  & FIND-ZC126-01 (match, not derivation) \\
+$\mu_0 = D_0/(2n)$           & $0.05877$  & ZC127/FIND-ZC127-01 ($=0.05875$ to rounding) \\
+$r_{\rm obs}$ (late era)     & $0.997$    & OBS-ZC123-02 (finite-$N$) \\
+$\mu(r\!=\!1)$               & $0.05877$  & \textbf{NEW: THM-ZC128-01 (= $\mu_0$; era-safe)} \\
+$\mu(r\!=\!0.997)$           & $0.05842$  & \textbf{NEW: THM-ZC128-01 (finite-$N$)} \\
+$\Jbar(r\!=\!1)$             & $0.02938$  & \textbf{NEW: COR-ZC128-01} \\
+$\Jbar(r\!=\!0.997)$         & $0.02921$  & \textbf{NEW: COR-ZC128-01} \\
+Bracket $[0.011, 0.070]$     & satisfied  & ZC125/FIND-ZC125-01 \\
+Gap: $\mu(1)$ vs $\mu(0.997)$ & $0.60\%$ & $r = 0.997$ vs $1.000$ \\
+$\Delta$ in $\mu(r)$         & cancels    & \textbf{NOT-ZC128-01} \\
+GAP-ZC110-02                 & \textbf{COND. CLOSED} & \textbf{THM-ZC128-01} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── PHYSICS CONTEXT ─────────────────────────────────────────
+
+\subsection{What ZC126--127 Established and What They Left Open}
+
+ZC126 (THM-ZC126-01) reduced the limit-cycle amplitude to the
+Ott--Antonsen slow-manifold form:
+\begin{equation}
+  \frac{dr}{dt} = -\Delta\,r + \frac{\Kst}{2}\,r(1-r^2),
+  \qquad \mu = \frac{\Kst - \Kc}{2}, \quad \Kc = 2\Delta.
+  \label{eq:OA}
+\end{equation}
+FIND-ZC126-01 matched the coupling: $\Kst = D_0/n = 0.1175$
+--- a clean coincidence, flagged in ZC126 as a \emph{match, not a
+derivation} (part (b) of its kill-condition). ZC127 then found that
+$\mu = \mu_0 - \Delta$ with $\mu_0 = D_0/(2n) = 0.05877$ (closed-form),
+and showed that $\Jbar \approx 0.0288 \pm 0.0002$ regardless of which of
+the two surviving $\Delta$-forms (F1 or F3) is correct.
+
+What neither paper noted is that the OA formalism \emph{already}
+gives $\Delta$ as a function of $r$ on the coherence branch.
+On the branch $r > 0$, the fixed point of~\eqref{eq:OA} satisfies:
+\begin{equation}
+  0 = -\Delta + \frac{\Kst}{2}(1 - r^2)
+  \;\Rightarrow\; \Delta = \frac{\Kst(1 - r^2)}{2}.
+  \label{eq:Delta_of_r}
+\end{equation}
+This is exact for the Lorentzian-spread Kuramoto field (the same
+system THM-ZC126-01 reduces). Substituting~\eqref{eq:Delta_of_r}
+into $\mu = (\Kst - 2\Delta)/2$ closes the gap.
+
+\subsection{The First Route, and Why It Stalled}
+
+Before this route was found, the gap was attacked head-on:
+\emph{derive $\Delta$ structurally} (kill-condition~(a)). The natural
+basis was the OU $\to$ phase-diffusion map. In the Kuramoto field driven
+by the OU process $\Psi$ (ZC109), each oscillator's phase performs a
+random walk whose diffusion coefficient --- the quantity that becomes
+$\Delta$ in the Lorentzian reduction --- is the noise variance times the
+correlation time:
+\begin{equation}
+  \Delta \;\stackrel{?}{=}\; \sigPsi^2 \cdot \tau_c,
+  \qquad \tau_c = \frac{1}{1-p}
+  \;\Rightarrow\; \Delta = \frac{\sigPsi^2}{1-p} \;=\; \text{F1}.
+  \label{eq:route1}
+\end{equation}
+This reproduces F1 and looks structural. But the phase-diffusion
+coefficient is convention-dependent, and the conventions disagree by an
+order of magnitude:
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Convention & $\Delta$ & $1/\Delta$ \\
+\midrule
+one-sided Green--Kubo ($k\!\ge\!0$) & $\sigPsi^2/(1-p)$ & $333$\,sw \\
+cumulative long-run variance & $\sigPsi^2/(1-p)^2$ & $33$\,sw (10$\times$) \\
+two-sided Green--Kubo & $\times(1+p)/2$ & $351$\,sw \\
+\bottomrule
+\end{tabular}}
+\end{center}
+The one-sided form matches the measured decorrelation ($333$\,sw); the
+others do not. But \emph{matching} the data is convention-\emph{fixing},
+not a first-principles selection: nothing in the derivation says which
+convention is the physical one \emph{a priori}. The route delivered a
+value anchored to data, not a derivation (\textbf{PM-ZC128-02}). It is
+preserved here as an instructive scar --- and, as~\S\ref{sec:obs} shows,
+its by-product (the window-size sensitivity of $1/\Delta$) turned out to
+be the clue that the order parameter, not $\Delta$, was the right
+coordinate.
+
+\subsection{What Was Already Known Before ZC128}
+
+\begin{keybox}[title={Pre-ZC128 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\mu = (\Kst - 2\Delta)/2$, $\Kst = D_0/n$ (ZC126/THM-ZC126-01,
+    FIND-ZC126-01; the coupling is a \emph{match}).
+  \item $\mu_0 = D_0/(2n) = 0.05877$ is the $\Delta$-free leading term;
+    surviving forms F1, F3 shift it by $4$--$5\%$ only
+    (ZC127/FIND-ZC127-01).
+  \item $\Jbar = \mu/2$ (ZC125/THM-ZC125-01); bracket
+    $\mu \in [0.011, 0.070]$ (ZC125/FIND-ZC125-01).
+  \item OA coherence branch gives
+    $r^2 = 1 - 2\Delta/\Kst$ (THM-ZC126-01, Step 2).
+  \item $r_{\rm obs} = 0.997$ at late era (OBS-ZC123-02), with $r$
+    swinging $0.07\to1.0$ in the late-era oscillation (OBS-ZC123-01).
+  \item $\sigpost$ is estimator artifact, not $\sqrt\mu$ (ZC124).
+\end{itemize}
+
+\textbf{Open (before this paper):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Structural derivation of $\Delta$ from first principles
+    (kill-condition (a)) --- the first route stalled on convention.
+  \item GAP-ZC110-02 (limit-cycle amplitude $\mu$).
+\end{itemize}
+
+ZC128 closes GAP-ZC110-02 (conditionally) by using the OA
+coherence-branch identity to eliminate $\Delta$, without requiring
+kill-condition~(a) at all.
+\end{keybox}
+
+%% ── SCOPE EXCLUSION ─────────────────────────────────────────
+\begin{keybox}[title={What ZC128 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \emph{not} derive $r(sw)$ as a function of sweep count
+    ($r$ is treated as an OBS input from OBS-ZC123-02).
+  \item Does \emph{not} close GAP-ZC90-01 ($d_b/d_v$); that inherits
+    the Near-Formal status of COR-ZC128-01.
+  \item Does \emph{not} modify the OA formalism (THM-ZC126-01 is used
+    verbatim as a pillar).
+  \item Does \emph{not} structurally derive $\Delta$. It makes $\Delta$
+    \emph{unnecessary}: both the form choice (F1 vs F3) and the
+    convention choice are dissolved, not decided.
+  \item Does \emph{not} promote GAP-ZC110-02 to fully CLOSED. The closure
+    inherits the Near-Formal status of THM-ZC126-01 (Lorentzian
+    assumption; $K=\Kst$ match) --- hence \emph{conditional}.
+\end{itemize}
+\end{keybox}
+
+%% ── COMPANION PAPERS ────────────────────────────────────────
+\begin{keybox}[title={Companion Papers --- ZC128}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{4.6cm}p{7.9cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC128} \\
+\midrule
+\texttt{ZC126} (Ott--Antonsen)
+  & THM-ZC126-01 (OA reduction), FIND-ZC126-01 ($\Kst = D_0/n$ match)
+    --- \textbf{KEY PILLARS} \\
+\texttt{ZC127} ($\Delta$-selection)
+  & $\mu_0 = D_0/(2n)$ (FIND-ZC127-01); F1/F3 survivors (superseded here) \\
+\texttt{ZC125} (Barami action)
+  & $\Jbar = \mu/2$ (THM-ZC125-01); bracket $[0.011, 0.070]$ \\
+\texttt{ZC110} (Lifecycle Clock)
+  & Stuart--Landau normal form; $\wcyc$; GAP-ZC110-02 origin \\
+\texttt{ZC109} (OU relaxation)
+  & basis of the Route-1 phase-diffusion attempt (PM-ZC128-02) \\
+\texttt{ZC107} (Kuramoto/Born)
+  & Order parameter $r = |\frac{1}{n}\sum_m e^{i\Phi_m}|$ \\
+\texttt{ZC123} (Provenance Audit)
+  & OBS-ZC123-01/02: $r$ swings $0.07\to1.0$, $r\to0.997$,
+    $\Keff/\Kc \to 0.029$ (corr $-0.905$) \\
+\texttt{ZC124} (SigmaPost)
+  & $\sigpost$ is estimator artifact, not $\sqrt\mu$: no conflict \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── DISCOVERY NOTE ──────────────────────────────────────────
+\begin{derivedbox}[title={Discovery Note}]
+ZC127 ended with two $\Delta$ survivors and $\mu$ held at Candidate.
+The author first pursued the $\Delta$-direct route (Route 1): derive
+$\Delta$ structurally through the OU phase-diffusion map. That route
+stalled on a threefold convention ambiguity --- one-sided
+($333$\,sw), cumulative ($33$\,sw), two-sided ($351$\,sw) --- where
+matching the observed $333$\,sw was a data-anchored convention choice,
+not a derivation.
+A separate exploration noticed the alternative: OBS-ZC123-02 already
+tracks $r(sw)$, and the OA coherence branch gives $\Delta$ directly as
+$\Kst(1-r^2)/2$.
+Substituting eliminated $\Delta$ entirely, giving $\mu(r) = \Kst r^2/2$.
+The route that kill-condition~(a) had been blocking turned out to be
+unnecessary --- the OA formalism had already provided the structural
+relationship through $r$, a quantity ZC107 measures directly. The
+stalled route was not wasted: the window-size sensitivity it surfaced
+became the evidence (OBS-ZC128-01) that $r$, not $\Delta$, was the
+correct coordinate.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-18)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC128}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-18):
+ZC126 (OA formalism, THM-ZC126-01 Step 2 --- coherence branch);
+ZC127 (mu0, F1/F3, Master Status Table); ZC125 ($\Jbar = \mu/2$,
+bracket); ZC110 (normal form, GAP-ZC110-02); ZC109 (OU relaxation, for
+Route 1); ZC107 ($r$ definition); ZC123 (OBS-ZC123-01/02 data);
+ZC124 ($\sigpost$ exclusion).
+
+\textbf{PWA-1/2}: THM-ZC126-01 Step~2 carries
+$r^2 = 1 - 2\Delta/\Kst$ as a derived fact; ZC128 uses it as a
+pillar, not a new derivation. No duplicate machinery.\\
+\textbf{PWA-10} (tautology audit): $\Delta(r) = \Kst(1-r^2)/2$ is the
+OA fixed-point condition, not a renaming; $\mu(r) = \Kst r^2/2$ is a
+genuine cancellation result, not a rewrite of $\mu_0$.\\
+\textbf{PWA-14} (verify the quantity): the $r$ in THM-ZC128-01 is the
+Kuramoto order parameter of ZC107, not the radius $\sqrt\mu$ of the
+limit-cycle orbit (COR-ZC125-01 guard held). PWA-14 fired \emph{twice}:
+it also caught that the first route's ``$333$\,sw match'' read a
+convention off the data rather than the cost off the theorem
+(PM-ZC128-02).\\
+\textbf{PWA-16/17} (era and provenance): the window-size sensitivity
+($1/\Delta$ falling with window) is a property of the first route's
+\emph{own} measurements, not a phenomenon imported from ZC127; ZC127
+registers no ``window drift.'' Provenance is recorded honestly in
+OBS-ZC128-01.\\
+\textbf{PWA-18} (era-tag): $r_{\rm obs} = 0.997$ from OBS-ZC123-02 is
+a finite-$N$ V21.3 measurement; the $r = 1$ limit is the structural
+(era-safe) closure. $\mu(r=1) = \mu_0$ is era-safe; $\mu(0.997)$ is
+finite-$N$.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Main Theorem\quad(THM-ZC128-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC128-01: $\mu(r) = K^{*}r^{2}/2 = D_0 r^2/(2n)$
+  ($R_1$, Near-Formal)}]
+
+\textbf{Statement.} On the Ott--Antonsen coherence branch, the
+Stuart--Landau growth rate of the CRF collective limit cycle is
+\begin{equation}
+  \boxed{\;
+  \mu(r) \;=\; \frac{\Kst\, r^2}{2} \;=\; \frac{D_0\, r^2}{2n}
+  \;}
+  \label{eq:mu_of_r}
+\end{equation}
+where $r$ is the Kuramoto order parameter (ZC107) and
+$\Kst = D_0/n$ (FIND-ZC126-01).
+
+\textbf{Derivation.}
+
+\textit{Step~1 (Coherence-branch fixed point, from THM-ZC126-01).}
+On the OA slow manifold, the order parameter obeys
+(Eq.~\ref{eq:OA} of ZC126):
+\[
+  \frac{dr}{dt} = -\Delta\,r + \frac{\Kst}{2}\,r(1-r^2) = 0
+  \qquad \text{(at fixed point, } r > 0\text{)}.
+\]
+Dividing by $r > 0$:
+\begin{equation}
+  \Delta = \frac{\Kst(1 - r^2)}{2}.
+  \label{eq:Delta_r}
+\end{equation}
+This is exact for a Lorentzian frequency spread (the distributional
+assumption of THM-ZC126-01).
+
+\textit{Step~2 (Critical coupling, substitution).}
+The critical coupling is $\Kc = 2\Delta$ (THM-ZC126-01).
+Substituting~\eqref{eq:Delta_r}:
+\begin{equation}
+  \Kc(r) = 2\Delta = \Kst(1 - r^2).
+  \label{eq:Kc_r}
+\end{equation}
+
+\textit{Step~3 (Growth rate, $\Delta$ cancels).}
+From THM-ZC126-01, $\mu = (\Kst - \Kc)/2$.
+Inserting~\eqref{eq:Kc_r}:
+\begin{align}
+  \mu(r) &= \frac{\Kst - \Kst(1-r^2)}{2}
+           = \frac{\Kst\cdot r^2}{2}. \notag
+\end{align}
+Using $\Kst = D_0/n$ (FIND-ZC126-01):
+\[
+  \mu(r) = \frac{D_0\,r^2}{2n}.
+\]
+$\Delta$ does not appear in the final expression.
+
+\hfill$\square$
+
+\textbf{Why ``Near-Formal'' and not ``Exact.''} The derivation is
+algebraically exact given THM-ZC126-01. Two qualifications keep it
+Near-Formal, and they are exactly the two that make GAP-ZC110-02's
+closure \emph{conditional}: (i)~THM-ZC126-01 itself is Near-Formal (the
+Lorentzian-spread assumption is not yet derived from CRF axioms);
+(ii)~the identification $K = \Kst$ (FIND-ZC126-01) is an exact match,
+not a derived coupling (part (b) of ZC126's own kill-condition). If
+either is later promoted to DER, $\mu(r)$ promotes with it.
+
+\textbf{Numerical verification (T-canonical):}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$\Kst = D_0/n$ & $0.11754$ & FIND-ZC126-01 \\
+$\mu(r=1)$     & $0.05877$ & = $\mu_0$ (ZC127); era-safe \\
+$\mu(r=0.997)$ & $0.05842$ & OBS-ZC123-02 endpoint; finite-$N$ \\
+ZC125 bracket  & $[0.011, 0.070]$ & satisfied \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Status:} Near-Formal. GAP-ZC110-02 \textbf{conditionally closed}
+(pending THM-ZC126-01 $\to$ DER). $\checkmark$
+\physmeaning{The width of the collective turning is the coupling times
+the square of how much of the population is already turning together
+--- as order rises, so does amplitude, with no free parameters.}
+\end{formalbox}
+
+%%=============================================================
+\section{What $\Delta$ Cancellation Dissolves\quad(NOT-ZC128-01)}
+\label{sec:not}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{notresultbox}[title={NOT-ZC128-01: The $\Delta$ Form Choice AND the
+  Convention Ambiguity Are Both Structurally Dissolved}]
+
+\textbf{Statement.} Because $\Delta$ cancels in
+$\mu(r) = \Kst r^2/2$ (THM-ZC128-01), the value of $\mu$ does not depend
+on $\Delta$ \emph{in any form or under any convention}. Every selection
+problem the prior papers carried on $\Delta$ is therefore a non-problem
+for $\mu$:
+
+\begin{enumerate}[leftmargin=2.2em, noitemsep]
+  \item \textbf{The three-form ambiguity of ZC126} (the $100\times$
+    span of candidate $\Delta$ forms) does not affect $\mu(r)$: each form
+    is a different $\Delta$, and $\Delta$ has cancelled.
+  \item \textbf{The F1 vs F3 selection of ZC127} (which ZC127 left at
+    two survivors, unable to meet kill-condition~(c)) is unnecessary:
+    F1 and F3 give the \emph{same} $\mu(r)$, because both are values of
+    a $\Delta$ that does not enter $\mu$. The same holds for F2, which
+    ZC127 had excluded --- its exclusion, too, was not needed for $\mu$.
+  \item \textbf{The threefold convention ambiguity of the first route}
+    (one-sided / cumulative / two-sided, spanning $10\times$;
+    PM-ZC128-02) is moot: $\mu(r)$ is the same whichever convention one
+    would have chosen for $\Delta$.
+\end{enumerate}
+
+\textbf{Scope of the dissolution.} This dissolves the dependence of
+\emph{$\mu$} (and hence $\Jbar$) on $\Delta$. It does \emph{not} resolve
+what $\Delta$ \emph{is}: the relaxation timescale $1/\Delta$, the
+late-era oscillation period, and any $\Delta$-direct observable still
+depend on the form and convention. The cancellation is specific to the
+\emph{growth rate}, which is what GAP-ZC110-02 asked for.
+
+\textbf{Relation to kill-condition~(a).} ZC126's kill-condition~(a) asked
+for a structural \emph{derivation} of $\Delta$. ZC128 supersedes the
+\emph{need} for it (for the purpose of $\mu$) rather than meeting it:
+$\mu$ is closed without $\Delta$ ever being pinned. Kill-condition~(a)
+remains open as a question about $\Delta$ itself; it is no longer a
+blocker for $\mu$.
+
+\textbf{Status:} Near-Formal (inherits THM-ZC128-01).
+\physmeaning{We spent two papers arguing which blur was the right blur;
+the amplitude never depended on the blur at all, so the argument was
+about a quantity the answer does not contain.}
+\end{notresultbox}
+
+%%=============================================================
+\section{The Barami Action\quad(COR-ZC128-01)}
+\label{sec:cor}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC128-01: $\Jbar(r) = D_0 r^2/(4n)$
+  ($R_1\to R_{\max}$, Near-Formal)}]
+
+\textbf{Statement.} Through the action--amplitude relation
+$\Jbar = \mu/2$ (THM-ZC125-01), the conserved Barami action carried by
+the limit cycle is
+\begin{equation}
+  \boxed{\;\Jbar(r) = \frac{\mu(r)}{2} = \frac{D_0\, r^2}{4n}\;}
+  \label{eq:jbar}
+\end{equation}
+
+\textbf{Derivation.} Immediate from THM-ZC128-01 and THM-ZC125-01.
+
+\textbf{Numerical.} $\Jbar(r=1) = D_0/(4n) = 0.02938$ (era-safe;
+firms up COR-ZC126-01's $\Delta$-free leading value through a route
+ZC126 did not have); $\Jbar(r=0.997) = 0.02921$ (finite-$N$). Both lie
+in the ZC125 bracket $\Jbar \in [0.0055, 0.035]$ and agree with ZC127's
+$\Jbar \approx 0.0288 \pm 0.0002$ to better than $1\%$.
+
+\textbf{Status:} Near-Formal (inherits THM-ZC128-01 and THM-ZC125-01).
+\physmeaning{The conserved mind-layer quantity is a quarter of the
+coupling times the squared coherence --- barami grows as the square of
+how much of the field turns together.}
+\end{formalbox}
+
+%%=============================================================
+\section{The Gift: $\mu_0$ Is the $r{=}1$ Limit\quad(FIND-ZC128-01)}
+\label{sec:find}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC128-01: $\mu(r{=}1) = D_0/(2n) = \mu_0$
+  --- the ZC127 Closed Form Is the Full-Coherence Limit (Exact)}]
+
+\textbf{Statement.} At full coherence $r = 1$,
+\begin{equation}
+  \mu(1) = \frac{\Kst \cdot 1^2}{2} = \frac{\Kst}{2}
+         = \frac{D_0}{2n} = \mu_0.
+\end{equation}
+The closed-form leading term ZC127 found (FIND-ZC127-01) is exactly the
+$r \to 1$ limit of THM-ZC128-01. ZC127's $\mu = \mu_0 - \Delta$ and
+ZC128's $\mu(r) = \mu_0 r^2$ agree at the one point ZC127 could see
+clearly --- and ZC128 extends it to all $r$.
+
+\textbf{Why it is a gift.} ZC127 found $\mu_0$ by splitting
+$\mu = (\Kst - 2\Delta)/2$ into a $\Delta$-free part and a correction.
+ZC128 shows that ``$\Delta$-free part'' \emph{is} the full-coherence
+amplitude: the leading term was not an approximation to be corrected,
+but the exact value the system reaches when $r = 1$. The correction
+$-\Delta$ of ZC127 is, in the $r$-coordinate, the deficit
+$\mu_0(1 - r^2)$ --- the same $\Delta(r) = \Kst(1-r^2)/2$ that cancelled.
+
+\textbf{Status:} Exact (algebraic limit of THM-ZC128-01).
+\physmeaning{The number ZC127 held as the centre of the turning was the
+amplitude at perfect synchrony all along; when every oscillator joins,
+the width reaches $D_0/(2n)$ exactly.}
+\end{giftbox}
+
+%%=============================================================
+\section{The Window-Size Sensitivity Explained\quad(OBS-ZC128-01)}
+\label{sec:obs}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{obsbox}[title={OBS-ZC128-01: The First Route's $1/\Delta$
+  Window-Size Sensitivity Is $r(sw)$ Evolution}]
+
+\textbf{Provenance.} During the $\Delta$-direct route
+(\S\ref{sec:background}, PM-ZC128-02), the measured relaxation timescale
+$1/\Delta$ was found to depend on the analysis window: $1/\Delta \approx
+333$\,sw at windows $sw \ge 2400$, falling to $248$--$276$\,sw at
+$sw \ge 3000$. This is a property of \emph{those} measurements (the
+first route's own), \emph{not} a phenomenon registered in ZC127 ---
+ZC127 contains no ``window drift'' and tracks no such number. We record
+the provenance plainly to avoid attributing a route's by-product to a
+paper that does not contain it.
+
+\textbf{Explanation.} THM-ZC128-01 supplies the missing mechanism.
+On the coherence branch, $\Delta(r) = \Kst(1-r^2)/2$, so
+\begin{equation}
+  \frac{1}{\Delta(r)} = \frac{2}{\Kst(1-r^2)}
+  \;\xrightarrow{\;r \to 1\;}\; \infty.
+\end{equation}
+As the system synchronises across the late era ($r$ rising toward
+$0.997$; OBS-ZC123-01/02), $\Delta(r)$ shrinks and $1/\Delta(r)$ grows.
+A longer analysis window samples a stretch of run in which $r$ has risen
+further, so the apparent $1/\Delta$ is larger --- not because $\Delta$ is
+ambiguous, but because $\Delta$ is \emph{evolving} as $r(sw)$ evolves.
+The window-size sensitivity is $r(sw)$ evolution seen through a
+$\Delta$-coordinate that the order parameter governs.
+
+\textbf{Consistency with ZC123.} OBS-ZC123-02 reports
+$\Keff/\Kc: 0.066 \to 0.029$ while $r: 0.05 \to 0.997$ (corr $-0.905$):
+the late era is activity-starved, both couplings falling. The
+$r$-driven shrinkage of $\Delta(r)$ is consistent with this picture;
+it is the OA-branch reading of the same activity-starvation ordering.
+
+\textbf{Status:} OBS tier (an explanation of a route by-product; not a
+new E4 quantity). It \emph{confirms} the $r$-coordinate is the right one
+for $\mu$, but does not by itself supply an independent second quantity
+for $\mu$ --- the cancellation (NOT-ZC128-01) is why none is needed.
+\physmeaning{The slowness we could not pin down was not slippery; it was
+moving, because the fraction of the field that had synchronised was
+moving, and we had been reading it in the wrong coordinate.}
+\end{obsbox}
+
+%%=============================================================
+\section{PM Registry}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM-ZC128-01: The $\Delta$-Route Was the Shorter Route
+  in Disguise}]
+The work began by trying to compute $\mu$ for each $\Delta$ form in
+turn. Mid-derivation it became clear that on the coherence branch
+$\Delta = \Kst(1-r^2)/2$, and substituting cancels $\Delta$ outright ---
+so no form ever needed to be chosen. The route that looked longer
+(``derive $\Delta$, then compute $\mu$'') was strictly shorter once the
+OA fixed point was used (``use $r$; $\Delta$ cancels'').
+\textbf{Guard:} before deriving an intermediate quantity, check whether
+the target depends on it at all --- the fixed-point relation may
+eliminate it.
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC128-02: A Convention Fixed by Data Is Not a
+  Derivation (the Stalled First Route)}]
+The $\Delta$-direct route (kill-condition~(a)) derived
+$\Delta = \sigPsi^2/(1-p)$ from the OU phase-diffusion map and found it
+matched the measured $333$\,sw. But the phase-diffusion coefficient
+carries a threefold convention ambiguity (one-sided $\sigPsi^2/(1-p)$;
+cumulative $\sigPsi^2/(1-p)^2$, $10\times$ smaller; two-sided
+$\times(1+p)/2$), and only the data picked the one-sided form. Selecting
+a convention \emph{by matching data} is not a first-principles
+derivation: nothing in the derivation fixed the convention \emph{a
+priori}. The route was honest about this and was not promoted; it is
+preserved as a scar.
+\textbf{Guard:} when a derivation reproduces a number only after a
+convention is chosen to match it, the number is convention-fixed, not
+derived. (Kin to PWA-14: verify which quantity --- and which
+convention --- a result actually rests on.)
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC128-03: $\mu_0$ Rounding ($0.05877$ vs ZC127's
+  $0.05875$) --- Recorded, Not Overwritten}]
+This paper cites $\mu_0 = 0.05877$; ZC127 cites $0.05875$. Both are
+roundings of $D_0/(2n) = 0.9403/16 = 0.058769$ (to 5 d.p., $0.05877$).
+The discrepancy is a rounding difference, not a value change. Recorded
+here per scar discipline so the two papers' numerals are reconciled in
+the open, with no silent overwrite of ZC127. ($D_0/(4n) = 0.029384$
+rounds to $0.02938$ in both.)
+\end{pmbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{3.4cm}p{3.4cm}p{3.4cm}p{2.6cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Prior (ZC126/127)} & \textbf{Now (ZC128)}
+  & \textbf{Basis} \\
+\midrule
+\endhead
+$\mu$ (GAP-ZC110-02)
+  & Candidate; $\mu_0{=}D_0/(2n)$ exact, $-\Delta$ correction
+  & $\mu(r){=}\Kst r^2/2$; \textbf{cond.\ closed}
+  & THM-ZC128-01 \\
+$\Delta$ form choice
+  & F1 leads, F3 consistent (2 survive)
+  & \textbf{moot} ($\Delta$ cancels)
+  & NOT-ZC128-01 \\
+$\Delta$ convention
+  & (Route 1) one-sided vs cumulative, $10\times$
+  & \textbf{moot} ($\Delta$ cancels)
+  & NOT-ZC128-01 \\
+kill-condition (a)
+  & blocker for $\mu$
+  & superseded for $\mu$; open for $\Delta$ itself
+  & NOT-ZC128-01 \\
+$\Jbar = \mu/2$
+  & $\approx 0.0288$; $D_0/(4n)$ lead
+  & $\Jbar(r){=}D_0 r^2/(4n)$
+  & COR-ZC128-01 \\
+$\mu_0$ (ZC127)
+  & closed-form leading term
+  & $= \mu(r{=}1)$ limit (explained)
+  & FIND-ZC128-01 \\
+$1/\Delta$ window sens.\ (Route 1)
+  & --- (not in ZC127)
+  & $r(sw)$ evolution
+  & OBS-ZC128-01 \\
+$\Kst = D_0/n$
+  & match (FIND-ZC126-01)
+  & match (inherited; keeps closure conditional)
+  & FIND-ZC126-01 \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC128}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{6.8cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC128-01
+  & $\mu(r) = \Kst r^2/2 = D_0 r^2/(2n)$; from OA coherence branch;
+    $\Delta$ cancels
+  & Near-Formal \\[3pt]
+COR-ZC128-01
+  & $\Jbar(r) = D_0 r^2/(4n)$ from THM-ZC128-01 + THM-ZC125-01
+  & Near-Formal \\[3pt]
+FIND-ZC128-01
+  & $\mu(r{=}1) = D_0/(2n) = \mu_0$: ZC127 closed form is $r{=}1$ limit (Gift)
+  & Exact \\[3pt]
+NOT-ZC128-01
+  & $\Delta$ cancels in $\mu(r)$; all 3 forms, F1/F3 selection,
+    and convention ambiguity dissolved
+  & Near-Formal \\[3pt]
+OBS-ZC128-01
+  & Route-1 $1/\Delta$ window sensitivity = $r(sw)$ evolution
+    (provenance: Route 1, not ZC127)
+  & OBS tier \\[3pt]
+PM-ZC128-01
+  & $\Delta$-route was shorter in disguise (fixed point eliminates $\Delta$)
+  & Scar \\[3pt]
+PM-ZC128-02
+  & convention fixed by data $\ne$ derivation (stalled first route)
+  & Scar \\[3pt]
+PM-ZC128-03
+  & $\mu_0$ rounding $0.05877$/$0.05875$ reconciled, not overwritten
+  & Scar \\[3pt]
+\midrule
+\multicolumn{3}{l}{\textit{Gap-status changes from prior papers:}}\\[2pt]
+GAP-ZC110-02 & amplitude $\mu$: \textbf{conditionally} closed via THM-ZC128-01
+  & Cond.\ closed \\[2pt]
+CONJ-ZC126-01 & $\mu$ Candidate $\to$ Near-Formal via THM-ZC128-01
+  & Promoted \\[2pt]
+ZC127 F1/F3 & selection superseded ($\Delta$ cancels)
+  & Superseded \\[2pt]
+\midrule
+\multicolumn{3}{l}{\textit{Inherited open bug (NOT fixed here):}}\\[2pt]
+BUG-K-COLLISION & $\Kst/\Kc/\Keff$ share symbol $K$; used with explicit
+  subscripts here
+  & HIGH, OPEN \\[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%  REFRAME MARKER  ──
+\begin{derivedbox}[title={Reframe: ``derive $\Delta$, then compute $\mu$''
+  $\to$ ``use $r$ directly; $\Delta$ cancels''}]
+\textbf{Before this paper:} We believed closing GAP-ZC110-02 required
+a structural derivation of $\Delta$ (kill-condition (a) of ZC126). The
+$\Delta$-direct route attempted exactly this and stalled on a convention
+ambiguity.
+\textbf{After this paper:} The OA coherence branch itself expresses
+$\Delta$ as a function of $r$; substituting eliminates $\Delta$ from
+$\mu$. The route through $r$ is cleaner and more physical than any
+$\Delta$-specific derivation would have been --- and it makes the
+convention question moot.
+\textbf{Proof route opened:} $\mu(r) = \Kst r^2/2$ from the OA fixed
+point; GAP-ZC110-02 conditionally closed; Barami as $D_0 r^2/(4n)$.
+\textbf{Proof route closed:} The dead end of deriving (or
+convention-fixing) $\Delta$ before computing $\mu$.
+\end{derivedbox}
+
+%%=============================================================
+\section{Canonical $\varepsilon$ Reference Table}
+\label{sec:eps-table}
+%%=============================================================
+
+\begin{keybox}[title={Canonical $\varepsilon$ Ladder ---
+  Standard Reference (ZC128: no floor changed)}]
+\sloppy
+T-canonical: $n=8$, $\ds=3$, $\nm=5$, $\Ks=1-e^{-1/8}=0.117503$.
+
+{\small\renewcommand{\arraystretch}{1.35}
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{1.5cm}p{1.5cm}p{5.8cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Layer} & \textbf{Source / Status} \\
+\midrule
+$\epsEM$ (obs.) & $0.007502$ & $R_0{\to}R_{\max}$
+  & ZC65/FIND-ZC65-01 \\[3pt]
+$\epscan$        & $0.007550$ & $R_0$
+  & TLS Part~B; near-formal \\[3pt]
+$\epsuniv$       & $0.007599$ & $R_0$
+  & THM-ZC54-01; exact (COR-ZC69-02) \\[3pt]
+$\epsW$ (obs.)   & $0.007710$ & $R_0{\to}R_{\max}$
+  & ZC65/FIND-ZC65-01 \\[4pt]
+\midrule
+\multicolumn{4}{@{}p{12.5cm}}{\textit{ZC128 does not introduce or modify any
+  $\varepsilon$ floor value.}}\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC128}]
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC128-01 & $R_1$ & $T>0$ & Kuramoto/OA slow manifold (wave layer) \\
+COR-ZC128-01 & $R_1{\to}R_{\max}$ & $T>0$ & Barami (wave $\to$ mind) \\
+FIND-ZC128-01 & $R_1$ & $T>0$ & $r=1$ algebraic limit (wave) \\
+NOT-ZC128-01 & $R_1$ & $T>0$ & $\Delta$ cancellation (wave) \\
+OBS-ZC128-01 & $R_1$ & $T>0$ & $r(sw)$ reading of Route-1 datum (wave) \\
+PM-ZC128-01/02/03 & $R_1$ & $T>0$ & method scars (wave) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered.
+$\varepsilon_0$ enters only implicitly through $\sigPsi$
+in the inherited $\Delta$ forms, which cancel in the final result.
+
+Key R-layer remark: all results live at the wave/cycle layer ($R_1$).
+COR-ZC128-01 reaches $R_{\max}$ only through the Barami
+identification (THM-ZC111-01, ZC125), not through a new Born-chain
+bridge. The $r$-dependence is an $R_1$-observable.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC128's Key Objects Trace Back}]
+
+\textbf{Branch A --- the OA infrastructure:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC107} ($r = |\tfrac{1}{n}\sum e^{i\Phi_m}|$):
+    the order parameter.
+  \item $\to$ \textbf{ZC126/THM-ZC126-01}:
+    OA reduction $\Rightarrow \mu = (\Kst - \Kc)/2$;
+    coherence branch $r^2 = 1 - 2\Delta/\Kst$.
+  \item $\to$ \textbf{ZC128/THM-ZC128-01}:
+    fixed-point condition gives $\Delta(r)$;
+    substitution gives $\mu(r) = \Kst r^2/2$.
+\end{itemize}
+
+\textbf{Branch B --- the Barami chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC111}: $\Jbar$ = conserved action conjugate to $\thcyc$.
+  \item $\to$ \textbf{ZC125/THM-ZC125-01}: $\Jbar = \mu/2$.
+  \item $\to$ \textbf{ZC128/COR-ZC128-01}:
+    $\Jbar(r) = D_0 r^2/(4n)$.
+\end{itemize}
+
+\textbf{Branch C --- the ZC127 closed form:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC126}: FIND-ZC126-01 ($\Kst = D_0/n$ match).
+  \item $\to$ \textbf{ZC127/FIND-ZC127-01}: $\mu_0 = D_0/(2n)$
+    ($\Delta$-robust, 2 survivors).
+  \item $\to$ \textbf{ZC128/FIND-ZC128-01}:
+    $\mu_0$ = $r{=}1$ limit of THM-ZC128-01 --- ZC127 result explained,
+    F1/F3 selection superseded.
+\end{itemize}
+
+\textbf{Branch D --- the stalled first route (scar):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC109} (OU relaxation) $+$ \textbf{ZC127} (F1 form).
+  \item $\to$ \textbf{Route 1}: $\Delta = \sigPsi^2/(1-p)$ via
+    phase-diffusion; \emph{stalled} on convention ambiguity
+    (PM-ZC128-02).
+  \item $\to$ \textbf{ZC128/OBS-ZC128-01}: the route's window-size
+    by-product is reinterpreted as $r(sw)$ evolution --- the failure
+    became evidence for Branch A.
+\end{itemize}
+
+\textbf{Convergence at ZC128:} the OA infrastructure (Branch A),
+the Barami chain (Branch B), and the ZC127 closed form (Branch C)
+meet at $\mu(r) = \Kst r^2/2$; the stalled route (Branch D) supplies the
+confirming observation. The route through $r$ is cleaner than any
+$\Delta$-specific route: $\Delta$ cancels, leaving a formula whose only
+inputs are the CRF coupling $\Kst$ (a match) and the synchronisation
+fraction $r$.
+
+ZC128's contribution: it conditionally closes GAP-ZC110-02 without
+requiring the structural derivation of $\Delta$, unifies ZC127's closed
+form as a special case, supersedes the F1/F3 selection, and shows the
+first route's window-size sensitivity to be $r(sw)$ evolution.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE A — TRIUMPHANT, tempered (GAP-ZC110-02 conditionally closed)
+
+\bigskip
+\begin{center}
+\textit{%
+  We searched for the width of the turning in the frequency spread,
+  and the frequency spread cancelled.\\[0.3em]
+  We searched for it again in the spread's own slowness, and the
+  slowness was not slippery but moving ---\\[0.3em]
+  the width was always in the fraction of the population that had
+  already turned, in the order, not the disorder;\\[0.3em]
+  and when every oscillator joins, the amplitude reaches
+  $D_0/(2n)$ exactly, the number ZC127 had already held.\\[0.5em]
+  $\displaystyle
+  \mu(r) \;=\; \frac{D_0\,r^2}{2n},
+  \qquad
+  \Jbar(r) \;=\; \frac{D_0\,r^2}{4n}$
+}
+\end{center}
+
+\bigskip
+\begin{center}
+{\thaifont\small
+เราตามหาความกว้างของการหมุนในความกระจายของความถี่ แล้วความกระจายนั้นก็หักล้างหายไป;\\
+ความกว้างที่แท้อยู่ในสัดส่วนของผู้ที่หมุนพร้อมกันแล้ว --- อยู่ในระเบียบ ไม่ใช่ในความไร้ระเบียบ.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

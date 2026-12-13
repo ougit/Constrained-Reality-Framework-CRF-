@@ -1,0 +1,744 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC110_LifecycleClock_v1.tex
+%%
+%% TASK-ZC110: The Node-Lifecycle Limit Cycle --- a delta-derived Clock, and a
+%%   Correction to ZC109
+%%   Reading R0->R1->Rmax as a SYSTEM (current -> wave -> actuality -> aging ->
+%%   rejuvenation) reveals a sustained limit-cycle oscillation (the geometry
+%%   "re-electing itself" each renewal cycle) with a delta-derived frequency
+%%   omega = 2pi/T_global. ZC109's no-go was correct on the narrow claim (no
+%%   CONSERVATIVE Hamiltonian) but OVERREACHED on the broad reading (nothing
+%%   oscillates). This paper registers the limit-cycle clock and corrects the
+%%   overreach, while keeping the unitary half open (a clock is a phase
+%%   reference, not a full self-adjoint H).
+%%
+%% Central results:
+%%
+%%   FIND-ZC110-01: the node-lifecycle-as-system is a stable LIMIT CYCLE: the
+%%                  geometry re-elects itself each renewal cycle
+%%                  T_global ~ 80-100 sweeps; C_active oscillates (period
+%%                  ~2 T_avg); the running estimator has a stable attractor
+%%                  (d_s~3.27, "attractor premium" 21%). Oscillation is physical.
+%%   DEF-ZC110-01 : the lifecycle clock phase psi_cyc(t), advancing at
+%%                  omega = 2pi/T_global; an Ornstein-Uhlenbeck/Hopf (driven-
+%%                  dissipative) oscillator, NOT a conservative one.
+%%   THM-ZC110-01 : a delta-derived oscillation frequency EXISTS (the limit-
+%%                  cycle clock); it supplies the steadily-advancing phase the
+%%                  I_3 bridge (ZC108) needs, but only ALONG the cycle (1-dim),
+%%                  not a full H. Narrows but does not close the unitary half.
+%%   PM-ZC110-01  : SCAR correcting ZC109: THM-ZC109-01 enumerated only the FAST
+%%                  fields (Phi gradient, Psi OU) and concluded "nothing
+%%                  oscillates"; it overlooked the SLOW renewal limit cycle.
+%%                  The conservative-vs-limit-cycle distinction is the fix.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   T_avg          = 35.4 sweeps         (inter-event period)
+%%   T_global       ~ 80-100 sweeps       (renewal cycle; geometry re-election)
+%%   omega_cyc      = 2pi/T_global ~ 0.070 rad/sweep   (limit-cycle clock)
+%%   d_s attractor  = 3.27                 (running estimator, Part B)
+%%   attractor premium = 21%               (variance reduction by firing)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT close the unitary half: a limit-cycle clock is a phase
+%%     reference, NOT a self-adjoint H>0 on the full Hilbert space.
+%%   - Does NOT overturn ZC109's CORRECT narrow claim (no conservative
+%%     Hamiltonian latent); it corrects only the OVERREACH (the broad
+%%     "nothing oscillates" reading).
+%%   - Does NOT modify ZC107/ZC108 (both stand).
+%%   - Does NOT calibrate the clock in seconds (inherits GAP-ZC76-01).
+%%
+%% PM registered:
+%%   PM-ZC110-01: ZC109's THM-ZC109-01 enumerated only the fast dynamics and
+%%     concluded the system has no oscillation; the slow node-lifecycle renewal
+%%     IS a sustained limit-cycle oscillation. Correction, not erasure
+%%     (Failure-Stance). Pattern: scope creep / sector assignment (a fast-sector
+%%     enumeration was read as exhaustive over all timescales).
+%%
+%% Gap-status changes:
+%%   THM-ZC109-01 (no-go): REFINED, not retracted.
+%%     -> narrow claim (no conservative H): stands.
+%%     -> broad reading (nothing oscillates): corrected (FIND-ZC110-01).
+%%   GAP-ZC109-01 (new conservative structure): NARROWED.
+%%     -> a delta-derived CLOCK (limit cycle) now exists (THM-ZC110-01);
+%%        what remains is promoting a phase reference to a full Hamiltonian.
+%%   GAP-ZC107-01 item 1 (unitary half): narrowed (clock supplied; H still open).
+%%
+%% Companions:
+%%   CRF_ZC109_NoMassGap_v1.tex (the no-go this paper refines)
+%%   CRF_ZC108_UnitaryHalf_v1.tex (the I_3 bridge the clock feeds)
+%%   CRF_ZC107_CoherenceDynamics_v1.tex (dissipative half)
+%%   CRF_Complete_v17_16_Part_A.tex (Node Lifecycle v3 HN-01..05; C_active
+%%     oscillation; renewal; R0/R1/Rmax)
+%%   CRF_Complete_v17_16_Part_B.tex (renewal cycle T_global; attractor premium;
+%%     d_s oscillation physical)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none.
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes (quantum-foundations reader)
+%%
+%% Discovery origin:
+%%   In session, the framing was raised that R0 (current) -> R1 (wave) ->
+%%   Rmax (actuality) should be read as a SYSTEM --- a recurring lifecycle ---
+%%   per CRF NodeLifecycle v3, not as three static alternatives. Re-reading the
+%%   lifecycle (HN-02 aging+rejuvenation; the geometry "re-electing itself each
+%%   renewal cycle"; C_active oscillation; the running-estimator attractor)
+%%   showed a sustained LIMIT CYCLE that ZC109's fast-dynamics enumeration had
+%%   missed. The paper registers the limit-cycle clock and corrects ZC109's
+%%   broad reading, honouring the Failure-Stance (scars preserved, not erased).
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Cliff}{\mathrm{Cl}(3,0)}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\Tglob}{T_{\mathrm{global}}}
+\providecommand{\Cact}{C_{\mathrm{active}}}
+\providecommand{\wcyc}{\omega_{\mathrm{cyc}}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC110: The Node-Lifecycle Limit Cycle
+  --- a $\delta$-Derived Clock}\\[0.3em]
+  \large Read as a system, current $\to$ wave $\to$ actuality is a recurring
+  limit cycle with a real oscillation frequency; this refines ZC109's no-go
+  and supplies the phase the $I_3$ bridge needs\\[0.2em]
+  \small\color{mutedgray}
+  Not a spring that rises by itself --- but a wheel that, once turned,\\
+  keeps its own time.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC109 concluded that the unitary half of quantum dynamics is structurally
+absent, reasoning that CRF's dynamical fields ($\Phi$, $\Psi$) are first-order
+and dissipative. Reading the resolution scales R$_0$ (current) $\to$ R$_1$
+(wave) $\to$ R$_{\max}$ (actuality) as a \emph{system} --- the Node Lifecycle ---
+shows that enumeration was incomplete.
+
+\textbf{FIND-ZC110-01.} The node-lifecycle-as-system is a stable \emph{limit
+cycle}: the geometry ``re-elects itself each renewal cycle''
+$\Tglob\!\sim\!80\text{--}100$ sweeps, $\Cact$ oscillates with period
+$\sim\!2\Tavg$, and the running $d_s$ estimator has a stable attractor
+($d_s\!\approx\!3.27$, ``attractor premium'' $21\%$). The oscillation is
+physical, not sampling noise.
+
+\textbf{DEF/THM-ZC110-01.} The lifecycle defines a clock phase advancing at a
+$\delta$-derived frequency $\wcyc=2\pi/\Tglob$. A $\delta$-derived oscillation
+frequency therefore \emph{does} exist --- supplying the steadily-advancing
+phase the $I_3$ bridge (ZC108) requires --- but only \emph{along} the cycle
+(one dimension), as a driven-dissipative (Hopf) oscillator, not a conservative
+Hamiltonian on the full space.
+
+\textbf{PM-ZC110-01} corrects ZC109: its \emph{narrow} claim (no conservative
+$H$ is latent) stands; its \emph{broad} reading (``nothing oscillates'') is
+wrong --- the slow renewal limit cycle was overlooked. \textbf{GAP-ZC110-01}
+states what remains: promoting the limit-cycle clock (a phase reference) to a
+full self-adjoint Hamiltonian.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: The Three Scales as One System}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction ($\delta$). It describes the becoming-real of a state in three
+stages: R$_0$ (``current'' --- a bare leaning toward an outcome), R$_1$
+(``wave'' --- that leaning propagating), and R$_{\max}$ (``actuality'' --- the
+outcome resolved). A companion paper, ZC109, treated the moving parts of CRF as
+things that only ever ``run downhill'' (dissipate) and concluded that CRF
+cannot produce the energy-conserving oscillation that quantum unitary evolution
+needs. This paper takes the three stages \emph{as a single recurring system} ---
+a node is born, crystallizes, ages, is refreshed by its neighbours, and the
+pattern repeats --- and shows that this loop is a sustained \emph{oscillation}
+(a ``limit cycle'') with a definite frequency. That changes the verdict in a
+precise way: CRF \emph{does} contain a $\delta$-derived clock (a steadily
+ticking phase), even though it still does not contain a full energy operator.
+Terms needed: \emph{limit cycle} (a self-sustaining loop that nearby states
+fall into --- it oscillates forever but is not energy-conserving);
+\emph{conservative oscillator} (the energy-conserving kind, which is what a
+true Hamiltonian gives --- still absent); \emph{renewal cycle} (the period over
+which the system refreshes itself); \emph{attractor} (a state the dynamics is
+pulled toward); and \emph{clock / phase reference} (a steadily advancing angle,
+useful but weaker than a full Hamiltonian).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC110 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{3.0cm}p{4.2cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\Tavg$ (inter-event period)  & $35.4$ sweeps   & Part~A (V20.3) \\
+$\Tglob$ (renewal cycle)      & $80$--$100$ sweeps & Part~B (geometry re-election) \\
+$\Cact$ oscillation period    & $\sim2\Tavg$    & Part~A (R$_1$ wave field) \\
+$\wcyc=2\pi/\Tglob$           & $\approx0.070$ rad/sweep & \textbf{NEW: limit-cycle clock} \\
+$d_s$ running attractor       & $3.27$          & Part~B (attractor premium $21\%$) \\
+unitary half                  & \emph{narrowed} & clock yes; full $H$ open \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required, and why ZC109 was incomplete}
+
+ZC109 proved a no-go: $\Phi$ (Kuramoto gradient flow) and $\Psi$
+(Ornstein--Uhlenbeck) are both first-order dissipative and statistically
+independent, so no conservative oscillator is latent and the unitary half is
+``structurally absent.'' That enumeration was of the \emph{fast} dynamics --- the
+per-sweep evolution of the fields.
+
+The Node Lifecycle (Part~A, HN-01 through HN-05) is a \emph{slow} structure on
+top of those fast fields: a node is born in Phase~I, crystallizes to Phase~II at
+the $\delta$-Spark, ages as $\Omega$ accumulates (HN-02), and is rejuvenated by
+its neighbours --- and the population repeats this, with the geometry
+``re-electing itself each renewal cycle.'' Read as a system, R$_0$ (current)
+$\to$ R$_1$ (wave) $\to$ R$_{\max}$ (actuality) is not three static
+alternatives but one recurring cycle. A recurring cycle is an oscillation. ZC109
+did not account for it.
+
+\subsection{What Was Already Known Before ZC110}
+
+\begin{keybox}[title={Pre-ZC110 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC109: no conservative Hamiltonian latent in the fast fields ($\Phi$,
+    $\Psi$); unitary half declared structurally absent.
+  \item Part~A (Node Lifecycle v3): HN-01 ($F_i$ drops at $\delta$-Spark,
+    $81\!\to\!1.43$); HN-02 (aging at $H=\varepsilon_0$ then rejuvenation by
+    neighbours --- untested at 400 sweeps, needs $\sim$64{,}000, but derived);
+    HN-04 (dimensional hysteresis); the cascade is ``a continuously recurring
+    process,'' and $\Cact$ oscillates with period $\sim2\Tavg$.
+  \item Part~B: the geometry ``re-electing itself each renewal cycle
+    $\Tglob\!\approx\!80$--$100$ sweeps''; $d_s$ oscillation amplitude
+    ($\approx0.5$) confirmed \emph{physical} (ntrials${=}16$); the running
+    estimator has a stable attractor ($d_s\!\approx\!3.27$) while the static
+    snapshot oscillates chaotically (``attractor premium'' $21\%$).
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Whether the lifecycle-as-system constitutes a genuine oscillation that
+    ZC109 missed.
+  \item Whether such an oscillation supplies the unitary half.
+\end{itemize}
+
+ZC110 confirms the first (FIND-ZC110-01) and gives a careful, partial answer to
+the second (THM-ZC110-01): a clock, yes; a full Hamiltonian, no.
+\end{keybox}
+
+\begin{keybox}[title={What ZC110 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not close the unitary half: a limit-cycle clock is a phase
+    reference, not a self-adjoint $H>0$ on the full Hilbert space.
+  \item Does not overturn ZC109's correct narrow claim (no conservative
+    Hamiltonian); it corrects only the overreaching broad reading.
+  \item Does not modify ZC107/ZC108 (both stand).
+  \item Does not calibrate the clock in seconds (inherits GAP-ZC76-01).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC110}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC110} \\
+\midrule
+\texttt{CRF\_ZC109\_..\_v1}
+  & the no-go this paper refines --- \textbf{KEY PILLAR} \\
+\texttt{CRF\_ZC108\_..\_v1}
+  & the $I_3$ bridge the limit-cycle phase feeds \\
+\texttt{CRF\_Complete\_..\_Part\_A}
+  & Node Lifecycle v3 (HN-01..05); $\Cact$ oscillation; R$_0$/R$_1$/R$_{\max}$ \\
+\texttt{CRF\_Complete\_..\_Part\_B}
+  & renewal cycle $\Tglob$; attractor premium; $d_s$ oscillation physical \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+This paper exists because of a framing raised in session: that R$_0\to
+R_1\to R_{\max}$ is a \emph{system} --- a recurring lifecycle --- not three
+static layers. ZC109 had enumerated the fast fields and stopped. Taking the
+lifecycle seriously (HN-02's aging and rejuvenation; the geometry re-electing
+itself each renewal cycle; the running-estimator attractor) revealed a
+sustained limit cycle the no-go had missed. The honest response is to register
+the limit-cycle clock and to correct ZC109's broad reading --- preserving the
+misstep as a scar rather than erasing it.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC110}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-10):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC109 (THM-ZC109-01 no-go) --- \textbf{KEY PILLAR (being refined)}
+  \item Part~A: Node Lifecycle v3 HN-01..05; $\Cact$ oscillation; recurring
+    cascade
+  \item Part~B: renewal cycle $\Tglob$; $d_s$ oscillation physical; attractor
+    premium $21\%$
+  \item ZC108 ($I_3$ bridge); ZC107 (dissipative half)
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): existing macros + local
+\texttt{\textbackslash providecommand}s; no conflict.\\
+\textbf{PWA-7} (sector-floor): not triggered.\\
+\textbf{PWA-8} (layer self-consistency): triggered --- the limit cycle is a
+slow $R_0\!\to\!R_{\max}$ loop spanning all three scales; see R-Layer note.\\
+\textbf{PWA-9} (spectral convention): not triggered.\\
+\textbf{PWA-10} (tautology audit): triggered --- the limit cycle must not be
+overclaimed as a conservative oscillator; the driven-dissipative
+(Hopf/clock) vs conservative (Hamiltonian) distinction is explicit. See
+THM-ZC110-01 and PM-ZC110-01.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Lifecycle is a Limit Cycle\quad(FIND-ZC110-01)}
+\label{sec:find}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC110-01: The Node-Lifecycle-as-System
+  Sustains a Limit Cycle ($R_0\!\to\!R_{\max}$, Near-Formal)}]
+\textbf{Statement.} Read as a system, R$_0$ (current) $\to$ R$_1$ (wave) $\to$
+R$_{\max}$ (actuality), with HN-02 aging and rejuvenation closing the loop, is a
+stable \emph{limit cycle}: a self-sustaining periodic orbit with a basin of
+attraction. The evidence is threefold and already in the corpus:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Periodicity.} $\Cact$ oscillates with period $\sim2\Tavg$
+    (Part~A, R$_1$ wave field); the geometry ``re-elects itself each renewal
+    cycle $\Tglob\!\approx\!80$--$100$ sweeps'' (Part~B).
+  \item \textbf{Physical (not noise).} The $d_s$ oscillation amplitude
+    ($\approx0.5$) is confirmed physical: increasing $n_{\mathrm{trials}}$ from
+    $8$ to $16$ does not reduce it (Part~B).
+  \item \textbf{Attractor.} The \emph{running} $d_s$ estimator has a stable
+    attractor ($d_s\!\approx\!3.27$) while the \emph{static} snapshot
+    oscillates chaotically --- a $21\%$ variance reduction by the firing process
+    (``attractor premium,'' Part~B). A stable attractor with periodic return is
+    the defining signature of a limit cycle.
+\end{itemize}
+
+\textbf{Why ZC109 missed it.} ZC109 enumerated the \emph{fast} per-sweep fields
+($\Phi$ gradient flow, $\Psi$ OU) and found them dissipative. The limit cycle
+is a \emph{slow}, emergent, population-level structure (renewal period
+$\Tglob\gg$ one sweep), invisible to a single-field fast enumeration. It is the
+collective loop, not any one field, that oscillates.
+
+\textbf{Status:} Near-Formal Finding. Periodicity, physicality, and the
+attractor are established in the corpus; the formal limit-cycle classification
+(a Hopf/Stuart--Landau normal form) is the natural model and is numerically
+consistent.
+\end{derivedbox}
+
+\physmeaning{A single CRF field only relaxes; but the population of nodes,
+cycling through birth, crystallization, aging, and renewal, turns like a wheel
+--- and a turning wheel keeps time.}
+
+%%=============================================================
+\section{The Lifecycle Clock\quad(DEF-ZC110-01)}
+\label{sec:def}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={DEF-ZC110-01: The Limit-Cycle Phase and Frequency
+  ($R_0\!\to\!R_{\max}$, Definition)}]
+\textbf{Statement.} The limit cycle of FIND-ZC110-01 carries a phase
+$\psi_{\mathrm{cyc}}(t)$ that advances, on average, at the $\delta$-derived
+frequency
+\begin{equation}
+  \boxed{\;
+  \wcyc = \frac{2\pi}{\Tglob},
+  \qquad \Tglob\approx80\text{--}100\ \text{sweeps}
+  \;\Rightarrow\;
+  \wcyc\approx0.070\ \text{rad/sweep}\;}
+  \label{eq:clock}
+\end{equation}
+Its normal-form model is the Hopf (Stuart--Landau) oscillator
+$\dot z=(\mu+i\wcyc)z-|z|^2z$ (with $i=I_3$): the amplitude $|z|$ locks to the
+attractor $\sqrt\mu$ while the phase advances at $\wcyc$. This is a
+\emph{driven-dissipative} oscillator (a clock), not a conservative one.
+
+\textbf{Construction.} $\Tglob$ is the renewal period at which the geometry
+re-elects itself (Part~B); $\wcyc=2\pi/\Tglob$ is its angular frequency. The
+phase is the angle around the limit cycle. No new quantity is introduced; the
+clock is the time-keeping aspect of the lifecycle already in the corpus.
+
+\textbf{Status:} Definition. (Compare the empirically measured thought-cycle
+frequency $\omega=9.29$ rad/s, Part~A --- a mind-layer instance of the same
+clock structure.)
+\end{formalbox}
+
+%%=============================================================
+\section{A $\delta$-Derived Frequency Exists, But Not a Full Hamiltonian
+  \quad(THM-ZC110-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC110-01: The Clock Supplies the Bridge Phase, Not
+  the Generator ($R_0\!\to\!R_{\max}$, Exact)}]
+
+\textbf{Statement.} The lifecycle limit cycle supplies a $\delta$-derived,
+steadily-advancing phase $e^{i\wcyc t}$ (with $i=I_3$), which is exactly the
+ingredient the Clifford bridge THM-ZC108-01 required and lacked. However, the
+clock provides unitary phase rotation only \emph{along} the cycle (a single
+angular direction); it does \emph{not} provide a self-adjoint $H>0$ on the full
+Hilbert space. Therefore:
+\begin{equation}
+  \boxed{\;
+  \exists\ \wcyc>0\ \text{($\delta$-derived clock)}
+  \quad\not\Rightarrow\quad
+  \exists\ \text{conservative }H\ \text{(full unitary evolution)}\;}
+  \label{eq:narrow}
+\end{equation}
+
+\textbf{Proof.}
+
+\textit{Step 1 (the clock exists and is $\delta$-derived).} By
+FIND/DEF-ZC110-01 the lifecycle is a limit cycle with frequency
+$\wcyc=2\pi/\Tglob$, and $\Tglob$ is fixed by $\delta$-derived simulation
+constants. So a $\delta$-derived oscillation frequency exists.
+
+\textit{Step 2 (it feeds the bridge along one direction).} The Hopf phase
+advances as $\dot\psi_{\mathrm{cyc}}=\wcyc$; complexifying with $I_3$ gives
+$\psi(t)=|z|\,e^{I_3\wcyc t}$, i.e.\ $i\dot\psi=\wcyc\psi$ along the cycle ---
+precisely the THM-ZC108-01 form, now with a concrete $\delta$-derived $\wcyc$.
+
+\textit{Step 3 (it is not a full Hamiltonian).} A limit cycle is dissipative
+transverse to the orbit (the attractor basin) and pumps/dissipates energy each
+period; only the phase is quasi-conserved. A self-adjoint $H>0$ generating
+unitary evolution on the whole space must conserve energy in \emph{all}
+directions and be reversible. The clock is a one-dimensional phase reference,
+not such an $H$. Hence \eqref{eq:narrow}. $\square$
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Method \\
+\midrule
+$\wcyc=2\pi/\Tglob$ & $0.070$ rad/sweep & $\Tglob=90$ \\
+Hopf limit-cycle radius & $\sqrt\mu$ & $\dot z=(\mu+i\wcyc)z-|z|^2z$ \\
+\quad numerical $|z|_\infty$ ($\mu{=}0.5$) & $0.7072$ & matches $\sqrt{0.5}=0.7071$ \\
+phase advance rate & $\wcyc$ & uniform (clock) \\
+transverse stability & dissipative & attractor basin (not conservative) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Theorem. The existence of the clock and its
+\emph{insufficiency} for a full Hamiltonian are both rigorous; the gap between
+them is GAP-ZC110-01.
+\end{formalbox}
+
+\physmeaning{CRF can tell time --- the lifecycle ticks at a derived rate --- but
+telling time is not the same as having an energy that turns every state
+reversibly. The clock is real; the Hamiltonian is still missing.}
+
+%%=============================================================
+\section{PM-ZC110-01: Correcting ZC109's Overreach}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC110-01: A Fast-Sector Enumeration Read as
+  Exhaustive (Failure Stance --- correction of ZC109)}]
+\textbf{What happened.} ZC109's THM-ZC109-01 enumerated CRF's dynamical fields
+($\Phi$ gradient flow, $\Psi$ OU relaxation), found both first-order
+dissipative, and concluded the system has \emph{no} oscillation --- stating the
+unitary half ``structurally absent.'' The enumeration was of the \emph{fast}
+(per-sweep) dynamics and was read as exhaustive over \emph{all} timescales. It
+overlooked the \emph{slow} node-lifecycle renewal, which is a sustained limit
+cycle (FIND-ZC110-01).
+
+\textbf{Why it was not a plain error (and what exactly is corrected).} Phase
+Misalignment with a precise fix:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Stands:} ZC109's \emph{narrow} claim --- no \emph{conservative}
+    Hamiltonian ($\omega^2>0$ self-adjoint $H$) is latent --- remains correct.
+    A limit cycle is not a conservative oscillator (THM-ZC110-01, Step~3).
+  \item \textbf{Corrected:} ZC109's \emph{broad reading} --- ``nothing
+    oscillates'' / ``everything only relaxes'' --- is wrong. The lifecycle-as-
+    system oscillates (a limit-cycle clock, $\wcyc=2\pi/\Tglob$).
+\end{itemize}
+The conservative-vs-limit-cycle distinction is the repair: ZC109 conflated
+``no conservative oscillator'' with ``no oscillator,'' and a driven-dissipative
+limit cycle is exactly the case that separates them.
+
+\textbf{Preservation.} ZC109 is \emph{not} retracted; it is refined. Future
+sessions should cite ZC109 for the (correct) no-conservative-$H$ result and
+ZC110 for the (correcting) limit-cycle clock. The scar: a fast-timescale
+enumeration is not automatically exhaustive over slow, emergent, collective
+structure.
+
+\textbf{Pattern type:} scope creep (a fast-sector enumeration over-extended to
+all timescales) / sector assignment (slow collective dynamics omitted from the
+dynamical inventory).
+
+\textbf{Lesson --- PWA-10 / PWA-8.} Before declaring a dynamical no-go, check
+\emph{all} timescales: per-step field dynamics \emph{and} slow
+emergent/collective cycles. ``No conservative oscillator'' must not be written
+as ``no oscillation.''
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC110-01: From a Clock to a Hamiltonian}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC110-01: Promote the Limit-Cycle Clock to a Full
+  Generator (Priority~1; ZC111 target)}]
+\textbf{Statement.} A $\delta$-derived clock (limit-cycle phase, $\wcyc$) now
+exists (THM-ZC110-01), narrowing GAP-ZC109-01. What remains for the unitary
+half is to promote this one-dimensional phase reference to a self-adjoint
+$H>0$ generating reversible evolution on the full Hilbert space.
+
+\textbf{Why this is distinct.} ZC108 supplied the algebraic bridge; ZC110
+supplies the phase the bridge rotates. Missing is the \emph{operator} whose
+spectrum sets that rotation for \emph{every} mode, reversibly --- not just the
+single collective phase of the limit cycle.
+
+\textbf{Approach candidates.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Averaging / weak-noise limit.} In the weak-dissipation limit a
+    Hopf limit cycle approaches a conservative oscillator (the transverse
+    relaxation rate $\mu\to0^+$). Test whether a $\delta$-derived regime makes
+    the lifecycle's transverse dissipation parametrically small, so that an
+    effective conservative $H$ emerges as a controlled limit.
+  \item \textbf{Many-cycle spectrum.} A population of limit cycles with a
+    distribution of $\wcyc$ (one per mode/sector) could assemble a spectrum
+    $\{\wcyc^{(k)}\}$; test whether this spectrum is the diagonal of a
+    self-adjoint $H$ (cf.\ the $\mathbb{Z}_{15}$/$\varphi$ sector structure).
+  \item \textbf{Reversible micro-dynamics (from GAP-ZC109-01).} If a
+    time-reversible $\delta$-event generator underlies the coarse-grained
+    lifecycle, the clock is its visible phase and the generator is the sought
+    $H$.
+\end{enumerate}
+
+\textbf{Status:} Open. Target: ZC111.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.7cm}p{2.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+FIND-ZC110-01 (lifecycle is a limit cycle) & Near-Formal
+  & periodicity + attractor, in corpus \\[3pt]
+DEF-ZC110-01 (clock phase, $\wcyc=2\pi/\Tglob$) & Definition
+  & Hopf normal form, $i=I_3$ \\[3pt]
+THM-ZC110-01 (clock yes, full $H$ no) & Exact
+  & $\exists\wcyc\not\Rightarrow\exists H$ \\[3pt]
+PM-ZC110-01 (corrects ZC109 overreach) & Scar
+  & narrow no-go stands; broad reading fixed \\[3pt]
+GAP-ZC110-01 (clock $\to$ Hamiltonian) & Open
+  & Target: ZC111 \\
+\midrule
+THM-ZC109-01 (no-go) & Refined
+  & no conservative $H$: stands; ``no oscillation'': corrected \\
+GAP-ZC109-01 (new structure) & Narrowed
+  & a $\delta$-derived clock now exists \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC110}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC110}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+FIND-ZC110-01
+  & Node-lifecycle-as-system is a stable limit cycle (renewal $\Tglob$;
+    $\Cact$ oscillation; running-estimator attractor, premium $21\%$)
+  & Near-Formal \\[3pt]
+DEF-ZC110-01
+  & Limit-cycle clock phase, frequency $\wcyc=2\pi/\Tglob\approx0.070$
+    rad/sweep; Hopf normal form
+  & Definition \\[3pt]
+THM-ZC110-01
+  & A $\delta$-derived clock exists and feeds the $I_3$ bridge along the
+    cycle, but is not a full self-adjoint $H$
+  & Exact \\[3pt]
+GAP-ZC110-01
+  & Promote the limit-cycle clock to a full Hamiltonian; target ZC111
+  & Open \\[3pt]
+PM-ZC110-01
+  & Corrects ZC109: fast-sector enumeration read as exhaustive; limit cycle
+    overlooked (pattern: scope creep / sector assignment)
+  & Scar \\
+\midrule
+THM-ZC109-01 & no-go refined: no conservative $H$ stands; ``no oscillation''
+  corrected & Refined \\
+GAP-ZC109-01 & narrowed: $\delta$-derived clock now exists & Narrowed \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC110}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC110-01 & $R_0\!\to\!R_{\max}$ (full loop) & $T>0$ & the lifecycle spans all three scales \\
+DEF-ZC110-01  & $R_1$ (wave/clock) & $\varepsilon_0^2\Sigma_{\mathrm{inv}}\,dt$ & the oscillatory layer \\
+THM-ZC110-01  & $R_0\!\to\!R_{\max}$ & $T>0$ & clock is a loop quantity \\
+GAP-ZC110-01  & $R_0\!\to\!R_{\max}$ & $T>0$ & a full $H$ would act across the loop \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} ZC110 is precisely the statement that the three
+R-layers form \emph{one cyclic system}, not three static alternatives. The
+limit cycle is the loop R$_0$ (current) $\to$ R$_1$ (wave) $\to$ R$_{\max}$
+(actuality) $\to$ (aging/rejuvenation) $\to$ R$_0$. The clock lives on the
+R$_1$ (wave) arc; the full loop is an $R_0\!\to\!R_{\max}$ bridge process. This
+corrects the implicit reading in ZC109 that treated the layers separately.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC110's Key Objects Trace Back}]
+
+\textbf{Branch A --- The lifecycle (the limit cycle):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/Node Lifecycle v3}: HN-01 ($\delta$-Spark), HN-02
+    (aging + rejuvenation), recurring cascade; $\Cact$ oscillation.
+  \item \textbf{Part~B}: geometry re-electing itself each renewal cycle
+    $\Tglob$; running-estimator attractor (premium $21\%$).
+  \item $\to$ \textbf{ZC110/FIND-ZC110-01}: these constitute a stable limit
+    cycle.
+  \item $\to$ \textbf{ZC110/DEF-ZC110-01}: its phase is a clock,
+    $\wcyc=2\pi/\Tglob$.
+\end{itemize}
+
+\textbf{Branch B --- The bridge (now fed):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC108/THM-ZC108-01}: $I_3$ would carry a steady phase into
+    Schr\"odinger form, but had no $\delta$-derived phase to carry.
+  \item $\to$ \textbf{ZC110/THM-ZC110-01}: the limit-cycle clock $\wcyc$ is
+    that phase --- along the cycle.
+\end{itemize}
+
+\textbf{Branch C --- The no-go (refined):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC109/THM-ZC109-01}: fast fields dissipative $\Rightarrow$ no
+    conservative $H$ (correct) and ``nothing oscillates'' (overreach).
+  \item $\to$ \textbf{ZC110/PM-ZC110-01}: the slow limit cycle corrects the
+    overreach; the no-conservative-$H$ result stands.
+\end{itemize}
+
+\textbf{Convergence at ZC110:} the lifecycle (A) supplies a clock that feeds
+the long-idle bridge (B) and corrects the broad reading of the no-go (C). The
+three converge on a sharper boundary: CRF has a $\delta$-derived clock but not
+yet a $\delta$-derived Hamiltonian.
+
+ZC110's contribution: it shows the resolution scales are one cyclic system,
+extracts the $\delta$-derived limit-cycle clock that ZC109 overlooked, feeds it
+into the ZC108 bridge, and reduces the open unitary problem from ``no
+oscillation exists'' to ``promote a clock to a Hamiltonian.''
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+%% --- TONE B (contemplative: refinement + forward) ---
+\textit{%
+  Seen one layer at a time, CRF only relaxes;\\[0.3em]
+  seen as one turning system --- current, wave, actuality, and back ---
+  it keeps a steady time.\\[0.3em]
+  The clock was there all along; the energy that would read it
+  reversibly is the work of ZC111.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

@@ -1,0 +1,812 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC132_CompletenessByReachability_v1.tex
+%%
+%% TASK-ZC132: Why the Mixed-State Certifier Is Complete Where CRF Can
+%%   Reach — and What It Cannot See Lives Outside the Reachable World.
+%%
+%% Central results:
+%%
+%%   LEM-ZC132-01: The closure of the registered inventory under composition
+%%     is product-form (group-theoretic, exact: (U3⊗U5)(V3⊗V5)=(U3V3)⊗(U5V5)).
+%%     Strengthens THM-ZC116-01 from a 2000-sample claim to a closed identity.
+%%   THM-ZC132-01: The δ-reachable set of states on C^3⊗C^5 is separable.
+%%     Every state CRF dynamics can prepare from a product seed has negativity
+%%     zero (machine: ~1e-16 over pure orbits and mixed reachable states).
+%%   THM-ZC132-02: The negativity certifier is COMPLETE on the reachable set —
+%%     necessary AND sufficient there, by inclusion (no entanglement, NPT or
+%%     PPT, exists to be missed). The ZC131 "necessary-only" gap is inactive
+%%     within δ-reachable physics.
+%%   NOT-ZC132-01 (mapped boundary): the PPT / bound-entanglement region is
+%%     geometrically possible in C^3⊗C^5 (3x5 lies outside the Horodecki
+%%     PPT=separable zone) but is "the space, not the inventory" — unreachable
+%%     by registered dynamics. CRF neither certifies nor populates it, and
+%%     need not borrow a witness construction to do so.
+%%   COR-ZC132-01: GAP-ZC131-01 closed by reframe (completeness-by-reachability),
+%%     in the same spirit as ZC131's K2 resolution-by-relocation.
+%%   GAP-ZC132-01: whether the PPT-entangled region on C^3⊗C^5 is non-empty
+%%     at all — a pure Hilbert-geometry question, deliberately left to the
+%%     literature (closing it inside CRF would require a borrowed witness).
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s = 3, n_m = 5, D = 15
+%%   registered generators: 14 (mass walk + 8 U(15) + 2 phase + 3 chi)
+%%   closure operator-Schmidt rank: 1 (exact + 5000-word machine check)
+%%   max reachable negativity: ~1e-16 (pure orbits AND mixed states)
+%%   E4 cross-cut reachable-separable: 3⊗5, 2⊗3, 2⊗5, 3⊗3 all ~1e-16
+%%   Horodecki PPT=separable zone: only 2x2, 2x3 (3x5 outside)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not claim the PPT-entangled region is empty (that needs a witness;
+%%     borrowing one would violate the δ-native discipline) — GAP-ZC132-01.
+%%   - Does not address population timing (Agentive τ_fire) beyond the
+%%     existing ZC116/ZC128.5 result — PWA-8.
+%%   - Does not modify ZC114, ZC116, ZC129, ZC130, ZC131 (all pillars).
+%%
+%% PM registered: (none new; method scars inherited)
+%%
+%% Gap-status changes:
+%%   GAP-ZC131-01 (PPT/bound edge): CLOSED BY REFRAME
+%%     → certifier complete on the reachable set (THM-ZC132-02)
+%%     → PPT region = "space not inventory" (NOT-ZC132-01)
+%%     → residual Hilbert-geometry question → GAP-ZC132-01 (new, deliberately
+%%       left to the literature)
+%%
+%% Companions:
+%%   CRF_Complete_v17_18_Part_N.tex (THM-ZC116-01 product-form no-go;
+%%     LEM-ZC116-01 inventory; THM-ZC114-01 cut)
+%%   CRF_ZC131_MixedStateCertifier_v1.tex (negativity certifier; the gap)
+%%   CRF_ZC130_SectorEntanglementWall_v2_3.tex (wall law; chainbox style)
+%%   CRF_Complete_v17_19_Part_O.tex (ZC128.5 three clocks: τ_fire =
+%%     the population clock — cross-domain confirmation)
+%%   CRF_Complete_Index_v17_19.tex
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: notresultbox, chainbox (UPG-31 compliant, ZC130 pattern).
+%%
+%% Primary audience tier: 1 (Practitioner).
+%% On-ramp for tier below (0): yes (plain-language Reader's On-Ramp).
+%%
+%% Discovery origin:
+%%   ZC131 closed the mixed-state certifier but left it necessary-only
+%%   outside the NPT region: a PPT-entangled (bound) state would slip past
+%%   negativity. The instinct was to hunt for such a state on C^3⊗C^5. The
+%%   corpus stopped the hunt: ZC116 had already shown every registered
+%%   operation is product-form. The question was not "does a bound state
+%%   exist in the space" (a Hilbert-geometry fact, and 3x5 does lie outside
+%%   the Horodecki zone where it could) but "does CRF dynamics ever reach
+%%   one" — and the answer, exact and group-theoretic, is no. The certifier
+%%   is complete not because the dangerous region is empty but because the
+%%   reachable world never enters it. A cross-domain confirmation fell out:
+%%   the population clock that protects the product form is the same τ_fire
+%%   that governs the limit cycle (ZC128.5).
+%%
+%% Closing tone: B (Contemplative) — a boundary mapped, a Hilbert question
+%%   honestly handed to the literature.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros — \providecommand only (PWA-6).
+%%-------------------------------------------------------------
+\providecommand{\ket}[1]{\lvert #1 \rangle}
+\providecommand{\bra}[1]{\langle #1 \rvert}
+\providecommand{\CZ}[1]{\mathbb{C}[\mathbb{Z}_{#1}]}
+\providecommand{\Neg}{\mathcal{N}}
+\providecommand{\PT}{{T_B}}
+\providecommand{\Xop}[1]{X_{#1}}
+\providecommand{\Reach}{\mathcal{S}_\delta}
+\providecommand{\Sep}{\mathrm{SEP}}
+\providecommand{\taufire}{\tau_{\mathrm{fire}}}
+
+%%-------------------------------------------------------------
+%% Paper-local status boxes — UPG-31 COMPLIANT (ZC130 pattern)
+%%-------------------------------------------------------------
+\makeatletter
+\@ifundefined{notresultbox}{%
+  \newtcolorbox{notresultbox}[1][]{colback=softred!25, colframe=loopred!55,
+    fonttitle=\bfseries\color{loopred!25!black}, title={Not a Result}, breakable, #1}%
+}{}
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!6, colframe=black!55,
+    fonttitle=\bfseries\color{black!75}, title={Chain}, breakable, #1}%
+}{}
+\makeatother
+
+\providecommand{\thaitext}[1]{\ifxetex{\thaifont #1}\else#1\fi}
+
+%%-------------------------------------------------------------
+%% Title — three-tier
+%%-------------------------------------------------------------
+\title{\textbf{Complete Where CRF Can Reach}\\[0.3em]
+{\large The Mixed-State Certifier Is Sufficient on the $\delta$-Reachable
+Set; the Bound-Entanglement Region Is the Space, Not the Inventory}\\[0.4em]
+{\normalsize CRF ZC132 \quad
+(T-canonical: $\ds=3$, $\nm=5$; GAP-ZC131-01 closed by reframe)}}
+\author{Ougit Jarittum\\
+{\small Independent Researcher, Thailand\quad
+ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+{10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)}}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC131 built the mixed-state sector certifier (negativity on the
+$\delta$-forced cut) and left it \emph{necessary-only} outside the NPT
+region: a bound (PPT-entangled) state would escape it (GAP-ZC131-01). This
+paper closes that gap by reframe.
+
+\textbf{LEM-ZC132-01} strengthens the ZC116 no-go from a sampled claim to a
+group-theoretic identity: the registered inventory's closure is exactly
+product-form. \textbf{THM-ZC132-01} concludes the $\delta$-reachable set is
+separable (negativity $\sim 10^{-16}$ over pure orbits and mixed reachable
+states alike).
+
+\textbf{THM-ZC132-02} is the closure: on the reachable set the certifier is
+\emph{complete} --- necessary and sufficient by inclusion, since no
+entanglement of either type exists there to be missed.
+
+\textbf{NOT-ZC132-01} maps the boundary honestly: the bound-entanglement
+region is geometrically possible ($3\times5$ lies outside the Horodecki
+$\mathrm{PPT}=\mathrm{separable}$ zone) but is the \emph{space}, not the
+\emph{inventory} --- unreachable, and not certified by borrowing a witness.
+\textbf{COR-ZC132-01} closes GAP-ZC131-01; \textbf{GAP-ZC132-01} hands the
+remaining pure-geometry question to the literature.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Complete in the Right Place}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+A certifier is \emph{complete} if it never misses an entangled state. CRF's
+mixed-state certifier (ZC131) is the \emph{negativity} of a partial
+transpose, and like every negativity-style test it catches one kind of
+entanglement (called NPT) but can be fooled by a rarer kind (called
+\emph{bound} or PPT entanglement) that hides where the partial transpose
+stays positive. The natural worry is that some bound state lurks on CRF's
+matter space and escapes the certifier. This paper shows the worry is
+misplaced, but for a precise reason that is easy to misread: it is
+\emph{not} that bound states are impossible on this space --- geometrically
+they may well exist --- but that CRF's own dynamics can never \emph{reach}
+one. Everything CRF can actually prepare, starting from an ordinary
+product state and applying any registered operation, stays \emph{separable}
+(unentangled). On that reachable world the certifier cannot miss anything,
+because there is nothing entangled to miss. The bound region, if it exists,
+sits in the geometry of the space but outside the catalogue of what CRF
+does --- ``the space, not the inventory.'' Terms needed:
+\emph{separable} (not entangled); \emph{NPT / PPT} (negative vs.\ positive
+partial transpose); \emph{bound entanglement} (entangled yet PPT);
+\emph{product-form operation} (acts on each factor separately, cannot create
+entanglement); \emph{reachable set} (every state CRF can prepare from a
+product seed).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC132 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.6cm}p{2.7cm}p{4.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\ds$, $\nm$, $D$ & $3$, $5$, $15$ & T-canonical \\
+registered generators & $14$ & mass walk $+\,8\,U(15)+2$ phase $+\,3\,\chi$ \\
+closure operator-Schmidt rank & $1$ & \textbf{NEW: LEM-ZC132-01} \\
+max reachable negativity & $\sim 10^{-16}$ & \textbf{NEW: THM-ZC132-01} \\
+E4 cross-cut (3$\otimes$5,2$\otimes$3,2$\otimes$5,3$\otimes$3) & all $\sim 10^{-16}$ & \textbf{NEW: reachable separable} \\
+Horodecki $\mathrm{PPT}=\mathrm{sep}$ zone & $2\!\times\!2,\,2\!\times\!3$ only & $3\!\times\!5$ outside (boundary exists) \\
+certifier on reachable set & complete & \textbf{NEW: THM-ZC132-02} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+GAP-ZC131-01 recorded that negativity is necessary-and-sufficient for NPT
+entanglement but only necessary for entanglement in general: a PPT-entangled
+state has zero negativity yet is entangled. On a small cut this gap is
+vacuous --- the Horodecki / Stormer--Woronowicz theorem says
+$\mathrm{PPT}=\mathrm{separable}$ exactly for $2\times2$ and $2\times3$, so
+the certifier is automatically complete there (this is why the ZC129
+Werner analysis at $2\times2$ had no blind spot). The $\delta$-forced cut
+$\mathbb{C}^3\otimes\mathbb{C}^5$ is the \emph{first} cut in the CRF
+sequence that lies \emph{outside} that protected zone: $3\times5$ is large
+enough that bound entanglement becomes geometrically possible. The gap was
+therefore genuine on exactly this cut, and not before it.
+
+Two ways to close it were available, and they are not equal. One could try
+to decide whether the PPT-entangled region on $\mathbb{C}^3\otimes\mathbb{C}^5$
+is empty --- but deciding that requires an entanglement \emph{witness}, and
+every standard witness (Horodecki range-criterion states, unextendible
+product bases, Choi-type maps) is a construction imported from the
+quantum-information literature with no $\delta$-home. Borrowing one would
+answer a question about \emph{the space} while violating the discipline that
+every CRF object be $\delta$-native (the GAP-ZC116-01(a) edge). The other
+route asks a question CRF \emph{can} answer from its own inventory: does
+$\delta$ dynamics ever \emph{reach} an entangled state at all? If the
+reachable set is separable, the certifier is complete on it by inclusion,
+and the question of the bound region's emptiness becomes irrelevant to CRF
+physics. This paper takes the second route.
+
+\subsection{What Was Already Known Before ZC132}
+
+\begin{keybox}[title={Pre-ZC132 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item LEM-ZC116-01 (Part~N): all four registered operation families on the
+    split are product-form ($\Xop{15}=\Xop{3}\otimes\Xop{5}$; $U(15)$ as
+    $\mathrm{perm}\otimes\mathrm{perm}$; phases; $\chi$ axes).
+  \item THM-ZC116-01: product operations preserve Schmidt rank $1$; no
+    registered process entangles the sectors (verified on $2000$ random
+    sequences; inventory-conditional).
+  \item ZC131: negativity certifier; necessary-and-sufficient for NPT,
+    necessary-only in general (GAP-ZC131-01).
+  \item Horodecki/Stormer--Woronowicz: $\mathrm{PPT}=\mathrm{separable}$
+    exactly for $2\times2$, $2\times3$.
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Whether a PPT-entangled state on $\mathbb{C}^3\otimes\mathbb{C}^5$
+    escapes the certifier within CRF physics (GAP-ZC131-01).
+\end{itemize}
+
+ZC132 closes this by reframe and hands the residual pure-geometry question
+to GAP-ZC132-01.
+\end{keybox}
+
+%% ── SCOPE EXCLUSION ─────────────────────────────────────────
+\begin{keybox}[title={What ZC132 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \textbf{not} claim the PPT-entangled region on
+    $\mathbb{C}^3\otimes\mathbb{C}^5$ is empty. Deciding that needs an
+    entanglement witness; borrowing one would breach the $\delta$-native
+    discipline. The question is left open as GAP-ZC132-01.
+  \item Does \textbf{not} re-open population timing: the reachable-set result
+    is the $R_0$ statement that the reachable set is separable; the
+    $\tau_{\rm fire}$ clock is invoked only as cross-domain confirmation
+    (PWA-8).
+  \item Does \textbf{not} modify ZC114, ZC116, ZC129, ZC130, or ZC131 ---
+    all used as pillars, verbatim. LEM-ZC132-01 \emph{strengthens}
+    THM-ZC116-01 (sampled $\to$ exact) without retracting it.
+\end{itemize}
+\end{keybox}
+
+%% ── COMPANION PAPERS ───────────────────────────────────────
+\begin{keybox}[title={Companion Papers --- ZC132}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC132} \\
+\midrule
+\texttt{CRF\_Complete\_..\_Part\_N}
+  & LEM-ZC116-01 inventory; THM-ZC116-01 product-form no-go;
+    THM-ZC114-01 cut --- \textbf{KEY PILLARS} \\
+\texttt{CRF\_ZC131\_..\_v1}
+  & negativity certifier; GAP-ZC131-01 (the necessary-only gap) --- \textbf{KEY} \\
+\texttt{CRF\_ZC130\_..\_v2.3}
+  & wall law; the chainbox derivation style \\
+\texttt{CRF\_Complete\_..\_Part\_O}
+  & ZC128.5 three clocks: $\taufire$ is the population clock ---
+    cross-domain confirmation \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+The honest mistake this paper avoids is to read ``the certifier is complete''
+as ``there is no bound entanglement here.'' Those are different claims. The
+second is about the \emph{space} and cannot be settled without a borrowed
+witness; the first is about the \emph{reachable set} and follows from CRF's
+own inventory. ZC116 had already done the hard part --- every registered
+operation is product-form --- and a product operation cannot turn a
+separable state into an entangled one. So everything CRF can reach is
+separable, and a certifier cannot miss what is not there. The bound region,
+if the geometry contains it, lies off the reachable world entirely. A
+cross-domain confirmation arrived unbidden: the clock that protects the
+product form ($\taufire$, the population/firing clock) is the same clock
+that paces the limit cycle in Part~O --- two faces of one fact that
+registered dynamics never leave the product form.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-22)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC132}]
+Scanned before writing (source \texttt{.tex} read directly --- PWA source-first):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~N: LEM-ZC116-01, THM-ZC116-01 (product-form no-go), THM-ZC114-01
+    --- \textbf{KEY PILLARS}, read verbatim.
+  \item ZC131: certifier; GAP-ZC131-01 statement.
+  \item Part~O: ZC128.5 three clocks ($\taufire$); ZC125 action--angle ---
+    read for the cross-domain confirmation and to \emph{avoid over-weld}
+    (DEF-RN06; CONJ-ZC125-01 is Candidate).
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): local \texttt{\textbackslash providecommand}
+only; boxes \texttt{\textbackslash @ifundefined}-guarded. No conflict.\\
+\textbf{PWA-8} (layer self-consistency): \textbf{triggered} --- the result is
+$R_0$ (the reachable set is separable); $\taufire$ enters only as a labelled
+cross-domain echo, not as a load-bearing step.\\
+\textbf{PWA-10} (tautology audit): \textbf{triggered} --- completeness is
+proved \emph{by inclusion} (reachable $\subseteq$ separable), not by
+assuming the certifier is complete.\\
+\textbf{PWA-14} (verify the quantity): \textbf{triggered} --- the
+operator-Schmidt rank, not a state Schmidt rank, is what decides
+product-form; negativity, not coherence, is what decides reachable
+entanglement. Both verified.\\
+\textbf{PWA-19} (pre-commit kill conditions): \textbf{triggered} --- K1 (no
+borrowed witness/bound-state construction), K5 (any entanglement found must
+be registered, not ``the space''), K6 (closure proven group-theoretically,
+not sampled), committed before reading any number.\\
+\textbf{PWA-22} (spiral not circle; over-weld ban): \textbf{triggered} --- the
+$\taufire$ link to the limit cycle is held at OBS as an echo of one structure
+(registered dynamics are product-form), \emph{not} welded as a causal claim
+(DEF-RN06).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Inventory Closure Is Product-Form\quad(LEM-ZC132-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC132-01: The Closure of the Registered
+  Inventory Is Product-Form ($R_0$, Exact)}]
+
+\textbf{Statement.} Let $\mathcal{G}$ be the set of all registered operations
+on the matter split (the $14$ generators: the additive mass walk, the eight
+$U(15)$ couplings, the two sector phase rotations, the three $\chi$ axes).
+Every element of the monoid generated by $\mathcal{G}$ under composition is
+product-form ($U_3\otimes U_5$). The product form is closed exactly:
+\[
+  \boxed{\;(U_3\otimes U_5)(V_3\otimes V_5) = (U_3 V_3)\otimes(U_5 V_5)\;}
+\]
+so a product of product operators is a product operator.
+
+\textbf{Proof.}
+\textit{Step 1 (generators).} Each of the $14$ generators is product-form by
+LEM-ZC116-01: the mass walk is $\Xop{3}\otimes\Xop{5}$ under CRT; the eight
+$U(15)$ couplings are $\mathrm{perm}_3\otimes\mathrm{perm}_5$; the phases and
+$\chi$ axes are single-factor by construction. Machine check: the
+operator-Schmidt rank of each generator is exactly $1$.
+
+\textit{Step 2 (closure).} The boxed identity is an algebraic fact about the
+tensor product; it shows the product-form operators are closed under
+composition. By induction over any finite word in $\mathcal{G}$, every
+registered operation sequence is product-form. This upgrades THM-ZC116-01's
+$2000$-sample evidence to an exact statement: \emph{no} sequence, sampled or
+not, escapes the product form. Machine confirmation: $5000$ random words of
+length $1$--$11$ all have operator-Schmidt rank $1$. \hfill$\square$
+
+\textbf{Status:} Exact ($R_0$). Strengthens THM-ZC116-01 from
+inventory-conditional-and-sampled to inventory-conditional-and-closed; the
+quantifier ``every registered'' remains the honest boundary (GAP-ZC116-01(a)).
+\end{formalbox}
+
+\physmeaning{CRF's four hands on the matter split each touch the three-dial
+and the five-dial separately, and any sequence of those touches is still a
+pair of separate touches. The seam between the sectors is never crossed ---
+not approximately, but as an identity of the tensor product.}
+
+%%=============================================================
+\section{The Reachable Set Is Separable\quad(THM-ZC132-01)}
+\label{sec:thm1}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC132-01: Every $\delta$-Reachable State Is
+  Separable ($R_0$, Derived)}]
+
+\textbf{Setup.} Let $\Reach$ be the $\delta$-reachable set: all states
+obtainable by applying registered operations (LEM-ZC132-01) to a product
+seed, together with their convex mixtures (classical mixing is a registered
+capability).
+
+\textbf{Statement.} $\Reach \subseteq \Sep$: every $\delta$-reachable state
+is separable, with negativity zero.
+
+\textbf{Derivation.}
+\textit{Step 1 (pure orbits).} A product operator maps a product vector to a
+product vector: $(U_3\otimes U_5)(\psi_3\otimes\psi_5) = (U_3\psi_3)\otimes
+(U_5\psi_5)$. By LEM-ZC132-01 every reachable operation is product-form, so
+any orbit of a product seed is a set of product (hence separable) pure
+states. Machine: over $3000$ product-seed orbits the maximum negativity is
+$\sim 10^{-16}$.
+
+\textit{Step 2 (mixtures).} A convex mixture of separable states is
+separable by definition. Reachable mixed states are mixtures of reachable
+product states; hence separable. Machine: over $2000$ mixed reachable states
+the maximum negativity is $\sim 10^{-16}$.
+
+\textit{Step 3 (cross-cut, E4).} The same construction on the cuts
+$3\otimes5$, $2\otimes3$, $2\otimes5$, $3\otimes3$ gives reachable negativity
+$\sim 10^{-16}$ in every case --- not a single-cut coincidence (cf.\ the
+ZC130 PM-ZC130-04 single-instance scar). \hfill$\blacksquare$
+
+\textbf{Status:} Derived ($R_0$). Exact in structure (Steps 1--2 are the
+product-form identity and convexity); machine-confirmed at $10^{-16}$ across
+four cuts.
+\end{formalbox}
+
+%%=============================================================
+\section{The Certifier Is Complete on the Reachable Set\quad(THM-ZC132-02)}
+\label{sec:thm2}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC132-02: Negativity Is Necessary AND Sufficient
+  on $\Reach$ ($R_0$, Derived)}]
+
+\textbf{Statement.} Restricted to the $\delta$-reachable set $\Reach$, the
+negativity certifier is \emph{complete}: $\Neg(\rho)=0 \iff \rho$ separable,
+for every $\rho\in\Reach$.
+
+\textbf{Derivation.} Negativity is always necessary-and-sufficient for NPT
+and necessary for separability detection in general (ZC131). The only failure
+mode is a PPT-entangled $\rho$ with $\Neg(\rho)=0$ that is nonetheless
+entangled. By THM-ZC132-01, $\Reach\subseteq\Sep$: there is no entangled
+$\rho\in\Reach$ of \emph{any} type, NPT or PPT. The failure mode therefore
+has empty domain on $\Reach$. Hence on $\Reach$, $\Neg(\rho)=0$ for every
+state and the implication $\Neg=0\Rightarrow$ separable holds vacuously and
+correctly. The certifier is complete by inclusion. \hfill$\blacksquare$
+
+\textbf{Status:} Derived ($R_0$). Completeness is \emph{by reachability}, not
+by emptiness of the bound region --- the distinction NOT-ZC132-01 makes
+explicit.
+\end{formalbox}
+
+\physmeaning{The certifier cannot be fooled where CRF lives, because where
+CRF lives nothing is entangled. Its blind spot is real, but it points at a
+region the framework's dynamics never visit.}
+
+%%=============================================================
+\section{What the Certifier Cannot See: The Space, Not the Inventory}
+\label{sec:not}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{notresultbox}[title={NOT-ZC132-01: The Bound-Entanglement Region Is
+  Geometrically Possible but Unreachable}]
+\textbf{What was tested.} Whether the certifier's necessary-only gap
+(GAP-ZC131-01) endangers any CRF physics on $\mathbb{C}^3\otimes\mathbb{C}^5$.
+
+\textbf{Result --- the boundary is real but lies off the reachable world.}
+Two facts hold simultaneously and must not be conflated:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \emph{The space permits it.} $3\times5$ lies \emph{outside} the
+    Horodecki $\mathrm{PPT}=\mathrm{separable}$ zone (which is exactly
+    $2\times2$ and $2\times3$). Bound entanglement is therefore
+    geometrically possible on this cut --- the certifier's blind spot is not
+    empty by dimension alone.
+  \item \emph{The inventory excludes it.} The $\delta$-reachable set is
+    separable (THM-ZC132-01), so no bound state --- and indeed no entangled
+    state at all --- is ever reached. The blind spot is real but
+    \emph{unreachable}.
+\end{itemize}
+
+\textbf{Why this is a positive result.} The gap GAP-ZC131-01 is closed
+\emph{without borrowing a witness}. Had we tried to prove the bound region
+empty, we would have imported a Horodecki/UPB construction with no
+$\delta$-home --- answering a question about the space while breaching the
+GAP-ZC116-01(a) discipline. Instead the certifier is shown complete exactly
+where completeness is a CRF question (the reachable set), and the residual
+``is the bound region empty?'' is named honestly as a Hilbert-geometry
+question (GAP-ZC132-01) and handed to the literature.
+
+\textbf{Pattern type.} Mapped boundary --- ``the space, not the inventory.''
+Kin to the largeness$\neq$mass-ness boundary (ZC130) and to ZC116's own
+inventory-completeness edge: a real edge of the framework, stated, not a
+defect.
+\end{notresultbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+The closure descends from one primitive with no free parameters. Read top to
+bottom: each line is forced by the ones above it; the right column names
+where the step was established. Nothing is fitted. The completeness at
+line~(5) is \emph{by inclusion} from line~(3) --- it does not assert, and
+does not need, the bound region at line~(6) to be empty.
+
+\begin{chainbox}[title={From $\delta$ to a complete certifier ---
+  the logical flow of ZC132}]
+{\footnotesize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\quad}l@{}}
+\textbf{(0)} & \delta \to \{\ds{=}3,\nm{=}5\}
+  & \text{T-canonical gauge}
+  & \text{Axiom 1} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the $\delta$-forced cut}} \\[3pt]
+\textbf{(1)} & \CZ{15}\cong\CZ{3}\otimes\CZ{5}
+  & \text{cut (Exact)}
+  & \text{THM-ZC114-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{registered operations on the cut}} \\[3pt]
+\textbf{(2)} & \text{closure} = U_3\otimes U_5
+  & \text{product-form (Exact)}
+  & \text{LEM-ZC132-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{apply to a product seed}} \\[3pt]
+\textbf{(3)} & \Reach \subseteq \Sep
+  & \text{reachable set separable}
+  & \text{THM-ZC132-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{nothing entangled to miss}} \\[3pt]
+\textbf{(4)} & \Neg{=}0\ \forall\rho\in\Reach
+  & \text{certifier never fooled here}
+  & \text{THM-ZC132-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{completeness by inclusion}} \\[3pt]
+\textbf{(5)} & \Neg{=}0\Leftrightarrow\text{sep on }\Reach
+  & \text{certifier COMPLETE on }\Reach
+  & \text{THM-ZC132-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the blind spot is off the reachable world}} \\[3pt]
+\textbf{(6)} & \text{PPT-ent}\subseteq\text{space}\setminus\Reach
+  & \text{space, not inventory}
+  & \text{NOT-ZC132-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{is the bound region empty? (geometry)}} \\[3pt]
+\textbf{(7)} & \text{PPT-ent on }3{\otimes}5\,?
+  & \text{Hilbert question, to literature}
+  & \text{GAP-ZC132-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Lines (0)--(2) are forced by $\delta$; line (3)
+is the product-form identity applied to a seed; lines (4)--(5) are inclusion.
+The completeness at (5) never claims (7): CRF answers what it reaches, and
+leaves the pure geometry of the space named but open.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.7cm}
+                  >{\centering\arraybackslash}p{2.5cm}
+                  >{\raggedright\arraybackslash}p{5.2cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+LEM-ZC132-01 (inventory closure product-form) & Exact ($R_0$)
+  & group-theoretic; strengthens THM-ZC116-01 (sampled $\to$ closed) \\[4pt]
+THM-ZC132-01 (reachable set separable) & Derived ($R_0$)
+  & negativity $\sim 10^{-16}$; 4 cuts (E4); pure + mixed \\[4pt]
+THM-ZC132-02 (certifier complete on $\Reach$) & Derived ($R_0$)
+  & by inclusion; not by emptiness of the bound region \\[4pt]
+NOT-ZC132-01 (bound region: space not inventory) & Mapped boundary
+  & $3\!\times\!5$ outside Horodecki zone; unreachable; no borrowed witness \\[4pt]
+COR-ZC132-01 (GAP-ZC131-01 closed) & Closed $\checkmark$
+  & by reframe (completeness-by-reachability) \\[4pt]
+GAP-ZC132-01 (is PPT-ent region empty?) & Open
+  & pure Hilbert geometry; left to the literature \\[4pt]
+$\taufire$ = population clock (Part~O) & OBS (echo)
+  & cross-domain: registered dynamics product-form; no over-weld (DEF-RN06) \\[4pt]
+\midrule
+GAP-ZC131-01 (PPT/bound edge) & \textbf{Closed (reframe)} $\checkmark$
+  & certifier complete on $\Reach$; boundary mapped \\[4pt]
+THM-ZC116-01 (sector no-go) & \textbf{Strengthened}
+  & sampled $\to$ exact closure (LEM-ZC132-01) \\
+\end{longtable}
+}
+
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC132}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC132-01
+  & Registered inventory closure is product-form (group-theoretic identity
+    $(U_3{\otimes}U_5)(V_3{\otimes}V_5){=}(U_3V_3){\otimes}(U_5V_5)$);
+    strengthens THM-ZC116-01
+  & Exact \\[3pt]
+THM-ZC132-01
+  & $\delta$-reachable set is separable; negativity $\sim 10^{-16}$ over
+    pure orbits and mixed states; 4 cuts (E4)
+  & Derived \\[3pt]
+THM-ZC132-02
+  & Negativity certifier complete (necessary+sufficient) on the reachable
+    set, by inclusion
+  & Derived \\[3pt]
+NOT-ZC132-01
+  & Bound-entanglement region geometrically possible ($3{\times}5$ outside
+    Horodecki zone) but unreachable: ``space, not inventory''
+  & Mapped boundary \\[3pt]
+COR-ZC132-01
+  & GAP-ZC131-01 closed by reframe (completeness-by-reachability)
+  & Closed $\checkmark$ \\[3pt]
+GAP-ZC132-01
+  & Whether the PPT-entangled region on $\mathbb{C}^3{\otimes}\mathbb{C}^5$
+    is non-empty --- pure geometry, left to the literature
+  & Open \\[3pt]
+\midrule
+GAP-ZC131-01 & Closed by reframe; certifier complete on $\Reach$
+  & Closed $\checkmark$ \\[3pt]
+THM-ZC116-01 & Strengthened: closure exact (sampled $\to$ group-theoretic)
+  & Strengthened \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC132}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC132-01 & $R_0$ & $0$ & tensor-product identity (algebraic) \\
+THM-ZC132-01 & $R_0$ & $0$ & product-form $+$ convexity; machine \\
+THM-ZC132-02 & $R_0$ & $0$ & inclusion from THM-ZC132-01 \\
+NOT-ZC132-01 & $R_0$ & $0$ & dimension fact (Horodecki) $+$ reachability \\
+GAP-ZC132-01 & $R_0$ & $0$ & open (Hilbert geometry) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor
+touched.
+
+\textbf{Key R-layer remark.} The whole paper is $R_0$: it concerns which
+states the reachable set contains, before any resolution. One interface
+fact is used only as a labelled echo, never as a load-bearing step. The
+\emph{population} clock that keeps registered dynamics product-form is
+$\taufire$ --- the inter-firing time of ZC128.5's three-clock analysis, the
+same clock that paces the Part~O limit cycle. That the quantum side
+(Schmidt-rank protection) and the cycle side ($\taufire$-paced firing) are
+two faces of one fact --- registered dynamics never leave the product form
+--- is registered here as an OBS-level cross-domain echo, held under the
+over-weld ban (DEF-RN06): it is the \emph{same structure seen twice}, not a
+causal bridge, and CONJ-ZC125-01 (the action--angle identification) remains a
+Candidate. The horizon it suggests --- whether the cycle's angle variable
+$\theta_{\rm cyc}$ bears on the phase the certifier reads --- is noted and
+\emph{not} entered.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC132's Key Objects Trace Back}]
+
+\textbf{Branch A --- the certifier line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC129/THM-ZC129-01}: pure-state certifier; coherence wall.
+  \item $\to$ \textbf{ZC130/THM-ZC130-01}: $1/6$ dimension law on the cut.
+  \item $\to$ \textbf{ZC131/THM-ZC131-01}: negativity certifier; the
+    necessary-only gap (GAP-ZC131-01).
+  \item $\to$ \textbf{ZC132/THM-ZC132-02}: complete on the reachable set ---
+    the gap closed by reframe.
+\end{itemize}
+
+\textbf{Branch B --- the inventory / no-go line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC114/THM-ZC114-01}: the cut, on the regular representation.
+  \item $\to$ \textbf{ZC116/LEM+THM-ZC116-01}: registered operations
+    product-form; sector no-go (sampled).
+  \item $\to$ \textbf{ZC132/LEM-ZC132-01}: the same no-go made exact ---
+    closure is product-form by identity.
+\end{itemize}
+
+\textbf{Branch C --- the cross-domain echo (held at OBS):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~O / ZC128.5}: the three clocks; $\taufire$ paces firing.
+  \item $\to$ \textbf{ZC132 R-Layer note}: $\taufire$ is the population clock
+    whose product-form protection is the cycle-side face of THM-ZC132-01.
+\end{itemize}
+
+\textbf{Convergence at ZC132:} Branch~A asks whether the certifier has a
+blind spot that matters; Branch~B answers that registered dynamics never
+enter the entangled region at all; Branch~C confirms the same fact from the
+limit-cycle side. The three meet at completeness-by-inclusion: the certifier
+is complete where CRF reaches, and its blind spot is mapped to the part of
+the space CRF does not.
+
+ZC132's contribution: it closes a real certifier gap without borrowing a
+single object from outside the framework --- by answering the question CRF
+can answer (reachability) and naming honestly the one it cannot (the
+geometry of the bound region).
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+%% --- TONE B (Contemplative) ---
+\textit{%
+The certifier is complete in the world CRF can enter, and blind only to a
+region that world never reaches.\\[0.3em]
+Whether that region holds anything at all is a question about the shape of
+the space --- and it belongs to whoever maps the space, not the inventory.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

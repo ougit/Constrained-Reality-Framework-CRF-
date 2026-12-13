@@ -1,0 +1,741 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC137_CosetSpreadAsCRTAxis_v1.tex
+%%
+%% TASK-ZC137: The coset-of-Z_p spread of the Z_15 non-units, left at OBS as a
+%%   "1+4 strange gift" by GAP-ZC136-01, is derived exactly as Chinese-Remainder
+%%   axis geometry. The spread is NOT a representation echo of n_m=5 (the reading
+%%   GAP-ZC136-01 floated); it is the generic (p-1)-block ⊔ (q-1)-singletons
+%%   structure of any Z_p x Z_q read on one CRT axis. The "4" is q-1, not n_m-1;
+%%   the two coincide only because q=n_m=5 at the T-cut. This closes the gap by
+%%   derivation, scars the rep-echo as a value-match near-miss, and records a
+%%   genuine structural gift one layer down: the spread itself has TWO
+%%   non-commuting readings (mod-p axis vs mod-q axis), a coset-level echo of
+%%   FIND-ZC136-01's two-faces-of-six.
+%%
+%% Central results:
+%%
+%%   THM-ZC137-01 (Exact, machine-verified): For Z_N = Z_p x Z_q (p,q distinct
+%%     primes), partitioning the nonzero non-units by the cosets of the order-p
+%%     subgroup gives exactly one special coset (the subgroup itself) of size
+%%     (p-1), and (q-1) singleton cosets of size 1 each. The coset index is the
+%%     CRT coordinate (a mod q); the special coset is (a mod q = 0). Verified
+%%     across Z_15, Z_21, Z_33, Z_35, Z_55, Z_77.
+%%   COR-ZC137-01 (Exact): at the T-canonical cut this is one block of size
+%%     (d_s-1)=2 plus (n_m-1)=4 singletons — the "1+4" of GAP-ZC136-01, now
+%%     derived from CRT geometry with NO subgroup chosen by hand (the law
+%%     predicts BOTH axis choices). GAP-ZC136-01 is CLOSED by derivation.
+%%   PM-ZC137-01 (Scar, value-match weld / scar-9 species): GAP-ZC136-01's
+%%     "candidate n_m=5 rep echo (1 trivial + 4)" is a near-miss weld. The "4"
+%%     is q-1 (the count of nonzero CRT residues on the mod-q axis), not n_m-1
+%%     (a rep multiplicity). They coincide only at q=n_m=5; at Z_21 the spread
+%%     is 1+6, at Z_33 it is 1+10 — the value tracks q, not n_m. Abelian Z_q
+%%     has q one-dim irreps, which is not the (p-1)⊔(q-1) block structure
+%%     observed. Rep-echo reading retracted; preserved verbatim as a scar.
+%%   FIND-ZC137-01 (Gift, structural): the spread is basis-dependent in the
+%%     same honest way the six itself is. Read on the mod-q axis: one (p-1)-block
+%%     + (q-1) singletons. Read on the mod-p axis: one (q-1)-block + (p-1)
+%%     singletons. Two non-commuting coset readings of one non-unit set — a
+%%     coset-level echo of FIND-ZC136-01 (the 2+4 vs 3+3 two-faces). Logged OBS
+%%     as a spiral (new wall: the coset lattice), NOT welded to the
+%%     matter/mind conjugate-faces theme.
+%%   NOT-ZC137-01 (mapped boundary): it is NOT shown that the two-axis coset
+%%     reading is the SAME object as the 2+4-vs-3+3 two-faces (that would need
+%%     an independent second domain, E4); the structural resemblance is recorded
+%%     as an OBS lead, not a derived identity. The projector of NOT-ZC136-01
+%%     stays open.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s=3, n_m=5, D=15, n=8 ; 6 nonzero non-units {3,5,6,9,10,12}
+%%   mod-5 axis (cosets of Z_3): special {5,10} size (d_s-1)=2 ; four singletons
+%%     {6},{12},{3},{9} indexed by (a mod 5)=1,2,3,4  -> spread 2+1+1+1+1 = "1+4"
+%%   mod-3 axis (cosets of Z_5): special {3,6,9,12} size (n_m-1)=4 ; two
+%%     singletons {5},{10} -> spread 4+1+1 = "1+2"  (the OTHER reading)
+%%   law: (p-1)-block ⊔ (q-1)×{1} on the mod-q axis ; machine-verified
+%%   scar-9: '4' = q-1, not n_m-1 ; Z_21 -> 1+6, Z_33 -> 1+10 (tracks q)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT claim the two-axis coset structure IS the matter/mind two-faces
+%%     or the 2+4-vs-3+3 partition pair; resemblance is OBS, not derived
+%%     (NOT-ZC137-01; E4 not met — no independent second domain).
+%%   - Does NOT build the Z_15<->so(3,1) projector; NOT-ZC136-01 / NOT-ZC135-01
+%%     stay open.
+%%   - Does NOT promote GIFT-03 to DER; adds no independent domain to the
+%%     72-partition.
+%%   - Does NOT assume Lorentz; ZC134/135/136 used verbatim where cited.
+%%
+%% PM / governance:
+%%   GAP-ZC136-01: CLOSED by derivation (THM/COR-ZC137-01); its rep-echo
+%%     conjecture RETRACTED and scarred (PM-ZC137-01), text preserved.
+%%   FIND-ZC137-01 (gift): OBS, over-weld ban (DEF-RN06).
+%%   NOT-ZC137-01 (NEW): mapped boundary; resemblance is not identity.
+%%   scar-9 test applied and PASSED (the LAW is cut-general; the VALUES 2,4 are
+%%     anchored to d_s=3,n_m=5; the rep-echo VALUE-match is the failure caught).
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-30 Bridge Prose, UPG-33 Direct Derivation Chain chainbox,
+%%    UPG-32 dark-title-bar contrast — eyeball-verified).
+%%   Gauge: T-canonical. CRF-specific lock: zero items touched.
+%%   Routing: ZC137 standalone, deferred to Part P. Pillars: ZC135, ZC136.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=deepblue,
+  citecolor=deepblue}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\so}{\mathfrak{so}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\Zthree}{\mathbb{Z}_{3}}
+\providecommand{\Zfive}{\mathbb{Z}_{5}}
+\providecommand{\ZN}{\mathbb{Z}_{N}}
+\providecommand{\Zp}{\mathbb{Z}_{p}}
+\providecommand{\Zq}{\mathbb{Z}_{q}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!6, colframe=black!55,
+    fonttitle=\bfseries\color{black!75}, title={Chain}, breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}%
+}{}
+\makeatother
+
+\title{%
+  \textbf{\color{deepblue}ZC137: The Coset Spread Is a CRT Axis}\\[0.3em]
+  \large Deriving the ``$1{+}4$'' of GAP-ZC136-01 as Chinese-Remainder
+  geometry --- the four was $q{-}1$, not $n_m{-}1$ --- and a two-axis gift
+  one layer below the two faces of six\\[0.2em]
+  \small\color{mutedgray}
+  ``The spread was never an echo of a representation.\\
+  It was a coordinate, read on one of two axes.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5, n=8 fixed).
+% CRF-Specific Lock: zero items touched. Pillars: ZC135, ZC136.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC136 closed by registering a strange gift at OBS: grouping the fifteen
+elements of $\Zfifteen$ into the cosets of the order-three subgroup
+$\Zthree=\{0,5,10\}$, the six non-units land $2{+}1{+}1{+}1{+}1$ --- one
+special coset holding two, four singletons holding one apiece --- and floated,
+unproven, that this ``$1{+}4$'' might echo a representation of $n_m=5$ ($1$
+trivial $+\,4$). This paper derives the spread and retracts the echo.
+
+\textbf{THM-ZC137-01.} For $\ZN=\Zp\times\Zq$ the non-units, grouped by the
+cosets of the order-$p$ subgroup, give exactly one special coset of size
+$(p{-}1)$ --- the subgroup itself --- and $(q{-}1)$ singleton cosets; the coset
+index is the CRT coordinate $(a\bmod q)$, and the special coset is
+$(a\bmod q=0)$. Machine-verified across six groups. \textbf{COR-ZC137-01.} At
+the T-canonical cut this is a block of size $(d_s{-}1)=2$ plus $(n_m{-}1)=4$
+singletons --- exactly GAP-ZC136-01's ``$1{+}4$,'' now \emph{derived} from CRT
+geometry with no subgroup chosen by hand: the law predicts both axis readings.
+GAP-ZC136-01 is closed by derivation.
+
+\textbf{PM-ZC137-01 (scar).} The rep-echo reading is a value-match near-miss
+(scar-9 species): the ``$4$'' is $q{-}1$, the number of nonzero residues on the
+mod-$q$ axis, \emph{not} $n_m{-}1$. They coincide only because $q=n_m=5$ at the
+T-cut; at $\mathbb{Z}_{21}$ the spread is $1{+}6$, at $\mathbb{Z}_{33}$ it is
+$1{+}10$ --- the value tracks $q$. \textbf{FIND-ZC137-01 (gift).} The spread is
+basis-dependent in the same honest way the six itself is: read on the mod-$q$
+axis it is a $(p{-}1)$-block plus $(q{-}1)$ singletons; read on the mod-$p$
+axis the blocks swap. Two non-commuting coset readings of one set --- a
+coset-level echo of the two faces of six (FIND-ZC136-01). \textbf{NOT-ZC137-01}
+keeps this at OBS: the resemblance is recorded, not derived as identity.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a gift left unopened}
+\label{sec:background}
+
+\noindent\emph{Reader's on-ramp.} CRF (the Constrained Reality Framework)
+fixes, at its central ``T-canonical'' setting, the space dimension $d_s=3$, a
+matter count $n_m=5$, and the cyclic group $\Zfifteen$ of $15=3\times5$
+elements. Of these, eight are units (invertible) and, after the identity, six
+are non-units. ZC136 showed those six carry CRF's space/matter split $2{+}4$
+and, through the Lorentz algebra of ZC134, a second split $3{+}3$ --- two
+honest faces of one object. In a closing aside ZC136 noticed one more pattern
+and, correctly, did not interpret it: drop the fifteen elements into the five
+cosets of the subgroup $\Zthree=\{0,5,10\}$ and the six non-units fall
+$2{+}1{+}1{+}1{+}1$. ZC136 named this a ``$1{+}4$,'' guessed aloud that it might
+be an echo of an $n_m=5$ representation, and fenced it at OBS under the
+over-weld ban. This paper opens that gift.
+
+\begin{keybox}[title={Numerical Summary --- ZC137 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.6cm}p{3.6cm}p{3.8cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$d_s,\ n_m,\ D,\ n$ & $3,\,5,\,15,\,8$ & T-canonical \\
+nonzero non-units & $6$ & $\{3,5,6,9,10,12\}$ \\
+mod-$5$ axis (cosets of $\Zthree$) & $2{+}1{+}1{+}1{+}1$ & ZC136 (the ``$1{+}4$'') \\
+\;special coset (size $d_s{-}1$) & $\{5,10\}=2$ & $(a\bmod 5=0)$ \\
+\;four singletons (count $n_m{-}1$) & $\{6\},\{12\},\{3\},\{9\}$ & $(a\bmod 5=1,2,3,4)$ \\
+mod-$3$ axis (cosets of $\Zfive$) & $4{+}1{+}1$ & \textbf{NEW: the other reading} \\
+spread law (mod-$q$ axis) & $(p{-}1)\ \sqcup\ (q{-}1){\times}\{1\}$ & \textbf{NEW: THM} \\
+scar-9 check ($\mathbb{Z}_{21},\mathbb{Z}_{33}$) & $1{+}6,\ 1{+}10$ & \textbf{NEW: ``$4$''$=q{-}1$} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{The question, asked the honest way}
+
+ZC136 stated two kill conditions for any promotion of its gift: the spread
+must (i) reproduce from $d_s,n_m$ \emph{without choosing the $\Zthree$
+subgroup by hand}, and (ii) survive the scar-9 test at a different cut. This
+paper meets both, and in meeting them finds the rep-echo guess was the wrong
+shape entirely. The wrong question is ``which representation of $n_m=5$ has
+the profile $1+4$?'' --- that is the value-match reflex this corpus most often
+trips on, searching for a structure that happens to carry the number four. The
+right question is structural: \emph{what fixes the spread, for any
+$\Zp\times\Zq$, before $\Zfifteen$ is named?} Answered that way, the spread is
+not a representation at all. It is a coordinate.
+
+\begin{keybox}[title={What ZC137 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \textbf{not} claim the two-axis coset structure \emph{is} the
+    matter/mind two-faces or the $2{+}4$-vs-$3{+}3$ partition pair. The
+    resemblance is recorded at OBS (NOT-ZC137-01), not derived; E4 is not met
+    --- no independent second domain.
+  \item Does \textbf{not} build the $\Zfifteen\leftrightarrow\so(3,1)$
+    projector. NOT-ZC136-01 and NOT-ZC135-01 stay open.
+  \item Does \textbf{not} promote GIFT-03 to DER; it adds no independent
+    domain to the $72$-partition.
+  \item Does \textbf{not} assume Lorentz; ZC134/135/136 are used verbatim
+    where cited.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC137}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC136} (pillar): the two faces of six ($2{+}4$ vs $3{+}3$) and
+    GAP-ZC136-01, the ``$1{+}4$'' coset spread this paper derives.
+  \item \textbf{ZC135} (pillar): the six non-units $\{3,5,6,9,10,12\}$ and the
+    pairing reading of the $72$-partition.
+  \item \textbf{ZC114 / THM-ZC114-01}: $\Zfifteen\cong\Zthree\otimes\Zfive$,
+    the CRT coordinatisation the spread law runs on.
+  \item \textbf{Part~C}: $d_s=3\to\Zthree$, $n_m=5\to\Zfive$ --- the binding
+    that names the two primes.
+\end{itemize}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+\textbf{Discovery origin:} pattern-recognition track, by refusing to chase the
+number four. ZC136 offered ``$1+4$ as an $n_m=5$ rep echo'' as a candidate;
+testing it the honest way --- swap the subgroup, then change the cut --- broke
+the echo and revealed a cleaner object underneath. Grouping by the order-$p$
+subgroup indexes the cosets by the CRT coordinate $(a\bmod q)$: the residue
+$0$ collects the whole $\Zp$-face $(p{-}1)$ elements, and each nonzero residue
+collects exactly one $\Zq$-face element. The temptation resisted (PWA-19,
+over-weld ban, scar \#9) was to accept ``$4=n_m{-}1$'' because the numbers
+agreed; they agree only at $q=n_m=5$. The genuine surprise --- logged, not
+welded --- was that the spread, like the six itself, has two non-commuting
+readings depending on which CRT axis one reads.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-22)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC137}]
+Scanned before writing (source \texttt{.tex} read directly --- PWA
+source-first, PWA-4):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC136: GAP-ZC136-01 verbatim --- the spread $2{+}1{+}1{+}1{+}1$, the
+    ``$1{+}4$'' label, the ``candidate $n_m=5$ rep echo'' guess, and the two
+    stated kill conditions (no hand-chosen subgroup; scar-9 at another cut).
+  \item ZC135: the six non-units $\{3,5,6,9,10,12\}$ --- read verbatim.
+  \item ZC114: $\Zfifteen\cong\Zthree\otimes\Zfive$ (CRT) --- the
+    coordinatisation used.
+  \item Bug Register v2.17: scar \#9 (value-match weld) as the species to
+    avoid; this paper's central result is a fresh instance \emph{caught}.
+\end{itemize}
+
+\textbf{PWA-14} (verify the quantity): \textbf{triggered} --- the spread was
+enumerated, not assumed, for $\Zfifteen,\mathbb{Z}_{21},\mathbb{Z}_{33},
+\mathbb{Z}_{35},\mathbb{Z}_{55},\mathbb{Z}_{77}$, on \emph{both} subgroup
+axes.\\
+\textbf{PWA-19} (pre-commit kill conditions): \textbf{triggered}, set before
+any value examined ---
+(K1) if the spread appears only for the $\Zthree$ choice and changes shape for
+the $\Zfive$ choice in a way the law cannot predict, it is a hand-chosen
+artifact $\Rightarrow$ stays OBS;
+(K2) if the profile does not generalise as a $(p,q)$ law but binds to the
+value $5$, it is numerological $\Rightarrow$ stays OBS;
+(K3) the rep-echo claim must NOT be welded to a mind-face reading without an
+independent second domain.
+Outcome: K1 fired \emph{against the literal ``$1+4$''} (it is axis-dependent),
+but the dependence is itself lawful and predicted; K2 passed (the law is
+group-general, the value tracks $q$); K3 held (no weld --- NOT-ZC137-01).\\
+\textbf{PWA-21 / scar \#9} (value-match weld test): \textbf{triggered and is
+the headline} --- ``$4=n_m{-}1$'' holds only at $q=n_m=5$; at $\mathbb{Z}_{21}$
+($q=7$) the spread is $1{+}6$, at $\mathbb{Z}_{33}$ ($q=11$) it is $1{+}10$.
+The value tracks $q$, not $n_m$. The rep-echo reading is retracted and
+scarred (PM-ZC137-01).\\
+\textbf{PWA-22} (spiral not circle): \textbf{triggered} --- returning to the
+six non-units of ZC135/136 from the \emph{coset-lattice} wall is a spiral; it
+produces a new result (the CRT-axis law) and a new gift (two-axis reading),
+not a repetition.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{THM-ZC137-01: the spread is a CRT axis}
+\label{sec:thm}
+
+% [BRIDGE-PROSE: standalone-origin]
+Write each element $a\in\ZN$ in its Chinese-Remainder coordinates
+$a\leftrightarrow(a\bmod p,\ a\bmod q)$. The order-$p$ subgroup is exactly the
+set of elements that vanish on the second coordinate, $\{a:a\bmod q=0\}$, and
+its cosets are the level sets of $a\bmod q$. So ``which coset'' is nothing but
+``what is $a\bmod q$.'' Now ask where the non-units sit. A non-unit is a
+nonzero element sharing a factor with $N=pq$: either a multiple of $q$ (the
+$\Zp$-face, $(p{-}1)$ of them) or a multiple of $p$ (the $\Zq$-face,
+$(q{-}1)$ of them). The multiples of $q$ are precisely the nonzero elements
+with $a\bmod q=0$ --- they all fall in the single special coset. Each multiple
+of $p$ has a distinct nonzero value of $a\bmod q$ --- they fall one per
+remaining coset. The spread writes itself.
+
+\begin{formalbox}[title={THM-ZC137-01: coset spread $=(p{-}1)\sqcup(q{-}1)
+  {\times}\{1\}$ (Exact, machine-verified)}]
+Let $N=pq$ with $p,q$ distinct primes, $\ZN\cong\Zp\times\Zq$ by CRT, and
+partition $\ZN$ into the $q$ cosets of the order-$p$ subgroup
+$H_p=\{a:a\bmod q=0\}$. The coset of an element $a$ is determined by its CRT
+coordinate $a\bmod q$. The nonzero non-units distribute as
+\[
+  \underbrace{\{\,kq:1\le k\le p-1\,\}}_{\text{special coset }H_p,\ (a\bmod q=0),\ (p-1)\text{ elements}}
+  \ \ \sqcup\ \
+  \underbrace{\bigsqcup_{j=1}^{q-1}\{\,a:a\bmod p=0,\ a\bmod q=j\,\}}_{(q-1)\text{ singletons, one per nonzero residue}}.
+\]
+Each of the $(q{-}1)$ nonzero residues $j$ receives exactly one non-unit --- the
+unique multiple of $p$ congruent to $j$ mod $q$ --- so the spread is one block
+of size $(p{-}1)$ and $(q{-}1)$ singletons. Symmetrically, partitioning by the
+order-$q$ subgroup gives one block of size $(q{-}1)$ and $(p{-}1)$ singletons:
+the two CRT axes give the two readings.
+
+\smallskip
+\textbf{Machine verification.} Computed for $N=15,21,33,35,55,77$ on both
+axes; every case returned a single block of size $(p{-}1)$ [resp.\ $(q{-}1)$]
+and $(q{-}1)$ [resp.\ $(p{-}1)$] singletons, with no exceptions.
+\end{formalbox}
+
+\physmeaning{Sorting the non-units into cosets is not sorting them by some
+hidden symmetry --- it is reading off one of their two CRT coordinates. One
+coordinate value (residue zero) is shared by an entire face; the others are
+shared by nobody. The lopsided ``$1$-special-plus-spread'' shape is what a
+coordinate always looks like when one of its values is a whole subgroup.}
+
+%%=============================================================
+\section{COR-ZC137-01: the ``$1{+}4$'' derived, the subgroup not chosen by hand}
+\label{sec:cor}
+
+% [BRIDGE-PROSE: standalone-origin]
+The corollary at the T-canonical cut is now immediate, and it clears ZC136's
+first kill condition cleanly. The worry there was that picking $\Zthree$ as
+the grouping subgroup was an unmotivated hand-choice. The law removes the
+worry: it predicts \emph{both} groupings from the same statement, and names
+which integer governs each.
+
+\begin{derivedbox}[title={COR-ZC137-01: $1{+}4=(d_s{-}1)\sqcup(n_m{-}1)
+  {\times}\{1\}$ (Exact)}]
+At $p=d_s=3$, $q=n_m=5$, THM-ZC137-01 on the mod-$5$ axis gives one special
+coset of size $(d_s{-}1)=2$, namely $\{5,10\}$ (the subgroup $\Zthree$), and
+$(n_m{-}1)=4$ singletons $\{6\},\{12\},\{3\},\{9\}$ at residues
+$(a\bmod 5)=1,2,3,4$. This is exactly the spread $2{+}1{+}1{+}1{+}1$ of
+GAP-ZC136-01 --- the ``$1{+}4$.'' On the mod-$3$ axis the same theorem gives
+one block of size $(n_m{-}1)=4$, namely $\{3,6,9,12\}$ (the subgroup
+$\Zfive$), and $(d_s{-}1)=2$ singletons $\{5\},\{10\}$: the ``$1{+}2$.'' Both
+are forced; neither subgroup is privileged.
+
+\smallskip
+\textbf{GAP-ZC136-01 is closed by derivation.} Kill condition (i) is met --- the
+spread reproduces from $d_s,n_m$ via CRT without a hand-chosen subgroup, since
+the law fixes both axis readings. Kill condition (ii) is met by
+PM-ZC137-01 below.
+\end{derivedbox}
+
+\physmeaning{The four singletons of ZC136 are the four nonzero ways to be a
+multiple of $d_s$ in the matter direction --- one for each nonzero residue mod
+$n_m$. There are four of them because $n_m=5$ has four nonzero residues, not
+because a five-element object has a four-dimensional non-trivial part.}
+
+%%=============================================================
+\section{PM-ZC137-01: the rep-echo was a value-match weld}
+\label{sec:scar}
+
+% [BRIDGE-PROSE: standalone-origin]
+ZC136's gift came with a guess attached, offered honestly and at OBS: the
+``$1+4$'' might echo a representation of $n_m=5$, a trivial part plus a
+four-part. The guess is wrong, and it is wrong in exactly the way this corpus
+has learned to watch for. It is worth scarring precisely because the numbers
+cooperated.
+
+\begin{openqbox}[title={PM-ZC137-01: ``$n_m=5$ rep echo'' retracted
+  (scar, value-match weld / scar-9 species)}]
+\textbf{The claim under test (GAP-ZC136-01).} The spread ``$1+4$'' is a
+candidate echo of an $n_m=5$ representation ($1$ trivial $+\,4$).
+
+\textbf{Why it fails.} The ``$4$'' is the number of singleton cosets, which
+THM-ZC137-01 fixes at $(q{-}1)$ --- the count of nonzero residues on the mod-$q$
+axis. It is $n_m{-}1$ only because $q=n_m=5$ at the T-cut. Change the cut and
+the value moves with $q$, not $n_m$:
+\[
+  \mathbb{Z}_{21}\,(q{=}7):\ 1{+}6,\quad
+  \mathbb{Z}_{33}\,(q{=}11):\ 1{+}10,\quad
+  \mathbb{Z}_{35}\,(q{=}7):\ 1{+}6,\quad
+  \mathbb{Z}_{77}\,(q{=}11):\ 1{+}10 .
+\]
+Moreover a representation reading does not even fit the \emph{shape}: $\Zq$ is
+abelian, so it has $q$ one-dimensional irreducibles --- a ``$q$-fold of
+$1$'s,'' not a ``$(p{-}1)$-block plus $(q{-}1)$ singletons.'' The observed
+structure is a coset (orbit) profile, not a character table.
+
+\textbf{Diagnosis.} A value-match weld (scar \#9): two structures were fused at
+the shared number four with no derivational link, and the link, once forced,
+dissolved the match. The reading is retracted. Per v1-preservation, the
+GAP-ZC136-01 text stands verbatim in ZC136; this entry annotates it downstream.
+\end{openqbox}
+
+\physmeaning{The lesson is the recurring one: a number agreeing is not a
+structure agreeing. Four singletons and a four-part representation share only
+the digit. The test that separated them --- move off the cut and see which
+integer the value follows --- is the scar-9 test, and here it did its job.}
+
+%%=============================================================
+\section{FIND-ZC137-01: two axes, one set --- the gift below the gift}
+\label{sec:find}
+
+% [BRIDGE-PROSE: standalone-origin]
+Retracting the echo does not leave the section empty. Underneath it sits a
+structure that is real, that survives every test applied above, and that ---
+without being welded to anything --- rhymes unmistakably with the result this
+paper's pillar was built on.
+
+\begin{giftbox}[title={FIND-ZC137-01: the spread has two non-commuting axis
+  readings (Gift, structural)}]
+The same six non-units yield two different coset spreads, one per CRT axis:
+\[
+  \text{mod-}q\ \text{axis:}\ \ (p{-}1)\ \sqcup\ (q{-}1)\!\times\!\{1\};
+  \qquad
+  \text{mod-}p\ \text{axis:}\ \ (q{-}1)\ \sqcup\ (p{-}1)\!\times\!\{1\}.
+\]
+At $\Zfifteen$ these are $2{+}1{+}1{+}1{+}1$ and $4{+}1{+}1$ --- the same six
+objects, grouped two incompatible ways. Neither axis is privileged; the
+blocks swap roles under the swap $p\leftrightarrow q$. This is a
+\textbf{coset-level echo of FIND-ZC136-01}: there, the six carried two
+non-commuting \emph{partitions} ($2{+}4$ vs $3{+}3$); here, the six carry two
+non-commuting \emph{coset spreads} ($1$-block-of-$2$ vs $1$-block-of-$4$),
+read on the two faces of the CRT product. Once again it is one object with two
+honest readings, and the readings do not commute.
+\end{giftbox}
+
+\physmeaning{The two faces of six were not a one-off. Wherever the product
+$\Zthree\times\Zfive$ is read --- as a partition of the non-units, or as their
+spread across a coset lattice --- the space face and the matter face give
+different groupings, and the difference is the fingerprint of the product
+structure itself.}
+
+\begin{keybox}[title={NOT-ZC137-01: the mapped boundary}]
+It is \textbf{not} shown that the two-axis coset structure is the \emph{same
+object} as the $2{+}4$-vs-$3{+}3$ two-faces of ZC136, nor that either is the
+matter/mind conjugate-faces theme of the wider corpus. The resemblance is a
+structural rhyme recorded at \textbf{OBS}; promoting it to a derived identity
+would require an independent second domain (E4), which this paper does not
+supply. The $\Zfifteen\leftrightarrow\so(3,1)$ projector (NOT-ZC136-01) and the
+element map (NOT-ZC135-01) stay open.
+\end{keybox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+\begin{chainbox}[title={From $\delta$ to the coset spread, and its retraction}]
+{\small
+\[
+\renewcommand{\arraystretch}{1.45}
+\begin{array}{r l l l}
+\textbf{(0)} & \delta \Rightarrow \{d_s{=}3,\ n_m{=}5\}
+  & \text{Axiom 1 (T-canonical)} & \text{Genesis} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{crystallisation} + \text{CRT}} \\[3pt]
+\textbf{(1)} & \Zfifteen \cong \Zthree\times\Zfive
+  & \text{forced} & \text{THM-ZC114-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{a\leftrightarrow(a\bmod p,\,a\bmod q);\ \text{coset}=(a\bmod q)} \\[3pt]
+\textbf{(2)} & (p{-}1)\sqcup(q{-}1){\times}\{1\}
+  & \text{coset-spread law} & \text{THM-ZC137-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{p=d_s,\ q=n_m} \\[3pt]
+\textbf{(3)} & 2\sqcup 4{\times}\{1\}\ (\text{the ``}1{+}4\text{''})
+  & \text{GAP-ZC136-01 derived} & \text{COR-ZC137-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{move off cut: value}\to q{-}1,\ \text{not } n_m{-}1} \\[3pt]
+\textbf{(4)} & \text{rep-echo retracted}
+  & \text{scar (scar-9)} & \text{PM-ZC137-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{swap axis } p\leftrightarrow q} \\[3pt]
+\textbf{(5)} & \text{two non-commuting spreads}
+  & \text{Gift (structural)} & \text{FIND-ZC137-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{resemblance to ZC136 two-faces: not derived}} \\[3pt]
+\textbf{(6)} & \text{rhyme, not identity}
+  & \text{mapped boundary (OBS)} & \text{NOT-ZC137-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Lines (0)--(1) are $\delta$-forced and Formal.
+Line (2) is the new exact law, group-general. Line (3) names its primes
+$d_s,n_m$ and recovers GAP-ZC136-01's ``$1{+}4$'' --- closing it by
+derivation. Line (4) is the scar: off the T-cut the value follows $q$, so the
+rep-echo reading is retracted. Line (5) is the genuine gift --- two
+non-commuting axis readings --- and line (6) fences it at OBS as a structural
+rhyme with ZC136, not a derived identity. Nothing is fitted; every line above
+(5) descends from $\delta$ and CRT, and the unforced step (6) is labelled as
+such.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{4.8cm}p{2.6cm}p{5.8cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+THM-ZC137-01 (coset-spread law)
+  & Exact ($R_0$)
+  & $(p{-}1)\sqcup(q{-}1){\times}\{1\}$; verified six groups, both axes \\
+COR-ZC137-01 (``$1{+}4$'' derived)
+  & Exact ($R_0$)
+  & $2\sqcup4{\times}\{1\}$ on mod-$5$; $4\sqcup2{\times}\{1\}$ on mod-$3$ \\
+PM-ZC137-01 (rep-echo retracted)
+  & Scar (scar-9)
+  & ``$4$''$=q{-}1$; $\mathbb{Z}_{21}{\to}1{+}6$, $\mathbb{Z}_{33}{\to}1{+}10$ \\
+FIND-ZC137-01 (two axis readings)
+  & Gift (structural)
+  & coset-level echo of FIND-ZC136-01; one set, two spreads \\
+NOT-ZC137-01 (rhyme not identity)
+  & Mapped boundary (OBS)
+  & resemblance to two-faces not derived; E4 unmet \\
+\midrule
+GAP-ZC136-01 (the ``$1{+}4$'' spread)
+  & \textbf{Closed} (derived)
+  & THM/COR-ZC137-01; rep-echo conjecture scarred (PM-ZC137-01) \\
+NOT-ZC136-01 / NOT-ZC135-01 (projector / element map)
+  & Open (unchanged)
+  & no projector built here \\
+GIFT-03 (three-wall convergence)
+  & HYP (unchanged)
+  & no independent domain added \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\physmeaning{One open lead from ZC136 is now closed by derivation; the guess
+attached to it is scarred; and what remains is a clean structural rhyme,
+honestly fenced. The corpus gains a small exact law, loses a value-match
+near-miss, and keeps one more instance of its recurring motif: one object,
+two non-commuting readings.}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC137}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{8.0cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC137-01 & non-units of $\Zp\times\Zq$ on the order-$p$ coset axis spread
+  $(p{-}1)\sqcup(q{-}1){\times}\{1\}$; coset index $=(a\bmod q)$, special coset
+  $=(a\bmod q{=}0)$; machine-verified six groups, both axes
+  & Exact \\
+COR-ZC137-01 & at $\Zfifteen$: mod-$5$ axis $\to 2\sqcup4{\times}\{1\}$ (the
+  ``$1{+}4$''), mod-$3$ axis $\to 4\sqcup2{\times}\{1\}$; closes GAP-ZC136-01
+  by derivation, no hand-chosen subgroup
+  & Exact \\
+PM-ZC137-01 & ``$1{+}4=n_m{=}5$ rep echo'' retracted; the ``$4$'' is $q{-}1$
+  (tracks $q$: $\mathbb{Z}_{21}{\to}1{+}6$, $\mathbb{Z}_{33}{\to}1{+}10$), and
+  abelian $\Zq$ has $q$ one-dim irreps, not the observed block$+$singleton
+  shape; value-match weld (scar-9)
+  & Scar \\
+FIND-ZC137-01 & the spread has two non-commuting axis readings (mod-$p$ vs
+  mod-$q$), a coset-level echo of FIND-ZC136-01's two faces of six
+  & Gift \\
+NOT-ZC137-01 & the two-axis rhyme is NOT derived to be the same object as the
+  $2{+}4$-vs-$3{+}3$ two-faces; OBS, E4 unmet; projector/element map stay open
+  & Mapped boundary \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} $\Zfifteen\cong\Zthree
+\otimes\Zfive$ (ZC114); the six non-units $\{3,5,6,9,10,12\}$ and GAP-ZC136-01
+(ZC135/ZC136); the binding $d_s{=}3\to\Zthree$, $n_m{=}5\to\Zfive$ (Part~C).
+\textbf{Closed (by derivation):} GAP-ZC136-01. \textbf{Retracted (scarred,
+not erased):} the GAP-ZC136-01 rep-echo conjecture. \textbf{No duplicate
+atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC137}]
+\textbf{Layer assignments:}
+\smallskip
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC137-01 & $R_0$ & $0$ & CRT coordinate geometry \\
+COR-ZC137-01 & $R_0$ & $0$ & naming the primes $d_s,n_m$ \\
+PM-ZC137-01 & $R_0$ & $0$ & cut-variation of a fixed count \\
+FIND-ZC137-01 & $R_0$ & $0$ & axis-swap of a fixed coset partition \\
+NOT-ZC137-01 & unassigned & --- & resemblance (open, OBS) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor
+touched.
+
+\smallskip
+\textbf{Key R-layer remark.} The paper is entirely $R_0$: it concerns how a
+fixed finite set is coordinatised and grouped, before any dynamics. It does
+not move the bridge between layers. Its advance over ZC136 is to convert one
+$R_0$ observation (the ``$1{+}4$'' spread) into an $R_0$ derivation (the
+CRT-axis law), and to remove one $R_0$ over-reach (the rep-echo). The new
+open object, NOT-ZC137-01, is held at \textbf{OBS} under the over-weld ban
+(DEF-RN06): the structural rhyme between the two coset axes and the two faces
+of six is a candidate, \emph{not} an established identity, and is registered
+rather than interpreted.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC137's Key Objects Trace Back}]
+\textbf{Branch A --- the coordinate line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC114 / THM-ZC114-01}: $\Zfifteen\cong\Zthree\otimes\Zfive$;
+    CRT gives each element coordinates $(a\bmod 3,\,a\bmod 5)$.
+  \item $\to$ \textbf{THM-ZC137-01}: cosets of the order-$p$ subgroup are the
+    level sets of one coordinate; the non-units spread $(p{-}1)\sqcup
+    (q{-}1){\times}\{1\}$.
+\end{itemize}
+\textbf{Branch B --- the CRF binding:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~C}: $d_s{=}3\to\Zthree$, $n_m{=}5\to\Zfive$.
+  \item $\to$ \textbf{COR-ZC137-01}: the spread is $(d_s{-}1)\sqcup
+    (n_m{-}1){\times}\{1\}$; GAP-ZC136-01's ``$1{+}4$'' derived.
+\end{itemize}
+\textbf{Branch C --- the inherited gift and its guess:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC136 / GAP-ZC136-01}: the spread $2{+}1{+}1{+}1{+}1$ at OBS,
+    with the rep-echo conjecture.
+  \item $\to$ \textbf{PM-ZC137-01}: conjecture retracted (value tracks $q$);
+    \textbf{FIND-ZC137-01}: the surviving structure is two-axis, echoing
+    FIND-ZC136-01.
+\end{itemize}
+\textbf{Convergence at ZC137:} Branch~A makes the spread a coordinate law;
+Branch~B names its primes so the law recovers the inherited ``$1{+}4$'';
+Branch~C supplies the gift to be tested, which the law closes (COR), corrects
+(PM), and deepens (FIND). They meet at one statement: the coset spread is a
+CRT axis, and like the six it indexes, it has two non-commuting readings.
+
+\smallskip
+\textbf{ZC137's contribution:} it closes GAP-ZC136-01 by derivation
+(THM/COR), retracts and scars its rep-echo conjecture (PM, a caught
+value-match weld), records the genuine surviving structure as a two-axis gift
+(FIND, echoing ZC136), and fences the resemblance to the two-faces theme at
+OBS (NOT).
+\end{genealogybox}
+
+\noindent\emph{Gauge:} T-canonical ($d_s=3$, $n_m=5$, $n=8$, all exact).
+\emph{CRF-specific lock:} zero items touched. \emph{Routing:} standalone,
+deferred to Part~P; pillars ZC135, ZC136.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+The gift ZC136 left unopened was not a representation hiding in the six. It was
+a coordinate: drop the non-units into cosets and you are only asking each one
+for its remainder, and one remainder --- zero --- is shared by a whole face
+while the others are shared by no one. That is the entire source of the
+lopsided ``$1{+}4$,'' and the four was the count of nonzero remainders mod
+five, not the shadow of a five-fold symmetry; move to another cut and the four
+becomes six, then ten, following $q$ wherever it goes. What does survive is
+quieter and truer to the corpus: read the same six on the other axis and the
+groups trade places, two against four becoming four against two. One set, two
+remainders, two readings that refuse to agree --- the two faces of six,
+appearing again one floor below, in the lattice of cosets.
+
+\begin{center}
+\itshape
+The four was never five-fold; it was the count of what is left\\
+when zero takes a whole face for itself.
+
+\smallskip
+Ask the same six for their other remainder\\
+and the two and the four change sides --- one object, still, reading twice.
+\end{center}
+
+\end{document}

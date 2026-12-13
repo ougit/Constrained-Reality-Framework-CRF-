@@ -1,0 +1,744 @@
+%%=================================================================
+%%  CRF ZC128.7 — Standalone Paper
+%%  Disorder Per Event: the (1+r) factor is running re-randomisation
+%%  strength, not a crossing flux — nu_fire^run(r) from the synchronisation law
+%%  Governance: Template v4 / Preamble v3.1 / Style Guide v3.7
+%%
+%%  TASK-ZC128.7: execute the engine ZC125 deferred — derive the running
+%%    firing (re-randomisation) rate nu_fire^run(r) from the synchronisation law
+%%    Pr(sync) ~ e^{-alpha D_KL} (ZC125 HN-03) and the OU relaxation rate (1-p)
+%%    (ZC109), in the activity-starvation mechanism (OBS-ZC123-02) — NOT as a
+%%    Kuramoto crossing (PRED-ZC122-01, killed by NOT-ZC123-01). This closes the
+%%    shape leg of GAP-ZC128.5-01 and reframes the (1+r) factor of ZC128.6.
+%%
+%%  Central results:
+%%    THM-ZC128.7-01 (Derived, near r*): from Pr(sync)~e^{-alpha D_KL} + the OA
+%%      mean divergence <1-cos>=(1-r) (ZC128.6), the re-randomisation rate near
+%%      the operating point is nu_fire^run(r) -> alpha*kappa*(1-r) ∝ (1-r),
+%%      ALPHA-INDEPENDENT at leading order. (Numeric: ratio->1 at r->r* all alpha.)
+%%    FIND-ZC128.7-01 (Near-Formal, the reframe): under the injection identity
+%%      Gamma=sig_step^2 * nu_fire, the branch Gamma=K*(1-r^2)/2=(K*/2)(1-r)(1+r)
+%%      and nu_fire ∝ (1-r) FORCE sig_step^2 ∝ (1+r). The (1+r) factor is running
+%%      DISORDER-PER-RE-RANDOMISATION-EVENT, not a kinematic crossing flux. This
+%%      corrects ZC128.6's spread-x-flux heuristic (which imported the Kuramoto-
+%%      crossing frame killed by NOT-ZC123-01) WITHOUT touching ZC128.6's
+%%      THM-ZC128.6-01 (OA closed forms) or the (1-r)=<D_KL> link.
+%%    COR-ZC128.7-01: the "UV-divergence obstruction" (firing as a Kuramoto
+%%      kinematic crossing of a Lorentzian) is an artifact of the killed frame;
+%%      in the activity-starvation mechanism the rate is finite and well-defined.
+%%    COR-ZC128.7-02 (advance, conditional): nu_fire^run(r)∝(1-r) near r* is the
+%%      rate-shape leg of the engine ZC125 deferred; closing alpha would fix the
+%%      collective rate mu, hence sqrt(mu) (GAP-ZC110-02) and constrain d_b/d_v
+%%      (GAP-ZC90-01) — the "three gaps, one quantity" of ZC125. Lead, not closure.
+%%
+%%  [NUMERICAL SUMMARY — T-canonical]
+%%    nu_eq          = 0.004470/sweep   (anchor; ZC128.5 THM-ZC128.5-01)
+%%    branch(r*)     = 3.5198e-4        (= K*(1-r*^2)/2; ZC128.3)
+%%    sig_step^2(r*) = 0.0787           (= branch(r*)/nu_eq)
+%%    sig_step^2(r)  ∝ (1+r): 0.0394 (r->0) -> 0.0787 (r*)   [NEW: this paper]
+%%    nu_fire^run ∝ (1-r) near r* (ratio 0.997-0.999 at r=0.99, all alpha) [NEW]
+%%
+%%  [SCOPE — what this paper does NOT do]
+%%    - Does not derive alpha (the sync-law exponent) — GAP-ZC128.7-01.
+%%    - Does not pin nu_fire^run(r)'s FULL shape away from r* (the linear law is
+%%      a near-operating-point result; far from r* the full <1-e^{-aD}> curves).
+%%      The early-endpoint value of ZC128.6 (0.746) is superseded by this open shape.
+%%    - Does not close period-exact (rides on the corrected nu_fire^run).
+%%    - Does not derive the (1+r) running of sig_step^2 independently of the
+%%      injection identity (its physical mechanism is a lead).
+%%    - Does not weld D_coll / the two-face log-form to the kappa block (over-weld ban).
+%%    - Does not revisit or retract ZC128.6: its closed forms stand; only the
+%%      INTERPRETATION of (1+r) is corrected here (a staircase step, not an erratum).
+%%
+%%  PM registered:
+%%    PM-ZC128.7-01: the (1+r) factor was read three ways across this
+%%      investigation — (i) Kuramoto crossing-flux (ZC128.6 heuristic; KILLED
+%%      frame, PRED-ZC122-01), (ii) exponential-steep over-reaction, (iii) running
+%%      sig_step^2 (correct; grounded in ZC125's sync law). Failure type:
+%%      importing-a-killed-frame (kin to static-vs-rate, PM-ZC128.6-01).
+%%
+%%  Gap-status changes:
+%%    GAP-ZC128.5-01 (the Gamma--nu_fire coupling law): FURTHER ADVANCED
+%%      -> nu_fire^run(r) ∝ (1-r) near r* DERIVED from the sync law;
+%%      -> (1+r) identified as running sig_step^2 (not a flux);
+%%      -> residual (alpha, full shape, period-exact) -> GAP-ZC128.7-01.
+%%    GAP-ZC128.6-01 (derive the (1+r) "flux" factor): RESHAPED -> the flux
+%%      premise is corrected; the task becomes "derive alpha and the (1+r)
+%%      running of sig_step^2" -> folded into GAP-ZC128.7-01.
+%%
+%%  Companions:
+%%    CRF_ZC125_BaramiActionAmplitude_v1.tex (Pr(sync)~e^{-aD}; deferred engine) -- PILLAR
+%%    CRF_ZC123_InstrumentProvenanceAudit_v2.tex (activity-starvation; sub-threshold) -- PILLAR
+%%    CRF_ZC128_6_RunningFiringRate_v1.tex (OA <1-cos>=(1-r); the (1+r) heuristic)
+%%    CRF_ZC128_3..5  (the firing-gated staircase); ZC107 (r = Kuramoto order param)
+%%
+%%  Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+%%  Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%%  CRF-Specific Lock: ZERO items touched.
+%%  Custom extension: obsbox, notresultbox (UPG-31 compliant; from ZC128.5/6).
+%%  Primary audience tier: 1 (Practitioner). On-ramp: yes (one paragraph).
+%%
+%%  Discovery origin: the residual GAP-ZC128.6-01 asked to derive the (1+r)
+%%    "crossing-flux" factor. The attempt first reached for a Kuramoto kinematic
+%%    crossing (Rice formula on the OA flow) and hit a UV divergence -- but that
+%%    is exactly the Kuramoto-crossing hypothesis NOT-ZC123-01 had already killed
+%%    (the system is sub-threshold, K_eff/K_c ~ 0.03-0.11). Returning to the
+%%    activity-starvation mechanism and the law ZC125 had registered,
+%%    Pr(sync)~e^{-alpha D_KL}, the re-randomisation rate near the operating
+%%    point linearises to nu_fire^run ∝ (1-r) -- alpha-independent. Against the
+%%    branch (1-r^2)=(1-r)(1+r), this forces the (1+r) factor to be running
+%%    disorder-per-event, NOT a flux: the same algebra, a corrected mechanism.
+%%  Closing tone: B (contemplative -- the shape settled, alpha and the period
+%%    deferred; a heuristic corrected without breaking the result it served).
+%%
+%%  All numerical claims source-grounded; verify: zc128_7_syncprob.py.
+%%
+%%  Shadow Council Session: June 2026
+%%=================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros — \providecommand only (PWA-6).
+%%-------------------------------------------------------------
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\sigPsiSq}{\sigma_{\Psi}^{2}}
+\providecommand{\nufire}{\nu_{\mathrm{fire}}}
+\providecommand{\nurun}{\nu_{\mathrm{fire}}^{\mathrm{run}}}
+\providecommand{\tauOU}{\tau_{\mathrm{OU}}}
+\providecommand{\taufire}{\tau_{\mathrm{fire}}}
+\providecommand{\Gam}{\Gamma}
+\providecommand{\Gaminf}{\Gamma_{\infty}}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\rstar}{r_{*}}
+\providecommand{\phiG}{\varphi}
+\providecommand{\epscan}{\varepsilon_{0}}
+\providecommand{\Dcoll}{\bar{D}_{\mathrm{coll}}}
+\providecommand{\sigstep}{\sigma_{\mathrm{step}}^{2}}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\Prsync}{\Pr(\mathrm{sync})}
+\providecommand{\kstep}{\kappa}
+
+%%-------------------------------------------------------------
+%% Paper-local status boxes — UPG-31 COMPLIANT (from ZC128.5/6).
+%%-------------------------------------------------------------
+\makeatletter
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=nobelteal!8, colframe=nobelteal!70,
+    fonttitle=\bfseries\color{nobelteal!20!black}, #1}%
+}{}
+\@ifundefined{notresultbox}{%
+  \newtcolorbox{notresultbox}[1][]{colback=softred!25, colframe=loopred!55,
+    fonttitle=\bfseries\color{loopred!25!black}, #1}%
+}{}
+\makeatother
+
+\title{\textbf{Disorder Per Event}\\[0.3em]
+{\large The $(1+r)$ Factor Is Running Re-Randomisation Strength, Not a
+Crossing Flux:\\ $\nurun(r)$ from the Synchronisation Law}\\[0.4em]
+{\normalsize CRF ZC128.7 \quad (T-canonical: $\ds=3$, $\nm=5$)}}
+\author{Ougit Jarittum\\
+{\small Independent Researcher, Thailand \quad ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}\quad(CC-BY-NC 4.0)}}
+\date{June 2026 --- v1}
+
+\begin{document}
+\maketitle
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO items touched.
+
+\begin{abstract}
+\noindent
+ZC128.6 pinned the running firing rate's shape as $\nurun(r)\propto(1-r^2)$ by
+factoring the disordering branch $\Gam(r)=\Kst(1-r^2)/2=(\Kst/2)(1-r)(1+r)$ and
+matching the static factor $(1-r)$ to the Ott--Antonsen mean divergence; it left
+the companion factor $(1+r)$ as a ``crossing flux,'' a heuristic flagged as
+not-yet-derived (GAP-ZC128.6-01). Trying to derive that flux as a kinematic
+crossing of the OA flow reproduces a known dead end: it is the Kuramoto-crossing
+hypothesis that NOT-ZC123-01 already killed (the system is \emph{sub-threshold},
+$\Keff/\Kc\approx0.03$--$0.11$), and the ``UV divergence'' it produces is an
+artifact of that wrong frame. We instead use the mechanism the corpus actually
+established --- activity-starvation ordering (OBS-ZC123-02), whose only
+disordering source is firing-driven re-randomisation --- and the synchronisation
+law ZC125 registered, $\Prsync\propto e^{-\alpha\DKL}$. The result is clean: near
+the operating point the re-randomisation (firing) rate is
+\[
+  \boxed{\;\nurun(r)\;\longrightarrow\;\alpha\,\kstep\,(1-r)\;\propto\;(1-r)
+  \quad(\text{leading order, }\alpha\text{-independent}),}
+\]
+because as the field orders the divergence distribution concentrates,
+$\alpha\langle\DKL\rangle\to0$, and $\langle 1-e^{-\alpha\DKL}\rangle\to
+\alpha\langle\DKL\rangle=\alpha\kstep(1-r)$, with $\langle\DKL\rangle\propto(1-r)$
+the OA mean divergence of ZC128.6. Against the derived branch, this forces the
+companion factor through the injection identity $\Gam=\sigstep\,\nurun$:
+\[
+  \Gam(r)=\frac{\Kst}{2}(1-r)(1+r)=\sigstep\,\nurun(r),\;\;
+  \nurun\propto(1-r)\;\Longrightarrow\;\boxed{\;\sigstep\propto(1+r)\;.}
+\]
+The $(1+r)$ is therefore running \emph{disorder per re-randomisation event} ---
+re-randomising one node in a more-ordered population disturbs the order parameter
+proportionally more --- not a kinematic flux. The algebra of ZC128.6 is
+untouched and its OA closed forms stand; only the \emph{mechanism behind} $(1+r)$
+is corrected, and the spurious obstruction dissolves. This also executes the
+``engine'' ZC125 deferred: the rate-shape near $\rstar$ is the missing leg of the
+collective-rejuvenation rate $\mu$; closing the exponent $\alpha$ would fix
+$\sqrt\mu$ (GAP-ZC110-02) and constrain $d_b/d_v$ (GAP-ZC90-01) --- the three
+gaps ZC125 united. What remains: $\alpha$ itself, the full shape away from
+$\rstar$, and the period-exact integral (GAP-ZC128.7-01).
+\end{abstract}
+
+\tableofcontents
+
+%%=============================================================
+\section{Background: The Flux That Wasn't}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25, one paragraph, no IDs/equations) ──
+\noindent\emph{For the reader joining here.} A population of units falls into
+order, tracked by one number $r$ between $0$ (disordered) and $1$ (ordered). The
+units do not order because a coupling grows --- the coupling here is far too weak
+for that --- but because the random ``firings'' that re-scramble them gradually
+die away; as the scrambling starves, order wins by default. The rate of those
+firings is the quantity this whole line of work has been chasing. An earlier
+paper split that rate, formally, into how far the units are still spread times
+how fast they cross a firing mark, and called the second part a ``flux.'' This
+paper shows the flux reading was borrowed from a mechanism that had already been
+ruled out for this system, and replaces it: using the actual rule for how likely
+a unit is to fall into step --- a probability that decays with its disagreement
+--- the firing rate near the ordered state comes out proportional to how far the
+units still are from order, and the leftover factor turns out to be how much
+disorder each firing injects, which grows as the population tightens. Same
+arithmetic; corrected cause.
+
+%% ── NUMERICAL SUMMARY ──
+\begin{keybox}[title={Numerical Summary --- ZC128.7 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.6cm}p{2.8cm}p{5.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\nufire$ (equilibrium anchor) & $0.004470$/sw & ZC128.5 (THM-ZC128.5-01) \\
+$\Gam(\rstar)=\Kst(1-\rstar^2)/2$ & $3.5198\times10^{-4}$ & ZC128.3 branch \\
+$\langle\DKL\rangle\propto\langle1-\cos\rangle$ & $1-r$ & ZC128.6 (THM-ZC128.6-01) \\
+$\nurun(r)$ near $\rstar$ & $\propto(1-r)$ & \textbf{NEW (Derived, $\alpha$-indep.)} \\
+$\sigstep$ at $\rstar$ & $0.0787$ & $=\Gam(\rstar)/\nufire$ \\
+$\sigstep(r)$ & $\propto(1+r)$: $0.0394\!\to\!0.0787$ & \textbf{NEW (under injection id.)} \\
+$\alpha$ (sync-law exponent) & open & GAP-ZC128.7-01 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{The residual that ZC128.6 handed forward}
+\label{sec:residual}
+
+ZC128.6 read the firing rate's shape off the disordering branch. ZC128.3 had
+derived the branch disordering rate $\Gam(r)=\Kst(1-r^2)/2$; ZC128.6 factored its
+shape, $(1-r^2)=(1-r)(1+r)$, matched the static factor $(1-r)$ \emph{exactly} to
+the Ott--Antonsen mean node divergence $\langle 1-\cos\rangle = 1-r$, and named
+the companion factor $(1+r)$ a ``crossing flux,'' a velocity-side term in a
+density-times-velocity reading of the rate. That naming was explicitly labelled
+Near-Formal and not-yet-derived: the residual GAP-ZC128.6-01 asked precisely for
+a first-principles derivation of the $(1+r)$ factor.
+
+The honest path to that derivation runs first into a wall that turns out to be a
+mirror.
+
+\begin{notresultbox}[title={NOT-ZC128.7-01: the crossing-flux route is the
+  already-killed Kuramoto hypothesis (a mirror, not a wall)}]
+\textbf{Attempted.} Derive $(1+r)$ as a kinematic crossing flux: take the
+Ott--Antonsen single-unit flow $\dot\theta=\omega-\Kst r\sin\theta$ with its
+Lorentzian frequency spread, and read the firing rate as a Rice-type
+threshold-crossing rate (density at threshold $\times$ mean crossing velocity).
+
+\textbf{Found.} The gross kinematic crossing rate is \emph{ultraviolet
+divergent}: the Lorentzian's heavy tails make the mean crossing speed formally
+infinite (a partial-cutoff integral grows without bound, $0.027\to0.095\to\cdots$
+as the cutoff is raised).
+
+\textbf{Why it is a mirror.} This is not a new obstruction. It is the
+\emph{Kuramoto-crossing hypothesis} that NOT-ZC123-01 already killed: the system
+is \emph{sub-threshold by design} ($\Keff/\Kc\approx0.03$--$0.11$,
+$\Keff=0.05\langle\DKL\rangle$; OBS-ZC123-02), so there is no Kuramoto locking and
+no well-posed kinematic crossing. The UV divergence is the symptom of importing a
+locking framework into a system that has none. The flux reading of ZC128.6
+borrowed exactly this frame.
+
+\textbf{Resolution.} Drop the kinematic-crossing frame. The corpus already fixes
+the mechanism (activity-starvation, firing-driven re-randomisation) and the law
+($\Prsync\propto e^{-\alpha\DKL}$); the rate follows from those, finite and
+well-posed, in \S\ref{sec:rate}.
+\textbf{Failure Topology type:} importing-a-killed-frame (kin to static-vs-rate,
+PM-ZC128.6-01). The dead end is registered, not re-walked.
+\end{notresultbox}
+
+\subsection{What the corpus already fixes (the pillars)}
+\label{sec:pillars}
+
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{The mechanism} (OBS-ZC123-02): the $\Phi$-update is a pure
+    alignment flow whose \emph{only} disordering source is firing-driven
+    re-randomisation; as firing decays, the wave orders by default
+    ($r:0.05\to0.997$ while $\Keff/\Kc:0.066\to0.029$, corr $-0.905$). The system
+    is sub-threshold; $\Keff=0.05\langle\DKL\rangle$ ties the coupling to the
+    mean divergence.
+  \item \textbf{The synchronisation law} (ZC125, HN-03): a unit falls into step
+    with probability $\Prsync\propto e^{-\alpha\DKL}$; ZC125 \emph{registered}
+    the derivation of the collective rate from this law plus the OU relaxation
+    rate $(1-p)$ (ZC109) as a deferred ``engine'' --- ``this is the engine; the
+    present paper is the map.'' This paper is that engine's rate-shape leg.
+  \item \textbf{The mean divergence} (ZC128.6, THM-ZC128.6-01): the OA
+    distribution at coherence $r$ has $\langle 1-\cos\rangle = 1-r$, exact. This
+    is the $\langle\DKL\rangle$ the sync law reads, to leading order.
+  \item \textbf{The branch} (ZC128.3): $\Gam(r)=\Kst(1-r^2)/2$; $r$ is the
+    Kuramoto order parameter (LEM-ZC107-01).
+\end{itemize}
+
+This paper does \textbf{not} re-establish these; they are pillars. It does
+\textbf{not} derive $\alpha$ (GAP-ZC128.7-01), does \textbf{not} fix the shape far
+from $\rstar$, and does \textbf{not} weld the logarithmic two-face form
+(ZC128.6's $\Dcoll=-\ln(1-r^2)$; ZC129's ``power-2'' signature) to the $\kappa$
+block, which stays under the over-weld ban.
+
+\begin{derivedbox}[title={Discovery Note}]
+The residual asked for the $(1+r)$ ``flux.'' Reaching for a kinematic crossing
+reproduced NOT-ZC123-01's dead end --- the same Kuramoto-crossing the corpus had
+buried --- and its UV divergence was the tell that the frame was wrong. Stepping
+back to the mechanism the corpus actually carries (firing-driven re-randomisation
+in a sub-threshold flow) and the law ZC125 had already written down
+($\Prsync\propto e^{-\alpha\DKL}$), the rate near the ordered state linearised
+without effort: as the divergence distribution concentrates, the average of
+$1-e^{-\alpha\DKL}$ becomes simply $\alpha\langle\DKL\rangle\propto(1-r)$, for any
+$\alpha$. The branch's $(1+r)$ then has nowhere to hide: it is what is left when a
+$(1-r^2)$ rate is divided by a $(1-r)$ firing rate --- the disorder injected per
+event, growing as the population tightens. Not a flux; a strength. ZC128.6's
+arithmetic was right; its picture of the second factor was borrowed from the
+wrong room.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit}
+\label{sec:audit}
+
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{Do not re-walk a killed hypothesis} (NOT-ZC123-01). The
+    Kuramoto-crossing/Rice route is registered as a mirror (NOT-ZC128.7-01); the
+    derivation below uses the activity-starvation mechanism only.
+  \item \textbf{Forward, not inversion} (PWA-19). $\nurun(r)\propto(1-r)$ is
+    derived from the sync law and the OA mean divergence, independently of the
+    branch. The branch enters only to \emph{identify} the companion factor
+    $(1+r)$ as running $\sigstep$; we do not invert it to define $\nurun$.
+  \item \textbf{State the regime} (PWA-21). The linear law is a
+    \emph{near-operating-point} result ($\alpha\langle\DKL\rangle\to0$ as
+    $r\to\rstar$); the full shape away from $\rstar$ is open. ZC128.6's
+    early-endpoint value ($0.746$) was tied to the superseded $(1-r^2)$ reading
+    and is folded into this open shape.
+  \item \textbf{The $K$ symbol.} $\Kst$ (per-mode capacity), $\Kc$ (critical),
+    $\Keff$ (effective, $=0.05\langle\DKL\rangle$) kept distinct
+    (BUG-K-COLLISION).
+\end{itemize}
+
+%%=============================================================
+\section{The Rate from the Synchronisation Law}
+\label{sec:rate}
+%%=============================================================
+
+\begin{derivedbox}[title={THM-ZC128.7-01: near the operating point,
+  $\nurun(r)\propto(1-r)$, $\alpha$-independent ($R_1$, Derived)}]
+\textbf{Statement.} In the activity-starvation mechanism, a unit that does not
+synchronise re-randomises (fires). With $\Prsync\propto e^{-\alpha\DKL}$ (ZC125),
+the per-attempt re-randomisation rate, averaged over the coherence-$r$ population,
+is $\nurun(r)\propto\langle 1-e^{-\alpha\DKL}\rangle_r$. Near the operating point
+$r\to\rstar$,
+\begin{equation}
+  \nurun(r)\;\longrightarrow\;\alpha\,\langle\DKL\rangle_r
+  \;=\;\alpha\,\kstep\,(1-r)\;\propto\;(1-r),
+  \label{eq:nurun}
+\end{equation}
+\emph{for any} $\alpha$, where $\langle\DKL\rangle_r=\kstep\,(1-r)$ uses the OA
+mean divergence $\langle 1-\cos\rangle=1-r$ (THM-ZC128.6-01) with the
+leading-order map $\DKL=\kstep(1-\cos\theta)$.
+
+\textbf{Derivation.} As $r\to1$ the OA distribution concentrates near
+$\theta=0$, so $\DKL\to0$ pointwise and $\langle\DKL\rangle_r=\kstep(1-r)\to0$.
+For small argument $e^{-\alpha\DKL}=1-\alpha\DKL+O((\alpha\DKL)^2)$, hence
+\[
+  \langle 1-e^{-\alpha\DKL}\rangle_r
+  =\alpha\langle\DKL\rangle_r+O\!\big((\alpha\langle\DKL\rangle_r)^2\big)
+  =\alpha\kstep(1-r)\,[\,1+O(1-r)\,].
+\]
+The leading coefficient is linear in $(1-r)$ regardless of the (unknown) value of
+$\alpha$ and of the scale $\kstep$; both rescale the rate without changing its
+$(1-r)$ shape. Firing starves ($\nurun\to0$) as $r\to1$, as required by the
+activity-starvation mechanism.
+
+\textbf{Numerical verification (T-canonical).} Computing
+$\langle 1-e^{-\alpha\DKL}\rangle_r$ over the OA distribution with
+$\DKL=\kstep(1-\cos\theta)$ and effective strength $\alpha\kstep\in\{0.5,2,8\}$,
+the ratio of the result to the $(1-r)$ shape (normalised at $\rstar$) is
+$0.997$--$0.999$ at $r=0.99$ for all three strengths --- the linear law holds at
+the operating point independent of $\alpha$. (Away from $\rstar$ the full
+$\langle 1-e^{-\alpha\DKL}\rangle$ curves and the shape becomes
+$\alpha$-dependent; that regime is GAP-ZC128.7-01.)
+
+\textbf{Status:} Derived ($R_1$), near $\rstar$, $\alpha$-independent at leading
+order.
+\physmeaning{When the crowd is nearly aligned, the few who break step do so in
+proportion to how far they still are from the centre; that distance is $(1-r)$,
+and it sets the firing rate --- no detail of the breaking-probability matters yet,
+only that it is finite.}
+\end{derivedbox}
+
+The linear law is the natural near-equilibrium reading of the engine ZC125
+deferred: the firing rate is the population's mean residual divergence times the
+sync-law slope $\alpha$, and the residual divergence is $(1-r)$. The exponent
+$\alpha$ scales the rate but, at leading order, does not shape it --- which is why
+the operating-point dynamics could be paced (ZC128.5) before $\alpha$ was known.
+
+%%=============================================================
+\section{The $(1+r)$ Is Disorder Per Event, Not a Flux}
+\label{sec:perevent}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC128.7-01: the branch forces $\sigstep\propto(1+r)$;
+  the $(1+r)$ factor is running re-randomisation strength ($R_1$, Near-Formal,
+  reframe)}]
+\textbf{Statement.} The disordering rate is the firing rate times the disorder
+injected per firing event (the injection identity, ZC128.4/6):
+\begin{equation}
+  \Gam(r)=\sigstep\,\nurun(r).
+  \label{eq:inject}
+\end{equation}
+With the derived branch $\Gam(r)=\tfrac{\Kst}{2}(1-r^2)=\tfrac{\Kst}{2}(1-r)(1+r)$
+(ZC128.3) and the firing rate $\nurun(r)\propto(1-r)$ near $\rstar$
+(THM-ZC128.7-01),
+\begin{equation}
+  \boxed{\;\sigstep\;=\;\frac{\Gam(r)}{\nurun(r)}\;\propto\;
+  \frac{(1-r)(1+r)}{(1-r)}\;=\;(1+r)\;.}
+  \label{eq:sigstep}
+\end{equation}
+Anchored at the operating point, $\sigstep(\rstar)=\Gam(\rstar)/\nufire
+=3.5198\times10^{-4}/0.004470=0.0787$, so $\sigstep(r)=0.0787\,(1+r)/(1+\rstar)$,
+running $0.0394$ (at $r\to0$) to $0.0787$ (at $\rstar$).
+
+\textbf{Reading.} The $(1+r)$ is \emph{running disorder per re-randomisation
+event}: re-randomising one unit in a more-ordered population ($r$ nearer $1$,
+$1+r$ nearer $2$) perturbs the order parameter proportionally more than the same
+event in a disordered one. It is a property of \emph{what each firing does},
+not of \emph{how fast units cross} --- a strength, not a flux.
+
+\textbf{What this corrects, and what it leaves intact.} ZC128.6 read $(1+r)$ as a
+``crossing flux,'' a velocity factor in a density-times-velocity rate. That
+reading imported the Kuramoto-crossing frame killed by NOT-ZC123-01
+(NOT-ZC128.7-01). The present reframe replaces the \emph{mechanism} behind
+$(1+r)$ while leaving ZC128.6's mathematics untouched: its OA closed forms
+(THM-ZC128.6-01: $\Dcoll=-\ln(1-r^2)$, $\langle1-\cos\rangle=1-r$,
+$2\pi f(\pi;r)=\tfrac{1-r}{1+r}$) are exact and stand, and the identification of
+$(1-r)$ with the mean divergence survives unchanged. Only the firing-rate
+\emph{shape} sharpens, from $(1-r^2)$ (ZC128.6, flux reading) to $(1-r)$ near
+$\rstar$ (this paper), moving the $(1+r)$ from the rate into $\sigstep$.
+
+\textbf{Status:} Near-Formal ($R_1$). The shape $(1-r)$ is Derived near $\rstar$;
+the $(1+r)$ running of $\sigstep$ follows from the established injection identity
+\eqref{eq:inject}; an independent derivation of why each event injects $\propto
+(1+r)$ is a lead, not a result (GAP-ZC128.7-01).
+\physmeaning{The same disturbance lands harder on a quiet room: as the population
+falls silent, each remaining outburst counts for more.}
+\end{derivedbox}
+
+\begin{obsbox}[title={COR-ZC128.7-01: the UV-divergence ``obstruction'' dissolves}]
+The ultraviolet divergence found in NOT-ZC128.7-01 was a property of the
+kinematic-crossing frame (a Lorentzian gross crossing rate), not of the system.
+In the activity-starvation mechanism the firing rate is
+$\langle 1-e^{-\alpha\DKL}\rangle_r$, bounded in $[0,1]$ per attempt and finite at
+every $r$. There is no obstruction to derive around; the apparent wall was the
+reflection of a buried hypothesis.
+\end{obsbox}
+
+\begin{obsbox}[title={COR-ZC128.7-02: this is the rate-shape leg of the engine
+  ZC125 deferred (advance, conditional on $\alpha$)}]
+ZC125 collapsed three open gaps into one quantity --- the collective
+rejuvenation rate $\mu$ --- and registered its derivation from
+$\Prsync\propto e^{-\alpha\DKL}$ plus the OU relaxation $(1-p)$ as a deferred
+engine. THM-ZC128.7-01 supplies that engine's \emph{rate-shape} near the
+operating point: $\nurun(r)\propto(1-r)$. What remains to complete $\mu$ is the
+exponent $\alpha$ (and the absolute normalisation via $(1-p)$). Closing $\alpha$
+(GAP-ZC128.7-01) would fix $\mu=\Kst r^2/2$'s rate, hence the amplitude $\sqrt\mu$
+(GAP-ZC110-02) and, through Barami's $\{d_v,d_b\}$ decomposition, constrain
+$d_b/d_v$ (GAP-ZC90-01) --- the ``three gaps, one quantity.''
+\textbf{Status:} Advance (conditional). A lead toward $\mu$, not its closure; no
+promotion of GAP-ZC110-02 or GAP-ZC90-01 here.
+\end{obsbox}
+
+\begin{notresultbox}[title={PM-ZC128.7-01: the $(1+r)$ factor, read three ways
+  (the path, preserved)}]
+Across this investigation the companion factor $(1+r)$ was interpreted three
+times: \textbf{(i)} as a Kuramoto crossing-flux (ZC128.6's spread-times-flux
+heuristic) --- a \emph{killed} frame (PRED-ZC122-01 / NOT-ZC123-01), which
+produced a spurious UV divergence; \textbf{(ii)}, briefly, as an
+exponential-steep firing law that would make $\sigstep$ run far more than $(1+r)$
+--- an over-reaction that conflated the full exceedance with the near-$\rstar$
+limit; \textbf{(iii)} as running disorder-per-event $\sigstep\propto(1+r)$, the
+present reading, grounded in ZC125's synchronisation law and verified at the
+operating point. \textbf{Failure Topology type:} importing-a-killed-frame, then
+over-correcting (kin to static-vs-rate, PM-ZC128.6-01). The path is preserved:
+the same algebra survived all three; only the mechanism converged.
+\end{notresultbox}
+
+%%=============================================================
+\section{What Remains}
+\label{sec:remains}
+%%=============================================================
+
+\begin{derivedbox}[title={Reframe: GAP-ZC128.5-01 further advanced; the residual
+  is $\alpha$, the full shape, and the period (UPG-23)}]
+\textbf{Before this paper.} GAP-ZC128.5-01's coupling-law shape was pinned by
+ZC128.6 as $(1-r^2)$ with a not-yet-derived $(1+r)$ ``flux'' (GAP-ZC128.6-01).
+
+\textbf{After this paper.} Near the operating point the firing rate is
+$\nurun(r)\propto(1-r)$ (Derived, $\alpha$-independent), and the $(1+r)$ is
+identified as running re-randomisation strength $\sigstep\propto(1+r)$, not a
+flux; the kinematic-crossing obstruction is dissolved; and the result is the
+rate-shape leg of the engine ZC125 deferred.
+
+\textbf{Residual (GAP-ZC128.7-01, OPEN).} (i)~Derive the synchronisation-law
+exponent $\alpha$ (with the OU normalisation $(1-p)$, ZC109), completing $\mu$ and
+hence $\sqrt\mu$ / $d_b/d_v$. (ii)~Derive $\nurun(r)$'s \emph{full} shape away
+from $\rstar$ --- the full $\langle 1-e^{-\alpha\DKL}\rangle_r$, $\alpha$-dependent
+--- which fixes the early-activity endpoint (superseding ZC128.6's $0.746$).
+(iii)~Derive the $(1+r)$ running of $\sigstep$ \emph{independently} of the
+injection identity. (iv)~Period-exact: with the corrected $\nurun(r)$ in hand,
+the relaxation-oscillation period is the contour integral $\oint dt$ around the
+limit cycle. Target: ZC128.8.
+
+GAP-ZC128.6-01 (derive the ``flux'') is \emph{reshaped}: its premise is corrected;
+its task folds into GAP-ZC128.7-01(i,iii).
+\end{derivedbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{7.6cm}p{2.6cm}p{4.2cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC128.7-01 ($\nurun(r)\propto(1-r)$ near $\rstar$, $\alpha$-indep.)
+  & Derived & numeric ratio $0.997$--$0.999$ at $r{=}0.99$ \\[3pt]
+FIND-ZC128.7-01 ($\sigstep\propto(1+r)$; $(1+r)=$ disorder-per-event, not flux)
+  & Near-Formal (reframe) & via injection identity; corrects ZC128.6 reading \\[3pt]
+COR-ZC128.7-01 (UV ``obstruction'' is a killed-frame artifact)
+  & Closed $\checkmark$ & rate is bounded $\langle1-e^{-\alpha\DKL}\rangle$ \\[3pt]
+COR-ZC128.7-02 (rate-shape leg of ZC125's engine)
+  & Advance (cond.) & $\alpha$ open; no promotion of $\mu$-gaps \\[3pt]
+NOT-ZC128.7-01 (kinematic crossing $=$ killed Kuramoto hypothesis)
+  & Not-result & mirror of NOT-ZC123-01 \\[3pt]
+PM-ZC128.7-01 ($(1+r)$ read three ways; importing-a-killed-frame)
+  & Scar & path preserved \\[3pt]
+GAP-ZC128.7-01 ($\alpha$; full shape; $(1+r)$ mechanism; period-exact)
+  & Open & target ZC128.8 \\[4pt]
+\midrule
+GAP-ZC128.5-01 (the $\Gam$--$\nufire$ coupling law)
+  & Further advanced $\checkmark$ & shape $(1-r)$ near $\rstar$; $(1+r)\to\sigstep$ \\
+GAP-ZC128.6-01 (derive the ``flux'')
+  & Reshaped & premise corrected; folds into GAP-ZC128.7-01 \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC128.7}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.9cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC128.7-01
+  & Near $\rstar$, $\nurun(r)\to\alpha\kstep(1-r)\propto(1-r)$ from
+    $\Prsync\propto e^{-\alpha\DKL}$ (ZC125) $+$ $\langle1-\cos\rangle=1-r$
+    (ZC128.6); $\alpha$-independent
+  & Derived \\[3pt]
+FIND-ZC128.7-01
+  & Branch $(1-r)(1+r)=\sigstep\,\nurun$, $\nurun\propto(1-r)$
+    $\Rightarrow$ $\sigstep\propto(1+r)$: $(1+r)=$ running disorder-per-event,
+    not a crossing flux; corrects ZC128.6's heuristic, preserves its closed forms
+  & Near-Formal \\[3pt]
+COR-ZC128.7-01
+  & UV-divergence ``obstruction'' is an artifact of the killed kinematic-crossing
+    frame; activity-starvation rate is bounded/finite
+  & Closed $\checkmark$ \\[3pt]
+COR-ZC128.7-02
+  & $\nurun\propto(1-r)$ is the rate-shape leg of the engine ZC125 deferred;
+    closing $\alpha$ fixes $\mu$, $\sqrt\mu$ (GAP-ZC110-02), $d_b/d_v$ (GAP-ZC90-01)
+  & Advance (cond.) \\[3pt]
+NOT-ZC128.7-01
+  & Kinematic Rice crossing of the OA flow is the Kuramoto-crossing hypothesis
+    killed by NOT-ZC123-01 (sub-threshold); UV divergence is its symptom
+  & Not-result \\[3pt]
+PM-ZC128.7-01
+  & The $(1+r)$ factor read three ways (Kuramoto flux $\to$ exponential-steep
+    $\to$ running $\sigstep$); importing-a-killed-frame
+  & Scar \\[3pt]
+GAP-ZC128.7-01
+  & Derive $\alpha$ (+OU norm); full shape away from $\rstar$; independent
+    $(1+r)$ mechanism; period-exact $\oint$; target ZC128.8
+  & Open \\[3pt]
+\midrule
+GAP-ZC128.5-01
+  & Coupling-law shape $(1-r)$ near $\rstar$; $(1+r)$ reassigned to $\sigstep$;
+    residual $\to$ GAP-ZC128.7-01
+  & Further advanced $\checkmark$ \\[3pt]
+GAP-ZC128.6-01
+  & ``Flux'' premise corrected; folds into GAP-ZC128.7-01
+  & Reshaped \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC128.7}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC128.7-01 & $R_1$ & $T>0$ & sync law (ZC125) $+$ OA (ZC128.6) \\
+FIND-ZC128.7-01 & $R_1$ & $T>0$ & branch (ZC128.3) $+$ injection identity \\
+COR-ZC128.7-01 & $R_1$ & $T>0$ & activity-starvation (ZC123) \\
+COR-ZC128.7-02 & $R_1$ & $T>0$ & engine map (ZC125) \\
+GAP-ZC128.7-01 & $R_1$ & $T>0$ & $\alpha$, OU norm, $\oint$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} Every result is purely $R_1$ (wave-layer):
+$\nurun(r)$, the synchronisation law, and the disordering rate are all
+within-history wave dynamics, $T(R_1)=\epscan^2\Sigma_{\rm inv}\,dt$. No
+Born-chain bridge ($R_1\!\to\!R_{\max}$) enters. The firing threshold
+$\Kst\sqrt{\phiG}$ is $R_0$-touching (it locks $\ds=3$) but enters only as the
+fixed level whose exceedance the sync law weighs --- the wave clock is
+\emph{gated by} the crystallisation threshold, not equal to it (over-weld ban).
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC128.7's Result Traces Back}]
+
+\textbf{The stuck-128 staircase (decimal investigations).} The main line reached
+ZC128 ($\mu(r)=\Kst r^2/2$, GAP-ZC128-01 \emph{open}) and stalled --- no way
+forward. The decimal series was opened to investigate the stuck gap from new
+angles:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC128} (stall) $\to$ \textbf{128.1/128.2} (stress-tests, OBS)
+    $\to$ \textbf{128.3} ($\Delta(r)$ running, three faces) $\to$ \textbf{128.4}
+    ($r(t)$ firing-gated; $\Gam$ a rate) $\to$ \textbf{128.5} ($\nufire$ closed;
+    three clocks) $\to$ \textbf{128.6} (OA distribution; $\langle1-\cos\rangle=1-r$;
+    the $(1+r)$ flux heuristic) $\to$ \textbf{128.7} (sync law; $\nurun\propto(1-r)$;
+    $(1+r)=$ running $\sigstep$).
+\end{itemize}
+
+\textbf{The parallel line (ZC129), done before 128.1.} When 128 stalled, ZC129 --- a
+separate parallel line (a cosmological-floor identity and the $(\DKL,r)$
+entanglement certifier) --- occupied the ``129'' slot, which is why the stuck-128
+investigations are numbered $128.1+$. ZC129 shares pillars with this staircase:
+$r=$ Kuramoto order parameter (LEM-ZC107-01), the $(\DKL,r)$ pairing, and a
+two-face/log-map signature kin to ZC128.6's $\Dcoll=-\ln(1-r^2)$.
+
+\textbf{The audit branch (concurrent).} \{ZC123 $+$ V20.6 Erratum\} ran together,
+correcting the $\sigma_{\rm post}=0.358$ corrupt cell (PWA-17: reproduce, don't
+quote). ZC123 also delivered the \emph{mechanism} this paper rests on
+(activity-starvation, sub-threshold; OBS-ZC123-02) and the hypothesis this paper
+must not re-walk (the Kuramoto crossing; NOT-ZC123-01).
+
+\textbf{The engine (ZC125).} $\Prsync\propto e^{-\alpha\DKL}$ and the deferred
+``engine, not the map'' --- executed here for the rate shape.
+
+\textbf{Convergence at ZC128.7.} The branch (128.3) demands $(1-r)(1+r)$; the sync
+law (125) $+$ OA mean divergence (128.6) deliver the firing rate $(1-r)$ near
+$\rstar$; the leftover $(1+r)$ resolves into running re-randomisation strength.
+ZC128.7's contribution: it derives the firing rate from the corpus's own
+mechanism rather than an imported one, corrects the $(1+r)$ reading without
+disturbing ZC128.6's results, and dissolves the obstruction that the wrong frame
+had manufactured.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{%
+  The wall was a mirror: the flux we sought was the Kuramoto we had buried.\\[0.3em]
+  Step back to the right room, and the rate is plain ---\\[0.3em]
+  how far the units are still spread, $(1-r)$; and the leftover $(1+r)$\\[0.3em]
+  is not how fast they cross, but how much each breaking costs.\\[0.5em]
+  $\displaystyle \nurun(r)\propto(1-r),\qquad
+  \sigstep\propto(1+r)$
+}
+\end{center}
+
+\bigskip
+\begin{center}
+{\thaifont
+รูปแบบของระบบปรากฏการณ์: (1+r) ไม่ใช่ความเร็วที่ข้าม --- มันคือราคาของการแตกแถวแต่ละครั้ง
+ที่แพงขึ้นเมื่อหมู่คณะเงียบลง.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

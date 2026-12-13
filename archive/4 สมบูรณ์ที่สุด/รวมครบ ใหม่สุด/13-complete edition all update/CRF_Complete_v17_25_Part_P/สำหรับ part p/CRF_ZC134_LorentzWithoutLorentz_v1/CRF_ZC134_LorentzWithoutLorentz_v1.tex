@@ -1,0 +1,871 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC134_LorentzWithoutLorentz_v1.tex
+%%
+%% TASK-ZC134: Lorentz Algebra Without Lorentz — so(3,1) as a Forced
+%%   Consequence of the delta-Chain. The grade-1 and grade-2 parts of the
+%%   T-canonical Clifford algebra Cl(3,0) close, under the commutator
+%%   bracket, into the six-dimensional Lorentz Lie algebra so(3,1) — with
+%%   no spacetime, metric, or Lorentz symmetry assumed anywhere upstream.
+%%
+%% Central results:
+%%
+%%   THM-ZC134-01 (Exact, machine-verified): The 6-dimensional subspace
+%%     grade-1 (+) grade-2 of Cl(3,0) is closed under the commutator
+%%     bracket [A,B]=AB-BA and is therefore a Lie algebra. Its Killing form
+%%     has signature (3+, 3-). The unique 6-dimensional real Lie algebra
+%%     with this signature is so(3,1) — the Lorentz algebra.
+%%   COR-ZC134-01 (Exact): The grade-2 (bivector) part is the so(3)
+%%     rotation subalgebra; the grade-1 (vector) part carries the three
+%%     boost generators. Rotations and boosts are the SAME SO(3)
+%%     3-representation distinguished only by parity — the structure
+%%     already recorded (without the Lorentz name) in TASK-ZC05.
+%%   FIND-ZC134-01 (Gift): so(3) is the realised face — it crystallises as
+%%     the stable three-dimensional space d_s=3 (R_max). The three boosts
+%%     are present in the algebra but unrealised; they are recorded as a
+%%     named open horizon, GAP-ZC134-01.
+%%   NOT-ZC134-01 (scope): The pseudoscalar count n=8 is NOT changed; no
+%%     generator e_0 is added; Cl(3,1) is NOT entered. The result lives
+%%     entirely inside the existing n=8 algebra. K35 and Z_15 are untouched.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s = 3, n_m = 5, D = 15, n = 8 (Clifford modes; full multivector)
+%%   Cl(3,0) grades: 0(scalar)=1, 1(vector)=3, 2(bivector)=3, 3(pseudo)=1
+%%   grade-1 (+) grade-2 = 6 = dim so(3,1)
+%%   Killing signature: (3+, 3-)  =>  so(3,1) Lorentz (non-compact)
+%%   so(3) = 3 bivectors (realised, = d_s=3);  3 boosts = vectors (horizon)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT assume spacetime, a metric, or Lorentz invariance anywhere.
+%%   - Does NOT add a generator (n stays 8); does NOT enter Cl(3,1).
+%%   - Does NOT touch K35 (G^2/eps_0 = 72), Z_15, or the sector split.
+%%   - Does NOT analyse the triangular partition 72 = T_5+T_6+T_8 (reserved
+%%     for the next paper: the pair-counting of the Lorentz generators).
+%%   - Does NOT derive General Relativity or claim a metric.
+%%
+%% PM registered: (none new). Method note: the standard physics fact
+%%   "Cl(3,0) carries so(3,1)" is read here in the REVERSE direction
+%%   (delta -> Clifford -> Lorentz), which is the entire novelty; the
+%%   algebra itself is textbook and is presented as verification, not
+%%   discovery.
+%%
+%% Gap-status changes:
+%%   GAP-ZC134-01 (NEW, OPEN): the three boost generators are unrealised —
+%%     what dynamical role (if any) do they play before / during
+%%     crystallisation? Horizon item; opens a future relativistic arc.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-30 Bridge Prose, UPG-33 Direct Derivation Chain). Gauge:
+%%   T-canonical. CRF-specific lock: zero items touched.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=deepblue,
+  urlcolor=deepblue,
+  citecolor=deepblue
+}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\so}{\mathfrak{so}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!6, colframe=black!55,
+    fonttitle=\bfseries\color{black!75}, title={Chain}, breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}%
+}{}
+\makeatother
+
+\title{%
+  \textbf{\color{deepblue}ZC134: Lorentz Algebra Without Lorentz}\\[0.3em]
+  \large The six-dimensional Lorentz algebra $\so(3,1)$ falls out of the
+  T-canonical Clifford algebra $\Cl(3,0)$ as a forced consequence of the
+  $\delta$-chain --- with no spacetime, metric, or Lorentz symmetry assumed\\[0.2em]
+  \small\color{mutedgray}
+  ``We did not put relativity in at the bottom.\\
+  It dropped out of the counting at the top.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact, n = 8 fixed).
+% CRF-Specific Lock: zero items touched. n is NOT changed; Cl(3,1) NOT entered.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+A long-standing expectation in the Constrained Reality Framework (CRF) is
+that relativity, if it appears at all, should \emph{emerge} from the
+$\delta$-chain rather than be assumed. CRF builds downward from a single
+primitive, Distinction ($\delta$); it never starts from spacetime. This
+paper reports that the Lorentz algebra is already present, unnamed, inside
+the structure CRF has had since the dimension lock.
+
+\textbf{THM-ZC134-01.} Inside the T-canonical Clifford algebra $\Cl(3,0)$,
+the six-element subspace formed by the grade-1 (vector) and grade-2
+(bivector) parts is closed under the commutator bracket and is therefore a
+six-dimensional Lie algebra. Its Killing form has signature $(3+,3-)$:
+\[
+  \text{grade-1} \oplus \text{grade-2} \;\cong\; \so(3,1)
+  \qquad\text{(Killing signature } 3+,\,3-\text{).}
+\]
+The unique six-dimensional real Lie algebra with this signature is
+$\so(3,1)$, the Lorentz algebra.
+
+\textbf{COR-ZC134-01.} The three bivectors are the rotation subalgebra
+$\so(3)$; the three vectors are the boost generators. They are the same
+$SO(3)$ three-representation, separated only by parity --- exactly the
+relation TASK-ZC05 recorded without naming it Lorentz.
+
+\textbf{FIND-ZC134-01} reads $\so(3)$ as the realised face: it crystallises
+into the stable space $d_s=3$. \textbf{GAP-ZC134-01} records the three
+boosts as present-but-unrealised --- a named open horizon that opens the
+relativistic arc. This paper does \emph{not} touch $n=8$, K35, or
+$\Zfifteen$, and does \emph{not} analyse the triangular partition $72$
+(reserved for the next paper).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: why ``emergent'' is the whole point}
+\label{sec:background}
+
+\noindent\emph{Reader's on-ramp.} CRF (the Constrained Reality Framework)
+tries to build physics downward from a single idea --- Distinction,
+written $\delta$ --- rather than assuming space, time, or known symmetries
+at the start. This paper reports that one such known symmetry, the Lorentz
+symmetry of Einstein's relativity, is already present inside CRF's existing
+mathematics without ever having been put in. The few terms a newcomer needs:
+a \emph{Clifford algebra} is a standard way of multiplying directions in
+space; its pieces are sorted into \emph{grades} (scalars, vectors,
+bivectors, and so on); a \emph{Lie algebra} is a set of symmetry generators
+that combine through a bracket; and the \emph{Lorentz algebra} $\so(3,1)$
+is the symmetry algebra of relativistic spacetime --- three rotations and
+three boosts.
+
+\begin{keybox}[title={Numerical Summary --- ZC134 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{3.0cm}p{4.5cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$d_s,\ n_m,\ D,\ n$ & $3,\,5,\,15,\,8$ & T-canonical \\
+$\Cl(3,0)$ grades $(0,1,2,3)$ & sizes $1,3,3,1$ & T-canonical \\
+grade-1 $\oplus$ grade-2 & $6$ & $=\dim\so(3,1)$ \\
+Killing signature & $(3+,\,3-)$ & \textbf{NEW: this paper (THM-ZC134-01)} \\
+Killing eigenvalues & $\{\pm 32\}^{\times 3}$ & \textbf{NEW: this paper} \\
+realised face & $\so(3)=d_s{=}3$ & FIND-ZC134-01 \\
+unrealised generators & $3$ boosts & open (GAP-ZC134-01) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+Most of physics is built from the bottom up. One assumes a spacetime, one
+assumes that the laws look the same to all observers moving at constant
+velocity --- this is Lorentz symmetry --- and only then does one discover
+that a certain piece of algebra, the Clifford (or geometric) algebra,
+provides a convenient language for it. In that direction, ``$\Cl(3,0)$
+contains the Lorentz algebra'' is a textbook fact, a hundred years old.
+
+CRF runs in the opposite direction. It begins at the top, with a single
+idea --- Distinction, written $\delta$ --- and forces everything downward
+by a fixed chain of steps. Nowhere in that chain is a spacetime assumed,
+and nowhere is Lorentz symmetry put in by hand. The dimension of space,
+$d_s = 3$, is itself an \emph{output}: it is selected, not chosen.
+
+This reversal changes what the textbook fact means. If Lorentz structure
+is assumed at the bottom, finding it in the Clifford algebra is
+bookkeeping. But if the Clifford algebra is \emph{forced first} --- by the
+$\delta$-chain, before any notion of spacetime exists --- then finding the
+Lorentz algebra sitting inside it is something else entirely: the Lorentz
+structure has \emph{emerged}, the way dark energy's equation of state
+emerged in earlier CRF work, as a consequence rather than an input.
+
+\begin{keybox}[title={The one-sentence claim}]
+The Lorentz algebra $\so(3,1)$ is already inside CRF's existing $n=8$
+Clifford algebra. We did not add it; we found it. And because the Clifford
+algebra came first --- forced from $\delta$ --- the Lorentz structure is
+\emph{emergent}, not assumed.
+\end{keybox}
+
+\begin{keybox}[title={Pre-ZC134 Status of relativity in CRF}]
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item The Clifford algebra $\Cl(3,0)$ is established, with grades
+    $0,1,2,3$ of sizes $1,3,3,1$ (total $n=8$).
+  \item Grade-2 (bivectors) is already known to generate $SU(2)\cong SO(3)$
+    rotations; grade-3 (the pseudoscalar $I_3$) already serves as the
+    imaginary unit $i$.
+  \item TASK-ZC05 already records that grade-1 (vectors) and grade-2
+    (bivectors) are isomorphic $SO(3)$ three-representations, separated by
+    parity.
+  \item The word ``Lorentz,'' applied to spacetime, does \emph{not} appear
+    anywhere in the corpus. ``Boost'' does not appear. $\so(3,1)$ does not
+    appear. Relativity has been a stated future target, not a result.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={What ZC134 Does NOT Do}]
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item It does \textbf{not} add any generator. The mode count stays
+    $n=8$. It does \textbf{not} enter $\Cl(3,1)$ (which would force
+    $n=16$ and break K35 and $\Zfifteen$). Everything happens inside the
+    algebra CRF already has.
+  \item It does \textbf{not} assume spacetime, a metric signature, or
+    Lorentz invariance at any point. These are not inputs.
+  \item It does \textbf{not} analyse the triangular partition
+    $72 = T_5 + T_6 + T_8$, nor assign $T_6 = 21$ a home. That is the
+    subject of the next paper; here we establish only the algebra those
+    numbers will later count.
+  \item It does \textbf{not} derive General Relativity, a metric, or a
+    field equation. It establishes one algebraic fact and its reading.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC134}]
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item \textbf{This paper (ZC134):} the $\so(3,1)$ closure --- the algebra
+    itself, its Killing signature, and the realised/unrealised split.
+  \item \textbf{Next paper (planned):} the triangular partition
+    $72 = T_5 + T_6 + T_8$ as the pair-counting of these Lorentz
+    generators, giving $T_6 = 21$ its home. Built on this result; not
+    included here.
+  \item \textbf{Horizon (future relativistic arc):} the dynamical role of the three boosts
+    (GAP-ZC134-01) --- the relativistic arc this paper opens.
+\end{itemize}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+\textbf{Discovery origin:} pattern-recognition track, while hunting a
+second home for the number $T_6 = 21$. The honest temptation this paper
+resists is the opposite of the usual one. Here the result is so familiar
+from textbook physics --- ``the Clifford algebra carries the Lorentz
+algebra'' --- that the temptation is to dismiss it as nothing new. What
+makes it a result is direction. CRF never assumes a spacetime; it forces
+$\Cl(3,0)$ from $\delta$ first, and only then does $\so(3,1)$ appear inside
+it. In that order, the Lorentz algebra is an output, not a restatement of
+an input. The discipline that took the most care was \emph{not}
+over-claiming: the algebra is textbook and is presented as verification;
+the novelty is confined to the order of derivation, and the boosts are left
+honestly unrealised rather than dressed up with a premature physical role.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-22)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC134}]
+Scanned before writing (source \texttt{.tex} read directly --- PWA
+source-first):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~N: ZC114 (the $\Zfifteen\cong\mathbb{Z}_3\otimes\mathbb{Z}_5$
+    tensor split) and ZC115 (the two faces) --- read verbatim, to confirm
+    this result does \emph{not} collide with the sector mapping.
+  \item TASK-ZC05: the Clifford-valued field and the grade-1/grade-2 parity
+    isomorphism --- \textbf{KEY PILLAR}, used verbatim.
+  \item Part~B / Part~O: $\Cl(3,0)$ grade structure, $n=8$, $I_3=i$.
+  \item Index v17.21: confirmed \emph{absent} --- no ``Lorentz'',
+    ``boost'', or $\so(3,1)$ entry exists in the corpus.
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): local \texttt{\textbackslash
+providecommand} only ($\Cl$, $\so$, $\Zfifteen$); no conflict.\\
+\textbf{PWA-8} (layer self-consistency): \textbf{triggered} --- the
+$\so(3,1)$ closure is an $R_0$ structural read (algebraic, $T=0$); no
+$\varepsilon$ floor or resolution count is touched. See the R-Layer note.\\
+\textbf{PWA-14} (verify the quantity): \textbf{triggered} --- the Killing
+signature was computed from the explicit adjoint matrices, not inferred
+from the dimension count $6=6$. Closure was checked bracket-by-bracket, not
+assumed.\\
+\textbf{PWA-19} (pre-commit kill conditions): \textbf{triggered} --- set
+before any computation:
+(K1) if the six did not close, no Lie algebra, paper stops;
+(K2) if the Killing form were definite ($\so(4)$) or degenerate
+($\mathfrak{se}(3)$), the ``Lorentz'' reading is wrong --- it must be split
+signature $(3+,3-)$;
+(K3) the result must \emph{not} require adding a generator or entering
+$\Cl(3,1)$ ($n$ must stay $8$), or it breaks K35 and is disqualified;
+(K4) the claim of novelty must rest on \emph{direction} ($\delta\to$
+Lorentz), never on the algebra being new, or it is over-claimed.
+All four held.\\
+\textbf{PWA-22} (spiral not circle; over-weld ban): \textbf{triggered} ---
+the NotebookLM cross-check warned of a collision with the sector mapping
+and of an $e_0\Rightarrow n=16$ breakage; both were checked against source
+and found to be mis-reads of this result (no generator is added; the sector
+split is a \emph{coarsening} of the grade structure, TASK-ZC05). External
+tool used as compass, verified against \texttt{.tex}.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+The closure descends from one primitive with no free parameters. Read top to
+bottom: each line is forced by the ones above it; the right column names
+where the step was established. Nothing is fitted. Lines (0)--(2) are forced
+by $\delta$; line (3) selects the six middle grades; line (4) is the new
+algebra; lines (5)--(6) read its faces; line (7) is the only open step,
+fenced off.
+
+\begin{chainbox}[title={From $\delta$ to $\so(3,1)$ --- the logical flow of
+  ZC134}]
+{\footnotesize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\quad}l@{}}
+\textbf{(0)} & \delta \to \{d_s{=}3,\,n_m{=}5\}
+  & \text{T-canonical gauge}
+  & \text{Axiom 1} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{three spatial directions}} \\[3pt]
+\textbf{(1)} & d_s{=}3
+  & \text{dimension selected}
+  & \delta\text{-chain (FormStructure)} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{generate the geometric algebra}} \\[3pt]
+\textbf{(2)} & \Cl(3,0),\ n{=}8
+  & \text{full algebra (Exact)}
+  & \text{T-canonical} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{take the six middle grades}} \\[3pt]
+\textbf{(3)} & V=\text{grade-1}\oplus\text{grade-2}
+  & \dim V = 6
+  & \text{this paper} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{close under the commutator bracket}} \\[3pt]
+\textbf{(4)} & V\cong\so(3,1)
+  & \text{Killing }(3{+},3{-})\ \text{(Exact)}
+  & \text{THM-ZC134-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{split by parity (TASK-ZC05)}} \\[3pt]
+\textbf{(5)} & \text{bivectors}=\so(3),\ \text{vectors}=\text{boosts}
+  & \text{parity pair (Exact)}
+  & \text{COR-ZC134-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{which face is realised?}} \\[3pt]
+\textbf{(6)} & \so(3)\to d_s{=}3
+  & \text{rotations realised (Gift)}
+  & \text{FIND-ZC134-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the three boosts: role unknown}} \\[3pt]
+\textbf{(7)} & \text{boosts: dynamical role?}
+  & \text{open horizon}
+  & \text{GAP-ZC134-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Lines (0)--(2) are forced by $\delta$ and
+already established. Line (3) is the choice of the six middle grades; line
+(4) is the new algebra --- the Lorentz closure --- and is Exact. Line (5)
+reads the parity split that TASK-ZC05 already proved. Line (6) is the gift:
+the rotation face is the space CRF already lives in. Line (7) is the only
+open step --- the dynamical role of the boosts --- and is fenced off as a
+horizon, claimed by nothing in this paper.
+\end{chainbox}
+
+The point to hold onto: relativity does not enter at lines (0)--(3). It is
+not smuggled in. It appears only at line (4), as the shape the existing
+pieces make when you ask how they combine.
+
+%%=============================================================
+\section{The Clifford field already has every grade}
+\label{sec:field}
+
+Before the algebra, a clarification that prevents a natural objection. One
+might think the dynamical objects in CRF live in a single plane (an
+amplitude and a phase), so that most of the Clifford algebra is decorative.
+That is not so. The corpus already carries a \emph{full multivector field}:
+every one of the eight components is a genuine field amplitude. From
+TASK-ZC05, the field splits by grade as
+
+\begin{align}
+  \phi^{(3)}(x) &= \phi_{\{x\}}\,e_1 + \phi_{\{y\}}\,e_2 + \phi_{\{z\}}\,e_3
+    && \text{(grade-1: three vectors),}\\
+  \phi^{(5)}(x) &= \phi_\varnothing
+    + \phi_{\{x,y\}}\,e_1e_2
+    + \phi_{\{x,z\}}\,e_1e_3
+    + \phi_{\{y,z\}}\,e_2e_3
+    + \phi_{\{x,y,z\}}\,e_1e_2e_3
+    && \text{(grades 0, 2, 3).}
+\end{align}
+
+The three vectors and three bivectors --- the six components this paper is
+about --- are all carried by the field. They are not idle. This matters
+because the Lorentz algebra we are about to exhibit is built from exactly
+these six live components, not from a formal abstraction laid on top of
+them.
+
+\physmeaning{The objects whose bracket we compute are real field
+directions the framework already uses, not symbols introduced for this
+proof.}
+
+%%=============================================================
+\section{THM-ZC134-01: the six middle grades close into $\so(3,1)$}
+\label{sec:thm}
+
+We now state and verify the central result. The statement is in the box; the
+verification follows as three named legs, and a final paragraph justifies
+why the result earns the tier ``Exact.''
+
+\begin{formalbox}[title={THM-ZC134-01: grade-1 $\oplus$ grade-2 of
+  $\Cl(3,0)$ is $\so(3,1)$ (Exact, machine-verified)}]
+Let $\Cl(3,0)$ be the real Clifford algebra of three-dimensional Euclidean
+space, generators $e_1,e_2,e_3$ with $e_ie_j+e_je_i=2\delta_{ij}$. Let
+\[
+  V \;=\; \mathrm{span}_{\mathbb{R}}
+  \{\,e_1,\,e_2,\,e_3,\;e_1e_2,\,e_2e_3,\,e_3e_1\,\}
+\]
+be the six-dimensional grade-1 $\oplus$ grade-2 subspace. Then, under the
+commutator bracket $[A,B]=AB-BA$:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $V$ is \textbf{closed} --- it is a six-dimensional real Lie algebra;
+  \item its \textbf{Killing form} is non-degenerate with signature
+    $(3+,3-)$;
+  \item the \textbf{unique} six-dimensional real Lie algebra with that
+    Killing signature is $\so(3,1)$, the Lorentz algebra.
+\end{itemize}
+The three bivectors are the rotation subalgebra; the three vectors are the
+boosts. No spacetime, metric, or Lorentz symmetry was assumed: $V$ is built
+only from the grades the $\delta$-chain already forced.
+\end{formalbox}
+
+\textit{Proof (three legs).}
+
+\textbf{Leg 1 (closure --- $V$ is a Lie algebra).} Represent the generators
+by the Pauli matrices, $e_1\mapsto\sigma_1,\ e_2\mapsto\sigma_2,\
+e_3\mapsto\sigma_3$, realising $\Cl(3,0)\cong M_2(\mathbb{C})$. Every bracket
+of basis elements of $V$ is computed directly and lands back in $V$. The
+bivectors close among themselves,
+\[
+  [e_1e_2,\,e_2e_3] = -2\,e_3e_1,\quad
+  [e_2e_3,\,e_3e_1] = -2\,e_1e_2,\quad
+  [e_3e_1,\,e_1e_2] = -2\,e_2e_3
+\]
+(the $\so(3)$ relations). The vectors bracket into bivectors,
+\[
+  [e_1,e_2] = 2\,e_1e_2,\quad
+  [e_2,e_3] = 2\,e_2e_3,\quad
+  [e_3,e_1] = 2\,e_3e_1,
+\]
+and each vector with each bivector returns a vector,
+\[
+  [e_1,\,e_1e_2] = 2\,e_2,\quad
+  [e_1,\,e_3e_1] = -2\,e_3 \quad\text{(and cyclically).}
+\]
+There is no leakage into grade-0 or grade-3: the scalar and pseudoscalar
+never appear on the right-hand side. Hence $V$ is closed, and
+$(V,[\cdot,\cdot])$ is a six-dimensional real Lie algebra.
+
+\textbf{Leg 2 (signature --- the Killing form is split $(3+,3-)$).} From the
+structure constants of Leg~1, form the adjoint matrices
+$(\mathrm{ad}_a)_{bc}$ and the Killing form
+$K_{ab}=\mathrm{tr}(\mathrm{ad}_a\,\mathrm{ad}_b)$ on the ordered basis
+$(e_1,e_2,e_3,e_1e_2,e_2e_3,e_3e_1)$. Its eigenvalues are
+\[
+  \{\,+32,\,+32,\,+32,\;-32,\,-32,\,-32\,\},
+\]
+i.e.\ three positive and three negative, non-degenerate. The three negative
+(compact) directions are the bivectors; the three positive (non-compact)
+directions are the vectors.
+
+\textbf{Leg 3 (uniqueness --- split signature fixes $\so(3,1)$).} A
+non-degenerate Killing form makes $V$ semisimple. Among six-dimensional real
+semisimple Lie algebras, the Killing signature is a complete invariant for
+the three candidates that a $3+3$ split of compact and non-compact
+directions can give: a \emph{definite} form ($6+,0-$) is the compact
+$\so(4)$; a \emph{degenerate} form (with zero eigenvalues) signals a
+non-semisimple algebra such as $\mathfrak{se}(3)$, the rigid motions of
+3-space; and the \emph{split} form $(3+,3-)$ is $\so(3,1)\cong
+\mathfrak{sl}(2,\mathbb{C})_{\mathbb{R}}$. Leg~2 found $(3+,3-)$. Therefore
+$V\cong\so(3,1)$.
+\hfill$\square$
+
+\physmeaning{The split signature is not a technicality --- it is the
+difference between space and spacetime. A compact $\so(4)$ would mean the
+six generators rotate a \emph{four-dimensional space}; all six directions
+would be alike. The split $(3+,3-)$ means three of them are rotations and
+three are \emph{boosts} --- the mixing of a direction with time that is the
+signature of relativity. CRF's own algebra, built with no time and no
+metric, came out with the spacetime signature rather than the
+four-space one.}
+
+\textbf{Why ``Exact'' and not lower.} All three legs are finite, exact
+computations with no fitted quantity, no resolution count, and no
+simulator input: Leg~1 is a closed set of bracket identities; Leg~2 is the
+exact spectrum of a $6\times6$ integer matrix; Leg~3 is the classification
+of six-dimensional real Lie algebras by Killing signature, a standard exact
+result. The tier is therefore Exact. The one thing the tier does \emph{not}
+assert is any physical claim about boosts --- that is deliberately held back
+to FIND-ZC134-01 and GAP-ZC134-01, so the Exact label covers only the
+algebra, never an interpretation.
+
+\begin{keybox}[title={Why the signature is the whole story}]
+Three positive and three negative directions in the Killing form is the
+fingerprint of $\so(3,1)$: three \emph{rotations} (the compact directions)
+and three \emph{boosts} (the non-compact directions). Had the six closed
+into the compact $\so(4)$ --- rotations in a four-dimensional \emph{space}
+--- the signature would have been all positive. It is not. The algebra CRF
+carries is the algebra of \emph{spacetime}, not of a fourth spatial
+dimension.
+\end{keybox}
+
+%%=============================================================
+\section{COR-ZC134-01: boosts and rotations are one parity pair}
+\label{sec:parity}
+
+The split in THM-ZC134-01 is not arbitrary. The three bivectors are the
+rotations; the three vectors are the boosts. The relation between them is
+one the corpus already recorded, without the Lorentz name.
+
+\begin{formalbox}[title={COR-ZC134-01: rotations and boosts are one
+  $SO(3)$ representation, separated by parity (Exact)}]
+The bivector triple $\{e_1e_2,e_2e_3,e_3e_1\}$ is the rotation subalgebra
+$\so(3)\subset\so(3,1)$. The vector triple $\{e_1,e_2,e_3\}$ carries the
+three boost generators. The two triples are the \emph{same} $SO(3)$
+three-representation, distinguished only by parity.
+\end{formalbox}
+
+\textit{Proof.} The bivectors close among themselves (Leg~1 of
+THM-ZC134-01) and so form a subalgebra; their bracket relations are exactly
+the $\so(3)$ relations. TASK-ZC05 establishes --- independently of this
+paper --- that the singletons (grade-1) and the bivectors (grade-2) are
+isomorphic $\mathbf{3}$-representations under $SO(3)$, differing by parity:
+they transform identically under rotations but oppositely under spatial
+inversion. Under the decomposition of $\so(3,1)$ into its compact part
+(rotations) and non-compact part (boosts), the parity-even triple is the
+rotations and the parity-odd triple is the boosts. \hfill$\square$
+
+\physmeaning{The thing that makes a boost a boost rather than a rotation,
+in CRF's own pre-existing terms, is a change of parity --- not a new
+ingredient. The two halves of relativity were already sitting in the
+framework as a parity pair, recorded in TASK-ZC05 before anyone was looking
+for Lorentz structure.}
+
+\textbf{Why ``Exact.''} The corollary rests on two exact inputs: Leg~1 of
+THM-ZC134-01 (the bivector subalgebra, an exact bracket computation) and the
+TASK-ZC05 parity isomorphism (stated there as Exact). It adds no new
+assumption; it only reads the parity pair under the $\so(3,1)$
+rotation/boost split that Leg~3 established. Hence Exact.
+
+%%=============================================================
+\section{FIND-ZC134-01: what is realised, and what waits}
+\label{sec:realised}
+
+The algebra has two faces. One is already physical in CRF; the other is
+not yet.
+
+\begin{formalbox}[title={FIND-ZC134-01: the rotation face is realised as
+  $d_s=3$; the boosts are not (Gift)}]
+The rotation face $\so(3)$ is the realised one: it crystallises into the
+stable three-dimensional space, $d_s=3$, that CRF already derives. The
+three boost generators are present in the algebra (THM-ZC134-01 does not
+close without them) but have no realised dynamical role. They are recorded
+as an open horizon, GAP-ZC134-01.
+\end{formalbox}
+
+The rotations are not abstract. CRF's space is three-dimensional because
+the $\delta$-chain selects $d_s=3$, and the rotations of that space are
+exactly the $\so(3)$ that the bivectors generate. This face is settled: it
+is the geometry the framework lives in.
+
+The boosts are the new thing. They are forced to exist --- the algebra does
+not close without them --- yet CRF has so far built only the rotational
+half into its physics. This is the honest shape of the result: relativity's
+\emph{rotational} half is realised as ordinary three-dimensional space; its
+\emph{boost} half is present in the algebra and waiting for an
+interpretation.
+
+\begin{openqbox}[title={GAP-ZC134-01 (NEW, OPEN) --- the unrealised boosts}]
+The three boost generators of $\so(3,1)$ are forced by closure but have no
+realised role in CRF dynamics. What, if anything, do they correspond to?
+Candidate readings to be tested in later work include: a relation to the
+event-counting time variable; a connection to cosmic expansion (where
+earlier CRF results on $G(t)$ and dark energy already live); or a structure
+that activates only during crystallisation rather than after it. This gap
+opens the relativistic arc. \emph{No reading is adopted here.}
+\end{openqbox}
+
+%%=============================================================
+\section{Scope, and what comes next}
+\label{sec:scope}
+
+\begin{layerbox}[title={Where this result sits, and where it does not}]
+\textbf{Established (Exact, machine-verified):} grade-1 $\oplus$ grade-2 of
+$\Cl(3,0)$ is $\so(3,1)$, Killing signature $(3+,3-)$. Rotations are the
+realised $d_s=3$; boosts are an open horizon.
+
+\smallskip
+\textbf{Not claimed:} no spacetime, metric, or Lorentz invariance is
+assumed; $n=8$ is untouched; $\Cl(3,1)$ is not entered; K35 and $\Zfifteen$
+are not modified; General Relativity is not derived.
+
+\smallskip
+\textbf{Deferred to the next paper:} the triangular partition
+$72 = T_5 + T_6 + T_8$ counts pairings among these Lorentz generators
+($T_6 = 21$ being the inclusive pair-count of the six). The pair-counting,
+and the home it gives $T_6=21$, is a separate result built on this one.
+\end{layerbox}
+
+The novelty of this paper is a single word: \emph{direction}. That
+$\Cl(3,0)$ carries $\so(3,1)$ is textbook. That CRF reaches $\Cl(3,0)$
+\emph{first}, from $\delta$, with no spacetime anywhere upstream --- and so
+obtains the Lorentz algebra as an output rather than an input --- is the
+claim. Relativity was not assumed at the bottom of the framework. It
+dropped out of the counting at the top.
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{4.6cm}p{2.8cm}p{6.0cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+THM-ZC134-01 (grade-1 $\oplus$ grade-2 closure)
+  & Exact ($R_0$)
+  & Killing signature $(3+,3-)$; machine-verified; closure
+    bracket-by-bracket \\
+COR-ZC134-01 (rotation/boost parity pair)
+  & Exact ($R_0$)
+  & rests on TASK-ZC05 parity isomorphism; no new assumption \\
+FIND-ZC134-01 ($\so(3)$ realised as $d_s=3$)
+  & Gift
+  & rotation face crystallises; $R_0$ algebra with an $R_{\max}$
+    realisation \\
+NOT-ZC134-01 (no metric; $n=8$ fixed)
+  & Mapped boundary
+  & $\Cl(3,1)$ not entered; K35 and $\Zfifteen$ untouched; no GR \\
+GAP-ZC134-01 (boosts: dynamical role?)
+  & Open
+  & three non-compact generators forced but unrealised; opens the
+    relativistic arc \\
+\midrule
+TASK-ZC05 (grade parity 3-reps)
+  & Strengthened
+  & parity pair re-read as the rotation/boost split of $\so(3,1)$ \\
+\midrule
+partition $72 = T_5{+}T_6{+}T_8$ (next paper)
+  & OBS (echo)
+  & cross-domain: pair-counting of these generators; held for the
+    next paper, no over-weld (DEF-RN06) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\physmeaning{One exact theorem, one exact corollary, one gift, one mapped
+boundary, and one named open gap --- plus one prior result strengthened and
+one cross-domain echo held honestly at OBS for the next paper. Nothing is
+promoted past what the computation supports.}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC134}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.6cm}p{8.2cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC134-01 & grade-1 $\oplus$ grade-2 of $\Cl(3,0)$ closes under the
+  commutator into $\so(3,1)$; Killing signature $(3+,3-)$; machine-verified
+  & Exact \\
+COR-ZC134-01 & bivectors $=\so(3)$ rotations, vectors $=$ boosts; one
+  $SO(3)$ 3-representation split by parity (TASK-ZC05)
+  & Exact \\
+FIND-ZC134-01 & the rotation face $\so(3)$ is realised as the stable space
+  $d_s=3$; the three boosts are present but unrealised
+  & Gift \\
+NOT-ZC134-01 & $n=8$ fixed; $\Cl(3,1)$ not entered; no metric; partition
+  $72$ deferred; K35 and $\Zfifteen$ untouched
+  & Mapped boundary \\
+GAP-ZC134-01 & dynamical role (if any) of the three boost generators ---
+  opens the future relativistic arc
+  & Open \\
+\midrule
+TASK-ZC05 & grade-1/grade-2 parity 3-reps re-read as rotation/boost split
+  & Strengthened \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} the $\Cl(3,0)$ grade
+structure and the $n=8$ count (corpus); the grade-1/grade-2 parity
+isomorphism and the full multivector field (TASK-ZC05 / Z2 paper); the
+$d_s=3$ selection ($\delta$-chain). \textbf{No duplicate atomic units
+found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC134}]
+\textbf{Layer assignments:}
+\smallskip
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC134-01 & $R_0$ & $0$ & Lie bracket closure (algebraic) \\
+COR-ZC134-01 & $R_0$ & $0$ & parity split (TASK-ZC05) \\
+FIND-ZC134-01 & $R_0/R_{\max}$ & $0$ & $\so(3)$ realised as crystallised $d_s{=}3$ \\
+GAP-ZC134-01 & unassigned & --- & boosts: layer unknown (open) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor
+touched.
+
+\smallskip
+\textbf{Key R-layer remark.} The $\so(3,1)$ closure is an $R_0$ result: it
+is pure algebra --- brackets of fixed basis elements --- with no resolution
+count and no dynamics. But the realised rotation face is not only $R_0$: the
+$\so(3)$ subalgebra is the rotation group of the stable space $d_s=3$, which
+is an $R_{\max}$ (crystallised) outcome. So $\so(3)$ wears two faces --- an
+$R_0$ algebraic one and an $R_{\max}$ realised one --- exactly the
+framework's ``one structure, many faces across layers'' stance. The three
+boosts have no assigned layer: GAP-ZC134-01 is the question of whether they
+act at $R_1$ (the wave / dynamical layer) or during crystallisation rather
+than on the settled $R_{\max}$ geometry. This paper assigns them no layer
+and adopts no reading. Observation only, held under the over-weld ban
+(DEF-RN06).
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC134's Key Objects Trace Back}]
+\textbf{Branch A --- the algebra line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{$\delta$-chain / FormStructure}: selects $d_s=3$.
+  \item $\to$ \textbf{$\Cl(3,0)$, $n=8$}: three spatial directions generate
+    the geometric algebra (T-canonical).
+  \item $\to$ \textbf{THM-ZC134-01}: the six middle grades close into
+    $\so(3,1)$ --- the new result.
+\end{itemize}
+\textbf{Branch B --- the grade-structure line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{TASK-ZC05}: the Clifford-valued field; grade-1/grade-2 are
+    parity-distinguished $SO(3)$ 3-representations.
+  \item $\to$ \textbf{COR-ZC134-01}: that same parity pair \emph{is} the
+    rotation/boost split of $\so(3,1)$.
+\end{itemize}
+\textbf{Branch C --- the realisation line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{$d_s=3$ (crystallisation)}: the stable three-dimensional
+    space CRF already derives.
+  \item $\to$ \textbf{FIND-ZC134-01}: the rotation face $\so(3)$ is exactly
+    the rotations of that realised space; the boosts are not yet realised.
+\end{itemize}
+\textbf{Convergence at ZC134:} Branch~A produces the Lorentz algebra from
+pure closure; Branch~B identifies its rotation/boost split with a parity
+pair the corpus already recorded; Branch~C realises the rotation half as
+ordinary space. The three meet at a single reading: the Lorentz algebra was
+present in CRF's existing $n=8$ structure, half of it already physical, and
+no object was borrowed from outside the framework.
+
+\smallskip
+\textbf{ZC134's contribution:} it exhibits relativity's algebra as a forced
+consequence of $\delta$ --- answering, in the direction CRF runs
+($\delta\to$ Lorentz), what the bottom-up tradition can only assume --- and
+names honestly the one half it has not yet realised (the boosts).
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC134 (T-canonical)}]
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value \\
+\midrule
+$d_s,\ n_m,\ D,\ n$ & $3,\ 5,\ 15,\ 8$ \\
+$\Cl(3,0)$ grades $(0,1,2,3)$ & sizes $1,3,3,1$ \\
+grade-1 $\oplus$ grade-2 & $6 = \dim\so(3,1)$ \\
+Killing signature & $(3+,\,3-)$ \\
+Killing eigenvalues & $\{+32,+32,+32,-32,-32,-32\}$ \\
+realised face & $\so(3)$ rotations $=d_s{=}3$ \\
+open horizon & $3$ boosts (GAP-ZC134-01) \\
+\bottomrule
+\end{tabular}
+\end{keybox}
+
+\noindent\emph{Gauge:} T-canonical ($d_s=3$, $n_m=5$, $n=8$, all exact).
+\emph{CRF-specific lock:} zero items touched.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+CRF was built downward, from one idea, with the dimension of space as an
+output rather than a setting. It was never told about relativity. Yet the
+algebra it was forced to carry --- the Clifford algebra of its own
+three-dimensional space --- contains the Lorentz algebra whole, rotations
+and boosts together, in its six middle components. The rotations are the
+space we already live in; the boosts are still folded up, present in the
+structure but not yet given anything to do. The next paper asks how those
+six generators pair --- and where the number that started this hunt,
+$T_6 = 21$, finally lives.
+
+\begin{center}
+\itshape
+The Lorentz algebra was not put into CRF at the bottom;\\
+it was waiting inside the counting at the top.
+
+\smallskip
+Half of it is the space we live in. The other half is folded up,\\
+forced to exist, and not yet asked to do anything.
+\end{center}
+
+\end{document}

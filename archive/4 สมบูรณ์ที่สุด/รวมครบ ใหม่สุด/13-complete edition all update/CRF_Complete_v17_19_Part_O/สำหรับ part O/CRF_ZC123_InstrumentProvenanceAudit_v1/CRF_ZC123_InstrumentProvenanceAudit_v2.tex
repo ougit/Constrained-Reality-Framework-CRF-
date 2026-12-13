@@ -1,0 +1,573 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC123_InstrumentProvenanceAudit_v1.tex
+%%
+%% TASK-ZC123: THE INSTRUMENT-PROVENANCE AUDIT
+%%   Executes the four pre-registered appointments of the V21-class session
+%%   (card frozen before any run), reports two clean kills, one hold, one
+%%   instrument-void; discovers that a Confirmed GI-tier number has lost its
+%%   generating instrument; registers two new phenomena; and assesses
+%%   propagation damage through the corpus on the L1/L3/L5/L15 ladder.
+%%
+%% Central results:
+%%   FIND-ZC123-01: rate pin holds — λ = 1 + (2.61±1.42)e-3, readings coincide
+%%   NOT-ZC123-01:  PRED-ZC122-01 killed (period found at 315 sw ≠ 6.684 ev)
+%%   NOT-ZC123-02:  σ_pre/σ_post → √3 killed in matched era (1.408 ± 0.027)
+%%   FIND-ZC123-02: σ_post = 0.36 is UNREPRODUCED — generating script lost
+%%   OBS-ZC123-01:  late-era sync-desync oscillation (237–315 sw, seed-dep.)
+%%   OBS-ZC123-02:  activity-starvation ordering (r→1 while K_eff/K_c→0.03)
+%%   BUG-K-COLLISION: K* / K_c / K_eff three-layer name collision registered
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   λ (rate pin)        = 1 + (2.61 ± 1.42)e-3   (pooled 2153 Crit events)
+%%   wave period found   = 315.1 sw (p=0.033 pooled; one seed p<0.003)
+%%   σ ratio (matched)   = 1.408 ± 0.027  (√3 excluded at 11.9 bars)
+%%   σ_pre legacy 0.64   = REPRODUCED (0.648–0.670)
+%%   σ_post legacy 0.36  = NOT reproduced (0.554–0.575, 6 seeds + s42 diag)
+%%   K_eff/K_c           = 0.066 → 0.029 while r → 0.997 (corr −0.905)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not re-derive any identity; K3/K12/K14/F/φ_var chains untouched
+%%   - Does not modify any engine (CRF-Specific Lock: zero items)
+%%   - Does not adjudicate the converged-era σ ratio (Appt 4′ VOID by gate)
+%%
+%% PM registered: PM-ZC123-01..09 (Section 8)
+%% Gap-status changes:
+%%   FS-ZC121 item 3 (σ leg): KILLED in matched era; converged era OPEN
+%%   FS-ZC122 item 3 (wave period): KILLED; K12 → bare lock
+%%   PRED-ZC122-02: INSTRUMENT-VOID; erratum queued (H_unif fork)
+%%
+%% Companions:
+%%   CRF_GeomLock v1–v4 (σ box provenance), CRF_WaveDeriv_v2 (sub-threshold
+%%   structure), CRF_TLS_v3 (K12 exact at lock), CRF_Hybrid_V20_5/V21_3
+%%   (engines, gates bit-identical), Session notes (pre-registrations,
+%%   verdict notes, probe data — this session)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: damagebox — L1/L3/L5/L15 propagation ladder (§6)
+%%
+%% Primary audience tier: 1 (Practitioner)
+%%
+%% Discovery origin:
+%%   The Simulator Appointment Card (frozen after ZC122) committed four
+%%   targets before any run. The session was confirmation-class by
+%%   construction; what returned instead was a map of which layer each
+%%   number actually lives in — and one number whose layer no longer exists.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\sigpre}{\sigma_{\mathrm{pre}}}
+\providecommand{\sigpost}{\sigma_{\mathrm{post}}}
+\providecommand{\myvarunused}{x}
+%% Paper-specific boxes (Extension Freedom; canonical 10 untouched)
+\definecolor{notgray}{RGB}{90,90,100}
+\newtcolorbox{notresultbox}[1][]{colback=notgray!8, colframe=notgray,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\definecolor{obsteal}{RGB}{20,110,110}
+\newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!40!black,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+%% Custom box (Extension Freedom): damage-propagation ladder
+\definecolor{damagered}{RGB}{140,30,30}
+\newtcolorbox{damagebox}[1][]{colback=damagered!6, colframe=damagered,
+  title={Damage Assessment}, breakable, #1}
+
+\title{%
+  \textbf{\color{deepblue}ZC123: The Instrument-Provenance Audit}\\[0.3em]
+  \large Four pre-registered appointments, two clean kills, one orphaned
+  number,\\ and the propagation ladder of what each verdict touches\\[0.2em]
+  \small\color{mutedgray}
+  A number that has outlived its instrument can no longer testify.\\
+  This paper records which numbers still have living witnesses.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v2}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+\begin{keybox}[title={Key Results (ZC123)}]
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Appointment 3 (rate pin): HOLDS.} Pooled over 2153 Crit
+    events (3 seeds, gate bit-identical): seam $=1.72753\pm0.00247$
+    $\Rightarrow\lambda = 1+(2.61\pm1.42)\times10^{-3}$ (unity at $1.8\sigma$);
+    the two inversion readings coincide to $3.4\times10^{-6}$. [FIND-ZC123-01]
+  \item \textbf{Appointment 1 (sync wave): KILLED.} A significant
+    order-parameter period exists at $315.1$\,sw (pooled MC $p=0.033$; one
+    seed $p<0.003$) $= 8.90$ events (card clock) $/$ $4.18$ events (run
+    clock) $\neq 6.684$; periods are not universal across equal-clock seeds.
+    K12 reverts to bare lock per pre-commitment. [NOT-ZC123-01]
+  \item \textbf{Appointment 4 ($\sigpre/\sigpost\to\sqrt3$): KILLED} in the
+    matched era on the proper instrument (V20.5, gate PASS): ratio
+    $=1.408\pm0.027$, $\sqrt3$ excluded at $11.9$ bars; all alternative
+    estimators land in $1.19$--$1.58$. [NOT-ZC123-02]
+  \item \textbf{Appointment 2 ($H_{\rm peak}$): INSTRUMENT-VOID.} The
+    engine instantiates only the mixture \emph{total}
+    ($H_a = 1.778$--$1.788$, the registered $0.58\%$ gap unchanged); the
+    peaked/uniform decomposition is Born-model analytic bookkeeping with no
+    engine population. Erratum queued ($H_{\rm unif}$: $\ln 8$ vs digamma).
+  \item \textbf{The orphaned number.} $\sigpost=0.36$ --- the converged-era
+    value behind the legacy $\sqrt3$ ratio --- is \emph{unreproduced} on the
+    only extant V20.5 build (six seeds: $0.554$--$0.575$; the documented
+    seed-42 run reproduces in every mean and in drift, but not in $\sigma$).
+    Its generating measurement script was never archived. [FIND-ZC123-02]
+  \item \textbf{Two new phenomena} (OBS tier, instruments attached): the
+    late-era sync--desync oscillation (237--315\,sw, seed-dependent), and
+    \emph{activity-starvation ordering}: $r\to0.997$ while $\Keff/\Kc$
+    \emph{falls} $0.066\to0.029$ (corr $-0.905$) --- the canonical
+    ``possibility regime'' is maintained by R-event activity, not by
+    coupling balance. [OBS-ZC123-01/02]
+\end{itemize}
+\end{keybox}
+
+%=====================================================================
+\section{Background and Discovery Origin}
+%=====================================================================
+
+ZC121--ZC122 committed four numerical appointments to a future V21-class
+simulator session, sealed in the Simulator Appointment Card before any run.
+The session reported here executed all four under pre-registration
+discipline: validation gates first (both engines reproduced their archived
+audits --- V21.3 \emph{bit-identically}), instruments frozen before data,
+kill conditions stated in advance, and every alternative estimator computed
+before any verdict was read.
+
+The session was confirmation-class by construction. What it returned
+instead was sharper than confirmation: a layer map. Each appointment's
+fate localised its target quantity to a specific layer --- engine
+observable, analytic bookkeeping, era-restricted protocol, or (in one case)
+an instrument that no longer exists. The damage assessment in
+Section~\ref{sec:damage} traces what each verdict touches, graded on the
+subgroup ladder $L_1\to L_3\to L_5\to L_{15}$ of $\mathbb{Z}_{15}$:
+the value itself, its direct consumers, the chains conditioned on it, and
+the master-system layer.
+
+%=====================================================================
+\section{The Four Appointments: Verdicts}
+%=====================================================================
+
+\begin{center}
+\begin{tabular}{clll}
+\toprule
+\# & Target (frozen) & Reading & Verdict\\
+\midrule
+1 & $T_{\rm wave}=2\pi/D_0=6.684$ ev & $315.1$ sw ($p=0.033$) & \textbf{KILLED}\\
+2 & $H_{\rm peak}=0.1315$ nats & no engine referent & \textbf{VOID}\\
+3 & $\lambda=1$ within own bar & $1+(2.61\pm1.42)\mathrm{e}{-3}$ & \textbf{HOLDS}\\
+4 & $\sigpre/\sigpost\to\sqrt3$ & $1.408\pm0.027$ & \textbf{KILLED}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{derivedbox}[title={FIND-ZC123-01: The Rate Pin Holds (Appointment 3)}]
+\textbf{Statement.} Over the lock-era Crit population (2153 events, three
+seeds, V21.3 gate bit-identical to archive), the seam mean
+$(H_a+H_b)/2 = 1.72753 \pm 0.00247$ inverts to
+$\lambda_H = e^{\,1-\mathrm{seam}/\sqrt3}$ and
+$\lambda_\sigma=\sqrt3/\mathrm{seam}$, giving
+\[
+  \lambda \;=\; 1 + (2.61\pm 1.42)\times 10^{-3},
+  \qquad |\lambda_H-\lambda_\sigma| = 3.4\times10^{-6}.
+\]
+\textbf{Status:} Confirmed at V21 precision (FS-ZC121 items 1--2).\\
+\textbf{Era caveat (new):} the seam is an \emph{era} quantity --- the
+full-Crit population homes at $\sqrt3$ ($-0.26\%$) while late burn-passed
+Crit recurrences drift to $+4.47\%$. Regime labels are not exchangeable
+with eras when extracting identity constants (PWA-16 candidate).
+\physmeaning{One Resolution event spends one nat: the engine's own ledger
+balances to a tenth of a percent.}
+\end{derivedbox}
+
+\begin{notresultbox}[title={NOT-ZC123-01: The Sync-Wave Period (Appointment 1)}]
+\textbf{Probed.} Order-parameter $r(t)$ over $5\times4800$ sweeps
+($N{=}500$; whitened first-difference spectra; permuted-increment
+Monte-Carlo null; pipeline frozen before data).\\
+\textbf{Found.} A \emph{real} oscillation: pooled peak $315.1$\,sw
+($p=0.033$); single seed $W/\mathrm{base}=45$, $p<0.003$. In event units:
+$8.90$ (card clock $T_{\rm avg}{=}35.4$) or $4.18$ (run clock
+$75.4\pm0.2$\,sw, identical across seeds). Neither equals $6.684$.
+Target band ($236.6$--$239.5$\,sw): insignificant. Periods scatter
+$237\to315$\,sw across equal-clock seeds --- no universal event-period.\\
+\textbf{Killed.} PRED-ZC122-01; the quarter-cycle mechanism; K12 reverts to
+bare lock. THM-ZC122-02 survives as a conditional theorem.\\
+\textbf{Root cause (triple, independent).} (i)~\emph{Era}: the mechanism's
+home ($K^*$ lock) lasts $s^*\!\approx\!5.3$\,sw (TLS~v3 fixed point)
+$\ll$ one period; (ii)~\emph{structure}: the $\Phi$-field is sub-threshold
+by design ($\Keff/\Kc\approx0.11$, WaveDeriv~v2; probe-verified, §\ref{sec:obs});
+(iii)~the oscillation actually found lives in an extra-canonical regime
+(§\ref{sec:obs}).\\
+\textbf{Re-open route (registered).} Bookkeeping-layer grounding of K12
+(``one nat per $D_0$ radians''), which TLS~v3 already realises exactly at
+the lock point ($K12 = \pi/2$, gap $+0.000\%$); requires new
+pre-registration. A driven/clamped-threshold protocol is the secondary route.
+\end{notresultbox}
+
+\begin{notresultbox}[title={NOT-ZC123-02: The $\sqrt{3}$ Sigma Ratio (Appointment 4)}]
+\textbf{Probed.} 24-run pre-registered program on the proper instrument
+(CRF Hybrid V20.5, gate PASS 4/4): $N\in\{125,250,500,1000\}\times6$ seeds,
+matched 400-sweep protocol.\\
+\textbf{Found.} Two-regime \emph{structure} holds (R1): $\sigpre$
+N-independent at $0.648$--$0.670$ --- \emph{reproducing} the legacy $0.64$
+--- and post-threshold $\sigma$ falling consistent with $N^{-1/2}$.
+Bistability confirmed massively: $\langle d_s\rangle$ crosses
+$1.12\to1.96\to2.97$ across $N^*$; 1303 pre-geometric visits at $N{=}125$.\\
+\textbf{Killed.} The ratio: $1.408\pm0.027$ (committed reading), with all
+alternative estimators in $1.19$--$1.58$; $\sqrt3$ excluded at $11.9$ bars.
+The K3--$\sigma$ unification (FS-ZC121 item 3) dies in the matched era.\\
+\textbf{Scope.} The \emph{converged-era} ratio remains formally unmeasured:
+the follow-up program (Appt 4$'$) was VOIDED by its own consistency gate
+when $\sigpost^{\rm conv}$ failed to reproduce --- which is
+FIND-ZC123-02 below, the sharper result.
+\end{notresultbox}
+
+%=====================================================================
+\section{The Orphaned Number}
+%=====================================================================
+
+\begin{derivedbox}[title={FIND-ZC123-02: $\sigpost=0.36$ Has Lost Its Instrument}]
+\textbf{Statement.} The legacy value $\sigpost = 0.358$ (GeomLock~v2:
+$N{=}500$, 1000\,sw, burn-in 300, seed~42) does not reproduce on the only
+extant V20.5 build. Window-by-window against the documented run:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Window & mean: extant / v2 & $\sigma$: extant / v2\\
+\midrule
+Full (0--1000) & 2.989 / 2.873 & 0.569 / 0.520\\
+Post-burn (300--1000) & 3.046 / 2.994 & \textbf{0.555 / 0.358}\\
+Late (500--1000) & 3.057 / 2.963 & \textbf{0.553 / 0.285}\\
+drift (300--900) & $+7\!\times\!10^{-5}$ / $+4\!\times\!10^{-5}$ per sw & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every mean and the drift agree; the documented within-run $\sigma$
+convergence does not occur. Population check: six seeds give
+$\sigma = 0.554$--$0.575$; $0.358$ is a $>\!10\sigma$ outlier of that
+population.\\
+\textbf{Provenance (closed as far as the archive allows).} The
+\texttt{CRF\_V20\_5\_test} folder is exhausted: no alternate build exists.
+The era's workflow was inline session scripts driving V20.5; the
+generating measurement script was never archived. Exhibit~B: the era's own
+TRUE-CLEAN-TEST transcript records raw per-sweep $\sigma=0.543$--$0.546$
+--- the raw estimator gave $\approx0.55$ \emph{in the v2 era itself}.
+Leading (unprovable) mechanism: the v2 script recorded a smoothed or
+streak-averaged $d_s$; falling $\sigma$ at constant mean is the signature
+of progressive smoothing, not of dynamics.\\
+\textbf{Status consequence.} The Part-B two-regime box splits:
+$\sigpre{=}0.64$ \emph{Confirmed-reproduced}; $\sigpost{=}0.36$
+\emph{Unreproduced --- generating script lost}; ratio${\to}\sqrt{3}$ (P1)
+reverts to \emph{Open} (killed in matched era; unmeasurable in converged
+era on extant instruments).
+\physmeaning{A Confirmed number whose witness has died can still be quoted
+--- but it can no longer be asked anything.}
+
+\smallskip
+\noindent\textbf{[v2 addendum --- provenance now fully closed.]} The
+``unprovable mechanism'' above was closed by a later reproduction (see the
+companion erratum and ZC124~v2). The source of $0.358$ is the \emph{baseline
+row of the V20.6 ablation table}, and that cell is \textbf{corrupt}: running
+the exact builds and windows reproduces the table's other two rows
+(ISO~$0.5434$ vs $0.543$; full-8D~$0.55$ vs $0.554$) to all decimals, while
+the baseline row yields $0.55$--$0.57$, not $0.358$, and contradicts the
+V20.5 paper's own four-run mean ($0.519$). $0.358$ is therefore not a
+converged value and not ``smoothed recording'' --- it is a single
+irreproducible cell, copied without rerun across V20.6, the GeomLock lineage,
+and into this paper. ``Generating script lost'' is superseded by
+``corrupt cell, identified.'' The split status is unchanged
+($\sigpre$ Confirmed; $\sigpost$ spurious; ratio Open); only the provenance
+label sharpens.
+\end{derivedbox}
+
+%=====================================================================
+\section{Two New Phenomena}\label{sec:obs}
+%=====================================================================
+
+\begin{obsbox}[title={OBS-ZC123-01: Late-Era Sync--Desync Oscillation}]
+In runs extended past the canonical era ($\mathrm{sw}>2400$, $N{=}500$),
+the order parameter enters large-amplitude slow oscillation
+($r$ swinging $0.07\to1.0$), period $237$--$315$\,sw, seed-dependent,
+with one seed at $p<0.003$ significance. No corpus instrument had ever
+observed this era. Instrument attached: whitened first-difference spectrum
+with permuted-increment null.
+\end{obsbox}
+
+\begin{obsbox}[title={OBS-ZC123-02: Activity-Starvation Ordering}]
+A pre-committed probe of the Kuramoto-crossing hypothesis (does the
+late-era sync coincide with $\Keff/\Kc\to1$?) \emph{killed its own
+hypothesis} and exposed the mechanism: over 4800 sweeps,
+\[
+  \Keff/\Kc:\;0.066\to0.029 \quad\text{while}\quad r:\;0.05\to0.997,
+  \qquad \mathrm{corr}(\Keff/\Kc,\,r) = -0.905 .
+\]
+The $\Phi$-update is a pure alignment flow whose only disordering source is
+firing-driven re-randomisation. As firing decays, the wave orders by
+default. The canonical ``possibility regime''
+($\varphi_{\rm var}=\tfrac12$, fully disordered, maximum information) is
+\emph{maintained by R-event activity}, not by coupling balance; the
+late era is an activity-starved regime outside the engine's design
+envelope. The sub-threshold guarantee of WaveDeriv~v2 is verified
+directionally (ratio $0.05$--$0.07$ vs.\ corpus $0.11$; the factor-$\approx\!2$
+$\Keff$ vintage discrepancy is registered, not resolved).
+\physmeaning{Stillness here is not the order of law --- it is the order of
+emptiness: the wave is kept restless by every act of resolution, and quiets
+only when the world stops deciding.}
+\end{obsbox}
+
+\begin{pmbox}[title={BUG-K-COLLISION (registered, HIGH) --- sibling of BUG-KAPPA-COLLISION}]
+Three structurally distinct couplings share one letter:
+$K^* = D_0/n = 0.117$ (collapse/tension threshold);
+$\Kc = (2/\pi)\sigma_\Omega \approx 0.064$ (Kuramoto critical coupling);
+$\Keff = 0.05\,\langle D_{\rm KL}\rangle \approx 0.007$ (actual coupling).
+ZC122's ``synchronisation wave at $K^*$'' reads a sync phenomenon at the
+\emph{collapse} threshold while the $\Phi$-field is structurally
+sub-threshold in $\Kc$ terms. Subscript discipline is required before any
+K12 re-grounding. Failure Topology type: \emph{layer-name collision}.
+\end{pmbox}
+
+%=====================================================================
+\section{What Is \emph{Not} Damaged}
+%=====================================================================
+
+The audit's negative space is load-bearing. Unaffected, with reinforced or
+unchanged evidence: the K3/K12/K14 identity \emph{values} and their Crit
+homes (gate reproduced $\star$ rows bit-identically; TLS v3 gives
+$K12=\pi/2$ exactly at the lock fixed point); the rate pin
+(reinforced, FIND-ZC123-01); the mixture \emph{total} $H_a$ (engine
+reproduces the registered $0.58\%$ gap); $\sigpre=0.64$ and the full
+GeomLock crystallisation picture (bistability $d_s\!\approx\!1\!\leftrightarrow\!4$,
+threshold crossing, HN-04 $=0$ violations --- all reproduced); the
+$\varphi_{\rm var}$--$F$--$\beta$ WaveChain (Parts A/B/E/F; $0.013\%$ and
+$0.48\%$ gaps, untouched by any verdict here); and both engines' canonical
+dynamics (validation gates passed at the strongest available level).
+
+%=====================================================================
+\section{Damage Assessment: the $L_1\to L_3\to L_5\to L_{15}$ Ladder}
+\label{sec:damage}
+%=====================================================================
+
+Grading: $L_1$ = the value/statement itself; $L_3$ = direct consumers
+(citations, identities that quote it); $L_5$ = chains and promotions
+conditioned on it; $L_{15}$ = master-system-layer claims. The affected
+documents all \emph{predate} the master system layer; the ladder traces how
+far each wound climbs.
+
+\begin{damagebox}
+\textbf{D1 --- $\sigpost=0.36$ and the $\sqrt3$ ratio (P1).}\\
+$L_1$: Part B two-regime box (lines 2099--2113) and its status row;
+GeomLock v2--v4 tables. \emph{Damage: value unreproduced; ratio Open.}\\
+$L_3$: Part A historical rows (28)--(29) quoting ``two-regime $\sigma$
+(0.64/0.36, ratio $\approx\sqrt3$)''; the $\sigpre/\sigpost=\sqrt{d_s}$
+Hypothesis row (Part B 2648). \emph{Damage: wording erratum --- ratio must
+be marked cross-era and provenance-flagged; note Part A row (29) already
+records one self-correction in this area (the $N_{\rm fire}{=}11$ law,
+refuted by dsMeasure), so a correction slot exists.}\\
+$L_5$: FS-ZC121 item 3 ($\sigma$ leg of the unit-rate anchor) --- killed in
+matched era; floor-block promotion to DER blocked on this leg (the
+theorems THM-ZC118-01/ZC120-01 themselves are untouched --- only their
+promotion was conditioned).\\
+$L_{15}$: none. No master-system-layer claim consumes the $\sigma$ values.
+The only live route to the $\sigma$ leg is an analytic $\sigpost$ at the
+converged fixed point (TLS-class), making simulator values moot.
+\end{damagebox}
+
+\begin{damagebox}
+\textbf{D2 --- the K12 quarter-cycle \emph{reading}.}\\
+$L_1$: ZC122's mechanism paragraphs and PRED-ZC122-01 (Part N).
+\emph{Damage: killed; K12 = bare lock.}\\
+$L_3$: Part B line 3076 carries the same physical reading (``quarter-cycle
+of the Kuramoto synchronisation wave at $K^*$'') --- the reading
+\emph{predates} ZC122 and must receive the same reversion erratum.
+The K12 identity value ($D_0 H_b = \pi/2$) is untouched everywhere
+(Parts A/B/C/N use it as an identity; TLS proves it exactly).\\
+$L_5$: THM-ZC122-02 ($\delta H_{\rm split}$ derivation) $\to$ conditional;
+the Entropy Double's grounding chain reopens (Parts B, N).\\
+$L_{15}$: none directly; the master-system layer consumes K12 as a lock
+value, not as a wave mechanism.
+\end{damagebox}
+
+\begin{damagebox}
+\textbf{D3 --- mixture \#21 decomposition ($H_{\rm peak}=0.304$,
+$H_{\rm unif}$).}\\
+$L_1$: Part B \#21 machinery; TLS constants. \emph{Damage: relabel ---
+analytic-layer quantities, not engine populations.}\\
+$L_3$: PRED-ZC122-02 (instrument-void; value erratum: the $0.1315$
+inversion used $H_{\rm unif}=\ln 8$ where the machinery is digamma).\\
+$L_5$: none --- the mixture \emph{total} closes ($0.58\%$) and every
+downstream user consumes the total.\\
+$L_{15}$: none.
+\end{damagebox}
+
+\begin{damagebox}
+\textbf{D4 --- $\Keff$ vintage and the K-collision.}\\
+$L_1$: WaveDeriv v2's $\Keff=0.0069$ vs.\ probe-measured $0.0026$--$0.0031$
+(factor $\approx2$; $\langle D_{\rm KL}\rangle$ vintage V20.3 vs V21.3).
+\emph{Damage: discrepancy registered; sub-threshold conclusion robust
+(ratio $\ll1$ both ways).}\\
+$L_3$: the ``$\Keff/\Kc\approx0.11$'' quotation; needs a vintage tag.\\
+$L_5$/$L_{15}$: none --- $\varphi_{\rm var}$ and the $F$ chain depend on
+the sub-threshold \emph{fact}, which strengthened.
+\end{damagebox}
+
+\textbf{Summary.} All damage terminates at $L_5$ or below. The
+master-system layer ($L_{15}$) is untouched by every verdict in this paper:
+the wounds are confined to one orphaned measured value, two mechanism
+readings, one decomposition label, and the promotions conditioned on them.
+
+%=====================================================================
+\section{Master Status Table}
+%=====================================================================
+
+\begin{center}
+\footnotesize
+\begin{tabular}{llll}
+\toprule
+Item & Prior & Now & Basis\\
+\midrule
+Rate pin (FIND-ZC121-01) & Confirmed & \textbf{Reinforced} & FIND-ZC123-01\\
+PRED-ZC122-01 (wave) & Committed & \textbf{Killed} & NOT-ZC123-01\\
+K12 mechanism & quarter-cycle & \textbf{bare lock} & NOT-ZC123-01\\
+THM-ZC122-02 & Derived & \textbf{Conditional} & grounding killed\\
+PRED-ZC122-02 & Committed & \textbf{Instrument-void} & FIND-A/B + erratum\\
+P1: $\sigpre/\sigpost=\sqrt{d_s}$ & Hyp.\ (3\%) & \textbf{Open}; matched killed & NOT-ZC123-02\\
+$\sigpre = 0.64$ & Confirmed & \textbf{Confirmed-reproduced} & V20.5 program\\
+$\sigpost = 0.36$ & Confirmed & \textbf{Unreproduced (orphaned)} & FIND-ZC123-02\\
+Floor-block chain & DER-cand. & DER-cand.\ ($\sigma$ leg open) & ladder D1, $L_5$\\
+Late-era oscillation & --- & \textbf{OBS (new)} & OBS-ZC123-01\\
+Activity-starvation ordering & --- & \textbf{OBS (new)} & OBS-ZC123-02\\
+BUG-K-COLLISION & --- & \textbf{Registered (HIGH)} & §\ref{sec:obs}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\section{PM Registry and Working-Agreement Candidates}
+%=====================================================================
+
+\begin{pmbox}[title={PM-ZC123-01..09 (session scars, preserved)}]
+\textbf{01} analysis window (W0) excluded K3's lock era --- seam read from
+the wrong population; caught against the gate audit before any verdict
+(type: \emph{population/era mismatch}).
+\textbf{02} ``peaked component'' read as post-lock node population
+($f_{\rm II}=1.0$) --- caught by the instrument's own FALLBACK label
+(type: \emph{referent mismatch}).
+\textbf{03} twelve background runs launched before checking
+$\texttt{nproc}=1$; \texttt{pkill} self-match cost two empty calls
+(type: \emph{ops}).
+\textbf{04/06/08} saved-too-little, three recurrences (no raw $\sigma$
+series; no $f_{\rm II}/N_{\rm fire}$ fields; window-trimmed series)
+$\Rightarrow$ \textbf{promoted to RULE: committed programs archive the full
+raw series unconditionally} (type: \emph{instrument economy}).
+\textbf{05} the 47-sw clock lure --- a solved-for clock would have rescued
+the wave appointment; killed by requiring clocks be \emph{measured}
+(type: \emph{post-hoc rescue}).
+\textbf{07} a pre-registration committed data-level pooling that mixes
+populations with different means, inflating $\sigpre$; caught in audit;
+all corrected readings killed harder (type: \emph{estimator spec}).
+\textbf{09} \texttt{sh} aborted a heredoc+launch silently; a grep
+self-match then impersonated a running probe for two polls; caught by
+demanding the artifact-on-disk, not a process count
+(type: \emph{toolchain}; PWA Toolchain Addendum reaffirmed).
+\end{pmbox}
+
+\textbf{PWA-16 (candidate).} \emph{Identity homes are eras, not regime
+labels.} Extracting constants by label without era control recreates the
+PWA-14 failure one level up (evidence: the $+4.47\%$ late-Crit seam).
+
+\textbf{PWA-17 (candidate) + corollary.} \emph{GI-tier numbers carry
+instrument provenance: engine + estimator + era + build hash.} This
+session found a Confirmed number whose generating instrument no longer
+exists (FIND-ZC123-02); citation without a living witness is hearsay.
+
+%=====================================================================
+\section{Genealogy Map and R-Layer Note}
+%=====================================================================
+
+\begin{genealogybox}[title={Genealogy}]
+GeomLock v1--v4 / V20.5 (April 2026: the $\sigma$ box, the crystallisation
+crossing) $\to$ WaveDeriv v2 (sub-threshold structure, $\varphi_{\rm var}$)
+$\to$ Part B integration $\to$ ZC118--ZC121 (floor block, unit-rate anchor)
+$\to$ ZC122 (locks, predictions, the Card) $\to$ \textbf{this audit}:
+gates (bit-identical) $\to$ four verdicts $\to$ V20.5 re-instrumentation
+$\to$ Appt~4$'$ void-by-gate $\to$ provenance closure $\to$ $\Kc$ probe
+$\to$ the ladder. External-tool filtering (NotebookLM): two productive
+leads (V20.5-as-instrument; TLS-for-K12), one confabulation filtered
+(``Carried Root''), one garble withdrawn in its favour
+($n_{\rm trials}\,5{\to}16$ was correct per code lineage).
+\end{genealogybox}
+
+\begin{rlayerbox}[title={R-Layer Note}]
+Every kill and void in this paper lives at the \emph{measurement and
+mechanism} layer ($R_1$-facing instruments reading $R_0$-fixed structure).
+No $R_0$ object moved: $D_0$, $K^*$, the lock identities, and the
+$\varphi_{\rm var}$ chain are where they were, several now with stronger
+witnesses. What changed is the map of which layer each number inhabits ---
+and the discovery that one inhabited a layer that no longer exists.
+\end{rlayerbox}
+
+%=====================================================================
+\section*{Closing (Tone B)}
+%=====================================================================
+
+We arrived with four sealed envelopes and the instruments to open them.
+One number stood and stands stronger. Two died exactly as their authors
+pre-agreed they could, and each death came with its mechanism named. One
+question turned out to be addressed to a layer that does not answer ---
+and in chasing its address we found a number living alone, its witness
+gone, still being quoted. The framework is not weaker for this audit; it
+is older in the right way. A theory that can name which of its numbers
+still have living witnesses, and which are heirlooms, has learned the
+difference between memory and evidence.
+
+\begin{center}
+\textthai{เลขที่ไร้พยานยังพูดได้ แต่ตอบไม่ได้อีกแล้ว —
+และโครงร่างที่กล้าจดรายชื่อพยานของตัวเองเท่านั้น ที่จะแก่ไปอย่างซื่อตรง}
+\end{center}
+
+\end{document}
