@@ -1,0 +1,781 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC01_Council_Audit_v1.tex
+%%
+%% Council Audit of Account-Secondary's TASK-ZC01 Distillation
+%% Plan C: Preserve good, discard bad, declare openly (Nobel-level discipline)
+%%
+%% Provenance: Reconciliation of three artifacts:
+%%   (A) account-primary's DEC-DW01 v1 (CRF_Z2_GAP_Z202a_Decision_v1)
+%%       — math-erroneous; H^4 vs H^3 inverted
+%%   (B) account-secondary's TASK-ZC01 distillation (5 May 2026)
+%%       — catches the H^4 → H^3 correction (independently verified)
+%%       — proposes Arf-invariant chain that has type error
+%%   (C) account-primary's TASK-ZC03-prep math sanity check
+%%       — independently catches H^4 = 0 result, confirms (A) error
+%%       — flags type error in (B)'s Arf chain
+%%
+%% Plan C decision: preserve all three as scar tissue; correct the math;
+%%   redefine status of GAP-Z202 honestly; declare what is closed and
+%%   what remains open. No silent override; no overclaiming.
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact)
+%%
+%% Atomic Registry:
+%%   Errata items: ERR-CA01..03  (corrections to prior artifacts)
+%%   Definitions:  DEF-CA01..02  (corrected cohomology + reframed gap)
+%%   Equations:    EQ-CA01..02   (corrected cohomology + Künneth)
+%%   Claims:       CLM-CA01..04  (status assessments)
+%%   Findings:     FIND-CA01..04 (preserved + new)
+%%   Status update: GAP-Z202 = open in H^3 (revised);
+%%                  GAP-Z203 = closed by stress test;
+%%                  PROP-Z202 = candidate, two open obligations.
+%%
+%% Status: Audit document. Closes nothing on its own; updates the status
+%%         of GAP-Z202 from "wrong-degree premise" to "correct-degree open".
+%%         Closes GAP-Z203 by inheriting account-secondary's correct judgment.
+%%
+%% Council Sessions: 2 May 2026 (audit + reconciliation)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguage{thai}
+\setmainfont{FreeSerif}
+\newfontfamily\thaifont[Scale=0.95]{Loma}
+
+\geometry{margin=2.5cm}
+
+%% Style Guide v3.2 colors
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue, citecolor=deepblue}
+
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem{claim}{Claim}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem*{remark}{Remark}
+
+\title{%
+  \textbf{\color{deepblue}Council Audit of TASK-ZC01:}\\[0.3em]
+  \large Three Independent Distillations on the\\
+  Phase-2 $\mathbb{Z}_{15}$ Anomaly Question\\[0.2em]
+  \normalsize Reconciled with Mathematical Verification\\[0.4em]
+  \normalsize\color{mutedgray}
+  Plan C: Preserve Good, Discard Bad, Declare Openly
+}
+\author{Ougit Jarittum\\
+\small Independent Researcher, Thailand\quad
+ORCID: 0009-0009-4451-6811\\
+\small (CC-BY-NC 4.0)
+}
+\date{2 May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+\maketitle
+
+\begin{abstract}
+\sloppy
+This document is the Council audit of three independent distillations
+of the Phase-2 $\mathbb{Z}_{15}$ anomaly question, executed within a
+24-hour window across two accounts. The three distillations agree on
+one mathematical correction (the cohomology degree was misidentified
+in our earlier work) and disagree on a second mathematical point (one
+distillation proposes an invariant chain that contains a type error).
+
+\textbf{What this audit does.}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Confirms the cohomology correction.} Two independent
+    accounts have verified that $H^4(\mathbb{Z}_n; U(1)) = 0$ trivially
+    for any cyclic $\mathbb{Z}_n$, so the Phase-2 anomaly question
+    must live in $H^3(\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$,
+    not in $H^4$. The earlier framing in CRF\_Z2\_Closure\_Path\_v1
+    and CRF\_Z2\_GAP\_Z202a\_Decision\_v1 is hereby formally retracted
+    (see ERR-CA01).
+  \item \textbf{Closes GAP-Z203 by inheritance.} Account-secondary's
+    judgment that the V21.4 stress test (15 runs, 100\% pass on
+    $\mathcal{O}_1$ and $\mathcal{O}_3$) closes GAP-Z203 is mathematically
+    sound and is adopted here.
+  \item \textbf{Rejects a proposed proof chain.} Account-secondary
+    proposes Key Identity $\Rightarrow n_m \equiv 1 \pmod{4}
+    \Rightarrow \text{Arf} = 0 \Rightarrow [\omega_5] = 0$. The last step
+    fails: Arf is $\mathbb{Z}_2$-valued; $[\omega_5]$ lives in
+    $\mathbb{Z}_5$; there is no nontrivial homomorphism between them.
+    The chain has a type error.
+  \item \textbf{Re-states GAP-Z202 status honestly.} The gap is not
+    "75\% closed"; it is "open in the correct degree, with two unsolved
+    subgaps for $[\omega_3]$ and $[\omega_5]$ that require equivariant
+    cohomology computations specific to the Phase-2 $\mathbb{Z}_3$ and
+    $\mathbb{Z}_5$ actions on the CRF v17.3 sector decomposition."
+\end{itemize}
+
+\textbf{Plan-C philosophy.} The three distillations are preserved as
+visible scar tissue. The error in account-primary's DEC-DW01 v1 is
+declared openly (ERR-CA01); the structural insight from account-secondary
+(Phase Misalignment framing, Künneth split, GAP-Z203 closure) is
+preserved (FIND-CA01..03); the type error in the Arf chain is declared
+and the chain is retracted as a proof attempt (ERR-CA02). What remains
+is a clearer, honest status for the Z2 programme.
+
+\textbf{What this audit does not do.} It does not prove
+$[\omega] = 0 \in H^3(\mathbb{Z}_{15}; U(1))$. That is now an open
+calculation, not a closed result. It does not modify any CRF-Specific
+Lock item. It does not promote PROP-Z202 to a theorem.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Provenance: Three Distillations}
+\label{sec:provenance}
+%===================================================
+
+\subsection{The Three Source Artifacts}
+
+\begin{formalbox}[title={Three independent distillations under audit}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Distillation A} (account-primary, 2 May 2026, AM):
+    \texttt{CRF\_Z2\_GAP\_Z202a\_Decision\_v1.tex} (DEC-DW01).
+    Adopted the "4D effective reading" with explicit conditional
+    declaration. Cited cohomology
+    $H^4(B\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$ as the
+    relevant classification group.
+  \item \textbf{Distillation B} (account-secondary, 2 May 2026, mid-day):
+    Independent 5-phase Council pipeline applied to TASK-ZC01.
+    Identifies the cohomology error in (A) — $H^4$ trivially vanishes
+    for cyclic groups; the relevant degree is $H^3$. Proposes that
+    $[\omega] = 0$ via two arguments: equivariant signature mod 3 for
+    $[\omega_3]$, and Arf invariant via $n_m \equiv 1 \pmod{4}$ for
+    $[\omega_5]$. Closes GAP-Z203 via stress test. Claims PROP-Z202
+    "$\sim 75\%$ closed."
+  \item \textbf{Distillation C} (account-primary, 2 May 2026, PM):
+    Pre-TASK-ZC03 math sanity check. Independently verifies
+    $H^4 = 0$, $H^3 \cong \mathbb{Z}_n$ (matches B). Catches a type
+    error in B's Arf chain (Arf is $\mathbb{Z}_2$-valued; $[\omega_5]$
+    lives in $\mathbb{Z}_5$; no nontrivial map between them).
+    Flags B's $[\omega_3]$ argument as plausible-but-unverified
+    (dimension counting vs.\ equivariant signature).
+\end{itemize}
+\end{formalbox}
+
+\subsection{Why Independent Verification Matters}
+
+Distillations B and C catch the same cohomology error (H$^4$/H$^3$
+inversion) without communicating with each other. This convergence is
+strong evidence that the error in A is real, not an artifact of either
+session. The Council adopts the corrected reading.
+
+Conversely, Distillation B contains an additional claim (the Arf
+chain) that C did not produce and that C's audit identifies as a type
+error. The Council does not adopt this claim. The principle is
+explicit:
+
+\begin{keybox}[title={CLM-CA01: Independent agreement is necessary, not sufficient}]
+Two independent distillations agreeing on a mathematical point is
+strong evidence that the point is correct. But two independent
+distillations using the same flawed strategy does not make the
+strategy correct. Mathematical verification overrides convergent
+opinion. The Council's discipline is to verify all key steps
+formally, regardless of how many sources agree.
+\end{keybox}
+
+%===================================================
+\section{Errata: What Was Wrong}
+\label{sec:errata}
+%===================================================
+
+\subsection{ERR-CA01: H$^4$ / H$^3$ Inversion in Prior Artifacts}
+
+\begin{openqbox}[title={ERR-CA01: Cohomology degree inversion (formal retraction)}]
+\textbf{Location of error.}
+\begin{itemize}[leftmargin=*]
+  \item \texttt{CRF\_Z2\_Paper\_v1\_1.tex} CONJ-Z202: states
+    "$H^4(\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$" as the
+    classification group requiring K35-driven vanishing.
+  \item \texttt{CRF\_Z2\_Closure\_Path\_v1.tex} EQ-ZC01: states
+    "$H^k(\mathbb{Z}_n; U(1)) \cong \mathbb{Z}_n$ for $k$ even $\geq 2$".
+  \item \texttt{CRF\_Z2\_GAP\_Z202a\_Decision\_v1.tex} EQ-DW02:
+    states "$H^4(B\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$".
+\end{itemize}
+
+\textbf{What is wrong.} For a finite cyclic group $\mathbb{Z}_n$ with
+trivial action on $U(1)$ coefficients:
+\begin{equation}
+  H^k(B\mathbb{Z}_n;\, U(1)) \;\cong\;
+  \begin{cases}
+    U(1)            & k = 0 \\
+    \mathbb{Z}_n    & k \text{ odd},\ k \geq 1 \\
+    0               & k \text{ even},\ k \geq 2
+  \end{cases}
+  \label{eq:correct-cohomology}
+\end{equation}
+
+This is verified via three independent calculations:
+\begin{enumerate}[leftmargin=*]
+  \item Brown's bar-resolution computation for cyclic groups.
+  \item Short exact sequence $0 \to \mathbb{Z} \to \mathbb{R} \to U(1) \to 0$
+    gives $H^k(G; U(1)) \cong H^{k+1}(G; \mathbb{Z})$ for $k \geq 1$,
+    finite $G$, with
+    $H^{2k}(B\mathbb{Z}_n; \mathbb{Z}) = \mathbb{Z}_n$ (k$\geq$1),
+    $H^{2k+1}(B\mathbb{Z}_n; \mathbb{Z}) = 0$.
+  \item Universal coefficient: $H^k(BG; U(1)) \cong
+    \mathrm{Hom}(H_k(BG; \mathbb{Z}), U(1))$ for finite $G$ (since
+    $U(1)$ is divisible).
+\end{enumerate}
+
+\textbf{Consequences.}
+\begin{itemize}[leftmargin=*]
+  \item $H^4(\mathbb{Z}_{15}; U(1)) = 0$ trivially (for any cyclic
+    group, no CRF-specific input needed).
+  \item The original CONJ-Z202 was \emph{technically true} but
+    \emph{vacuous}: it would prove vanishing of a group that
+    automatically vanishes.
+  \item The physically meaningful anomaly classification is
+    $H^3(\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$, with Künneth
+    decomposition (since $\gcd(3,5) = 1$ rules out Tor terms):
+    \begin{equation}
+      H^3(\mathbb{Z}_3 \times \mathbb{Z}_5;\, U(1))
+        \;\cong\;
+      H^3(\mathbb{Z}_3; U(1)) \,\oplus\, H^3(\mathbb{Z}_5; U(1))
+        \;\cong\;
+      \mathbb{Z}_3 \,\oplus\, \mathbb{Z}_5 \;\cong\; \mathbb{Z}_{15}.
+      \label{eq:H3-Kunneth}
+    \end{equation}
+\end{itemize}
+
+\textbf{Action.} The three locations above are formally retracted as
+correct math. They are preserved in their original artifacts as scar
+tissue (CUIP \S"No Silent Override"); each artifact is hereby annotated
+with a reference to this errata document at the next revision cycle.
+\end{openqbox}
+
+\subsection{ERR-CA02: Type Error in Account-Secondary's Arf Chain}
+
+\begin{openqbox}[title={ERR-CA02: Arf-to-Z$_5$ category mismatch}]
+\textbf{Location.} Distillation B proposes:
+\begin{equation*}
+  3 d_s = 2^{d_s} + 1
+  \;\xrightarrow{\text{algebra}}\;
+  n_m = 2 d_s - 1 \equiv 1 \pmod 4
+  \;\xrightarrow{\text{Arf}}\;
+  \text{Arf} = 0 \in \mathbb{Z}_2
+  \;\xrightarrow{?}\;
+  [\omega_5] = 0 \in \mathbb{Z}_5
+\end{equation*}
+
+\textbf{What goes through.} The first two arrows are correct under the
+constraint that $d_s$ is a Key Identity solution (which restricts to
+$d_s \in \{1, 3\}$ over positive integers; in the T-canonical gauge
+$d_s = 3$, so $n_m = 5 \equiv 1 \pmod 4$ holds).
+
+\textbf{What fails.} The last arrow is a category error:
+\begin{itemize}[leftmargin=*]
+  \item Arf invariant is $\mathbb{Z}_2$-valued. It distinguishes
+    quadratic forms over $\mathbb{F}_2$ up to isomorphism.
+  \item $[\omega_5]$ lives in $\mathbb{Z}_5$.
+  \item The only group homomorphism $\mathbb{Z}_2 \to \mathbb{Z}_5$
+    is the trivial one (since $\gcd(2,5) = 1$). So Arf $= 0$ in
+    $\mathbb{Z}_2$ does not constrain $[\omega_5]$ in $\mathbb{Z}_5$
+    in any nontrivial way.
+\end{itemize}
+
+\textbf{Distillation B's own internal flag.} Inside B, Penrose-voice
+already raises this concern: \emph{"the Arf invariant must be computed
+for the specific representation of $\mathbb{Z}_5$ in $\mathrm{Cl}(3,5)$.
+The abstract dimension count may not be sufficient."} However, B's
+manager-synthesis treats this as a tractable Cl(3,5) computation.
+
+\textbf{Council audit's deeper concern.} The issue is not that the
+Cl(3,5) computation is hard. It is that \emph{Arf is the wrong invariant
+for $[\omega_5] \in \mathbb{Z}_5$ regardless of the representation}.
+A $\mathbb{Z}_2$-valued invariant cannot determine a $\mathbb{Z}_5$
+class except by trivial map. Even if Arf is computed and equals 0,
+the conclusion $[\omega_5] = 0$ does not follow.
+
+\textbf{What is needed instead.} A $\mathbb{Z}_5$-valued (or
+$\mathbb{Z}_5$-torsion) invariant that represents the class
+$[\omega_5] \in H^3(\mathbb{Z}_5; U(1)) \cong \mathbb{Z}_5$. Candidates:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Equivariant index / G-signature} of the
+    $\mathbb{Z}_5$ action on the matter sector, valued in
+    $R(\mathbb{Z}_5)$ (representation ring), then projected.
+  \item \textbf{Eta invariant mod 5} ($\eta \pmod 5$) for an
+    appropriate Dirac operator twisted by the $\mathbb{Z}_5$
+    representation.
+  \item \textbf{Bockstein image} from $H^2(\mathbb{Z}_5; \mathbb{Z}_5)$
+    via the connecting homomorphism of an appropriate short exact
+    sequence.
+  \item \textbf{Direct cocycle computation} via the bar resolution
+    of $\mathbb{Z}_5$ acting on the Phase-2 partition function.
+\end{enumerate}
+
+None of these are Arf. None are simpler than Arf. All require explicit
+computation in the CRF v17.3 \S54.1 representation:
+$n_m = 5$ matter modes decompose under SO(3) as
+$\underbrace{\varnothing}_{0^+} \oplus \underbrace{\{\text{xy,xz,yz}\}}_{\text{triplet }1} \oplus \underbrace{\{\text{xyz}\}}_{0^-}$.
+The $\mathbb{Z}_5$ action on this decomposition is what determines
+$[\omega_5]$; this action is not specified in the Z2 paper as a
+representation of $\mathbb{Z}_5$ on this 5-dimensional space, only as
+a phase rotation $\phi^{(5)} \mapsto e^{2\pi i g_5/5}\, \phi^{(5)}$
+on the field. The cocycle calculation requires lifting this phase
+rotation to an action on the SO(3) decomposition.
+
+\textbf{Action.} The Arf chain is retracted as a proof of
+$[\omega_5] = 0$. The structural insight that Distillation B preserves
+(the Künneth split, the two-sector decomposition of the obligation) is
+retained.
+\end{openqbox}
+
+\subsection{ERR-CA03: $[\omega_3]$ Argument Overconfidence}
+
+\begin{openqbox}[title={ERR-CA03: Signature-mod-3 argument incomplete}]
+\textbf{Location.} Distillation B argues
+$[\omega_3] = 0 \in \mathbb{Z}_3$ via:
+\begin{equation*}
+  \mathbb{Z}_3 \text{ acts on } \mathbb{R}^{d_s} = \mathbb{R}^3
+  \;\Rightarrow\;
+  \text{fixed-point set} = \{0\}
+  \;\Rightarrow\;
+  \text{signature} = d_s = 3
+  \;\Rightarrow\;
+  3 \equiv 0 \pmod 3.
+\end{equation*}
+
+\textbf{What is true.} If $\mathbb{Z}_3$ acts trivially on
+$\mathbb{R}^3$, then the Atiyah-Singer G-signature reduces to the
+ordinary signature, which equals $d_s = 3$ for positive-definite
+inner product. Then mod 3, this lands at 0. So under \emph{trivial
+action}, the conclusion $[\omega_3] = 0$ would follow if the relevant
+invariant is signature mod 3.
+
+\textbf{What is missing.}
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Triviality is not generic.} The Z2 paper specifies
+    the $\mathbb{Z}_3$ action as
+    $\phi^{(3)} \mapsto e^{2\pi i g_3/3} \phi^{(3)}$ — an
+    \emph{overall phase rotation}, not a permutation of axes. On the
+    $d_s = 3$ singleton modes (x, y, z spatial directions of CRF
+    \S54.1), this is the action of $\mathbb{Z}_3 \subset U(1)$ where
+    $U(1)$ rotates all three axes by the same phase. The action on
+    $\mathbb{R}^3$ (as a real vector space) is not standard rotation
+    around an axis.
+  \item \textbf{Equivariant signature differs from dim.} For
+    nontrivial $\mathbb{Z}_3$ actions, the G-signature theorem gives
+    \begin{equation*}
+      \mathrm{sig}_g(M) = \sum_F \nu(g, F) \cdot \mathrm{sig}(F)
+    \end{equation*}
+    with contributions from fixed-point submanifolds $F$ weighted by
+    characters $\nu(g, F)$. A computation in $\mathbb{R}^3$ at the
+    origin requires knowing whether the action is truly trivial
+    (signature $= 3$) or nontrivial in a way that contributes
+    nonzero character traces.
+  \item \textbf{The map signature $\to \mathbb{Z}_3$ classifying.}
+    Even granting the signature value, the identification of
+    $H^3(B\mathbb{Z}_3; U(1)) \cong \mathbb{Z}_3$ with "signatures
+    mod 3" requires a specific isomorphism. The standard generator
+    of $H^3(B\mathbb{Z}_3; U(1))$ is the Chern-Simons 3-cocycle, not
+    the signature reduced mod 3. The two may agree up to
+    normalization in specific cases, but the equality must be
+    established.
+\end{enumerate}
+
+\textbf{Status.} Distillation B's $[\omega_3] = 0$ argument is
+\emph{plausible} but not \emph{verified}. It requires the same level
+of formal computation as the matter-sector argument. Distillation B's
+phrasing ("clean argument I trust", attributed to Einstein-voice)
+overstates the certainty.
+
+\textbf{Action.} The $[\omega_3] = 0$ claim is downgraded from "argued"
+to "candidate sub-result requiring explicit equivariant computation."
+\end{openqbox}
+
+%===================================================
+\section{What Is Preserved}
+\label{sec:preserved}
+%===================================================
+
+The audit retains the structural contributions of Distillation B that
+survive verification:
+
+\begin{keybox}[title={FIND-CA01: Phase Misalignment framing (preserved from B)}]
+The H$^4 \to$ H$^3$ correction is itself an instance of CUIP Failure
+Mode 4 (Phase Misalignment), not a refutation of the Z2 programme.
+The original conjecture targeted the wrong cohomology degree. Catching
+this is the framework self-repairing through dual-distillation pattern,
+exactly as Part XV \S6 anticipates. The correct degree is $H^3$, and
+the correct question is whether the Phase-2 cocycle in
+$H^3(\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$ vanishes.
+\end{keybox}
+
+\begin{keybox}[title={FIND-CA02: Künneth decomposition is valid (preserved from B)}]
+With the corrected degree, the Künneth decomposition gives:
+\begin{equation*}
+  H^3(\mathbb{Z}_3 \times \mathbb{Z}_5;\, U(1))
+    \;\cong\;
+    \mathbb{Z}_3 \,\oplus\, \mathbb{Z}_5
+    \;\cong\;
+    \mathbb{Z}_{15}
+\end{equation*}
+where the splitting is exact (no Tor terms) because $\gcd(3,5) = 1$.
+The Phase-2 cocycle therefore decomposes as a pair
+$[\omega] = ([\omega_3], [\omega_5])$, and PROP-Z202 (the conjecture
+that $[\omega] = 0$) decomposes into two independent sub-questions:
+$[\omega_3] = 0 \in \mathbb{Z}_3$ and $[\omega_5] = 0 \in \mathbb{Z}_5$.
+This split structure is preserved.
+\end{keybox}
+
+\begin{keybox}[title={FIND-CA03: GAP-Z203 closed by V21.4 stress test (preserved from B)}]
+The V21.4 ChargeTracker stress test (15 runs, $N=500$, sweeps $\in
+\{200, 250\}$) results, summarized:
+\begin{itemize}[leftmargin=*]
+  \item $\mathcal{O}_1$ (Spontaneous conservation): 100\% pass, 15/15 runs.
+  \item $\mathcal{O}_3$ (B-lift consistency): 100\% pass, 15/15 runs.
+  \item $\mathcal{O}_2$ (MI convergence under uniform Random):
+    $0.0292$ bits at sweep 50 to $0.0034$ bits at sweep 250
+    ($\sim 9\times$ reduction).
+\end{itemize}
+The empirical criterion stated in CRF\_Z2\_Paper\_v1\_1 \S7 GAP-Z203 is
+satisfied. The MI convergence is \emph{consistent with}
+$[\omega] = 0$ but does not prove it (T-Sim cannot probe Lagrangian
+structure; this limit is acknowledged in CRF\_Z2\_Closure\_Path\_v1
+\S5.4).
+\end{keybox}
+
+\subsection{Status Update}
+
+\begin{derivedbox}[title={Status of GAP-Z202 and GAP-Z203 (audit-corrected)}]
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{2.0cm} p{4.5cm} p{6.0cm}}
+\toprule
+\textbf{Gap} & \textbf{Pre-audit status} & \textbf{Post-audit status} \\
+\midrule
+GAP-Z202 (orig.\ as $H^4$) & "Anomaly cancellation in $H^4$"; argued by
+  K35 + CRT in original CONJ-Z202 & \textbf{Retracted as ill-posed.}
+  $H^4 = 0$ trivially. \\[0.5em]
+GAP-Z202' (re-stated as $H^3$) & — (this version did not exist) &
+  \textbf{Open in correct degree.} Cocycle
+  $[\omega] = ([\omega_3], [\omega_5]) \in \mathbb{Z}_3 \oplus \mathbb{Z}_5$.
+  Both components require explicit equivariant computation specific to
+  CRF v17.3 \S54.1 sector decomposition. \\[0.5em]
+GAP-Z203 (V21.x simulator) & Open & \textbf{Closed} by V21.4 stress
+  test (FIND-CA03). \\
+\bottomrule
+\end{tabular}
+}
+\end{derivedbox}
+
+\begin{remark}
+The effective Beta Gap count for Z2 changes:
+\begin{align*}
+  \text{Pre-audit:} \quad &\{\text{GAP-Z201, GAP-Z202, GAP-Z203}\}
+    \quad \text{(3 gaps)} \\
+  \text{Post-audit:} \quad &\{\text{GAP-Z201, GAP-Z202'}_3, \text{GAP-Z202'}_5\}
+    \quad \text{(3 gaps, restructured)}
+\end{align*}
+Net: GAP-Z203 closes; GAP-Z202 splits into two sub-gaps in the
+correct degree. The honest count is the same (3), with one closed and
+two re-stated more precisely.
+\end{remark}
+
+%===================================================
+\section{What Remains Open}
+\label{sec:open}
+%===================================================
+
+\begin{openqbox}[title={GAP-Z202'$_3$: Compute $[\omega_3] \in \mathbb{Z}_3$}]
+\textbf{Question.} Determine the cohomology class
+$[\omega_3] \in H^3(B\mathbb{Z}_3; U(1)) \cong \mathbb{Z}_3$ that
+represents the Phase-2 partition function under the $\mathbb{Z}_3$
+phase rotation
+$\phi^{(3)} \mapsto e^{2\pi i g_3/3} \phi^{(3)}$
+acting on the $d_s = 3$ singleton modes $\{x, y, z\}$ of CRF \S54.1.
+
+\textbf{What is needed.}
+\begin{itemize}[leftmargin=*]
+  \item Lift the phase rotation on the field $\phi^{(3)}$ to a
+    representation of $\mathbb{Z}_3$ on the SO(3) decomposition of
+    the singleton sector (the standard 3D representation).
+  \item Compute the equivariant cocycle, e.g.\ via:
+    (a) bar resolution of $\mathbb{Z}_3$ with $U(1)$ coefficients,
+    or
+    (b) G-signature evaluated at the generator of $\mathbb{Z}_3$
+        (and verified to represent the correct $\mathbb{Z}_3$
+        cohomology generator), or
+    (c) direct partition-function calculation under specific
+        Phase-2 Lagrangian.
+\end{itemize}
+
+\textbf{What CONJ-Z203' (corrected) would predict.} If the K35 +
+matter-split structure forces vanishing in $H^3$ (the corrected
+analog of the original CONJ-Z203), then $[\omega_3] = 0$. This is
+\emph{not yet proven}.
+
+\textbf{Estimated effort.} 3--7 days for one capable hand; pure
+equivariant cohomology / character-table calculation. Reduction to
+explicit cocycle representative is the main technical step.
+\end{openqbox}
+
+\begin{openqbox}[title={GAP-Z202'$_5$: Compute $[\omega_5] \in \mathbb{Z}_5$}]
+\textbf{Question.} Determine the cohomology class
+$[\omega_5] \in H^3(B\mathbb{Z}_5; U(1)) \cong \mathbb{Z}_5$ that
+represents the Phase-2 partition function under the $\mathbb{Z}_5$
+phase rotation
+$\phi^{(5)} \mapsto e^{2\pi i g_5/5} \phi^{(5)}$
+acting on the $n_m = 5$ matter modes (CRF \S54.1: scalar + vector
+triplet + pseudoscalar).
+
+\textbf{What is needed.} Same structure as GAP-Z202'$_3$, but in
+$\mathbb{Z}_5$. The matter sector decomposition is more elaborate
+(SO(3) types $0^+, 1, 0^-$), and the $\mathbb{Z}_5$ phase rotation
+acts on the C$\ell$(3,5) Clifford structure.
+
+\textbf{Why Arf is not the right tool.} See ERR-CA02. Need a
+$\mathbb{Z}_5$-valued (or $\mathbb{Z}_5$-torsion) invariant.
+
+\textbf{Estimated effort.} 3--7 days, comparable to GAP-Z202'$_3$.
+\end{openqbox}
+
+\subsection{PROP-Z202 Status (Honest Re-Statement)}
+
+\begin{keybox}[title={PROP-Z202 (corrected and demoted to candidate)}]
+\textbf{Statement.} Under T-canonical gauge ($d_s = 3$ exact) and the
+Phase-2 sector decomposition of CRF v17.3 \S54.1, the Chern-Simons
+class of the Phase-2 partition function vanishes:
+\begin{equation*}
+  [\omega] = ([\omega_3], [\omega_5]) = (0, 0)
+  \in H^3(\mathbb{Z}_3; U(1)) \oplus H^3(\mathbb{Z}_5; U(1))
+  \cong \mathbb{Z}_3 \oplus \mathbb{Z}_5 \cong \mathbb{Z}_{15}.
+\end{equation*}
+
+\textbf{Status.} \textbf{Candidate}, not theorem and not "75\% closed".
+The honest fraction is:
+\begin{itemize}[leftmargin=*]
+  \item Cohomology degree correctly identified: \checkmark
+  \item Künneth split correctly stated: \checkmark
+  \item Empirical evidence (MI convergence) consistent with
+    $[\omega] = 0$: \checkmark (but does not prove)
+  \item $[\omega_3] = 0$ proven: \texttimes (sketch; not verified)
+  \item $[\omega_5] = 0$ proven: \texttimes (Arf chain has type error)
+\end{itemize}
+
+\textbf{Council estimate.} Roughly 30\% of the work is done (degree
+correction, framing, empirical baseline). The remaining 70\% is the
+two equivariant computations.
+\end{keybox}
+
+%===================================================
+\section{Atomic Registry (Audit-Specific)}
+\label{sec:registry}
+%===================================================
+
+\begin{formalbox}[title={Atomic units introduced by this audit}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{ERR-CA01}: $H^4 \leftrightarrow H^3$ inversion in prior
+    artifacts (formal retraction) $\to$ \S\ref{sec:errata}.
+  \item \textbf{ERR-CA02}: Arf-to-$\mathbb{Z}_5$ category mismatch in
+    Distillation B $\to$ \S\ref{sec:errata}.
+  \item \textbf{ERR-CA03}: $[\omega_3]$ argument overconfidence (dim
+    vs.\ equivariant signature) $\to$ \S\ref{sec:errata}.
+  \item \textbf{DEF-CA01}: Corrected cohomology classification
+    (Eq.~\ref{eq:correct-cohomology}) $\to$ \S\ref{sec:errata}.
+  \item \textbf{DEF-CA02}: Corrected GAP-Z202 split (GAP-Z202'$_3$
+    + GAP-Z202'$_5$) $\to$ \S\ref{sec:open}.
+  \item \textbf{EQ-CA01}: $H^k(B\mathbb{Z}_n; U(1))$ table $\to$
+    Eq.~\ref{eq:correct-cohomology}.
+  \item \textbf{EQ-CA02}: $H^3$ Künneth decomposition $\to$
+    Eq.~\ref{eq:H3-Kunneth}.
+  \item \textbf{CLM-CA01}: Independent agreement is necessary, not
+    sufficient $\to$ \S\ref{sec:provenance}.
+  \item \textbf{CLM-CA02}: GAP-Z203 closed by stress test inheritance
+    $\to$ \S\ref{sec:preserved} (FIND-CA03).
+  \item \textbf{CLM-CA03}: GAP-Z202 retracted as ill-posed; replaced
+    by GAP-Z202'$_3$ and GAP-Z202'$_5$ in correct degree $\to$
+    \S\ref{sec:preserved}, \S\ref{sec:open}.
+  \item \textbf{CLM-CA04}: PROP-Z202 status downgraded from
+    "$\sim 75\%$ closed" to "candidate, $\sim 30\%$ done" $\to$
+    \S\ref{sec:open}.
+  \item \textbf{FIND-CA01}: Phase Misalignment framing preserved.
+  \item \textbf{FIND-CA02}: Künneth split preserved.
+  \item \textbf{FIND-CA03}: V21.4 stress test closes GAP-Z203.
+  \item \textbf{FIND-CA04}: Two equivariant computations remain;
+    Arf is not the right tool for $[\omega_5]$.
+\end{itemize}
+\end{formalbox}
+
+\begin{formalbox}[title={Atomic units inherited (not modified)}]
+From CRF v17.3 \S54.1: SO(3) decomposition of matter modes
+($0^+$ + triplet $1$ + $0^-$). \\
+From CRF v17.3 \S52.5: $d_s = 3$ Phase-2 geometric lock. \\
+From CRF\_Z1\_Paper\_v1\_1: THM-Z101 ($|\mathbb{Z}_{15}| = T_5$);
+Key Identity $3d_s = 2^{d_s} + 1$. \\
+From CRF\_Z2\_Paper\_v1\_1: PROP-Z201; DEF-Z201..06; GAP-Z201
+(open, untouched by this audit). \\
+From CRF\_Hybrid\_V21\_4 stress test: noise floor $\sim 0.003$ bits
+(empirical anchor). \\
+From CRF\_Z2\_Closure\_Path\_v1 \S5.4: Penrose's caveat that T-Sim
+cannot probe Lagrangian structure (preserved).
+\end{formalbox}
+
+%===================================================
+\section{Reverse Test (No-Loss Verification)}
+%===================================================
+
+\begin{formalbox}[title={Reverse Test: Can the audit be reconstructed?}]
+\textbf{Question.} Given only this document, can a reader reconstruct
+(i) the H$^4$/H$^3$ correction, (ii) the type error in B's Arf chain,
+(iii) the overconfidence in B's $[\omega_3]$ argument, (iv) the
+preserved findings (FIND-CA01..03), (v) the open sub-gaps?
+
+\textbf{Answer: YES.}
+\begin{itemize}[leftmargin=*]
+  \item H$^4$/H$^3$ correction: stated in ERR-CA01 with three
+    independent verification paths.
+  \item Arf type error: stated in ERR-CA02 with explicit observation
+    that no nontrivial map $\mathbb{Z}_2 \to \mathbb{Z}_5$ exists.
+  \item Signature argument incompleteness: stated in ERR-CA03 with
+    distinction between dim and equivariant signature.
+  \item Preserved findings: stated in \S\ref{sec:preserved}
+    (FIND-CA01, CA02, CA03).
+  \item Open sub-gaps: stated in \S\ref{sec:open} (GAP-Z202'$_3$,
+    GAP-Z202'$_5$).
+\end{itemize}
+
+\textbf{Missing elements.} None.
+
+\textbf{What this document does not do.}
+\begin{itemize}[leftmargin=*]
+  \item Does not prove $[\omega_3] = 0$ or $[\omega_5] = 0$.
+  \item Does not prescribe specific G-signature or eta-invariant
+    formulas (only enumerates candidate tools).
+  \item Does not modify any CRF-Specific Lock item.
+  \item Does not retract Distillation B in its entirety; only the
+    Arf chain and the over-quantified "75\% closed" claim.
+\end{itemize}
+\end{formalbox}
+
+%===================================================
+\section{Summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Three independent distillations} of the Phase-2
+    $\mathbb{Z}_{15}$ anomaly question are reconciled. The convergence
+    on H$^4 \to$ H$^3$ across two accounts is strong evidence the
+    correction is real.
+
+  \item \textbf{Three errors are declared openly.} ERR-CA01: H$^4$/H$^3$
+    inversion in our own prior artifacts. ERR-CA02: Arf
+    type error in account-secondary's chain. ERR-CA03: $[\omega_3]$
+    signature argument is overconfident.
+
+  \item \textbf{Three findings are preserved}: Phase Misalignment
+    framing (FIND-CA01); Künneth split (FIND-CA02); GAP-Z203 closed
+    by V21.4 stress test (FIND-CA03).
+
+  \item \textbf{GAP-Z202 is restructured}: from "wrong-degree premise"
+    (retracted) to two open sub-gaps GAP-Z202'$_3$ and GAP-Z202'$_5$
+    in the correct degree, each requiring explicit equivariant
+    cohomology computation specific to CRF v17.3 \S54.1.
+
+  \item \textbf{PROP-Z202 status is honestly re-stated}: candidate,
+    $\sim 30\%$ done, $\sim 70\%$ remaining (the two computations).
+    The "$\sim 75\%$ closed" claim from Distillation B is downgraded.
+
+  \item \textbf{Effective Beta Gap count} for Z2: 3 gaps total,
+    structurally re-organized: GAP-Z201 (open, unchanged);
+    GAP-Z202'$_3$ + GAP-Z202'$_5$ (open in correct degree, replacing
+    original GAP-Z202); GAP-Z203 (closed).
+
+  \item \textbf{Plan-C philosophy honored}: all three distillations
+    preserved as scar tissue; errors declared, not silenced; corrections
+    documented for downstream propagation; no overclaiming.
+
+  \item \textbf{No CRF-Specific Lock item is modified.} This is a
+    meta-audit document; it commits no claim against any locked
+    invariant.
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{
+นักทฤษฎีสองคนเห็นพ้องกันว่าฟ้าสีเขียว;\\
+ความเห็นพ้องไม่ทำให้ฟ้าเขียว.\\
+ทฤษฎีบทพิสูจน์ตัวมันเอง, ไม่ใช่จำนวนผู้ลงคะแนน.\\[0.6em]
+Two theorists agreed the sky was green;\\
+agreement does not make it green.\\
+A theorem proves itself, not by who votes for it,\\
+but by which inequalities hold and which morphisms compose.\\[0.6em]
+We caught one error in our own work, one in another's,\\
+and let one finding stand because it earned the right ---\\
+\textthai{ความซื่อสัตย์ คือ รากของความเชื่อมั่น.}}
+\end{center}
+
+\medskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{Council Audit of TASK-ZC01: Three Independent Distillations
+on the Phase-2 $\mathbb{Z}_{15}$ Anomaly Question, Reconciled with
+Mathematical Verification.}
+\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0.
+% Plan C executed: preserve good (FIND-CA01..03), discard bad (ERR-CA01..03),
+% declare openly. No CRF-Specific Lock items modified. No silent override.
+
+\end{document}

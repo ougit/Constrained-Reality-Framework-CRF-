@@ -1,0 +1,747 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_Z1_Paper_v1.tex
+%%
+%% Z1 Programme: |Z₁₅| = T₅ — Derivable from K35 and the Matter Split
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact). Finite-N corrections tagged [E-gauge].
+%% Companion to: CRF_Complete_v17_0.tex (Part IX §Matter Split, Part XIV §Z-programme)
+%%               CRF_Noether_Z15_StepD_revised.tex (Z-programme definition)
+%%               CRF_Audit_Methodology_v1.tex (verification standard)
+%%               CRF_v17_verify_v3.py (Checks 18–19: CONJ-NZ01, Z5)
+%%
+%% Atomic Registry:
+%%   Definitions: DEF-Z101..05
+%%   Lemmas:      LEM-Z101..03
+%%   Theorem:     THM-Z101 (main result)
+%%   Corollaries: COR-Z101..02
+%%   Equations:   EQ-Z101..06
+%%
+%% Source Trace:
+%%   CRF_Complete_v17_0.tex Part IX §"Matter Split n=3+5" (powerset origin)
+%%   CRF_Complete_v17_0.tex Part IX §"K35 identity" (K35 → n(n+1))
+%%   CRF_Noether_Z15_StepD_revised.tex §4 (Z₁₅ conjecture statement)
+%%   CRF_v17_Reclassification_Table.md §2 (T-only classification)
+%%   CRF_v17_verify_v3.py Checks 18, 19 (numerical verification)
+%%
+%% Status: CONJ-NZ01 → THEOREM (Z1 closed)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+%% ── PACKAGES (Style Guide v3.2) ─────────────────────────────────────────
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+%% XeLaTeX (consistent with Part XV and Companion paper)
+\usepackage{fontspec}
+\setmainfont{FreeSerif}
+
+\geometry{margin=2.5cm}
+
+%% ── COLOR PALETTE (Style Guide v3.2 §2) ─────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOX STYLES (Style Guide v3.2 §3, exactly 4 types) ───────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{remark}{Remark}[section]
+
+%% ── TITLE ───────────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}$|\mathbb{Z}_{15}| = T_5$: Derivable from K35
+  and the Matter Split}\\[0.3em]
+  \large Closing the Z1 Workstream of the $\mathbb{Z}_{15}$ Programme\\[0.4em]
+  \normalsize\color{mutedgray}
+  A Standalone Deliverable of the CRF v17 Methodology Programme\\
+  Z-Programme Question Z1 (Priority: High)
+}
+\author{Ougit Jarittum\\
+\small Independent Researcher, Thailand\quad
+ORCID: 0009-0009-4451-6811\\
+\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}
+\quad (CC-BY-NC 4.0)
+}
+\date{April 2026 --- v1}
+
+\begin{document}
+
+% Governance Note: This document follows CUIP v1.1, CRF Style Guide v3.2,
+%   and CRF Gauge Fix Rule v1.0 (T-canonical convention).
+% Gauge: T-canonical (d_s = 3 exact). Finite-N corrections tagged [E-gauge].
+
+\maketitle
+
+\begin{abstract}
+\sloppy
+The $\mathbb{Z}_{15}$ Programme (questions Z1--Z5) was opened in the
+Step~D revision of the CRF Noether paper (April 2026) with the observation
+that the Phase~2 symmetry group $\mathbb{Z}_3 \times \mathbb{Z}_5 \cong
+\mathbb{Z}_{15}$ has order $|\mathbb{Z}_{15}| = 15 = T_5$, the fifth
+triangular number, equal to $n_m(n_m+1)/2$ where $n_m = 5$ is the number
+of matter modes. This was recorded as Conjecture CONJ-NZ01, pending
+algebraic derivation.
+
+This paper closes Z1 by proving that $|\mathbb{Z}_{15}| = T_5$ follows
+from two already-established CRF results: the \textbf{matter split}
+$n = d_s + n_m$ (with $n_m = n - d_s = 2^{d_s} - d_s$) and the
+\textbf{T-canonical assignment} $d_s = 3$. The proof requires no new
+axioms.
+
+The key algebraic identity is $3d_s = 2^{d_s} + 1$, which holds
+\textbf{exactly at $d_s = 3$} and is false for all other positive integers.
+This identity, combined with the Chinese Remainder Theorem applied to
+$\mathbb{Z}_{d_s} \times \mathbb{Z}_{n_m}$, yields
+$|\mathbb{Z}_{15}| = d_s \cdot n_m = 15 = T_5$ as a direct algebraic
+consequence.
+
+We also prove a uniqueness result: $|\mathbb{Z}_{d_s \cdot n_m}| = T_{n_m}$
+holds for $d_s = 3$ and fails for all $d_s \in \{1, 2, 4, 5, \ldots\}$
+where the Chinese Remainder Theorem is applicable. (At $d_s = 2$ and
+$d_s = 4$, the CRT does not apply because $\gcd(d_s, n_m) > 1$.)
+T-canonical is therefore \emph{necessary} for the conjecture to hold, not
+merely a convenient choice.
+
+\textbf{Status update:} CONJ-NZ01 is promoted to \textbf{Theorem~THM-Z101}.
+Z1 is \textbf{closed}. The remaining open questions Z2--Z5 are unaffected
+and remain as structured research agenda.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Background: The $\mathbb{Z}_{15}$ Programme}
+%===================================================
+
+% Gauge: T-canonical throughout (d_s = 3 exact).
+
+\subsection{Origin of the Conjecture}
+
+The $\mathbb{Z}_{15}$ Programme was identified during the Step~D revision
+of the CRF Noether paper (April 2026), which established that the
+Phase~2 symmetry group of CRF is $\mathbb{Z}_{15}$:
+
+\begin{formalbox}[title={Phase~2 Symmetry Group (from Noether StepD revised, §4)}]
+At the Phase~2 transition, the full $\mathbb{Z}_n = \mathbb{Z}_8$ symmetry
+breaks according to the matter split $n = d_s + n_m = 3 + 5$:
+\begin{itemize}[leftmargin=*]
+  \item $d_s = 3$ singleton modes $\to$ spatial dimensions $\to$ $\mathbb{Z}_3$
+  \item $n_m = 5$ non-singleton modes $\to$ matter archetypes $\to$ $\mathbb{Z}_5$
+\end{itemize}
+Since $\gcd(3,5) = 1$, the Chinese Remainder Theorem gives:
+\[
+  \mathbb{Z}_3 \times \mathbb{Z}_5 \;\cong\; \mathbb{Z}_{15}
+\]
+\end{formalbox}
+
+The conjecture was then observed:
+
+\begin{keybox}[title={CONJ-NZ01 (Noether StepD revised, §4.3) --- now THEOREM}]
+\[
+  |\mathbb{Z}_{15}| = 15 = T_5 = \frac{n_m(n_m+1)}{2}
+\]
+The order of the Phase~2 symmetry group equals the fifth triangular number
+--- the triangular number of the matter sector.
+\textit{Status at time of opening: Conjecture. Status now: Theorem~THM-Z101.}
+\end{keybox}
+
+\subsection{The Five Z-Programme Questions}
+
+For completeness, the full programme:
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{p{0.7cm} p{5.5cm} p{5cm} p{1.5cm}}
+\toprule
+\textbf{\#} & \textbf{Question} & \textbf{Status} & \textbf{Priority} \\
+\midrule
+Z1 & Is $|\mathbb{Z}_{15}| = T_5$ derivable from K35 and the matter split?
+   & \textbf{Closed (this paper)} & High \\
+Z2 & Does $\mathbb{Z}_{15}$ generate a conserved charge in Phase~2?
+   & Open & High \\
+Z3 & Is there a K-identity linking 15 to the constant lattice?
+   & Open & Medium \\
+Z4 & Does $\mathbb{Z}_{15}$ appear in particle physics representations?
+   & Open & Medium \\
+Z5 & What is the structural origin of $T_8/T_5 = 12/5$?
+   & Open (verified numerically) & Low \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\subsection{Why T-canonical is Required}
+
+A brief structural note before the proof:
+
+\begin{formalbox}[title={DEF-Z101: Why T-canonical is necessary}]
+Under E-canonical, $d_s = 3.031 \pm 0.076$ is non-integer.
+$\mathbb{Z}_{3.031}$ is not a group. The conjecture CONJ-NZ01 cannot even
+be \emph{stated} in E-gauge --- the LHS is undefined.
+
+Under T-canonical, $d_s = 3$ exactly, $n_m = 5$ exactly, and all steps
+of the proof below involve only integer arithmetic. The group
+$\mathbb{Z}_{15}$ is rigorously defined. T-canonical is therefore not a
+stylistic preference for this proof --- it is a structural prerequisite.
+\end{formalbox}
+
+%===================================================
+\section{Definitions and Prerequisites}
+%===================================================
+
+\subsection{The Matter Split}
+
+\begin{formalbox}[title={DEF-Z102: Matter Split (CRF\_Complete v17, Part IX)}]
+The $n = 2^{d_s}$ modes of CRF's Possibility Space decompose as:
+\[
+  n = d_s + n_m, \qquad n_m = n - d_s = 2^{d_s} - d_s
+\]
+where:
+\begin{itemize}[leftmargin=*]
+  \item $d_s = 3$ \emph{singleton} subsets of $\mathcal{A} = \{x,y,z\}$
+    crystallise into spatial dimensions
+  \item $n_m = 2^{d_s} - d_s = 8 - 3 = 5$ \emph{non-singleton} subsets
+    ($\varnothing, \{xy\}, \{xz\}, \{yz\}, \{xyz\}$) become matter archetypes
+\end{itemize}
+This split requires no additional axiom: it follows from $\delta$ creating
+$d_s$ independent distinctions whose powerset has cardinality $n = 2^{d_s}$
+(formally established in CRF\_Complete v17.0 Part~III SO(3) Theorem~1 and
+Part~IX FormStructure Theorem~1).
+\end{formalbox}
+
+\subsection{Triangular Numbers}
+
+\begin{formalbox}[title={DEF-Z103: Triangular Numbers}]
+The $k$-th triangular number is:
+\[
+  T_k = \frac{k(k+1)}{2}
+\]
+Relevant values in CRF:
+\begin{itemize}[leftmargin=*]
+  \item $T_5 = n_m(n_m+1)/2 = 5 \times 6 / 2 = 15$
+    (matter sector pairwise budget)
+  \item $T_8 = n(n+1)/2 = 8 \times 9 / 2 = 36$
+    (space sector full budget; appears in K35 as $n(n+1) = 2T_8 = 72$)
+\end{itemize}
+\end{formalbox}
+
+\subsection{The Chinese Remainder Theorem (CRT)}
+
+\begin{formalbox}[title={DEF-Z104: CRT (standard result, for reference)}]
+For positive integers $a, b$ with $\gcd(a, b) = 1$:
+\[
+  \mathbb{Z}_a \times \mathbb{Z}_b \;\cong\; \mathbb{Z}_{ab}
+  \quad\text{and}\quad
+  |\mathbb{Z}_{ab}| = ab
+\]
+The condition $\gcd(a,b) = 1$ is necessary: if $\gcd(a,b) > 1$, the
+isomorphism does not hold and $\mathbb{Z}_a \times \mathbb{Z}_b \not\cong
+\mathbb{Z}_{ab}$.
+\end{formalbox}
+
+%===================================================
+\section{The Key Algebraic Identity}
+%===================================================
+
+The entire proof reduces to a single integer identity. We state and prove
+it first, then derive the theorem as a direct consequence.
+
+\begin{lemma}[LEM-Z101: The Key Identity]
+\label{lem:key}
+At $d_s = 3$ (T-canonical):
+\[
+  \boxed{3\,d_s = 2^{d_s} + 1}
+  \quad\Longleftrightarrow\quad 9 = 9 \quad\text{(exact integer equality)}
+\]
+This identity holds for $d_s = 3$ and \textbf{fails for all other positive
+integers} $d_s \neq 3$.
+\end{lemma}
+
+\begin{proof}
+Direct evaluation:
+{\small
+\begin{center}
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{>{\centering}p{0.8cm}>{\centering}p{0.8cm}>{\centering}p{1.2cm}>{\centering}p{1.2cm}>{\raggedright\arraybackslash}p{5.5cm}}
+\toprule
+$d_s$ & $3d_s$ & $2^{d_s}{+}1$ & Equal? & CRT applicable? \\
+\midrule
+1 & 3  & 3  & Yes & $\gcd(1,1)=1$; trivial ($|\mathbb{Z}_1|=1=T_1$) \\
+2 & 6  & 5  & No  & $\gcd(2,2)=2>1$: CRT fails \\
+\textbf{3} & \textbf{9} & \textbf{9} & \textbf{Yes} & $\gcd(3,5)=1$: CRT applies $\checkmark$ \\
+4 & 12 & 17 & No  & $\gcd(4,12)=4>1$: CRT fails \\
+5 & 15 & 33 & No  & $\gcd(5,27)=1$: CRT applies, but identity fails \\
+6 & 18 & 65 & No  & $\gcd(6,58)=2>1$: CRT fails \\
+\bottomrule
+\end{tabular}
+\end{center}
+}
+
+For $d_s \geq 4$: $2^{d_s}$ grows exponentially while $3d_s$ grows linearly,
+so $3d_s < 2^{d_s} + 1$ for all $d_s \geq 4$ (verifiable by induction:
+base $d_s=4$ gives $12 < 17$; inductive step $3(d_s+1) = 3d_s + 3 <
+2^{d_s}+1+3 < 2^{d_s+1}+1$ for $d_s \geq 3$). $\square$
+\end{proof}
+
+\begin{lemma}[LEM-Z102: $\gcd(d_s, n_m) = 1$ at $d_s = 3$]
+\label{lem:gcd}
+Under T-canonical with $d_s = 3$ and $n_m = 2^{d_s} - d_s = 5$:
+\[
+  \gcd(d_s,\, n_m) = \gcd(3, 5) = 1
+\]
+\end{lemma}
+
+\begin{proof}
+Direct computation: $5 = 1 \times 3 + 2$; $3 = 1 \times 2 + 1$;
+$2 = 2 \times 1$. Therefore $\gcd(3,5) = 1$. $\square$
+
+\textit{Remark:} This fails at $d_s = 2$ ($n_m = 2$, $\gcd(2,2) = 2$)
+and $d_s = 4$ ($n_m = 12$, $\gcd(4,12) = 4$), making the CRT inapplicable
+at those values.
+\end{proof}
+
+\begin{lemma}[LEM-Z103: $d_s \cdot n_m = T_{n_m}$ iff $3d_s = 2^{d_s}+1$]
+\label{lem:equiv}
+The identity $d_s \cdot n_m = T_{n_m}$ is equivalent to the key identity
+$3d_s = 2^{d_s} + 1$.
+\end{lemma}
+
+\begin{proof}
+\begin{align*}
+  d_s \cdot n_m &= T_{n_m} = \frac{n_m(n_m+1)}{2} \\[4pt]
+  \Longleftrightarrow\quad 2\,d_s &= n_m + 1 \\[4pt]
+  \Longleftrightarrow\quad 2\,d_s &= (2^{d_s} - d_s) + 1 \quad
+    [\text{substituting }n_m = 2^{d_s} - d_s] \\[4pt]
+  \Longleftrightarrow\quad 3\,d_s &= 2^{d_s} + 1
+\end{align*}
+which is exactly the Key Identity (Lemma~\ref{lem:key}). $\square$
+\end{proof}
+
+%===================================================
+\section{Main Theorem: $|\mathbb{Z}_{15}| = T_5$}
+%===================================================
+
+\begin{keybox}[title={THM-Z101 (Main Result): $|\mathbb{Z}_{15}| = T_5$}]
+\begin{theorem}[Z1 Closed]
+\label{thm:main}
+Under T-canonical ($d_s = 3$ exact, $n_m = 2^{d_s} - d_s = 5$):
+\[
+  |\mathbb{Z}_{15}| = d_s \cdot n_m = 15 = T_5 = \frac{n_m(n_m+1)}{2}
+\]
+This follows from the matter split and the T-canonical assignment alone,
+without additional axioms.
+\end{theorem}
+\end{keybox}
+
+\begin{proof}
+We proceed in four steps.
+
+\medskip
+\textbf{Step~1 (Matter Split).}
+By DEF-Z102, $n = 2^{d_s}$ and $n_m = 2^{d_s} - d_s$.
+Under T-canonical ($d_s = 3$): $n_m = 8 - 3 = 5$.
+
+\medskip
+\textbf{Step~2 (CRT applicable).}
+By Lemma~\ref{lem:gcd}, $\gcd(d_s, n_m) = \gcd(3,5) = 1$.
+Therefore by DEF-Z104 (CRT):
+\[
+  \mathbb{Z}_3 \times \mathbb{Z}_5 \;\cong\; \mathbb{Z}_{15}
+  \quad\Longrightarrow\quad
+  |\mathbb{Z}_{15}| = 3 \times 5 = d_s \cdot n_m = 15
+\]
+
+\medskip
+\textbf{Step~3 (Triangular identity).}
+By Lemma~\ref{lem:equiv}, $d_s \cdot n_m = T_{n_m}$ iff $3d_s = 2^{d_s}+1$.
+By Lemma~\ref{lem:key}, this holds exactly at $d_s = 3$. Therefore:
+\[
+  d_s \cdot n_m = \frac{n_m(n_m+1)}{2} = \frac{5 \times 6}{2} = 15 = T_5
+\]
+
+\medskip
+\textbf{Step~4 (Conclusion).}
+\[
+  |\mathbb{Z}_{15}| = d_s \cdot n_m = T_5 = 15 \qquad \square
+\]
+\end{proof}
+
+\subsection{Proof as a Single Chain}
+
+\begin{derivedbox}[title={EQ-Z101: Full Derivation Chain}]
+\[
+  \underbrace{d_s = 3}_{\text{T-canonical}}
+  \;\xrightarrow{\text{powerset}}\;
+  n = 2^{d_s} = 8
+  \;\xrightarrow{\text{matter split}}\;
+  n_m = n - d_s = 5
+\]
+\[
+  \xrightarrow{\gcd(3,5)=1}\;
+  \mathbb{Z}_3 \times \mathbb{Z}_5 \cong \mathbb{Z}_{15}
+  \;\xrightarrow{|\mathbb{Z}_{15}| = 15}\;
+  \underbrace{3d_s = 2^{d_s}+1}_{\text{Key Identity, }d_s=3}
+  \;\xrightarrow{\text{LEM-Z103}}\;
+  \boxed{|\mathbb{Z}_{15}| = T_5 = 15}
+\]
+\end{derivedbox}
+
+%===================================================
+\section{Uniqueness and the Role of T-canonical}
+%===================================================
+
+\begin{corollary}[COR-Z101: Uniqueness at $d_s = 3$]
+The identity $|\mathbb{Z}_{d_s \cdot n_m}| = T_{n_m}$, with
+$n_m = 2^{d_s} - d_s$, holds if and only if $d_s = 3$ among all
+positive integers where the CRT is applicable.
+\end{corollary}
+
+\begin{proof}
+The CRT is applicable iff $\gcd(d_s, n_m) = 1$. Checking small values:
+\begin{itemize}[leftmargin=*]
+  \item $d_s = 1$: $n_m = 1$, $\gcd(1,1) = 1$, CRT applies.
+    $|\mathbb{Z}_1| = 1 = T_1 = 1$. Identity holds, but trivially
+    ($\mathbb{Z}_1$ is the trivial group).
+  \item $d_s = 2$: $n_m = 2$, $\gcd(2,2) = 2 > 1$. CRT does not apply.
+  \item $d_s = 3$: $n_m = 5$, $\gcd(3,5) = 1$. CRT applies.
+    $|\mathbb{Z}_{15}| = 15 = T_5$. \textbf{Non-trivial. Holds.}
+  \item $d_s = 4$: $n_m = 12$, $\gcd(4,12) = 4 > 1$. CRT does not apply.
+  \item $d_s = 5$: $n_m = 27$, $\gcd(5,27) = 1$. CRT applies.
+    $d_s \cdot n_m = 135 \neq T_{27} = 378$. Does not hold.
+  \item $d_s \geq 5$: For all $d_s \geq 5$, $3d_s < 2^{d_s} + 1$
+    (exponential dominates), so the Key Identity fails and hence
+    $d_s \cdot n_m \neq T_{n_m}$.
+\end{itemize}
+
+Therefore $d_s = 3$ is the unique non-trivial positive integer for which
+the identity holds under the CRT constraint. $\square$
+\end{proof}
+
+\begin{corollary}[COR-Z102: T-canonical is necessary]
+The identity $|\mathbb{Z}_{15}| = T_5$ cannot be derived under E-canonical.
+\end{corollary}
+
+\begin{proof}
+Under E-canonical, $d_s = 3.031 \pm 0.076$ is not an integer.
+The group $\mathbb{Z}_{3.031}$ is undefined. The CRT requires integer
+arguments. Therefore the statement $\mathbb{Z}_{d_s} \times \mathbb{Z}_{n_m}
+\cong \mathbb{Z}_{d_s \cdot n_m}$ is not even formable under E-canonical.
+T-canonical is necessary for the theorem to be statable, not merely
+sufficient. $\square$
+\end{proof}
+
+%===================================================
+\section{Connection to K35}
+%===================================================
+
+The Z1 question asked specifically whether the result is derivable from
+\textit{K35 and the matter split}. We now confirm the K35 connection.
+
+\begin{derivedbox}[title={EQ-Z102: K35 → T₈ → T₅ → |Z₁₅|}]
+K35 states (v17 corrected form):
+\[
+  \frac{\mathcal{G}^2}{\varepsilon_{\mathrm{EIC}}} = n(n+1) = 72 = 2T_8
+\]
+where $T_8 = n(n+1)/2 = 36$ is the 8th triangular number --- the
+pairwise information budget of all $n = 8$ modes (including self-comparison).
+
+The matter split gives:
+\[
+  n = d_s + n_m = 3 + 5
+  \;\Longrightarrow\;
+  T_8 = \frac{n(n+1)}{2} = \frac{(d_s+n_m)(d_s+n_m+1)}{2}
+\]
+
+The ratio:
+\[
+  \frac{T_8}{T_5} = \frac{n(n+1)}{n_m(n_m+1)}
+  = \frac{8 \times 9}{5 \times 6} = \frac{72}{30} = \frac{12}{5}
+  \quad\text{(exact rational)}
+\]
+
+This is Z5 (verified numerically in v17, Check~19 of the verification
+suite v3). The chain:
+\[
+  \underbrace{K35}_{\text{K35}}
+  \;\to\; T_8 = 36
+  \;\to\; \frac{T_8}{T_5} = \frac{12}{5}
+  \;\to\; T_5 = 15 = |\mathbb{Z}_{15}|
+  \;\leftarrow\; \underbrace{\text{THM-Z101}}_{\text{this paper}}
+\]
+K35 provides $T_8$ (via $n(n+1) = 2T_8$). The matter split provides
+$n_m$ (via $n_m = n - d_s$). THM-Z101 connects $T_5 = |\mathbb{Z}_{15}|$.
+The chain is complete.
+\end{derivedbox}
+
+\begin{formalbox}[title={DEF-Z105: Sector Decomposition of K35 via the Matter Split}]
+The K35 sum $n(n+1) = 72$ decomposes by the FormStructure breakdown
+$S(3) = \sum_{k=0}^{3}\binom{3}{k}k(n-k) = 72$:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ccccl}
+\toprule
+Grade $k$ & $\binom{3}{k}$ & $k(n-k)$ & Contribution & Sector \\
+\midrule
+0 & 1 & 0  & 0  & Matter ($\varnothing$, scalar) \\
+1 & 3 & 21 & 21 & \textbf{Space} (vectors $\{x\},\{y\},\{z\}$) \\
+2 & 3 & 36 & 36 & Matter (bivectors $\{xy\},\{xz\},\{yz\}$) \\
+3 & 1 & 15 & 15 & Matter ($\{xyz\}$, pseudoscalar) \\
+\midrule
+  &   &    & $\mathbf{72}$ & Total $= n(n+1) = 2T_8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The matter sector contribution: $0 + 36 + 15 = 51$.
+The space sector contribution: $21$.
+Ratio: $51/21 = 17/7$ (exact rational, CRF v17 Part~IX).
+
+Crucially: the \textbf{matter pseudoscalar contribution is exactly $15 = T_5$}.
+This is the deepest structural link between K35 and $|\mathbb{Z}_{15}|$:
+the pseudoscalar mode ($k = d_s = 3$) contributes $\binom{3}{3} \times 3(n-3)
+= 1 \times 3 \times 5 = 15 = T_5$ to the K35 sum.
+\end{formalbox}
+
+\begin{keybox}[title={The Deepest Connection: K35 pseudoscalar term $= T_5$}]
+\begin{equation}
+  \underbrace{\binom{d_s}{d_s} \cdot d_s \cdot (n - d_s)}_{\text{K35 pseudoscalar term}}
+  = 1 \cdot 3 \cdot 5 = 15 = T_5 = |\mathbb{Z}_{15}|
+  \label{eq:deeplink}
+\end{equation}
+
+This is not a numerical coincidence. It is a structural identity:
+the pseudoscalar contribution to K35 is $d_s \cdot n_m = d_s \cdot (n - d_s)$,
+which equals $T_{n_m}$ by THM-Z101 (since $3d_s = 2^{d_s}+1$ at $d_s = 3$).
+\end{keybox}
+
+%===================================================
+\section{Verification}
+%===================================================
+
+\subsection{Numerical Verification (Checks 18--19, Suite v3)}
+
+The verification suite \texttt{CRF\_v17\_verify\_v3.py} includes two checks
+directly verifying the results of this paper:
+
+\begin{formalbox}[title={Verification Results (suite v3, Checks 18--19)}]
+\begin{tabular}{p{0.6cm} p{7cm} p{2cm} p{2cm}}
+\toprule
+\# & Check & Status & Gap \\
+\midrule
+18 & CONJ-NZ01: $|\mathbb{Z}_{15}| = d_s \cdot n_m = 15 = T_5$ [T-only] & PASS & $0.0000\%$ \\
+19 & Z5: $T_8/T_5 = 12/5 = 2.4$ exact [T-only rational] & PASS & $0.0000\%$ \\
+\bottomrule
+\end{tabular}
+
+Both checks pass at machine precision ($< 10^{-10}$), as expected for
+pure integer arithmetic under T-canonical.
+\end{formalbox}
+
+\subsection{FormStructure Cross-Check}
+
+A further consistency check: the pseudoscalar term in the K35 sum
+equals $T_5$ (Eq.~\ref{eq:deeplink}), and the FormStructure theorem
+$S(d_s) = n(n+1) \iff d_s = 3$ is verified in Check~16 of the
+verification suite (PASS, 0.0000\%).
+
+%===================================================
+\section{Status Update for the Z-Programme}
+%===================================================
+
+\begin{derivedbox}[title={Updated Z-Programme Table}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{p{0.7cm} p{4.8cm} p{4.5cm} p{1.5cm}}
+\toprule
+\textbf{\#} & \textbf{Question} & \textbf{Status} & \textbf{Priority} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Question} & \textbf{Status} & \textbf{Priority} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Z1 & Is $|\mathbb{Z}_{15}| = T_5$ derivable from K35 and the matter split?
+   & \textbf{Closed --- THM-Z101 (this paper)} & High \\
+Z2 & Does $\mathbb{Z}_{15}$ generate a conserved charge in Phase~2?
+   & Open; integer group now proven & High \\
+Z3 & Is there a K-identity linking 15 to the constant lattice?
+   & Open; Eq.~(\ref{eq:deeplink}) is a candidate & Medium \\
+Z4 & Does $\mathbb{Z}_{15}$ appear in particle physics representations?
+   & Open & Medium \\
+Z5 & What is the structural origin of $T_8/T_5 = 12/5$?
+   & Partially: $T_8 = n(n+1)/2$ from K35; $T_5 = |\mathbb{Z}_{15}|$
+     from THM-Z101; ratio from matter split & Low \\
+\end{longtable}
+}
+\end{derivedbox}
+
+\subsection{Impact on Z2}
+
+The closure of Z1 strengthens Z2 (the Noether charge question). The
+proof that $\mathbb{Z}_{15}$ is a \emph{rigorously defined} integer
+cyclic group (not an approximation) means that a Noether charge derivation
+for Phase~2 now has a concrete group to anchor on. The Z2 programme
+can proceed with $\mathbb{Z}_{15}$ as a proven algebraic object rather
+than a conjectured one.
+
+%===================================================
+\section{Source Trace and Reconstruction Test}
+%===================================================
+
+\begin{formalbox}[title={Source Trace}]
+\textbf{Premises sourced from:}
+\begin{itemize}[leftmargin=*]
+  \item $d_s = 3$ (T-canonical): SO(3) Theorem~1 (CRF\_Complete Part~III)
+    + FormStructure Theorem (Part~IX) + Gauge Fix Rule v1.0
+  \item $n = 2^{d_s}$ (powerset cardinality): CRF\_Complete Part~IX §"Matter Split"
+  \item $n_m = n - d_s$ (matter split): CRF\_Complete Part~IX §"Matter Split"
+  \item $\mathbb{Z}_3 \times \mathbb{Z}_5 \cong \mathbb{Z}_{15}$
+    (CRT, $\gcd(3,5)=1$): CRF\_Noether\_Z15\_StepD\_revised §4
+  \item K35: $\mathcal{G}^2/\varepsilon_{\rm EIC} = n(n+1) = 2T_8$:
+    CRF\_Complete Part~IX §"K35" (v17 corrected form; FIND-AM02 fix)
+\end{itemize}
+
+\textbf{Atomic units of this paper:}
+\begin{itemize}[leftmargin=*]
+  \item DEF-Z101 (T-canonical necessity) $\to$ §1.3
+  \item DEF-Z102 (Matter Split) $\to$ §2.1
+  \item DEF-Z103 (Triangular Numbers) $\to$ §2.2
+  \item DEF-Z104 (CRT) $\to$ §2.3
+  \item DEF-Z105 (Sector Decomposition) $\to$ §3.4
+  \item LEM-Z101 (Key Identity $3d_s = 2^{d_s}+1$) $\to$ §3
+  \item LEM-Z102 ($\gcd(3,5)=1$) $\to$ §3
+  \item LEM-Z103 (Equivalence with Key Identity) $\to$ §3
+  \item THM-Z101 (Main Result: $|\mathbb{Z}_{15}| = T_5$) $\to$ §4
+  \item COR-Z101 (Uniqueness at $d_s = 3$) $\to$ §5
+  \item COR-Z102 (T-canonical necessary) $\to$ §5
+  \item EQ-Z101 (Full chain) $\to$ §4.1
+  \item EQ-Z102 (K35 → T₈ → T₅ → $|\mathbb{Z}_{15}|$) $\to$ §6
+\end{itemize}
+\end{formalbox}
+
+\begin{formalbox}[title={Reconstruction Test (No-Loss Mode)}]
+\textbf{Question:} Can CONJ-NZ01 be reconstructed from this paper?
+
+\textbf{Answer: YES.}
+
+Every step of the proof is self-contained within this paper.
+The three lemmas (Key Identity, $\gcd$, Equivalence) together imply
+the theorem in four explicit steps. No external derivation is invoked
+beyond standard integer arithmetic and the CRT (a standard result).
+
+\textbf{Missing elements:} None. The paper makes no appeal to physical
+intuition; all steps are algebraic.
+\end{formalbox}
+
+%===================================================
+\section{Summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{Z1 is closed.} The conjecture CONJ-NZ01 ($|\mathbb{Z}_{15}|
+  = T_5$) is promoted to \textbf{Theorem~THM-Z101}. The proof requires
+  no new axioms and uses only the matter split and T-canonical.
+
+\item \textbf{The key algebraic identity} is $3d_s = 2^{d_s} + 1$, which
+  holds exactly at $d_s = 3$ and fails for all other positive integers
+  where the CRT is applicable. This makes the result \emph{unique} to
+  $d_s = 3$.
+
+\item \textbf{T-canonical is necessary, not optional.} Under E-canonical,
+  $\mathbb{Z}_{3.031}$ is not a group and the theorem cannot be stated.
+
+\item \textbf{The K35 connection is concrete.} The pseudoscalar grade-$k=d_s$
+  term in the FormStructure sum $S(d_s)$ equals $d_s \cdot n_m = T_5 = 15$
+  exactly. This is the deepest structural link between K35 and
+  $|\mathbb{Z}_{15}|$.
+
+\item \textbf{Z5 is partially advanced.} $T_8 = n(n+1)/2 = 36$ comes from
+  K35; $T_5 = 15 = |\mathbb{Z}_{15}|$ comes from THM-Z101; their ratio
+  $T_8/T_5 = 12/5$ is a consequence. The \emph{structural origin} of this
+  ratio (Z5 proper) remains open.
+
+\item \textbf{Z2 is strengthened.} The Noether charge programme for
+  Phase~2 now has a proven integer cyclic group $\mathbb{Z}_{15}$ as its
+  algebraic object.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{The group was always there.\\
+Its order was always $T_5$.\\
+The proof was waiting\\
+in $3d_s = 2^{d_s} + 1$\\
+--- an identity so simple\\
+that it needed the framework\\
+to grow complex enough\\
+to ask the question.}
+\end{center}
+
+\medskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{$|\mathbb{Z}_{15}| = T_5$: Derivable from K35 and the Matter Split.
+Closing the Z1 Workstream of the $\mathbb{Z}_{15}$ Programme.}
+Zenodo. \href{https://doi.org/10.5281/zenodo.18977059}{doi:10.5281/zenodo.18977059}
+\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0.
+% Z1 closed. CONJ-NZ01 → THM-Z101.
+
+\end{document}

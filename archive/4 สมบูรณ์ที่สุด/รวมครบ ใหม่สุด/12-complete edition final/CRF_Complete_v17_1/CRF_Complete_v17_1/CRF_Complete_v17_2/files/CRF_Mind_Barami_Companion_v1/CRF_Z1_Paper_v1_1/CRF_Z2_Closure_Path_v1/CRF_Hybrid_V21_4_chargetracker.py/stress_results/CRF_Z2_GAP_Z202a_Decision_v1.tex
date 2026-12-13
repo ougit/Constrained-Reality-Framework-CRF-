@@ -1,0 +1,592 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_Z2_GAP_Z202a_Decision_v1.tex
+%%
+%% TASK-ZC01 Resolution: Dijkgraaf-Witten Dimension Decision for Phase 2
+%% Closes GAP-Z202a of CRF_Z2_Closure_Path_v1.tex
+%%
+%% Provenance: Shadow Council 5-phase pipeline, account-primary
+%%             (Generator → Intuition → Structure → Computation → Observer)
+%%             Informed by: stress test results (TASK-ZC02 Part B,
+%%             N=500, 5 seeds × 3 policies, MI convergence to 0.003 bits)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact)
+%% Builds on: CRF_Z2_Closure_Path_v1.tex (GAP-Z202a declared)
+%%            CRF_Z2_Paper_v1_1.tex (CONJ-Z202 anomaly cancellation)
+%%            CRF_Complete_v17_3.tex Part IX §52.5 (Phase 2 Geometric Lock,
+%%                                                   d_s = 3 emergent)
+%%            CRF_Hybrid_V21_4_chargetracker.py + stress test (empirical anchor)
+%%
+%% Atomic Registry:
+%%   Definitions:  DEF-DW01..03   (decision-specific units)
+%%   Equations:    EQ-DW01..02
+%%   Claims:       CLM-DW01..03
+%%   Decisions:    DEC-DW01       (the formal decision instrument)
+%%   Findings:     FIND-DW01..02
+%%   Closure:      GAP-Z202a → resolved by DEC-DW01 (conditional)
+%%
+%% Status: GAP-Z202a → resolved (4D reading adopted with explicit caveat).
+%%         Decision is REVISABLE under future empirical evidence.
+%%
+%% Council Session: 2 May 2026 (5-phase pipeline)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguage{thai}
+\setmainfont{FreeSerif}
+\newfontfamily\thaifont[Scale=0.95]{Loma}
+
+\geometry{margin=2.5cm}
+
+%% Color palette (Style Guide v3.2 §2)
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue, citecolor=deepblue}
+
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem{claim}{Claim}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem*{remark}{Remark}
+
+\title{%
+  \textbf{\color{deepblue}TASK-ZC01: Dijkgraaf-Witten Dimension Decision}\\[0.3em]
+  \large Closure of GAP-Z202a in the Z2 Closure Path\\[0.2em]
+  4D Effective Reading Adopted (Conditional, Revisable)\\[0.4em]
+  \normalsize\color{mutedgray}
+  Council Decision Informed by Stress Test Empirical Anchor
+}
+\author{Ougit Jarittum\\
+\small Independent Researcher, Thailand\quad
+ORCID: 0009-0009-4451-6811\\
+\small (CC-BY-NC 4.0)
+}
+\date{2 May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+\maketitle
+
+\begin{abstract}
+\sloppy
+This document closes GAP-Z202a (Dijkgraaf-Witten Dimension Specification),
+declared in CRF\_Z2\_Closure\_Path\_v1 \S4. The closure is achieved by
+formal decision (DEC-DW01) rather than mathematical proof, in accordance
+with CUIP v1.1: a closure-path sub-gap need not be closed by theorem if
+the decision is documented, justified, and revisable.
+
+\textbf{Decision (DEC-DW01):} Adopt the \textbf{4D effective reading}
+of Phase 2 for Dijkgraaf-Witten classification. The cohomology
+group is $H^4(B\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$, and the
+question of whether the Phase 2 cocycle vanishes (CONJ-Z202 / CONJ-Z203)
+is genuinely calculational --- not trivially answered by odd-degree
+vanishing.
+
+\textbf{Justification.} Phase 2 in CRF v17.3 \S52.5 has emergent
+spatial dimension $d_s = 3$ (proved as a discontinuous percolation
+transition in \S52.4) plus sweep-axis time = 4D effective spacetime.
+The 2D reading would correspond to lattice-combinatorial layer only
+($N$ nodes × time), ignoring the percolation theorem's emergent 3D
+structure. The 4D reading is more faithful to CRF's own structural
+commitments.
+
+\textbf{Empirical anchor.} The TASK-ZC02 stress test (N=500, 5 seeds ×
+3 policies, MI convergence study) provides a noise floor of
+$\sim 0.003$ bits at sample size $\sim 10^5$ events under uniform
+random policy. Both 2D and 4D readings (assuming CONJ-Z203 holds)
+predict trivial cocycle and zero MI in the large-sample limit ---
+the stress test data is consistent with both but does not falsify
+either. The 4D reading is preferred not by data but by structural
+fidelity to CRF's percolation theorem.
+
+\textbf{Revision protocol.} If T-Coh (TASK-ZC03) computes the Phase 2
+cocycle and finds it non-trivial, CONJ-Z203 is refuted, but DEC-DW01
+remains valid (the 4D reading is correct; the conjecture is wrong).
+If T-Coh shows the calculation is ill-defined on CRF's spectral graph
+(rather than a smooth 4-manifold), DEC-DW01 must be revised, possibly
+to a hybrid reading where $\mathbb{Z}_{15}$ acts at multiple structural
+layers.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Background and Scope}
+%===================================================
+
+\subsection{What GAP-Z202a Asks}
+
+GAP-Z202a, declared in CRF\_Z2\_Closure\_Path\_v1 \S4, asks: \emph{What
+is the appropriate cohomology degree $k$ for the CRF Phase 2
+Dijkgraaf-Witten classification?} Two candidate readings were preserved:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Lattice 2D reading:} Phase 2 is a regime on a discrete
+    node lattice indexed by sweep time, classified by $H^3(B\mathbb{Z}_{15}; U(1)) = 0$ trivially.
+  \item \textbf{Continuum 4D reading:} Phase 2 is the continuum limit
+    with $d_s = 3$ emergent spatial dimensions plus 1 sweep-time
+    dimension, classified by $H^4(B\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$.
+\end{itemize}
+
+The Closure Path explicitly preserved both readings as candidates and
+flagged the question as a sub-gap blocking T-Coh (TASK-ZC03 cocycle
+calculation).
+
+\subsection{Why a Decision (Not a Proof)}
+
+GAP-Z202a is not a mathematical theorem to be proved. It is a
+\textbf{modeling choice} about which structural layer of CRF Phase 2
+the $\mathbb{Z}_{15}$ symmetry of Z2 paper acts upon. Modeling
+choices are resolved by:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Structural fidelity}: which choice best honors CRF's
+    own existing structural commitments?
+  \item \textbf{Falsifiability}: which choice gives more discriminating
+    empirical predictions?
+  \item \textbf{Information gain}: which choice maximizes the
+    informativeness of subsequent calculations?
+  \item \textbf{Revisability}: is the decision documented in a way
+    that future evidence can overturn cleanly?
+\end{enumerate}
+
+This document applies all four criteria.
+
+%===================================================
+\section{Five-Phase Council Pipeline}
+%===================================================
+
+The Council ran the standard 5-phase pipeline on the dimension question.
+The full debate transcript is available in the calling chat session
+(2 May 2026); the structural results are summarized below.
+
+\subsection{Phase 0 — Generator (Possibility Space)}
+
+The generator phase identified five possible readings, of which four
+survived initial intuition filtering:
+
+\begin{enumerate}[leftmargin=*]
+  \item Pure 2D DW (lattice combinatorial only).
+  \item Pure 4D DW (effective spacetime).
+  \item 3D DW (Phase 2 emergent spatial only, no time).
+  \item Hybrid: $\mathbb{Z}_{15}$ acts at multiple layers via CRT
+    decomposition.
+  \item ``DW is the wrong framework for CRF Phase 2.''
+\end{enumerate}
+
+\subsection{Phase 1 — Intuition Filter (Inner Coherence)}
+
+\begin{itemize}[leftmargin=*]
+  \item Reading (i) discarded: ignores the proven $d_s = 3$ percolation
+    result of CRF v17.3 \S52.4. Lattice-only reading is structurally
+    inconsistent with CRF's own emergent-3D claim.
+  \item Reading (ii) flagged: standard DW assumes smooth orientable
+    4-manifold; CRF Phase 2 is a spectral graph, not a manifold.
+    Reading must be qualified.
+  \item Reading (iii) discarded: time evolution is intrinsic to CRF
+    via sweep counter; ignoring time gives a static picture
+    inconsistent with $\delta$-event dynamics.
+  \item Reading (iv) preserved as alternative.
+  \item Reading (v) flagged but no replacement framework offered.
+\end{itemize}
+
+Survivors: (ii) qualified, (iv) alternative.
+
+\subsection{Phase 2 — Structure (Invariant Engine)}
+
+The Council identified the structural locus of $\mathbb{Z}_{15}$ action:
+\textbf{the Z2 paper's $\mathbb{Z}_{15}$ symmetry acts on the field
+$\phi^{(3)} \otimes \phi^{(5)}$, not on the spacetime base manifold}.
+The base structure for DW classification is therefore:
+\begin{equation}
+  X_{\text{base}} \;=\; \mathcal{G}_{\text{Phase 2}} \times \mathbb{Z}_{\text{sweep}}
+\end{equation}
+where $\mathcal{G}_{\text{Phase 2}}$ is the spectral graph of Phase 2
+nodes (those that have crystallized via percolation in CRF v17.3 \S52.4).
+
+The DW classification then asks: $H^*(X_{\text{base}}; U(1))$ for the
+cocycle that determines the partition function. In the continuum
+limit where $\mathcal{G}_{\text{Phase 2}}$ approximates a smooth
+3-manifold with spectral dimension 3, the total dimension is 4 and
+the relevant cohomology is $H^4$.
+
+\subsection{Phase 3 — Computation (Entropy Reduction)}
+
+The TASK-ZC02 stress test provides empirical context:
+\begin{itemize}[leftmargin=*]
+  \item N=500, sweeps=200, 5 seeds, 3 policies = 15 runs.
+  \item Conservation observable $\mathcal{O}_1$: 100\% pass across all runs.
+  \item B-lift consistency $\mathcal{O}_3$: 100\% pass across all runs.
+  \item Mutual information $\mathcal{O}_2$ converges to $\sim 0.003$
+    bits at $\sim 10^5$ Agentive events under uniform random policy.
+\end{itemize}
+
+\textbf{What the stress test data does:}
+\begin{itemize}[leftmargin=*]
+  \item Confirms implementation robustness at production scale.
+  \item Establishes a noise floor for any future MI-based prediction.
+  \item Verifies the $\chi$-map asymmetry signature is reproducible.
+\end{itemize}
+
+\textbf{What the stress test data does not do:}
+\begin{itemize}[leftmargin=*]
+  \item Does not distinguish 2D from 4D reading: both predict trivial
+    cocycle (under CONJ-Z203) and hence near-zero MI.
+  \item Does not compute the Phase 2 cocycle: that is TASK-ZC03.
+\end{itemize}
+
+\textbf{Falsifiability comparison:}
+\begin{itemize}[leftmargin=*]
+  \item 2D reading: $H^3(\mathbb{Z}_n; U(1)) = 0$ for all $n$ (odd
+    degree, trivial action). The cohomology question has only one
+    answer (trivial), so the 2D reading provides 1 bit of information
+    at most per question.
+  \item 4D reading: $H^4(\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$.
+    The cohomology question has 15 possible answers, so the 4D
+    reading provides up to $\log_2 15 \approx 3.9$ bits of information
+    per question, and supports a falsifiable conjecture (CONJ-Z203:
+    the Phase 2 cocycle lands at $0$).
+\end{itemize}
+
+By Popper's criterion (a theory's value scales with its falsifiability),
+the 4D reading is preferred.
+
+\subsection{Phase 4 — Observer Interface}
+
+Active inference (Friston) framing: the framework's predictive accuracy
+increases when it adopts the model with maximum expected information
+gain. The 4D reading carries higher complexity but higher informational
+yield. As long as the increased complexity is justified by structural
+commitments already made (which $d_s = 3$ provides), the model
+selection is rational.
+
+The Buddhist framing (Luang Por Ruesi, recorded in chat): the danger
+in dimension choice is not which dimension is chosen, but choosing
+without explicit declaration. \emph{Phase Misalignment} arises from
+implicit assumption masquerading as derived result. The protocol must
+therefore mark the choice as a \textbf{declared decision} subject to
+revision.
+
+%===================================================
+\section{The Decision (DEC-DW01)}
+%===================================================
+
+\begin{keybox}[title={DEC-DW01: Phase 2 DW Dimension Decision}]
+\label{dec:dw01}
+
+\textbf{Decision:} For the purpose of Dijkgraaf-Witten classification of
+the Z2 paper's $\mathbb{Z}_{15}$ symmetry on Phase 2, adopt the
+\textbf{4D effective reading}:
+\begin{equation}
+  X_{\text{Phase 2}}^{\text{eff}} \;=\; M^3 \times \mathbb{R}_t
+  \quad
+  \text{(emergent 3D spatial} \times \text{1D sweep time)}
+  \label{eq:base}
+\end{equation}
+with relevant cohomology
+\begin{equation}
+  H^4\!\bigl(B\mathbb{Z}_{15};\, U(1)\bigr) \;\cong\; \mathbb{Z}_{15}.
+  \label{eq:H4}
+\end{equation}
+
+\textbf{Status of the choice:}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Conditional}: assumes the continuum limit of
+    $\mathcal{G}_{\text{Phase 2}}$ approximates a smooth 3-manifold
+    with spectral dimension 3. This is justified by CRF v17.3
+    \S52.4--52.5 in the thermodynamic limit ($N \to \infty$,
+    $f_{\rm II} \geq f_{\rm II,crit}$).
+  \item \textbf{Revisable}: subject to revision under future evidence
+    (see \S\ref{sec:revision}).
+  \item \textbf{Documented}: this document is the formal record of
+    the choice; the reasoning chain is preserved per CUIP v1.1.
+\end{itemize}
+
+\textbf{Status of GAP-Z202a:} closed via decision (not via proof). The
+Z-Programme tracker is updated:
+\[
+  \text{GAP-Z202a: Open} \;\longrightarrow\; \text{GAP-Z202a: Resolved by DEC-DW01}
+\]
+\end{keybox}
+
+\subsection{What This Decision Enables}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{TASK-ZC03 (T-Coh)} can now proceed: compute the Phase 2
+    cocycle in $H^4(B\mathbb{Z}_{15}; U(1))$ and check whether it lands
+    at $0 \in \mathbb{Z}_{15}$ (CONJ-Z203 verification).
+  \item \textbf{CONJ-Z203 sharpened}: the Algebra-Cohomology Bridge
+    conjecture now reads:
+    \begin{equation}
+      3d_s = 2^{d_s}+1 \;\Longrightarrow\;
+      [\omega_{\text{Phase 2}}] = 0 \in H^4(B\mathbb{Z}_{15}; U(1))
+    \end{equation}
+    by virtue of CRT and K35 jointly forcing both
+    $[\omega_3] = 0 \in \mathbb{Z}_3$ and $[\omega_5] = 0 \in \mathbb{Z}_5$.
+  \item \textbf{Empirical baseline established}: any future T-Sim run
+    that detects MI significantly above $0.003$ bits (the established
+    noise floor) at $\geq 10^5$ events would constitute evidence of
+    Lagrangian-level cross-coupling, refuting CONJ-Z201 and partially
+    refuting CONJ-Z203.
+\end{itemize}
+
+\subsection{What This Decision Does Not Claim}
+
+\begin{itemize}[leftmargin=*]
+  \item Does not claim the Phase 2 cocycle is trivial. That is
+    CONJ-Z203, still open.
+  \item Does not claim CRF Phase 2 is a smooth Riemannian 4-manifold.
+    The 4D reading is an \emph{effective} description in the
+    continuum limit of the spectral graph. Discrete-lattice DW
+    formulations are required for finite-N calculations.
+  \item Does not modify any CRF-Specific Lock item. $d_s = 3$,
+    scaling law, Phase structure, normalization, and invariants all
+    remain as inherited from CRF v17.3.
+\end{itemize}
+
+%===================================================
+\section{Revision Protocol}
+\label{sec:revision}
+%===================================================
+
+\begin{formalbox}[title={DEC-DW01 Revision Triggers}]
+DEC-DW01 must be revisited if any of the following occur:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{T-Coh ill-definedness}: TASK-ZC03 cocycle calculation
+    finds the smooth 4-manifold approximation is not adequate
+    (e.g.\ Phase 2 spectral graph violates smoothness assumptions in
+    a way that affects $H^4$). In this case, switch to discrete DW
+    on spectral graphs or to reading (iv) hybrid CRT layers.
+
+  \item \textbf{T-Sim falsification}: a stress run at larger $N$
+    (e.g.\ $N \geq 2000$) and larger sweep count
+    (e.g.\ $\geq 10^6$ events) measures MI significantly above the
+    $0.003$ bits noise floor under uniform random policy. This would
+    suggest cross-coupling at Lagrangian level (CONJ-Z201 false),
+    requiring restatement of PROP-Z201 and possibly the dimension
+    framing.
+
+  \item \textbf{Structural counterevidence}: a future CRF result
+    establishes that the percolation-emergent $d_s = 3$ does not
+    extend to the smooth-manifold limit (e.g.\ exotic-topology
+    obstruction discovered). Then 4D reading would need replacement
+    by a fractional-dimension or non-manifold DW analog.
+
+  \item \textbf{Z3/Z4/Z5 results conflict}: subsequent Z-Programme
+    workstreams produce results inconsistent with the 4D reading.
+    Z2 cannot be quarantined from the rest of the programme; if its
+    dimension framing breaks downstream, revisit.
+\end{enumerate}
+
+Revision is not failure. Revision is the framework self-repairing.
+A successful revision produces a $v2$ of this decision document with
+the previous decision preserved as scar tissue.
+\end{formalbox}
+
+%===================================================
+\section{Atomic Registry}
+%===================================================
+
+\begin{formalbox}[title={Atomic units introduced by this document}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{DEF-DW01}: Phase 2 effective base manifold
+    $X_{\text{Phase 2}}^{\text{eff}} = M^3 \times \mathbb{R}_t$
+    \quad ($\to$ \S3, EQ \eqref{eq:base})
+  \item \textbf{DEF-DW02}: 4D effective reading of Phase 2 for DW
+    classification \quad ($\to$ \S3)
+  \item \textbf{DEF-DW03}: Conditional decision (decision under
+    revisability protocol) \quad ($\to$ \S4)
+  \item \textbf{EQ-DW01}: Phase 2 effective base manifold
+    \quad ($\to$ Eq. \eqref{eq:base})
+  \item \textbf{EQ-DW02}: $H^4(B\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$
+    \quad ($\to$ Eq. \eqref{eq:H4})
+  \item \textbf{CLM-DW01}: Lattice 2D reading is structurally
+    inconsistent with CRF $d_s = 3$ percolation result
+    \quad ($\to$ \S2.2)
+  \item \textbf{CLM-DW02}: 4D reading is preferred by structural
+    fidelity, falsifiability, and information gain criteria
+    \quad ($\to$ \S2.4)
+  \item \textbf{CLM-DW03}: Stress test empirical data does not
+    distinguish 2D from 4D readings (both consistent with measured
+    MI noise floor) \quad ($\to$ \S2.4)
+  \item \textbf{DEC-DW01}: 4D effective reading adopted, conditional
+    and revisable \quad ($\to$ \S3)
+  \item \textbf{FIND-DW01}: $\mathbb{Z}_{15}$ acts on field
+    $\phi^{(3)} \otimes \phi^{(5)}$, not on base manifold
+    \quad ($\to$ \S2.3)
+  \item \textbf{FIND-DW02}: 4D reading is conditional on continuum
+    limit of $\mathcal{G}_{\text{Phase 2}}$ approximating smooth
+    3-manifold \quad ($\to$ \S3.1)
+\end{itemize}
+\end{formalbox}
+
+\begin{formalbox}[title={Atomic units inherited (not modified)}]
+From CRF\_Z2\_Closure\_Path\_v1: GAP-Z202a (now resolved); CONJ-Z203;
+TASK-ZC01..05. \\
+From CRF\_Z2\_Paper\_v1\_1: PROP-Z201; CONJ-Z202; DEF-Z201..06;
+GAP-Z201..03. \\
+From CRF\_Complete\_v17\_3: $d_s = 3$ percolation theorem (\S52.4);
+Phase 2 geometric lock (\S52.5); SO(3) consensus result. \\
+From CRF\_Z1\_Paper\_v1\_1: THM-Z101 ($|\mathbb{Z}_{15}| = T_5$);
+K35 identity. \\
+From CRF\_Hybrid\_V21\_4\_chargetracker: empirical noise floor
+$\sim 0.003$ bits at N=500.
+\end{formalbox}
+
+%===================================================
+\section{Reverse Test (No-Loss Verification)}
+%===================================================
+
+\begin{formalbox}[title={Reverse Test: Can the decision be reconstructed?}]
+\textbf{Question:} Given only this document, can a reader reconstruct
+(i) the question GAP-Z202a asks, (ii) the four selection criteria
+applied, (iii) the decision DEC-DW01, (iv) the revision protocol,
+and (v) the empirical anchor data?
+
+\textbf{Answer: YES.}
+\begin{itemize}[leftmargin=*]
+  \item GAP-Z202a question: stated in \S1.1 with reference to the
+    Closure Path document \S4.
+  \item Four criteria: stated in \S1.2 (structural fidelity,
+    falsifiability, information gain, revisability).
+  \item DEC-DW01: stated formally in \S3 keybox.
+  \item Revision protocol: stated in \S4 with four explicit revision
+    triggers.
+  \item Empirical anchor: stated in \S2.4 with reference to the stress
+    test results (TASK-ZC02 Part B, summary at
+    \texttt{v21\_4\_stress/summary.json}).
+\end{itemize}
+
+\textbf{Missing elements:} None. The decision is self-contained;
+the reasoning chain from CRF \S52.4 percolation $\Rightarrow$ Phase 2
+$d_s = 3$ $\Rightarrow$ effective 4D base manifold $\Rightarrow$ $H^4$
+classification is reproducible from the cited dependencies.
+
+\textbf{What this document does not do:}
+\begin{itemize}[leftmargin=*]
+  \item Does not prove CONJ-Z203. The decision enables T-Coh
+    (TASK-ZC03), but T-Coh is the proof attempt, not this document.
+  \item Does not compute any cohomology class explicitly. The
+    classification group $\mathbb{Z}_{15}$ is named; no class is
+    computed.
+  \item Does not modify any CRF-Specific Lock item.
+  \item Does not re-derive the percolation theorem. CRF v17.3 \S52.4
+    is cited as established result.
+\end{itemize}
+\end{formalbox}
+
+%===================================================
+\section{Summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*]
+\item \textbf{GAP-Z202a is closed by formal decision (DEC-DW01)}, not
+  by mathematical proof. This is appropriate for a sub-gap that asks
+  a modeling-choice question rather than a theorem question.
+
+\item \textbf{The 4D effective reading is adopted}: Phase 2 has emergent
+  $d_s = 3$ spatial dimensions plus 1 sweep-time dimension, classified
+  by $H^4(B\mathbb{Z}_{15}; U(1)) \cong \mathbb{Z}_{15}$.
+
+\item \textbf{Justification rests on four criteria}: structural
+  fidelity to CRF's $d_s = 3$ percolation theorem; falsifiability
+  (15 possible answers vs 1); information gain (3.9 bits per
+  question vs 1); and revisability under explicit triggers.
+
+\item \textbf{Empirical anchor confirmed}: TASK-ZC02 stress test
+  (N=500, 5 seeds × 3 policies, 15 runs total) provides the
+  noise floor $\sim 0.003$ bits for any future MI-based prediction.
+
+\item \textbf{Revision protocol is explicit}: four trigger conditions
+  are documented (T-Coh ill-definedness, T-Sim falsification,
+  structural counterevidence, Z3/Z4/Z5 conflict).
+
+\item \textbf{TASK-ZC03 is now unblocked}: the cocycle calculation in
+  $H^4(B\mathbb{Z}_{15}; U(1))$ can proceed with the dimension
+  framing fixed.
+
+\item \textbf{No CRF-Specific Lock item is modified}. This is a
+  modeling decision document; it commits no claim against any locked
+  invariant.
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{Phase 2 was never a manifold; it became one\\
+through the SO(3) consensus of $\sim N_{\rm crit}$ $\delta$-Sparks,\\
+a vote in P-space that crystallized into 3D structure.\\
+The 4D reading is not a claim about what Phase 2 \emph{is},\\
+but a choice about the language in which we ask\\
+the next question --- and language, like Phase Misalignment,\\
+must be declared, never silently assumed.\\
+\textthai{ภาษาที่เลือก คือสัญญา ไม่ใช่ความจริง.}}
+\end{center}
+
+\medskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{TASK-ZC01: Dijkgraaf-Witten Dimension Decision for CRF
+Phase 2 --- 4D Effective Reading Adopted.}
+\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0.
+% GAP-Z202a closed by formal decision (DEC-DW01); no CRF-Specific Lock items
+% modified. Decision is conditional and revisable per Section 4.
+
+\end{document}
