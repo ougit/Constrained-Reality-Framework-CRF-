@@ -1,0 +1,1472 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC195_0_TheTriangularGrades_v1.tex
+%%
+%% TASK-ZC195: the four grade terms of the K35 budget at the canonical
+%%   gauge are 0, 21, 36, 15 -- and all four are triangular numbers
+%%   (T_0, T_6, T_8, T_5). This paper asks what condition each
+%%   triangularity IS, written as an identity in (d_s, n), and finds
+%%   that two of the four conditions are registered selectors of the
+%%   framework: grade one gives the half-powerset identity, the top
+%%   grade gives the Key Identity. The remaining non-trivial one is the
+%%   grade-two condition -- which is exactly GAP-ZC192-01.
+%%   Pure-algebra paper. PWA-23 strictly observed: NO scan over d_s;
+%%   every general claim is a symbolic factorisation with n carried as a
+%%   FREE symbol, and n = 2^{d_s} imposed only where declared.
+%%   FORM-2LAYER: section ORDER and the internal format of the three
+%%   canonical sections opened in source (ZC191, ZC194) before writing.
+%%
+%% Central results:
+%%   THM-ZC195-01 : (grade-triangularity theorem, Exact) For each grade
+%%                  of the K35 budget, the condition w_k = T_m with m a
+%%                  structurally named index factorises as follows:
+%%                    k = 0      : 0 = T_0, unconditional
+%%                    k = 1      : w_1 = T_{2 d_s}  <=>  n = 2 d_s + 2
+%%                                 = the half-powerset identity
+%%                    k = 2      : w_2 = T_n  <=>  2 d_s(d_s-1)(n-2)
+%%                                 = n(n+1), a curve NOT in the selector
+%%                                 registry
+%%                    k = d_s    : w_top = T_{n_m}  <=>  n_m = 2 d_s - 1
+%%                                 <=>  3 d_s = 2^{d_s} + 1
+%%                                 = the KEY IDENTITY
+%%                  The selector arrives once per grade, and the grades
+%%                  do not all get the same one.
+%%   COR-ZC195-01 : the fifteen-coincidence is forced. w_top = d_s n_m
+%%                  identically, and |Z15| = T_{n_m} (THM-Z101); the two
+%%                  are equal precisely when the Key Identity holds.
+%%                  The E4 demotion of this value match stands as an
+%%                  EVIDENTIAL verdict; the DERIVATIONAL content it
+%%                  discarded is recovered here as a reach record
+%%                  (PWA-43 Type 3). Corrects the characterisation in
+%%                  PM-ZC193-01 ("no forced relation").
+%%   OBS-ZC195-01 : coat ambiguity of the triangular index. For grade
+%%                  one, {2 d_s, n-2} give the SAME condition and
+%%                  {n_m + 1} gives a different one. Reported, not
+%%                  resolved by choosing (OBS-ZC191-01 pattern).
+%%   OBS-ZC195-02 : two species of root. ZC191 located agreements at the
+%%                  rational layer with root (d_s - 3) and the
+%%                  exponential a passenger. Not every agreement in this
+%%                  arc is of that species: w_2 + w_top - w_1 versus
+%%                  n_m(n_m+1) has root (n - 2^{d_s}) instead. The
+%%                  corpus has named only one of the two.
+%%   REACH-ZC195-01 : reach record under PWA-43 Type 3. Nothing promoted.
+%%
+%% Gap-status changes:
+%%   GAP-ZC192-01: NARROWED (not closed). The question is no longer
+%%     "why do two counts agree at 36" but "why is the grade-two
+%%     triangularity curve not a registered selector when the grade-one
+%%     and top-grade ones are".
+%%   GAP-ZC195-01: OPENED -- is total triangularity of the grade
+%%     decomposition equivalent to the CONJUNCTION of the selector
+%%     family? If yes, the six-member family is the grade decomposition
+%%     of a single condition. Not claimed here.
+%%
+%% [VERIFICATION SUMMARY]
+%%   All symbolic, machine-verified (sympy, exact rational arithmetic,
+%%   n carried free):
+%%     2 w_1   - 2 T_{2 d_s} = -2 d_s (2 d_s - n + 2)
+%%     2 w_top - 2 T_{n_m}   = -(d_s - n)(3 d_s - n - 1)
+%%     2 w_2   - 2 T_n       = 2 d_s^2 n - 4 d_s^2 - 2 d_s n + 4 d_s
+%%                             - n^2 - n   (irreducible; roots {3,8} at
+%%                             d_s = 3)
+%%     w_2 + w_top - w_1     = d_s (d_s - 1)(n - 3)
+%%     n_m (n_m + 1)         = (n - d_s)(n - d_s + 1)
+%%     difference at d_s = 3 = -(n - 8)(n - 3)
+%%   At T-canonical (the attractor, not a test point):
+%%     w = [0, 21, 36, 15]; triangular indices [0, 6, 8, 5].
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - No engine run; algebra layer (R0/exact) by choice
+%%   - Does NOT scan d_s. Values at d_s != 3 are function evaluations,
+%%     never controls, never evidence (PWA-23)
+%%   - Does NOT add a seventh selector. The grade-two curve is recorded
+%%     as an unregistered condition, not promoted (ZC185/ZC191 precedent)
+%%   - Does NOT promote anything. Every convergence here is PWA-43
+%%     Type 3 and produces reach, not confidence
+%%   - Does NOT overturn the E4 demotion of the fifteen-coincidence; it
+%%     overturns only the claim that the relation was unforced
+%%   - Does NOT close GAP-ZC192-01
+%%   - Does NOT claim total triangularity is equivalent to the selector
+%%     family -- that is GAP-ZC195-01, opened not answered
+%%
+%% PM registered:
+%%   PM-ZC195-01: NOT-ZC192-01's disposition was lossy in the species
+%%     PWA-43 was written for, one level over. The kill ("w_2 = T_n is
+%%     not an identity") was correct; what was never asked is what CURVE
+%%     the equation defines. Scar #24 applies to falsifications, not
+%%     only to convergences. Proposes PWA-44.
+%%   PM-ZC195-02: PM-ZC193-01 recorded that the fifteen case was "a value
+%%     match between quantities with no forced relation". That is false;
+%%     the relation is forced by the Key Identity. v2 of ZC193 is owed;
+%%     v1 and v2 both preserved (No-Loss).
+%%   PM-ZC195-03: methodological self-disclosure. The triangular index
+%%     was read off a single gauge value and then generalised, which is a
+%%     fitted parametrisation. The only thing standing between this
+%%     method and the manufacture of selectors at will is the admission
+%%     rule (structurally named indices only) plus the mandatory report
+%%     of coat ambiguity. Registered so the guard travels with the
+%%     result.
+%%
+%% Companions:
+%%   zc195_triangular_probe.py (Probe class, Manifest S0 -- stays with
+%%     this paper, no Rule 8 registration)
+%%   Part B (K35, grade decomposition, matter split); THM-Z101;
+%%   ZC157/ZC162/ZC185 (half-powerset); ZC191 (per-dimension split,
+%%   rational layer); ZC192 (balance identity, NOT-ZC192-01);
+%%   ZC193 v2 (window theorem, COR-ZC193-01); ZC194 (PWA-43 Type 3,
+%%   layer family, budget family)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8,
+%%   Manifest v2.4, PWA Note v3.6 (PWA-43), LexiconLock v5
+%% Gauge: T-canonical. CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner). Closing tone: B.
+%% ════════════════════════════════════════════════════════════════════════
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+\definecolor{reachgreen}{RGB}{25,90,60}
+\definecolor{softreach}{RGB}{230,246,238}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{reachbox}[1][]{
+  colback=softreach, colframe=reachgreen,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\definecolor{loopred}{RGB}{150,40,40}
+\definecolor{softred}{RGB}{250,235,235}
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\ds}{d_s}
+\newcommand{\nm}{n_m}
+\newcommand{\Zfifteen}{\mathbb{Z}_{15}}
+\newcommand{\Gcal}{\mathcal{G}}
+
+\title{\textbf{ZC195.0 --- The Triangular Grades}\\[0.35em]
+\large The Top Grade of the Coupling Budget Is Triangular on the
+Matter-Free Configuration for Free, in Every Dimension; the Interaction
+Grade Can Only Borrow That, and the Price of the Loan Is the Dimension
+That Opens.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+The grade terms of the K35 budget at the canonical gauge are $0$, $21$,
+$36$, $15$, and all four are triangular numbers. Part~A recorded this at
+the origin and Part~C registered it as FIND-HG03. This paper does not
+re-observe it. It asks what \emph{condition} each per-grade
+triangularity is when written as an identity in $(\ds, n)$ --- and finds
+that the conditions are curves the framework already holds.
+
+\textbf{THM-ZC195.0-02, the load-bearing result, carries no dynamical
+input.} The top-grade condition factorises identically in $\ds$:
+\[
+  2w_{\ds} - 2T_{\nm} \;=\; (n-\ds)\,(3\ds - n - 1),
+\]
+the union of the matter-free line $n = \ds$ and the Key-Identity line
+$n = 3\ds-1$. The first factor is free at every dimension because
+$\nm = 0$ makes both sides vanish together. The interaction grade has no
+such exemption: its condition acquires the factor $(n-\ds)$ only on
+$\ds(\ds-3)(2\ds-1) = 0$, and where it does, Vieta forces the second
+root to $4(\ds-1)$, which is $2^{\ds}$ exactly when
+$2^{\ds-2} = \ds-1$ --- the half-powerset identity with its index
+shifted by one. Grade one never meets the matter-free line at all. The
+three grades behave in three different ways there, and that asymmetry is
+family-wide algebra.
+
+\textbf{GAP-ZC192-01 is closed by reframe.} There were never two counts
+agreeing at thirty-six. There is one quadratic whose two roots at the
+crystallised dimension are $\{\ds,\,2^{\ds}\} = \{3,8\}$: the empty
+configuration and the realised one. Thirty-six is the grade-two weight
+at the upper root.
+
+\textbf{Framing.} None of these curves is true only in three dimensions.
+Each runs through every dimension. What is singular is not the
+mathematics but the door: $n = 2^{\ds}$ is a separate curve --- of
+configurations that crystallise --- and $\ds = 3$ is where the condition
+curves meet it. Nothing is promoted; the selector family stands at six.
+The fifteen-coincidence, which follows in one line from
+THM-ZC195.0-01, is deferred to ZC195.1 with its governance lineage.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+
+%%=============================================================
+\section{Background}
+\label{sec:background}
+%%=============================================================
+
+The predecessor papers took one sum apart four times. ZC191 divided the
+coupling budget by the dimension and found the space share; ZC192 set its
+four historical allocations beside one another and killed the bridge
+$w_2 = T_n$; ZC193 explained why the scalar term vanishes; ZC194 traced
+every term back to the single object six. Each printed the same four
+integers --- $0$, $21$, $36$, $15$ --- in a table, and each asked a
+question about the \emph{relations among} them.
+
+None asked what kind of number each one is. All four are triangular:
+$T_0$, $T_6$, $T_8$, $T_5$. That observation is not new to the corpus
+--- Part~A carries it at the origin and Part~C registers it as FIND-HG03
+--- and a neighbouring question about it was closed by the PWA Note on
+correct grounds. What has never been written down is what the property
+\emph{costs}. A triangular number has an index, and the demand that a
+grade term equal the triangular number at a named index is not a fact
+about eight: it is a condition on the dimension and the mode count
+together, and therefore a curve.
+
+This paper writes those curves out. Two of them are the framework's own
+registered selectors, arriving one per grade. A third --- the one the
+corpus had already flagged as GAP-ZC192-01 --- turns out to carry the
+structure of the fourth, under a condition, and that is what closes the
+gap.
+
+\subsection{Discovery Origin}
+
+\begin{discoverybox}[title={Where the question came from, and what is
+\emph{not} new here}]
+Review material gathered by the author on the ratio $72/30$ asserted
+that at three dimensions the budget divides into triangular numbers.
+Most of that document was wrong. The arithmetic half was checkable, and
+checked out.
+
+\textbf{The observation is not new to the corpus, and this paper does
+not claim it.} It is recorded twice, both earlier than any ZC paper:
+
+\begin{itemize}[leftmargin=1.4em, noitemsep]
+  \item \textbf{Part~A} (origin) reads $T_8 = \binom{9}{2} = 36$ as the
+    count of independent entries in a symmetric $8\times8$ information
+    matrix --- the covariance structure of the probability simplex.
+  \item \textbf{Part~C, FIND-HG03} records
+    $T_6+T_8+T_5 = 21+36+15 = 72$ with the subscript identities
+    $T_5 = |\Zfifteen| = \ds\nm$, $T_8 = n(n+1)/2$, $T_6 = \ds(n-1)$.
+\end{itemize}
+
+\textbf{And a neighbouring question was closed.} PWA Note v3.5 dissolved
+``what is six?'' on the ground that $n(n+1) = 2T_n$ holds for every $n$
+and therefore selects nothing. That ground is correct and is not
+disputed.
+
+\textbf{The pivot.} The dissolved statement is about the \emph{sum},
+true at every $n$. The statement examined here is about each
+\emph{term}: $w_k = T_{m_k}$ at a named index, which is not true at
+every $n$ and does constrain. Two different questions were sharing one
+vocabulary. The dissolution stands where it was aimed and does not
+reach here; this is stated explicitly rather than worked around, so the
+corpus does not end up with two records of one disposition.
+
+\textbf{Author's framing, carried.} A structure is one thing appearing
+in different states across layers. Four numbers that are all triangular
+are not four facts.
+\end{discoverybox}
+
+\subsection{Carried in, not re-derived}
+
+\begin{keybox}[title={Inheritance}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+  >{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\textbf{source} & \textbf{content} \\
+\midrule
+Part~A (origin) & $\delta \to \ds \to n = 2^{\ds}$; K35; $\ds = 3$ as
+  the \emph{attractor} of the $\delta$-spark consensus, with
+  $\ds \in \{1,7\}$ possible but unstable \\
+Part~B & $w_k = \binom{\ds}{k}k(n-k)$; the form-consistency sum
+  $\sum_k w_k = n(n+1)$; the matter split ($\ds$ singletons,
+  $\nm = n-\ds$ non-singletons); K35, master-lattice status
+  \textbf{Derived} \\
+Part~C, FIND-HG03 & the triangular partition and its subscript
+  identities \\
+PWA Note v3.5 & the doubled-triangle face dissolved as universal
+  arithmetic \\
+ZC138 & the rational-layer form-consistency locus
+  $n = \frac{\ds^2+\ds+4}{2(\ds-2)}$; its \emph{smooth part} crosses
+  the diagonal at $\ds = 3$ (THM-ZC138-01); PM-ZC138-01 scars an
+  over-read of the smooth/singular split \\
+ZC157, ZC162, ZC185 & the half-powerset identity $2^{\ds-1} = \ds+1$,
+  i.e.\ $n = 2\ds+2$; the selector family fixed at six; many counts at
+  one value may be one object in several coats \\
+ZC191 & $w_1 = \ds(n-1)$; the selector curves share the exact factor
+  $\ds-3$ at the rational layer \\
+ZC192 & $w_2 = \ds(\ds-1)(n-2)$; NOT-ZC192-01 kills $w_2 = T_n$ as an
+  identity; GAP-ZC192-01 opened \\
+ZC193 v2 & the window theorem; $w_0 = 0$ as the lower window edge \\
+ZC194 & PWA-43 Type~3 and the reach-record format \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+\subsection{Pre-Work Audit Record}
+
+\begin{probebox}[title={Pre-committed kill conditions (PWA-19), three
+passes}]
+\textbf{Pass 1 --- the conditions.} KILL-B1: if, for a structurally
+named index, $w_k = T_m$ does not reduce to a registered selector, that
+grade is recorded as unregistered and is not rescued by trying further
+indices. KILL-B2: coat ambiguity is reported, never resolved by
+choosing. KILL-B3: no claim rests on evaluating anything at
+$\ds \neq 3$; $n$ carried free.
+
+\smallskip
+\textbf{Pass 2 --- walking the registry.} KILL-C1: identity with a
+registered curve falsifies the grade-two line. KILL-C2: a shared
+\emph{structural} property that is itself a registered mechanism means
+the grade is registered under a different description. KILL-C3:
+neither, and KILL-B1 stands. \textbf{Genericity guard:} any property
+claimed under C2 must be shown \emph{not} to hold for the other
+registered curves.
+
+\smallskip
+\textbf{Pass 3 --- closure.} KILL-D1: a polynomial offered as the
+``other face'' of the grade-two diagonal condition that does not vanish
+at $\ds = 3$ is rejected outright. KILL-D2: failure to factor at the
+gauge into $(n-\ds)(n-2^{\ds})$ kills the closure. KILL-D3: failure of
+the top-grade curve to factor identically kills the claimed asymmetry.
+KILL-D4: if the diagonal is a root of every grade curve, the property
+is generic.
+
+\smallskip
+\textbf{Admission rule for indices.} An index expression is admissible
+only if it is a named object of the framework: $\ds$, $n$, $\nm$,
+$n-1$, $n-2$, $2\ds$, $\nm+1$. Without this rule the method
+manufactures selectors (PM-ZC195.0-01).
+
+\smallskip
+\textbf{Disclosure.} Each pass's conditions were written into the probe
+header before that pass ran; each verdict was read once. Passes 2 and 3
+exist because the author challenged pass 1's verdict. That sequence is
+recorded rather than presented as a single clean pre-registration.
+
+\smallskip
+\textbf{Instrument.} \texttt{zc195\_triangular\_probe.py} (Probe class,
+Manifest~\S0; no Rule~8 registration). Exact rational arithmetic; no
+floating point; no engine.
+\end{probebox}
+
+
+%%=============================================================
+\section{Correspondence Note: curves, and the curve of realisability}
+\label{sec:correspondence}
+%%=============================================================
+
+\begin{keybox}[title={For a reader from outside --- and the frame this
+paper works in}]
+\textbf{The budget.} On $\ds$-dimensional space the objects of grade $k$
+are the $k$-element subsets of the axes: $\binom{\ds}{k}$ of them, each
+carrying complexity $k(n-k)$, so $w_k = \binom{\ds}{k}k(n-k)$ and
+$\sum_k w_k = n(n+1)$, the right-hand side of K35.
+
+\smallskip
+\textbf{Triangular numbers.} $T_m = m(m+1)/2$ counts the pairs among
+$m$ objects when each may pair with itself.
+
+\smallskip
+\textbf{What the question is.} ``$w_k = T_m$'' at one gauge is
+arithmetic. ``$w_k = T_m$'' as an equation in $(\ds, n)$ is a
+\emph{curve}, with the gauge as one point on it. Curves can be compared
+with curves; coincidences cannot be compared with anything.
+
+\smallskip
+\textbf{Why the index must be named.} $T_m$ has a free slot; given any
+integer one can find some expression returning it at the gauge, and each
+gives a different curve. The guard is the admission rule, plus the
+mandatory report of disagreement between admissible indices
+(\S\ref{sec:obs1}).
+
+\smallskip
+\textbf{The frame.} Every condition derived here is a curve in the
+$(\ds,n)$ plane, defined and satisfiable at every dimension:
+\[
+  n = 2\ds+2, \qquad n = 3\ds-1, \qquad n = \ds, \qquad n = 4(\ds-1).
+\]
+None is ``false elsewhere''. Separately there is
+\[
+  n = 2^{\ds},
+\]
+which is not a condition of this paper's kind: it is the \textbf{curve
+of realisability}. Part~B derives $\ds = 3$ as the \emph{attractor} of
+the $\delta$-spark consensus --- not a value selected from live
+alternatives but the outcome the dynamics produce --- and registers
+$\ds \in \{1,7\}$ as \emph{possible but unstable}. So $\ds = 3$ is not
+where the conditions become true. \textbf{It is where the condition
+curves meet the curve of realisability.}
+
+\smallskip
+\textbf{Why that is not cosmetic, and why it is not a shield.} Read as a
+lottery among live candidates, every result here would be a coincidence
+with a winner. Read correctly, they are statements of \emph{coherence}:
+the configuration that can become actual is the one in which the grade
+structure closes. That is derivational, not evidential --- which is
+exactly what PWA-43 Type~3 assigns. Taken loosely, though, the same move
+would excuse anything (``of course it closes at three; three is all
+there is''). It does not, because the content is not the \emph{location}
+but the \emph{form}: which curve each condition turns out to be, and how
+the grades differ from one another. The two statements this paper rests
+on --- the top-grade factorisation and the three-way asymmetry --- are
+identities in $\ds$ and hold whatever crystallises. They are marked as
+such wherever they appear.
+\end{keybox}
+
+
+%%=============================================================
+\section{Results}
+\label{sec:results}
+%%=============================================================
+
+The three non-trivial grade terms, as identities with $n$ free:
+\[
+  w_1 = \ds\,(n-1), \qquad
+  w_2 = \ds(\ds-1)(n-2), \qquad
+  w_{\ds} = \ds\,(n-\ds) = \ds\,\nm ,
+\]
+the first two carried from ZC191/ZC192, the third in the form FIND-HG03
+already gave it.
+
+\subsection{THM-ZC195.0-01: one condition per grade}
+
+\begin{formalbox}[title={THM-ZC195.0-01 (Exact, machine-verified;
+family-wide)}]
+\textbf{(0) Grade zero, $m = 0$.} $w_0 = 0 = T_0$ unconditionally.
+
+\smallskip
+\textbf{(1) Grade one, $m = 2\ds$.} $T_{2\ds} = \ds(2\ds+1)$, so
+\[
+  w_1 = T_{2\ds} \iff \ds(n-1) = \ds(2\ds+1)
+  \iff \boxed{\,n = 2\ds+2\,}
+\]
+the \textbf{half-powerset identity} $2^{\ds-1} = \ds+1$.
+
+\smallskip
+\textbf{(2) Grade two, $m = n$.}
+\[
+  w_2 = T_n \iff 2\ds(\ds-1)(n-2) = n(n+1),
+\]
+irreducible over $\mathbb{Z}[\ds,n]$, quadratic in $n$, matching no
+registered selector \emph{as a curve}. Its structure is
+THM-ZC195.0-02.
+
+\smallskip
+\textbf{($\ds$) Top grade, $m = \nm$.} With $w_{\ds} = \ds\,\nm$,
+\[
+  w_{\ds} = T_{\nm} \iff \nm\bigl(2\ds-\nm-1\bigr) = 0
+  \iff \boxed{\,\nm = 2\ds-1\,}
+\]
+(discarding $\nm = 0$); $\nm = n-\ds$ gives $n = 3\ds-1$, and with
+$n = 2^{\ds}$ this is $3\ds = 2^{\ds}+1$, the \textbf{Key Identity}.
+\end{formalbox}
+
+\begin{keybox}[title={The table, checkable by hand}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.38}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.0cm}
+  >{\raggedright\arraybackslash}p{2.5cm}
+  >{\centering\arraybackslash}p{0.9cm}
+  >{\raggedright\arraybackslash}p{1.6cm}
+  >{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+\textbf{grade} & \textbf{$w_k$ ($n$ free)} & \textbf{gauge} &
+\textbf{$=T_m$, $m=$} & \textbf{condition curve} \\
+\midrule
+$k=0$ & $0$ & $0$ & $0$ & none \\
+$k=1$ & $\ds(n-1)$ & $21$ & $2\ds = 6$ &
+  $n = 2\ds+2$ \;\; \textbf{half-powerset} \\
+$k=2$ & $\ds(\ds-1)(n-2)$ & $36$ & $n = 8$ &
+  quadratic in $n$ \\
+$k=\ds$ & $\ds\,\nm$ & $15$ & $\nm = 5$ &
+  $\nm = 2\ds-1$ \;\; \textbf{Key Identity} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+\subsection{THM-ZC195.0-02: the top grade owns it, grade two borrows it}
+
+This is the paper's principal result. Part~(a) uses no dynamical input
+of any kind.
+
+\begin{formalbox}[title={THM-ZC195.0-02 (Exact, machine-verified)}]
+\textbf{(a) The top-grade condition factorises identically in $\ds$.}
+\[
+  \boxed{\;2w_{\ds} - 2T_{\nm}
+  \;=\; (n - \ds)\,\bigl(3\ds - n - 1\bigr)\;}
+\]
+so the condition is the union of two \emph{lines}: the \textbf{matter-free
+line} $n = \ds$ (where $\nm = 0$) and the \textbf{Key-Identity line}
+$n = 3\ds-1$. The first factor is free at every dimension: on $n = \ds$
+we have $\nm = 0$, hence $w_{\ds} = \ds\nm = 0$ and $T_{\nm} = T_0 = 0$,
+and both sides vanish together.
+
+\smallskip
+\textbf{(b) The grade-two condition reaches that line only under a
+condition.}
+\[
+  \bigl[\,2w_2 - 2T_n\,\bigr]_{\,n=\ds}
+  \;=\; \ds\,(\ds-3)\,(2\ds-1),
+\]
+zero at $\ds = 3$ among admissible values.
+
+\smallskip
+\textbf{(c) Where it does, the second root is forced.} The grade-two
+quadratic in $n$ has root product $4\ds(\ds-1)$; given the root
+$n = \ds$, Vieta forces the other to $n = 4(\ds-1)$. This is $2^{\ds}$
+precisely when
+\[
+  \boxed{\,2^{\ds-2} = \ds-1\,}
+\]
+--- the half-powerset identity $2^{\ds-1} = \ds+1$ with its index
+shifted by one. The two hold together only where
+$2 = (\ds+1)/(\ds-1)$, i.e.\ at $\ds = 3$.
+
+\smallskip
+\textbf{(d) Hence at the crystallised gauge:}
+\[
+  2w_2 - 2T_n \Big|_{\ds = 3}
+  \;=\; -\,(n-3)(n-8)
+  \;=\; -\,\bigl(n-\ds\bigr)\bigl(n-2^{\ds}\bigr).
+\]
+\end{formalbox}
+
+\begin{obsbox}[title={Genericity guard --- without this the theorem says
+nothing}]
+A property shared by every curve selects nothing. Restricting each
+registered curve to the matter-free line $n = \ds$:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm}
+  >{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+\textbf{curve} & \textbf{meets $n = \ds$ at} \\
+\midrule
+half-powerset $n = 2\ds+2$ & $\ds = -2$ \\
+Key Identity $n = 3\ds-1$ & $\ds = 1/2$ \\
+ZC138 full locus & $\ds = (5\pm\sqrt{41})/2$ \\
+ZC191 share-lock $n = \ds^2-1$ & $\ds = (1\pm\sqrt5)/2$ \\
+\midrule
+grade-one condition & $-2\ds(\ds+2)$: \textbf{never} \\
+grade-two condition & $\ds(\ds-3)(2\ds-1)$:
+  \textbf{conditionally} \\
+top-grade condition & identically zero: \textbf{freely} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+The three grades behave in three different ways on the matter-free line
+--- never, conditionally, freely --- and this asymmetry is family-wide
+algebra, independent of which dimension crystallises. It is what gives
+part~(b) content, and it is the second of the paper's two statements
+that carry no R-layer joint.
+\end{obsbox}
+
+\physmeaning{The top grade of the algebra is its oriented volume, and it
+weighs the dimension times the matter mode count. Where there is no
+matter it weighs nothing, and nothing is the pair count of nothing: the
+top grade is triangular on the empty configuration for free, in every
+dimension. The interaction grade --- the bivectors --- has no such
+exemption. For its triangularity to reach the empty configuration
+something must hold of the dimension, and where it does, the other place
+its curve passes through is the mode count the world actually has. The
+interaction sector cannot straddle the empty configuration and the
+realised one at once unless the dimension is the one that opens.}
+
+\subsection{GAP-ZC192-01: closed by reframe}
+
+\begin{formalbox}[title={GAP-ZC192-01 --- CLOSED BY REFRAME}]
+\textbf{As opened (ZC192).} Two counts arrive at thirty-six: the
+grade-two weight of $\mathrm{Cl}(3,0)$, and $T_n$, the pair count among
+the eight modes. NOT-ZC192-01 established that $w_2 = T_n$ is not an
+identity; the agreement at the gauge was left without account.
+
+\textbf{Mis-posed.} There are not two counts. There is one quadratic
+whose two roots at the crystallised dimension are
+\[
+  n \in \{\,\ds,\ 2^{\ds}\,\} = \{3,\,8\},
+\]
+the empty configuration and the realised mode count. Thirty-six is $w_2$
+at the upper root. The lower root landing on the matter-free line is not
+accident: by THM-ZC195.0-02(b) it is the condition
+$\ds(\ds-3)(2\ds-1) = 0$, and by (c) the upper root is then forced to
+$2^{\ds}$.
+
+\textbf{Disposition.} The relation is \emph{forced}: PWA-43 Type~3,
+shared root, reach recorded, \textbf{nothing promoted}. The selector
+family remains at six --- grade two contributes no seventh reason; it
+exhibits the top grade's structure under a condition.
+
+\textbf{Precedent.} Same species as GAP-ZC131-01, closed by reframe: the
+gap dissolves once the object is described correctly, with no new
+derivation.
+
+\textbf{Not closed by this.} The relation to ZC138's diagonal crossing
+--- GAP-ZC195.0-02.
+\end{formalbox}
+
+\subsection{OBS-ZC195.0-01: the index wears coats too}
+\label{sec:obs1}
+
+\begin{obsbox}[title={OBS-ZC195.0-01 (KILL-B2 discharged)}]
+Grade one's triangular index is $6$ at the gauge, and several named
+objects equal six. Their conditions differ:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.0cm}
+  >{\raggedright\arraybackslash}p{5.6cm}
+  >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+\textbf{index} & \textbf{condition $w_1 = T_m$} & \textbf{verdict} \\
+\midrule
+$2\ds$ & $2\ds(n-2\ds-2) = 0$ & $n = 2\ds+2$ \\
+$n-2$ & $(n-1)(n-2\ds-2) = 0$ & $n = 2\ds+2$ (plus $n=1$) \\
+$\nm+1$ & $n^2+3n+2+\ds^2-\ds-4\ds n = 0$ &
+  \textbf{a different curve} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+$\{2\ds,\,n-2\}$ are one coat: under $n = 2\ds+2$ they are equal
+identically. $\nm+1$ is not: under the same substitution it differs from
+$2\ds$ by $3-\ds$. This is the ZC185 pattern appearing in the
+\emph{index} rather than the value. The alternatives are printed rather
+than suppressed; what is not available is to read the multiplicity as
+though a choice had been proved.
+\end{obsbox}
+
+\subsection{OBS-ZC195.0-02: two species of root}
+
+\begin{obsbox}[title={OBS-ZC195.0-02 --- rational-layer and
+exponential-layer roots}]
+THM-ZC191-02 established that three selector curves have pairwise
+differences carrying the exact factor $\ds-3$, and concluded that the
+meeting is settled at the \emph{rational layer}, the exponential a
+passenger. Correct for those curves; not general.
+
+THM-ZC195.0-02(c) is the counter-case: the condition that grade two's
+second root be the realised mode count is $2^{\ds-2} = \ds-1$, an
+equation between an exponential and a linear term. The exponential is
+the condition, not a passenger. Likewise the gauge factorisation carries
+the root $n - 2^{\ds}$.
+
+\smallskip
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule
+\textbf{species} & \textbf{root} & \textbf{example} \\
+\midrule
+rational-layer & $\ds-3$ & the three selector curves (THM-ZC191-02) \\
+exponential-layer & $n-2^{\ds}$ & THM-ZC195.0-02(c)--(d) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+A Type~3 reach record must state the chain to the axioms; a chain
+passing through the exponential is a different chain from one that does
+not, and one name for both makes the records less checkable than they
+look. Vocabulary observation, offered to LexiconLock; not a claim that
+the two species behave differently.
+\end{obsbox}
+
+
+%%=============================================================
+\section{REACH-ZC195.0-01: the reach record}
+\label{sec:reach}
+%%=============================================================
+
+\begin{reachbox}[title={REACH-ZC195.0-01 --- reach of the root
+(PWA-43, Type~3)}]
+\textbf{Root.} $\ds = 3$, and through it $n = 2^{\ds} = 8$,
+$\nm = n-\ds = 5$.
+
+\smallskip
+\textbf{Classification.} Type~3. A shared derivation path is exhibited;
+both identified conditions are registered selectors whose
+non-independence ZC185 settled and whose common factor ZC191 exhibited.
+Nothing is promoted.
+
+\smallskip
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.7cm}
+  >{\raggedright\arraybackslash}p{4.6cm}
+  >{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+\textbf{structure} & \textbf{path to the axioms} &
+\textbf{R-layer joint} \\
+\midrule
+top-grade factorisation & $w_{\ds} = \ds\nm \Rightarrow
+  (n-\ds)(3\ds-n-1)$ & \textbf{none} --- identity in $\ds$ \\
+three-way grade asymmetry & from the weight function alone &
+  \textbf{none} --- family-wide \\
+grade-one triangularity & $\delta \to \ds \to n = 2^{\ds} \to w_1
+  \to n = 2\ds+2$ & $\ds$ (crystallisation) \\
+top-grade triangularity & the above, plus $\nm = 2\ds-1$ &
+  $\ds$ (crystallisation) \\
+grade-two borrowing & $\ds(\ds-3)(2\ds-1) = 0$ and
+  $2^{\ds-2} = \ds-1$ & $\ds$ (crystallisation) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{Audit tag (ZC194's five-tag scheme).} \texttt{PARAMETER-FREE}
+throughout, with the $\ds = 3$ R-layer joint declared on every row that
+carries it. \textbf{The first two rows carry none} --- they hold
+whatever crystallises, and they are the load-bearing algebra. The rest
+is what that algebra gives at the realised configuration.
+
+\smallskip
+\textbf{What this record is not.} Not evidence that the root is correct;
+it raises no claim's status. It states what the root carries.
+\end{reachbox}
+
+
+%%=============================================================
+\section{What Is Refused}
+\label{sec:refused}
+%%=============================================================
+
+\begin{obsbox}[title={Five refusals}]
+\textbf{The ``two faces'' pairing is rejected, not softened.} It was
+proposed that the grade-two diagonal condition and the K35 locus's
+diagonal condition are one object in two coats --- $\ds^2-5\ds-4$ and
+$\ds(\ds-3)(2\ds-1)$. KILL-D1 fires: $\ds^2-5\ds-4$ does \emph{not}
+vanish at $\ds = 3$ (roots $(5\pm\sqrt{41})/2$). A polynomial that does
+not select three cannot be a face of one that does. ZC138's selector
+lives in the \emph{smooth part} $L = \ds/2+3/2$, whose diagonal
+condition is $(3-\ds)/2$. Refused under DEF-RN07.
+
+\smallskip
+\textbf{The selector family stands at six.} Grade two contributes no
+seventh reason.
+
+\smallskip
+\textbf{Nothing is promoted.} Every convergence here is Type~3.
+
+\smallskip
+\textbf{The PWA v3.5 dissolution is not overturned.} It is scoped: it
+governs the sum $n(n+1) = 2T_n$, true at every $n$. The per-grade
+conditions are a different statement.
+
+\smallskip
+\textbf{Totality is not claimed.} GAP-ZC195.0-01, opened.
+\end{obsbox}
+
+\begin{gapbox}[title={Gaps opened}]
+\textbf{GAP-ZC195.0-01 --- is total triangularity the selector family?}
+Is $\bigl[\,w_k = T_{m_k}\ \forall k\,\bigr]$ equivalent to the
+conjunction of the framework's selectors? \emph{Settled by:} a
+derivation of the index map $k \mapsto m_k$ from the weight function ---
+at present $(0, 2\ds, n, \nm)$ has no generating rule, which is the
+honest weakness of THM-ZC195.0-01. \emph{Killed by:} a named index for a
+remaining selector that provably cannot arise as a triangular index of
+any grade.
+
+\smallskip
+\textbf{GAP-ZC195.0-02 --- one diagonal mechanism or two?} ZC138's
+smooth part gives $(3-\ds)/2$ on the diagonal; the grade-two curve gives
+$\ds(\ds-3)(2\ds-1)$ on the same line, \emph{without} the
+smooth/singular decomposition that PM-ZC138-01 scarred. Different
+polynomials, same admissible zero. Not asserted to be one mechanism.
+\emph{Settled by:} a map carrying one condition to the other, of the
+kind ZC161 exhibits.
+
+\smallskip
+\textbf{GAP-ZC195.0-03 --- do the off-gauge points re-enter?} The
+condition curves are defined at every dimension, and the corpus has both
+outcomes on record. ZC161 shows $\mathrm{Cl}(4)$ re-entering
+$\mathrm{Cl}(3,0)$ through the doubling map --- a return \emph{with} a
+map. ZC162 shows the opposite: an apparent $\ds = 7$ structure that
+dissolved into one congruence $\ds \equiv 3 \pmod 4$, with three leads
+killed on the way, including Mersenne-adjacency (``value-match hunger,
+no discriminator'') and a conjectured $4{:}3$ split at $\ds = 7$ that
+the machine answered $64{:}63$.
+\emph{Evidence standard, fixed here in advance:} a claimed return must
+supply a map \emph{and} a pre-committed kill that the alternative
+failed. Agreement of values between an off-gauge point and an object of
+the realised algebra is refused in advance under DEF-RN07, whatever its
+numerical quality. ZC162's own resolution --- that the working seven is
+$2^{\ds}-1$ \emph{at the gauge}, not a second dimension --- was reached
+because a bridge died on contact, not because two numbers matched.
+\end{gapbox}
+
+
+%%=============================================================
+\section{Scars}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM-ZC195.0-01 --- self-disclosure: the index
+construction is fitted}]
+Each triangular index was obtained by reading the grade's value at the
+gauge, recognising it as triangular, and choosing an expression in
+$(\ds,n)$ returning that index there. That is a fitted parametrisation,
+and exact algebra afterwards does not repair it.
+
+\textbf{What stands between this and manufacture.} The admission rule
+and the mandatory reporting of coat ambiguity. Remove either and the
+method produces a selector for any integer whatsoever.
+
+\textbf{Why the result survives the disclosure.} The output was not free
+to be anything: it came out as $n = 2\ds+2$ and $\nm = 2\ds-1$, objects
+the corpus already held for independent reasons and did not obtain from
+this construction. A fitted construction landing on a pre-existing
+registered object is informative in a way one landing on a fresh object
+would not be. And THM-ZC195.0-02(a) is not fitted at all --- it is a
+factorisation of an expression written down before any index was chosen.
+
+\textbf{Discriminator.} When a construction is fitted, the test is not
+whether the algebra is exact --- it will be --- but whether the output
+was free to be anything. State the constraining rule, in the paper,
+before running.
+
+\textbf{Status.} Standing caution attached to THM-ZC195.0-01 wherever it
+is cited. \emph{Does not attach to THM-ZC195.0-02(a) or to the
+genericity guard.}
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC195.0-02 --- the lossy kill (proposes PWA-44)}]
+NOT-ZC192-01 tested $w_2 \overset{?}{=} T_n$, found the difference not
+identically zero, and killed the hypothesis. Correct, and not disturbed.
+What was never asked is what the equation \emph{defines} when it is not
+an identity --- a curve, with the gauge on it, and a second root.
+
+The reason given for stopping was that the two expressions are of
+different algebraic type. True --- and equally true of $w_{\ds}$ versus
+$T_{\nm}$, where the comparison reduces cleanly to the Key Identity.
+Different algebraic type was never sufficient reason to stop.
+
+\textbf{Species.} PWA-43's scar \#24 (binary disposition) applied to a
+\emph{falsification} rather than a convergence.
+
+\textbf{Discriminator.} When an equality fails as an identity, write the
+solution set before recording the death. If it contains the gauge, the
+disposition is ``killed as an identity, standing as a condition'' --- and
+the condition must be compared with the registered ones.
+
+\textbf{Proposed as PWA-44}; ratification is the author's.
+\end{pmbox}
+
+\begin{keybox}[title={Scars registered elsewhere in this arc}]
+Three further scars were opened during this paper's construction and
+belong to the governance record rather than to the paper, since they
+concern method across papers rather than this result: a novelty claim
+made from a search of the recent ZC line only (recurrence of
+PM-ZC193-02, third occurrence); a kill condition phrased as a registry
+test but discharged against memory rather than by walking the registry
+(the defect that pass~2 exists to repair); and the description of a
+dynamical attractor as the winner of a selection among live candidates,
+while the paper's own R-layer table correctly recorded it as a
+crystallisation joint. All three are filed to the PWA Note in this
+arc's governance batch, proposed as PWA-45 and PWA-46 with their
+occurrence counts. They are named here so the paper does not appear to
+have been written without them.
+\end{keybox}
+
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+\begin{chainbox}[title={Direct Derivation Chain: from four integers to a
+closed gap}]
+\[
+\begin{array}{rcl}
+\delta &\to& \ds = 3
+  \quad(\text{\emph{attractor} of the consensus; R-layer joint,
+  declared})\\[0.3em]
+&\to& n = 2^{\ds} = 8,\;\; \nm = n-\ds = 5
+  \quad(\text{powerset; matter split, Part~B})\\[0.3em]
+&\to& w_k = \tbinom{\ds}{k}k(n-k)
+  \;\Rightarrow\; [\,0,\,21,\,36,\,15\,]
+  \quad(\text{Part~B})\\[0.3em]
+\text{recorded} &:& \text{all four triangular}
+  \quad(\text{Part~A; Part~C FIND-HG03})\\[0.3em]
+\text{dissolved} &:& n(n+1) = 2T_n \ \forall n
+  \Rightarrow \text{selects nothing}
+  \quad(\text{PWA v3.5})\\[0.3em]
+\downarrow && \text{pivot: per-\emph{term} condition, not the sum}\\[0.3em]
+\text{grade } 1 &:& \ds(n-1) = T_{2\ds}
+  \iff n = 2\ds+2
+  \quad(\text{half-powerset})\\[0.3em]
+\text{grade } \ds &:& \ds\nm = T_{\nm}
+  \iff \nm = 2\ds-1
+  \iff 3\ds = 2^{\ds}+1
+  \quad(\text{Key Identity})\\[0.3em]
+\Rightarrow && \text{THM-ZC195.0-01}\\[0.3em]
+\text{top grade} &:& 2w_{\ds}-2T_{\nm} = (n-\ds)(3\ds-n-1)
+  \quad\textbf{identically in } \ds\\[0.3em]
+\text{grade } 2 &:& \bigl[2w_2-2T_n\bigr]_{n=\ds}
+  = \ds(\ds-3)(2\ds-1)\\[0.3em]
+&& \text{Vieta} \Rightarrow \text{second root } 4(\ds-1)
+  = 2^{\ds} \iff 2^{\ds-2} = \ds-1\\[0.3em]
+\Rightarrow && \text{THM-ZC195.0-02: }
+  2w_2-2T_n\big|_{3} = -(n-\ds)(n-2^{\ds})\\[0.3em]
+\Rightarrow && \textbf{GAP-ZC192-01 closed by reframe}\\[0.3em]
+\Rightarrow && \text{PWA-43 Type 3: reach recorded, nothing promoted}
+\end{array}
+\]
+\textbf{Reading.} Lines one to three are $\delta$-forced and carried
+from Part~B; the sole R-layer joint is the crystallisation of $\ds$,
+declared once. Lines four and five record that the corpus already held
+the observation and had disposed of a neighbouring question --- the
+pivot on line six separates them, and stating that separation is a
+requirement of the chain, not a courtesy. Lines seven and eight are
+one-line factorisations with $n$ free. Line nine is the paper's
+strongest statement and carries \emph{no} dynamical input: the top-grade
+condition splits into two lines at every dimension. Lines ten and eleven
+are where grade two must pay for what the top grade has free, and the
+price is two identities that hold together at one place. Line twelve is
+the gauge factorisation, thirteen the closure, and the last fixes the
+disposition by rule rather than by choice. Fenced: the index
+construction (PM-ZC195.0-01), the ZC138 relation (GAP-ZC195.0-02), and
+any return of off-gauge points (GAP-ZC195.0-03).
+\end{chainbox}
+
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{keybox}[title={Master Status Table --- ZC195.0}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}p{5.7cm}
+  >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+Grade triangularity & all four $w_k$ triangular at the gauge &
+  recorded earlier (Part~A; FIND-HG03) \\
+Grade 1 condition & $w_1 = T_{2\ds} \iff n = 2\ds+2$ &
+  THM-ZC195.0-01 (Exact) \\
+Top grade condition & $w_{\ds} = T_{\nm} \iff \nm = 2\ds-1 \iff$
+  Key Identity & THM-ZC195.0-01 (Exact) \\
+Grade 2 condition & quadratic in $n$; no registered curve &
+  THM-ZC195.0-01 (Exact) \\
+\textbf{Top-grade factorisation} & $(n-\ds)(3\ds-n-1)$,
+  \textbf{identically in $\ds$} &
+  THM-ZC195.0-02(a), \textbf{no R-joint} \\
+\textbf{Three-way asymmetry} & never / conditionally / freely on
+  $n = \ds$ & genericity guard, \textbf{no R-joint} \\
+Grade-2 borrowing & diagonal a root iff $\ds(\ds-3)(2\ds-1)=0$;
+  second root $4(\ds-1) = 2^{\ds}$ iff $2^{\ds-2} = \ds-1$ &
+  THM-ZC195.0-02(b,c) \\
+Gauge factorisation & $-(n-\ds)(n-2^{\ds})$ &
+  THM-ZC195.0-02(d) \\
+Index coats & $\{2\ds,n-2\}$ agree; $\nm+1$ does not &
+  OBS-ZC195.0-01 \\
+Root species & rational-layer vs exponential-layer &
+  OBS-ZC195.0-02 (vocabulary) \\
+``Two faces'' pairing & $\ds^2-5\ds-4$ does not vanish at 3 &
+  \textbf{REJECTED} (KILL-D1) \\
+Selector family & unchanged at six & carried \\
+NOT-ZC192-01 & kill stands, unmodified & carried \\
+GAP-ZC192-01 & one quadratic, roots $\{\ds,2^{\ds}\}$ &
+  \textbf{CLOSED BY REFRAME} \\
+GAP-ZC195.0-01/02/03 & totality; ZC138 relation; off-gauge return &
+  \textbf{OPENED} \\
+PWA v3.5 dissolution & scoped to the sum, not the terms &
+  not overturned \\
+K35 & status \textbf{Derived} (master lattice) & carried, untouched \\
+The fifteen & $w_{\ds} = |\Zfifteen|$ and its lineage &
+  \textbf{deferred to ZC195.1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Layer.} Algebra / $R_0$ exact, machine-verified symbolically; no
+engine. The R-layer joint $\ds = 3$ is declared per row; two rows carry
+none. Physical statements inherit K35's status, not altered here.
+\end{keybox}
+
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC195.0}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{7.3cm}
+  >{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC195.0-01 & the grade-triangularity theorem: $w_0 = T_0$
+  unconditionally; $w_1 = T_{2\ds} \iff n = 2\ds+2$;
+  $w_2 = T_n$ a quadratic matching no registered curve;
+  $w_{\ds} = T_{\nm} \iff \nm = 2\ds-1 \iff 3\ds = 2^{\ds}+1$ &
+  Exact (machine-verified) \\
+THM-ZC195.0-02 & the borrowed factorisation: the top-grade condition
+  splits as $(n-\ds)(3\ds-n-1)$ identically in $\ds$; the grade-two
+  condition acquires $(n-\ds)$ only on $\ds(\ds-3)(2\ds-1)=0$, and its
+  second root is then $4(\ds-1)$, equal to $2^{\ds}$ iff
+  $2^{\ds-2} = \ds-1$; at the gauge $-(n-\ds)(n-2^{\ds})$ &
+  Exact (machine-verified) \\
+OBS-ZC195.0-01 & coat ambiguity in the triangular index & Recorded \\
+OBS-ZC195.0-02 & two root species: rational-layer $(\ds-3)$,
+  exponential-layer $(n-2^{\ds})$ & Recorded (vocabulary) \\
+REACH-ZC195.0-01 & reach record, PWA-43 Type~3; five rows, two carrying
+  no R-layer joint; nothing promoted & Recorded \\
+GAP-ZC192-01 & mis-posed as two counts; one quadratic with roots
+  $\{\ds,2^{\ds}\}$ at the realised dimension &
+  \textbf{CLOSED BY REFRAME} \\
+GAP-ZC195.0-01 & is total triangularity the selector family? & Opened \\
+GAP-ZC195.0-02 & is the grade-two diagonal condition ZC138's mechanism?
+  & Opened \\
+GAP-ZC195.0-03 & do off-gauge points re-enter? standard fixed: a map
+  \emph{and} a pre-committed kill, never numerical agreement & Opened \\
+PM-ZC195.0-01 & fitted-construction disclosure; attaches to
+  THM-ZC195.0-01, not to -02(a) & Registered \\
+PM-ZC195.0-02 & the lossy kill; proposes PWA-44 & Registered \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} Part~A's origin reading of the
+budget and its record of $\ds = 3$ as attractor with $\ds \in \{1,7\}$
+unstable; Part~B's grade weight, form-consistency sum, matter split, and
+K35 (master-lattice status Derived); Part~C's FIND-HG03 (triangular
+partition and subscript identities, including
+$T_5 = |\Zfifteen| = \ds\nm$); PWA Note v3.5's dissolution of the
+doubled-triangle face; the half-powerset identity (ZC157, ZC162,
+ZC185); the Key Identity; ZC185's six-member registry and many-coats
+discipline; ZC138's locus and THM-ZC138-01; ZC161's doubling map and
+ZC162's THM-ZC162-02 as the two standards of evidence for a dimensional
+return; ZC191's $w_1 = \ds(n-1)$ and THM-ZC191-02; ZC192's $w_2$ and
+NOT-ZC192-01; ZC193 v2's window theorem; ZC194's PWA-43 Type~3 and
+five-tag scheme.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All ZC195.0 IDs are new.
+NOT-ZC192-01 stands unmodified --- the kill was correct and is not
+reversed; only its disposition is extended (PM-ZC195.0-02). FIND-HG03 is
+\emph{not} superseded: this paper supplies the condition form of
+statements FIND-HG03 gives at the gauge. The selector family remains at
+six. GAP-ZC191-01 and GAP-ZC193-02 remain open.
+
+\smallskip\noindent
+\textbf{Companion.} ZC195.1 carries the fifteen: $w_{\ds} = |\Zfifteen|$
+as a condition, its lineage through COR-ZC159-01, and the first
+retroactive recovery under PWA-43. It is separated because its subject
+is the governance of a convergence rather than the algebra of the grade
+decomposition, and because it must open the ZC193 v3 debt. The
+numbering follows the ZC128.1--128.10 precedent for a spiral on one
+object.
+\end{atomicbox}
+
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Research Note --- ZC195.0}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{2.3cm}
+  >{\raggedright\arraybackslash}p{2.4cm}
+  >{\raggedright\arraybackslash}p{3.3cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+$w_k = \binom{\ds}{k}k(n-k)$ & $R_0$ (exact) & --- & counts \\
+top-grade factorisation & $R_0$ & --- & identity in $\ds$;
+  \textbf{no joint} \\
+three-way asymmetry & $R_0$ & --- & family-wide; \textbf{no joint} \\
+grade conditions & $R_0$ & --- & one line each, $n$ free \\
+grade-2 borrowing & $R_0$ & --- & two identities, $n$ free \\
+$\ds = 3$ & \textbf{not $R_0$} & crystallisation &
+  attractor of the consensus (Part~B) \\
+K35 itself & Derived & 0.021\% & master lattice; cap inherited \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Key R-layer remark.} Four ZC papers looked at this decomposition
+and each printed the same four integers. ZC191 divided them by the
+dimension, ZC192 balanced them against each other, ZC193 explained why
+one is zero, ZC194 traced them to six. None asked what \emph{kind of
+number} they are --- and the reason is structural rather than careless:
+each of those papers asked about \emph{relations among} the terms, while
+the property lives in each term \emph{individually}. A corpus that
+learns to compare quantities acquires a blind spot for properties that
+require no comparison. The tell is a table whose rows have been added,
+subtracted, divided and factored, and never simply read.
+
+\smallskip\noindent
+The second remark is about what that blind spot was and was not. It was
+real for the ZC line and false for the corpus: Part~A carries the
+property at the origin and Part~C registers it. An earlier draft of this
+paper asserted the property unnoticed, having searched the recent end of
+the archive only. Novelty is a claim about the whole archive and cannot
+be established from its recent end. The correction cost nothing in
+results and everything in the paper's account of its own position ---
+which is the kind of error that survives review, because the algebra is
+checkable and the provenance is not.
+
+\smallskip\noindent
+Two costs are recorded rather than absorbed. The observation entered from
+a document most of whose claims were false, and survived only because
+claims were checked one at a time instead of the source being assessed:
+an unreliable source is not uniformly unreliable, and the discipline that
+separates the two is arithmetic. And a kill condition phrased as a
+registry test was, on the first pass, discharged against memory rather
+than by walking the registry --- which is why passes~2 and~3 exist, and
+why the genericity guard is printed rather than assumed.
+\end{rlayerbox}
+
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Verification Recap --- ZC195.0 (exact, machine)}]
+\textbf{Method.} Exact symbolic algebra (rational arithmetic; no
+floating point). $n$ carried \emph{free}; $n = 2^{\ds}$ imposed only
+where stated. No scan over $\ds$; no evaluation at $\ds \neq 3$ supports
+any claim (PWA-23).
+
+\smallskip
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{statement} & \textbf{result} \\
+\midrule
+grade terms, $n$ free & $\ds(n-1)$,\; $\ds(\ds-1)(n-2)$,\;
+  $\ds(n-\ds)$ \\
+$2w_1 - 2T_{2\ds}$ & $-2\ds(2\ds-n+2)$ \\
+$2w_{\ds} - 2T_{\nm}$ & $(n-\ds)(3\ds-n-1)$ \\
+$2w_2 - 2T_n$ & $2\ds^2n-4\ds^2-2\ds n+4\ds-n^2-n$ (irreducible) \\
+$\bigl[2w_1-2T_{2\ds}\bigr]_{n=\ds}$ & $-2\ds(\ds+2)$ \\
+$\bigl[2w_2-2T_n\bigr]_{n=\ds}$ & $\ds(\ds-3)(2\ds-1)$ \\
+$\bigl[2w_{\ds}-2T_{\nm}\bigr]_{n=\ds}$ & $0$ (identically) \\
+grade-2 root product & $4\ds(\ds-1)$ $\Rightarrow$ second root
+  $4(\ds-1)$ \\
+$4(\ds-1) = 2^{\ds}$ & $\iff 2^{\ds-2} = \ds-1$ \\
+$2w_2-2T_n$ at $\ds = 3$ & $-(n-3)(n-8) = -(n-\ds)(n-2^{\ds})$ \\
+$\ds^2-5\ds-4$ at $\ds = 3$ & $-10 \neq 0$ (KILL-D1) \\
+$(n-2)-2\ds$ under $n = 2\ds+2$ & $0$ identically \\
+$(\nm+1)-2\ds$ under $n = 2\ds+2$ & $3-\ds$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{At the crystallised gauge} ($\ds = 3$, $n = 8$, $\nm = 5$):
+\[
+  w = [\,0,\;21,\;36,\;15\,],\qquad
+  T\text{-indices} = [\,0,\;6,\;8,\;5\,],\qquad
+  \textstyle\sum_k w_k = 72 = n(n+1).
+\]
+
+\smallskip
+\textbf{Reproduction by hand.} Grade one:
+$\ds(n-1) = \ds(2\ds+1) \Rightarrow n = 2\ds+2$. Top grade:
+$\ds\nm = \nm(\nm+1)/2 \Rightarrow \nm = 2\ds-1$; then $\nm = n-\ds$
+gives $n = 3\ds-1$ and $n = 2^{\ds}$ gives $3\ds = 2^{\ds}+1$. Top-grade
+factorisation: expand $2\ds(n-\ds)-(n-\ds)(n-\ds+1)$ and take out
+$(n-\ds)$. Grade two on the diagonal: put $n = \ds$ into
+$2\ds(\ds-1)(n-2)-n(n+1)$ and factor $2\ds^2-7\ds+3 = (2\ds-1)(\ds-3)$.
+Second root: divide the constant term $4\ds(\ds-1)$ by the known root
+$\ds$.
+\end{keybox}
+
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC195.0's Key Objects Trace Back}]
+
+\textbf{Branch A --- the decomposition and its earlier records:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A (origin)}: the budget; $T_8 = \binom{9}{2}$ as
+    the symmetric information matrix; $\ds = 3$ as attractor.
+  \item \textbf{Part~C, FIND-HG03}: the triangular partition and the
+    subscript identities.
+  \item \textbf{PWA Note v3.5}: the doubled-triangle face dissolved as
+    universal arithmetic --- correctly, and about the sum.
+  \item \textbf{ZC191/192/193/194}: the terms compared, divided,
+    balanced, traced.
+  \item $\to$ \textbf{ZC195.0}: the terms read individually; each
+    triangularity written as a curve; the curves compared with each
+    other.
+\end{itemize}
+
+\textbf{Branch B --- the selectors:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC157/ZC162}: the half-powerset identity and its
+    meaning.
+  \item \textbf{ZC185}: three twenty-ones are one object; family fixed
+    at six.
+  \item \textbf{ZC138}: the form-consistency locus crosses its diagonal
+    at $\ds = 3$; PM-ZC138-01 scars the smooth/singular over-read.
+  \item \textbf{ZC191}: the selector curves share $\ds-3$ at the
+    rational layer.
+  \item $\to$ \textbf{ZC195.0}: two selectors recovered as grade
+    conditions; the diagonal recovered as the grade-two structure,
+    without the decomposition ZC138 needed; the relation between them
+    left open.
+\end{itemize}
+
+\textbf{Branch C --- what a dimension does when it does not
+crystallise:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B}: $\ds \in \{1,7\}$ possible but unstable.
+  \item \textbf{ZC161}: $\mathrm{Cl}(4)$ re-enters $\mathrm{Cl}(3,0)$
+    through the doubling map --- a return \emph{with} a map.
+  \item \textbf{ZC162}: the $\{3,7\}$ intersection dissolves into one
+    congruence; three leads killed; the working seven turns out to be
+    $2^{\ds}-1$ at the gauge, and the correct reading is forced by a
+    bridge dying on contact, not by an agreement of values.
+  \item $\to$ \textbf{ZC195.0}: GAP-ZC195.0-03 opened with the evidence
+    standard fixed in advance.
+\end{itemize}
+
+\textbf{Convergence at ZC195.0:} the framework's reasons for three
+dimensions and the framework's coupling budget are not two subjects. The
+budget is a sum of four terms; the demand that each term count the pairs
+among something is a different curve per term; and those curves are the
+corpus's own. The move that mattered was small and had been available
+since Part~A: stop comparing the terms to each other, and ask what kind
+of number each one is --- then ask what that costs, written as a
+condition.
+\end{genealogybox}
+
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+\label{sec:provenance}
+%%=============================================================
+
+\begin{keybox}[title={How ZC195.0 came to be written}]
+\textbf{Lineage.} ZC194 closed the first audit record $\to$ external
+review material on $72/30$, mostly wrong, left one checkable arithmetic
+observation $\to$ reformulated from arithmetic to algebra $\to$ a first
+draft claimed novelty and recorded grade two as unregistered $\to$ the
+author challenged the novelty claim, and Part~A and FIND-HG03 were found
+$\to$ the author challenged the unregistered verdict, and the registry
+was walked entry by entry with a genericity guard $\to$ the grade-two
+curve was found to meet the matter-free line at $\ds = 3$ and to factor
+there as $(n-\ds)(n-2^{\ds})$ $\to$ GAP-ZC192-01 closed by reframe $\to$
+the author corrected the framing of $\ds = 3$ from selection to
+crystallisation $\to$ the material was split, this paper keeping the
+algebra and ZC195.1 taking the fifteen.
+
+\textbf{Note.} Most of this paper's corrections were opened by the
+author's review rather than by the instrument. Recorded because a
+provenance section that omitted it would misdescribe how the work is
+done.
+
+\textbf{Governance.} PWA-4 (sources opened: Part~A origin sections,
+Part~B budget and attractor passages, Part~C FIND-HG03, Part~R for
+ZC161/ZC162, PWA Note v3.5 and the v3.6 append block, the Index registry
+blocks, the K35 Closure Record, Manifest v2.4, Style Guide v3.8);
+PWA-19 (three pre-committed passes, timing disclosed); PWA-20
+(Discovery Origin present); PWA-23 (no scan; $n$ free); PWA-34
+(FORM-2LAYER checked against the opened rule, with ZC191 and ZC194
+opened as format models for section order \emph{and} for the internal
+format of the three canonical sections); PWA-42 (procedure documents
+opened, not imitated); PWA-43 (every convergence classified Type~3
+before disposal); DEF-RN07 (the ``two faces'' pairing rejected; the
+off-gauge return fenced in advance). Proposed here: PWA-44. Proposed in
+this arc's governance batch: PWA-45, PWA-46. No engine; Rule~8
+inapplicable.
+
+\textbf{Queued for the governance batch.} PM-ZC195.0-01/02; PWA-44/45/46
+with occurrence counts; GAP-ZC192-01's CLOSED-BY-REFRAME transition and
+the three GAP-ZC195.0 openings, for ratification with line anchors after
+integration; the two-species root vocabulary offered to LexiconLock;
+BUG-A-DKLBRIDGE and the K35 status-label drift, both from the K35
+Closure Record; ZC193 v3, owed via ZC195.1; and, standing from the
+previous arc, \texttt{index\_registry\_blocks\_v17\_30.tex} still to be
+pasted into the Complete Index proper.
+
+\textbf{Reproduction.} Every symbolic claim is a factorisation checkable
+by hand in one or two lines; the gauge arithmetic is products and sums
+of small integers.
+
+\textbf{Gauge.} T-canonical. The dimensional result is inherited,
+declared as an R-layer joint on every row that carries one, and never
+treated as an adjustable input --- nor as a value selected from
+alternatives.
+\end{keybox}
+
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+The corpus has spent four papers taking one sum apart, and had already
+written down, at its origin, that the pieces are triangular numbers.
+What had not been written down is what that costs. A triangular number
+has an index, and the demand that a grade term equal the triangular
+number at a named index is a condition on the dimension and the mode
+count together --- a curve, not a fact about eight.
+
+Written out, the curves are the framework's own. Grade one is triangular
+along the half-powerset identity. The top grade is triangular along
+$3\ds = 2^{\ds}+1$ --- the Key Identity arriving as the condition that
+the top grade of the algebra weigh what the phase group counts. Grade
+zero demands nothing, having nothing to demand.
+
+And grade two, which looked like the member without a reason, turns out
+to be the member whose reason is structural rather than direct. The top
+grade's condition splits, at every dimension, into the matter-free line
+and the Key-Identity line, because where there is no matter both of its
+sides vanish together: the top grade is triangular on the empty
+configuration for free, everywhere, always. The interaction grade has no
+such exemption. It can reach the empty configuration only where the
+dimension permits, and where it does, the other place its curve passes
+through is the mode count the world actually has. That is what the
+thirty-six was all along --- not two counts agreeing, but one curve with
+two roots, the emptiness and the world.
+
+None of these curves is true only in three dimensions. Each runs through
+every dimension and would run through them whether or not anything ever
+became actual. What is singular is not the mathematics but the door: one
+configuration crystallises, and the curves meet there. Dimensions that do
+not crystallise are not refuted --- the corpus registers seven as
+possible and unstable, and has watched a fourth dimension re-enter the
+third as the source of its fifteen. Whether these curves' other points do
+likewise is a question opened here and deliberately not answered
+cheaply: the last time the corpus reached for a seven, three leads died
+under pre-committed tests, and the seven that survived was the gauge's
+own, not a second world.
+
+\begin{center}
+\emph{Every grade counts the pairs among something; the top grade counts
+them for free even when there is nothing to count; and the price of the
+interaction sector doing the same is that the dimension be the one that
+opens.}
+\end{center}
+
+\end{document}

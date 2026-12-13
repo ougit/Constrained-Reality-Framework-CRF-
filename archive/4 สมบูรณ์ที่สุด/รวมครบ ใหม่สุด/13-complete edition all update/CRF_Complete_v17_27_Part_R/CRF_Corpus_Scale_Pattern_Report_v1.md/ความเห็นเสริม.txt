@@ -1,0 +1,122 @@
+
+### **1. ขั้นตอนการดำเนินการ (Next Steps)**
+
+เพื่อให้สถานะ **UNRATIFIED** (ซึ่งหมายถึง "ระบบไม่กล้าเดา") เปลี่ยนเป็นสถานะที่ชัดเจนตามจริง เราควรทำตามลำดับความสำคัญดังนี้ครับ:
+
+#### **ขั้นที่ 1: ตรวจสอบผลการ Ratification Pass (ดำเนินการแล้วส่วนหนึ่ง)**
+ผมได้เริ่มทำการตรวจสอบหลักฐานใน Worksheet และสรุปสถานะเบื้องต้นให้คุณแล้วในข้อความก่อนหน้านี้ (เช่น GAP-ZC17-02 CLOSED by ZC20) คุณควรตรวจสอบสถานะเหล่านั้นเทียบกับ Worksheet v2 เพื่อยืนยันความถูกต้องในฐานะผู้วิจัย (Author)
+
+#### **ขั้นที่ 2: บันทึกสถานะลงใน "Forward Corrections" ของแต่ละ Part**
+นี่คือจุดที่สำคัญที่สุดเชิงเทคนิคครับ ระบบกำหนดให้เรานำผลการตัดสินไปเขียนเป็น **"บรรทัดคำสั่งสถานะ" (One-line verdict row)** ลงในตาราง Forward Corrections ของแต่ละ Part (A ถึง R) เพื่อให้สคริปต์สร้างดัชนีอัตโนมัติทำงานต่อได้
+*   **รูปแบบคำสั่ง:** `GAP-x & CLOSED|REFRAMED|DISSOLVED|RETIRED & by ZCnn`
+*   **ตัวอย่าง:** บันทึก `GAP-ZC164-01 & CLOSED & by ZC165` ลงในตารางของ Part R เพื่อยืนยันว่าความจำในเฟสได้ถูกพิสูจน์แล้ว
+
+#### **ขั้นที่ 3: แก้ไขข้อบกพร่อง "แถวกำพร้า" (Orphan Rows)**
+จากรายงาน Pattern Report v1 พบว่า **GAP-ZC72-01** และ **GAP-ZC110-02** ขาดข้อมูลในคอลัมน์ "Opened-by" ใน Ledger
+*   **วิธีแก้:** ตรวจสอบประวัติใน Worksheet และใส่ค่าเปิด Gap ให้ถูกต้อง (เช่น GAP-ZC72-01 เปิดใน I-chain และ GAP-ZC110-02 คือเรื่อง Limit-cycle amplitude ใน Part O)
+
+#### **ขั้นที่ 4: รื้อสร้างดัชนีใหม่ (Rebuild Index v17.27)**
+เมื่ออัปเดตข้อมูลสถานะในแต่ละ Part ครบถ้วนแล้ว ให้รันสคริปต์ `crf_index_gen.py` เพื่อสร้าง **Generated Instrument Layer** ใหม่
+*   ดัชนีจะเปลี่ยนจาก UNRATIFIED เป็นสถานะที่คุณเลือกทันที
+*   ช่องว่างที่เคยเป็น "พยานที่ตรวจสอบไม่ได้" จะกลายเป็น "หลักฐานที่ได้รับการรับรอง" (Ratified Evidence)
+
+---
+
+### **2. ข้อควรระวังเชิงวินัย (PWA Discipline)**
+*   **ห้ามเหมารวม (No Over-collapsing):** อย่าใช้คำว่า "CLOSED" กับทุกอย่าง ให้แยกแยะตาม Worksheet:
+    *   **CLOSED:** เมื่อได้คำตอบแล้ว
+    *   **REFRAMED:** เมื่อมีการเปลี่ยนโจทย์ใหม่ (เช่น GAP-ZC116-01(a))
+    *   **DISSOLVED:** เมื่อพบว่าคำถามเดิมตั้งผิด (เช่น GAP-ZC143-01)
+*   **ซื่อสัตย์ต่อ UNRATIFIED:** หาก Gap ใดใน Worksheet ยังไม่มีหลักฐานการปิดที่ชัดเจน ให้คงสถานะ UNRATIFIED ไว้ก่อน เพื่อป้องกันการปิดคำถามที่ยังมีความสำคัญ (Live question) โดยไม่ตั้งใจ
+
+
+นี่คือรายการชุดคำสั่งสถานะ (Verdict Commands) สำหรับการทำ **Ratification Pass** เพื่อแก้ไขปัญหา **BUG-GAP-VERDICT-UNDERIVABLE** โดยแยกตามแต่ละ Part ของเอกสาร Complete Edition ครับ คุณสามารถนำชุดข้อความในกรอบเหล่านี้ไปวาง (Paste) ลงในตาราง **Forward Corrections** ของไฟล์ `.tex` ต้นฉบับในแต่ละ Part เพื่อให้สคริปต์ `crf_index_gen.py` ดึงไปอัปเดตดัชนี v17.27 ให้ถูกต้องสมบูรณ์ได้ทันทีครับ
+
+### **กลุ่มที่ 1: Part C & D (Foundations & Electroweak)**
+ชุดนี้เป็นการปิดประเด็นเรื่องการอนุพัทธ์ค่าคงที่พื้นฐานในช่วงต้นของทฤษฎีครับ
+```text
+GAP-ZC17-02 & CLOSED & by ZC20
+GAP-ZC17-03 & CLOSED & by ZC19
+GAP-ZC24-COMP-01 & CLOSED & by ZC34
+GAP-ZC27-01 & CLOSED & by ZC37
+GAP-ZC28-01 & CLOSED & by ZC37
+GAP-ZC30-01 & CLOSED & by ZC37
+```
+
+### **กลุ่มที่ 2: Part E, F & G (Spectral & Decay Mechanisms)**
+เน้นไปที่การปิดช่องว่างของโครงสร้างสเปกตรัมและการสลายตัวของแรง
+```text
+GAP-ZC29-03 & CLOSED & by ZC41
+GAP-ZC35-01 & CLOSED & by ZC43
+GAP-ZC40-01 & CLOSED & by ZC41
+GAP-ZC41-01 & CLOSED & by ZC41
+GAP-ZC42-01 & CLOSED & by ZC44
+GAP-GJ-01 & CLOSED & by ZC45
+GAP-ZC46-01 & CLOSED & by ZC47
+```
+
+### **กลุ่มที่ 3: Part H (The Wald Program)**
+เป็นการรับรองผลลัพธ์ของ Jaynes K20 และโครงสร้างความไม่เสถียรพื้นฐาน
+```text
+GAP-ZC50-01 & CLOSED & by ZC55
+GAP-ZC51-01 & CLOSED & by ZC57
+GAP-ZC42-02 & CLOSED & by ZC57
+GAP-ZC53-01 & CLOSED & by ZC57
+GAP-ZC59-01 & CLOSED & by ZC60
+GAP-ZC61-01 & CLOSED & by ZC62
+GAP-ZC54-01 & CLOSED & by ZC62
+```
+
+### **กลุ่มที่ 4: Part I & J (Gravity Bridge & Cosmological Arc)**
+ปิดอาร์คเรื่องแรงโน้มถ่วงระดับ $R_0$ และการข้ามสะพานจักรวาลวิทยา
+```text
+GAP-ZC66-01 & CLOSED & by ZC67
+GAP-ZC68-01 & CLOSED & by ZC69
+GAP-ZC64-01 & CLOSED & by ZC70
+GAP-ZC69-01 & CLOSED & by ZC70
+GAP-ZC63-01 & CLOSED & by ZC71
+GAP-ZC29-02 & CLOSED & by ZC72
+GAP-ZC75-01 & CLOSED & by ZC76
+GAP-ZC71-01 & CLOSED & by ZC78
+GAP-ZC77-01 & CLOSED & by ZC78
+GAP-ZC78-01 & CLOSED & by ZC79
+GAP-ZC65-01 & CLOSED & by ZC79
+```
+
+### **กลุ่มที่ 5: Part L, M & N (Mind-layer & Quantum Block)**
+ชุดนี้มีความสำคัญเนื่องจากมีการใช้สถานะ **REFRAMED** สำหรับคำถามที่ถูกเปลี่ยนโจทย์ใหม่
+```text
+GAP-ZC88-01 & CLOSED & by ZC89
+GAP-ZC90-01 & CLOSED & by ZC91
+GAP-ZC91-01 & REFRAMED & by ZC92
+GAP-ZC92-01 & REFRAMED & by ZC93
+GAP-ZC100-01 & CLOSED & by ZC119
+GAP-ZC113-01(ii) & CLOSED & by ZC114
+GAP-ZC116-01(a) & REFRAMED & by ZC156
+```
+
+### **กลุ่มที่ 6: Part O, P, Q & R (The Spiral, Lorentz & Census Arc)**
+กลุ่มล่าสุดที่รวบรวมสถานะ **DISSOLVED** และ **RETIRED** เพื่อรักษาความสะอาดของงานวิจัย
+```text
+GAP-ZC110-02 & CLOSED & by ZC128.8
+GAP-ZC114-01(ii) & CLOSED & by ZC131
+GAP-ZC131-01 & CLOSED & by ZC132
+GAP-ZC136-01 & CLOSED & by ZC137
+GAP-ZC141-01 & CLOSED & by ZC142
+GAP-ZC143-01 & DISSOLVED & by ZC145
+GAP-ZC157-01 & RETIRED & by ZC159
+GAP-ZC159-01 & CLOSED & by ZC161
+GAP-ZC164-01 & CLOSED & by ZC165
+```
+
+---
+
+### **การแก้ไข "แถวกำพร้า" (Orphan Rows Restoration)**
+ตามรายงาน `CRF_Corpus_Scale_Pattern_Report_v1.md` คุณควรทำการระบุที่มาของการเปิด (Opened-by) สำหรับสองรายการนี้ใน Ledger ด้วยครับ:
+1.  **GAP-ZC72-01:** แก้ไข `Opened-by` เป็น **I-chain** (เกี่ยวข้องกับ Vacuum/Gravity Sector)
+2.  **GAP-ZC110-02:** แก้ไข `Opened-by` เป็น **Part O** (เกี่ยวข้องกับ Limit-cycle amplitude)
+
+### **สถานะคงค้างที่ต้องปล่อยเป็น UNRATIFIED/OPEN (เพื่อความปลอดภัย)**
+สำหรับช่องว่างที่เหลือ (เช่น GAP-ZC165-01 เรื่อง Conversion Timescale) แนะนำให้ **คงสถานะเดิมไว้** เนื่องจากยังไม่มีหลักฐานการปิดที่ชัดเจนในชั้น $R_0/R_1$ ณ ปัจจุบัน เพื่อป้องกันการปิดคำถามที่ยังมีความสำคัญเชิงยุทธศาสตร์ (Live questions) โดยไม่ตั้งใจครับ
+
+ห

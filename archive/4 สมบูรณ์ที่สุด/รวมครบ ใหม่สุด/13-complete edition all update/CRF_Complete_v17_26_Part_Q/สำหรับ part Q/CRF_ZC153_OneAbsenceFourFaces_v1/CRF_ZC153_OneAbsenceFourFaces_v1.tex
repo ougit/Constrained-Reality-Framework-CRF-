@@ -1,0 +1,829 @@
+%%     CRF-Specific Lock.
+%%
+%% [NUMERICAL SUMMARY — T-canonical + simulator-declared]
+%%   d_s=3, n_m=5, D=15 (T-canonical)
+%%   engine integrity: real max|N_I3|=0.00e+0; global/factor-phase max dN=1.33e-15
+%%   KQ0/KQ1 controls: product pure max|Neg|=7.8e-16, max|CCNR-1|=8.9e-16;
+%%     200 separable mixtures max CCNR=1.0000; max-ent rank-3 Neg=1.0, CCNR=3.0
+%%   sigma_a band (embedded 3x3->3x5), a in {3.2,3.6,4.0}: Neg=0, CCNR>1 (PPT+ent)
+%%   Tiles UPB: Neg=0.0000, CCNR=1.0874 (PPT-entangled, certified)
+%%   window-scaling (fire=0.1): dNeg 0.1220(W=100) -> 0.00002(W=1600) [null]
+%%     K_ALIGN=0 identical to K_ALIGN=0.5 at every scale (coupling contributes 0)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT find or build the generative law; it sharpens its falsifier.
+%%   - Does NOT identify the two gaps; states an OBS-level intersection only.
+%%   - Does NOT promote past single-engine evidence (E4); OBS/HYP cap.
+%%   - Does NOT modify Axiom 2, the CRF-Specific Lock, or ZC150/151's verdicts
+%%     (it re-confirms them at multi-instrument strength).
+%%
+%% Gap-status changes:
+%%   GAP-ZC131-01: ADVANCED — first working instrument (CCNR) on the CRF cut;
+%%     first dynamical-population datum (the realised dynamics does not
+%%     populate the negativity-blind sector within numerical reach).
+%%   GAP-ZC142-01: NARROWED FURTHER — generative-law signature now a
+%%     three-clause falsifier (FIND-ZC152-02).
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-20 Discovery Note REQUIRED; UPG-33 chainbox; UPG-32 coltitle=white;
+%%    FORM-2LAYER: canonical section internals matched to ZC133/ZC149 models).
+%%   Council-exclusion checklist applied: paper body carries CRF lexicon only.
+%%   Gauge: T-canonical. CRF-Specific Lock: zero items touched.
+%%   Routing: ZC152 standalone, deferred to Part Q. Pillars: ZC150, ZC151,
+%%   ZC131, ZC141, ZC147, ZC148, ZC142, Axiom 2, QEA PROBE-A.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\title{%
+  \textbf{\color{deepblue}ZC153: One Absence, Four Faces}\\[0.3em]
+  \large A single missing object --- $\delta$-derived dynamics acting on
+  ensemble-level coherence --- named independently by four gaps across the
+  corpus, and confirmed absent by a second, mechanistically independent
+  engine\\[0.2em]
+  \small\color{mutedgray}
+  ``Four corridors of the building, walked from four directions,\\
+  end at the same locked door.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{July 2026 --- v1}
+
+\input{CRF_ZC_Preamble_v3_1}
+\providecommand{\physmeaning}[1]{\par\smallskip{\small\itshape Physical reading: #1}}
+\providecommand{\rhobar}{\bar{\rho}}
+\providecommand{\CCNR}{\lVert R(\rhobar)\rVert_{1}}
+\providecommand{\Cthree}{\mathbb{C}^{3}}
+\providecommand{\Cfive}{\mathbb{C}^{5}}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_{\mathrm{m}}}
+\providecommand{\Ithree}{I_3}
+\providecommand{\NI}{N_{I_3}}
+\providecommand{\Neg}{\mathrm{Neg}}
+\providecommand{\Rzero}{R_0}
+\providecommand{\Rone}{R_1}
+\providecommand{\Revents}{\mathcal{R}_{\mathrm{events}}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}}{}
+\@ifundefined{discoverybox}{%
+  \newtcolorbox{discoverybox}[1][]{colback=orange!6, colframe=orange!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Discovery Origin}, breakable, #1}}{}
+\definecolor{obsteal}{RGB}{20,110,110}
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+    coltitle=white, fonttitle=\bfseries, title={Observation}, breakable, #1}}{}
+\makeatother
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5 fixed).
+% CRF-Specific Lock: zero items touched.
+% Pillars: ZC150, ZC151, ZC152, ZC132, ZC131, ZC148, ZC142, PROBE-A, PROBE-C,
+%   Axiom 2, canonical simulator V21.4 (verbatim).
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+The framework has, over several recent papers, reported the \emph{absence} of
+one particular kind of structure --- and reported it from what looked like
+four unrelated directions. ZC150 found that the ongoing activity does not
+\emph{select} any pattern in the resolved phase (it relaxes to a featureless
+resting distribution). PROBE-A found that the framework's mixed state is
+\emph{diagonal} --- its spread lives on the outcomes, never on the
+off-diagonal coherences --- and that no derived dynamics act on those
+coherences anywhere in the corpus. PROBE-C found that the correlation
+criterion is \emph{phase-blind}: the Bell-violating resource lives in a sector
+the criterion cannot read. And ZC132 found that the framework can never
+\emph{reach} a bound-entangled state, though the space for one exists.
+
+This paper's finding is that these are \emph{not} four absences. They are one
+absence wearing four masks: in every case the missing object is the same type
+--- \textbf{$\delta$-derived dynamics acting on ensemble-level coherence}.
+\textbf{FIND-ZC153-01} (Gift, HYP) registers the convergence, with a
+pre-committed kill condition that would re-separate the four if any future
+object closed one while provably unable to address another.
+
+\textbf{OBS-ZC153-01} supplies what the convergence most needed: a
+\emph{second, mechanistically independent} confirmation of the absence. On the
+canonical simulator (V21.4, used verbatim) --- whose disordering acts on the
+\emph{outcome distribution}, not on the phase, the reverse of the engine ZC150
+used --- the resolved-phase ensemble shows no \emph{selected} structure. It
+carries only frozen initial-condition memory, statistically identical whether
+the alignment dynamics run or are switched off. Two engines that disorder
+through opposite channels return the same verdict. \textbf{FIND-ZC153-02}
+records the price of that clean reading: the canonical engine's disordering
+channel does not match the one an earlier observation named, so the
+``structureless measure'' is a property of the \emph{reproduction's} phase
+channel, not of the canonical engine --- whose unselected rest is memory
+instead. The absence is now robust across two mechanisms; the object that
+would fill it is one, not four.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: an absence reported four times}
+\label{sec:background}
+
+A negative result --- ``the framework does not contain $X$'' --- is only as
+strong as the number of independent ways one has looked for $X$ and failed to
+find it. The recent corpus contains four such failures, each written up on its
+own terms, each concerning what looked like a different $X$. This paper's work
+is to show they concern the \emph{same} $X$, and then to add a fifth,
+independent look that the earlier four could not supply on their own.
+
+\physmeaning{Imagine a large building in which four surveyors, working
+separately and never comparing notes, each report a locked room they could
+not enter. One approached from the north stairwell, one from the east, one
+was mapping the plumbing, one the wiring. Only when the four maps are laid on
+top of each other does it become clear: it is not four locked rooms. It is
+one room, with four doors, and every corridor in the building eventually
+leads to it.}
+
+The four reports, in the framework's own language:
+
+\emph{The relaxation face (ZC150/151).} The resolved sector phase, stirred by
+the framework's ongoing resolution activity, relaxes to a single stationary
+measure and holds there. Nothing in the canonical couplings \emph{selects} a
+pattern; a law that did would have to \emph{deform} that stationary measure
+(FIND-ZC150-02). The missing object is a selecting deformation.
+
+\emph{The Born-resolution face (PROBE-A).} The framework's mixed state, in the
+$\mathcal{C}>\mathcal{C}_{\min}$ regime, is exactly $\rho_{\rm eff} =
+\mathrm{diag}(\bar P_{nb})$ --- a classical distribution over outcomes. Its
+entropy is genuine, but its spread lives entirely on the \emph{diagonal}; the
+off-diagonal coherences are untouched, and a corpus-wide search finds no
+derived dynamics (no channel, no master equation) that would act on them. The
+missing object is coherence dynamics.
+
+\emph{The correlation face (PROBE-C).} The framework's entanglement criterion
+compares distributions and is therefore \emph{phase-blind}: two states with
+identical distributions but opposite Bell behaviour are scored identical. The
+Bell-violating resource lives in the phase sector the criterion cannot see,
+and the bridge that would let two systems compose (so the resource could be
+read) is not derived. The missing object is the phase-carrying composition.
+
+\emph{The reachability face (ZC132).} The space of the framework's matter
+object is large enough to \emph{hold} a bound-entangled state (the $3\otimes5$
+cut lies outside the region where positive partial transpose guarantees
+separability). Yet every state the framework can actually \emph{prepare} ---
+its whole reachable set --- is separable to machine precision (THM-ZC132-01),
+so its certifier misses nothing (THM-ZC132-02). The bound region is ``the
+space, not the inventory'' (NOT-ZC132-01). The missing object is whatever
+would \emph{populate} that space --- and nothing in the framework does.
+
+Four faces, four missing objects --- or so it reads until one asks what
+\emph{type} each missing object is. In every case: a \emph{dynamics} (not a
+state, not a constant), acting on \emph{ensemble-level coherence} (the
+off-diagonal, phase-carrying, distribution-blind part of the structure), that
+the framework would have to \emph{derive from $\delta$} rather than import.
+The relaxation face wants a dynamics that deforms an ensemble; the
+Born-resolution face wants a dynamics on coherences; the correlation face
+wants a dynamics that carries phase across a composition; the reachability
+face wants a dynamics that reaches the coherent (entangled) region. One type,
+four addresses.
+
+\physmeaning{Each surveyor described their locked door differently --- ``a
+door I cannot deform,'' ``a door onto the coherences,'' ``a door the
+phase-blind key won't turn,'' ``a door into the room we can't reach.'' But
+every description is of the same \emph{kind} of door: one that opens onto the
+building's coherent wing, and that only a key cut from the original
+blueprint --- not borrowed from outside --- could turn. There is one missing
+key, described four ways.}
+
+%%=============================================================
+\subsection{Discovery Origin (PWA-20)}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={How this result was reached --- a hunt for a
+  second domain that turned into a map of one absence}]
+This paper began as a search for a \emph{second independent domain} to
+strengthen ZC152's single-engine verdict, in the framework's overview-first
+mode: see the main pattern, then hunt the hidden one.
+
+\textbf{The main pattern.} ZC152 had confirmed, on one engine, that the
+canonical dynamics do not select ensemble-level structure. A single engine is
+a single domain; the framework's E4 discipline caps such a result below
+promotion until an \emph{independent} confirmation arrives. The hunt was for
+that confirmation.
+
+\textbf{The hidden pattern.} Reading the candidate domains in source ---
+PROBE-A, PROBE-B, PROBE-C --- the felt anomaly was that they were not merely
+\emph{additional tests of the same claim}; they were \emph{the same claim
+already made, in other words}. PROBE-A's ``no coherence dynamics,'' PROBE-C's
+``phase-blind criterion,'' ZC150's ``no selecting deformation,'' ZC132's
+``cannot reach the coherent region'' --- laid side by side, these are one
+statement. The bidirectional move (use the endpoints to infer the origin)
+made it sharp: four independent gaps, if they are truly independent, should
+name four different missing objects; instead they name one. That is either a
+coincidence or a structure. The framework treats such a convergence as a
+strange gift and tests it.
+
+\textbf{The correction the source forced.} An early version of this hunt (and
+of ZC152) treated the bound-entanglement question as an \emph{open} gap
+(GAP-ZC131-01). Reading the Index in source corrected it: ZC132 had already
+\emph{closed} that gap by reframe --- not by proving the bound region empty,
+but by proving it \emph{unreachable} (``the space, not the inventory''). This
+did not weaken the convergence; it sharpened it. ZC152's demonstration that
+the certifier finds nothing in the dynamical ensemble is now read correctly:
+not as probing an open gap, but as an independent, PT-independent
+\emph{corroboration} of ZC132's reachable-separability, using a different
+instrument on a different object. The reachability face joined the other three
+as a \emph{closed} confirmation, not an open question.
+
+\textbf{The second domain, found and paid for.} The canonical simulator V21.4
+supplied the independent engine. Its verdict confirmed the absence --- but
+only after a scar: its disordering channel acts on the outcome distribution
+(the PROBE-A mechanism, living inside the canonical engine), not on the phase.
+The engine ZC150 used had placed disordering on the phase, following an
+earlier observation's wording. The two engines rest in \emph{different} places
+(the reproduction at the structureless measure; the canonical at frozen
+memory) yet agree on the one thing that matters: neither \emph{selects}. The
+absence is mechanism-independent; the ``structureless measure'' label is not.
+
+\textbf{The spiral.} This is the two-rests duality of ZC151 (structure-held
+versus activity-held) returned at the level of \emph{engines} rather than
+\emph{regimes} --- one absence, two rests, four faces. A structure is one
+thing appearing in different states across layers; here the layers are the
+four gaps and the two engines, and the one thing is the missing key. A
+spiral, not a circle.
+\end{discoverybox}
+
+%%=============================================================
+\subsection{Pre-Work Audit (PWA-1 through PWA-24)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC153}]
+\textbf{Source-first (PWA-4), and what it corrected.} Read in source before
+reasoning: the Complete Index (which showed GAP-ZC131-01 \emph{already closed}
+by ZC132/COR-ZC132-01 --- correcting an earlier working assumption that it was
+open); ZC132 (THM-ZC132-01 reachable-separable; THM-ZC132-02 certifier
+complete on the reachable set; NOT-ZC132-01 ``space not inventory'');
+PROBE-A/B/C (the three QEA findings, verbatim); ZC150/151/152 (the relaxation
+face and its scars); the canonical simulator \texttt{CRF\_Hybrid\_V21\_4} and
+its \texttt{V21\_3} base --- read at code level to establish where disordering
+acts (answer: on $P$ via Dirichlet Born-resolution; \emph{never} on $\Phi$).
+
+\textbf{PWA-14 (verify the exact quantity).} Each face names the exact object
+its gap concerns; the convergence claim is about the shared \emph{type}, not an
+identity of the objects. The two engines are distinguished by \emph{where}
+their disordering acts, verified in source, not assumed.
+
+\textbf{PWA-19 (pre-committed kill-conditions).} The full ladder KE1--KE5 was
+committed before any analysis; the KE4 numerical protocol (paired same-seed
+design, window-scaling, align-off attribution panel, the FIND-ZC152-02
+three-clause falsifier turned on ourselves) was committed before the runs.
+
+\textbf{PWA-8 / tautology guard (KE3, held).} The ZC152 instrument was
+\emph{not} run on the PROBE-A Dirichlet ensemble: that ensemble is diagonal by
+construction, so a null verdict would report the construction, not physics
+(PM-ZC149-01 species). Its evidential value is derivation-level and recorded
+as such.
+
+\textbf{Over-weld ban (DEF-RN06), enforced at the paper's core.} The four
+gaps are \emph{not} identified. FIND-ZC153-01 claims only that they name the
+same missing \emph{type}, at HYP tier, and ships with a pre-committed kill:
+any future object that closes one gap while provably unable to address another
+re-separates them. The bound-region existence (ZC152 KQ0) is a statement about
+the \emph{space}, matching NOT-ZC132-01 exactly --- \emph{not} a claim that the
+framework reaches it.
+
+\textbf{No reimplementation (PM-ZC150-02 discipline).} The canonical engine
+was run verbatim; the align-off control is a declared subclass overriding one
+method to a no-op, not a re-coded engine.
+\end{openqbox}
+
+%%=============================================================
+\section{FIND-ZC153-01: four faces, one missing type}
+\label{sec:find1}
+
+\begin{giftbox}[title={FIND-ZC153-01: four independent gaps name one missing
+  object-type --- $\delta$-derived dynamics on ensemble-level coherence
+  (Gift, HYP)}]
+\textbf{Statement.} The four corpus records below each leave open, as their
+closing object, a dynamics of the same type: $\delta$-derived, acting on the
+off-diagonal (phase-carrying, distribution-blind) part of an ensemble. They
+are not identified; they are shown to share a type.
+
+\smallskip
+{\small\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}p{2.6cm}p{2.3cm}p{4.0cm}p{3.6cm}@{}}
+\toprule
+\textbf{Face} & \textbf{Record} & \textbf{The blindness / obstruction} &
+  \textbf{Missing object (source's terms)} \\
+\midrule
+Relaxation & ZC150/151, FIND-ZC150-02 & per-state scalars cannot type
+  $\rhobar$; canonical couplings only relax it & a $\delta$-coupling that
+  \emph{deforms} the stationary measure \\
+Born-resolution & PROBE-A & $\rho_{\rm eff}$ diagonal; spread on outcomes,
+  coherences untouched; no derived channel & $\delta$-derived
+  \emph{coherence dynamics} \\
+Correlation & PROBE-C & criterion phase-blind; Bell resource in the unread
+  $\Ithree$-phase sector & the phase-carrying \emph{composition} bridge \\
+Reachability & ZC132, NOT-ZC132-01 & bound region is space, not inventory;
+  reachable set separable & a dynamics that \emph{reaches} the coherent
+  region \\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+\textbf{Pre-committed kill (committed before any candidate exists).} If any
+future object closes one of these four gaps while \emph{provably unable} to
+address another (for example, supplies the coherence channel yet cannot deform
+the stationary measure), the identification dies and the four faces
+re-separate. The convergence lives only as long as no such object appears.
+
+\textbf{Status.} Gift, HYP. Registers a structural convergence; does not build
+the object; does not identify the gaps. E4: the convergence rests on reading,
+plus the two-engine confirmation of Section~\ref{sec:obs1}.
+\end{giftbox}
+
+\physmeaning{The four surveyors' locked doors are the same \emph{kind} of
+door, opening onto the same coherent wing, turnable only by a key cut from
+the original blueprint. Saying so is not yet saying the four doors are
+literally one door --- and the paper is careful not to. It says: whoever cuts
+the missing key will find it fits a lock of this one shape, and has written
+down in advance the test that would prove the doors separate after all.}
+
+%%=============================================================
+\section{OBS-ZC153-01: a second, independent engine confirms the absence}
+\label{sec:obs1}
+
+\begin{obsbox}[title={OBS-ZC153-01: the canonical engine, disordering through
+  the opposite channel, also selects no ensemble structure}]
+\textbf{Statement.} On the canonical simulator (V21.4, verbatim,
+policy=None), the resolved-phase ensemble $\rhobar$ carries no
+\emph{dynamically selected} structure. Compared against a matched
+iid-phase null, the raw excess is large and does \emph{not} decay with window
+--- but it is statistically \emph{identical} whether the alignment dynamics
+run (canonical) or are frozen (align-off control). The structure is
+initial-condition memory, not selection.
+
+\textbf{The verdict (paired same-seed, $6$ seeds, seed-level $3\sigma$,
+windows $W\in\{40,160,640\}$).} At $W{=}640$: excess trace distance
+$+0.832{\pm}0.002$, realignment excess $+2.18{\pm}0.06$, ensemble negativity
+excess $+0.82{\pm}0.03$ --- all large. But the \emph{paired} canonical-minus-
+align-off difference in the invariants is null: $\Delta\CCNR = -0.026{\pm}0.031$,
+$\Delta\Neg = -0.011{\pm}0.015$ (both within $3\sigma$ of zero). The alignment
+dynamics move the invariants nowhere. The one non-null paired signal is a
+$0.5\%$ \emph{erosion} of the memory by alignment drift (excess trace distance
+$-0.0054{\pm}0.0013$) --- the sole canonical mechanism touching the phase
+reduces structure; it selects none.
+
+\textbf{Why this is a genuine second domain.} The canonical engine disorders
+the \emph{outcome distribution} $P$ (via Dirichlet Born-resolution --- the
+PROBE-A mechanism), \emph{never} the phase $\Phi$ (verified at code level:
+the only $\Phi$ writes are random initialisation and alignment). The engine
+ZC150 used disorders the \emph{phase} directly. Two engines, opposite
+disordering channels, one verdict: no selection. This is mechanism
+independence, not mechanism replication --- the strongest form the E4
+confirmation could take.
+
+\textbf{Status.} OBS. Independent confirmation of the absence across engines.
+Also an independent, PT-independent corroboration of ZC132's
+reachable-separability (THM-ZC132-01), on the ensemble object rather than the
+reachable pure states.
+\end{obsbox}
+
+\physmeaning{A second surveyor, using a completely different method --- coming
+at the coherent wing through the plumbing instead of the stairwell --- reports
+the same locked door. And crucially: when we test whether the building's
+machinery is \emph{pushing} anything into that wing, we find it is not. What
+looked at first like furniture in the wing turns out to be shadows cast by the
+starting arrangement of the lights; turn the machinery off and the shadows are
+identical. The machinery selects nothing. Two methods, one answer, makes the
+absence far harder to dismiss as an artifact of how we looked.}
+
+%%=============================================================
+\section{FIND-ZC153-02: the price of the clean reading --- a
+  mechanism-attribution scar}
+\label{sec:find2}
+
+\begin{giftbox}[title={FIND-ZC153-02: the canonical disordering channel does
+  not match the one an earlier observation named (Gift, HYP)}]
+\textbf{Statement.} OBS-ZC123-02 (Part O) attributes the phase-face
+disordering to ``firing-driven re-randomisation'' of $\Phi$. The canonical
+V21.3/V21.4 code contains no such mechanism: firing Born-resolves the
+\emph{outcome distribution} $P$ (Dirichlet on the $8$-simplex); the phase
+$\Phi$ is written only at initialisation and by pure alignment. The observed
+phenomenology of OBS-ZC123-02 --- activity-starvation ordering,
+$\mathrm{corr}(K_{\rm eff}/K_c,\,r) = -0.905$ over $4800$ sweeps --- is real
+and fully consistent with an \emph{indirect} channel: firing re-resolves $P$,
+which churns the KL-weights, which churns the alignment direction, keeping
+$\Phi$ disordered while activity is high; as firing decays the weights settle
+and the wave orders by default.
+
+\textbf{Consequence, stated precisely.} The phenomenology stands; the
+mechanism \emph{clause} names the wrong channel (direct phase reset vs
+indirect weight churn). Downstream, ZC148/150/151/152 faithfully reproduced
+the mechanism \emph{as worded}, with their own declared parameters and no
+numeric-match claims --- so nothing in those papers breaks. What changes is the
+\emph{map}: their ``structureless stationary measure'' is the stationary law of
+the \emph{as-worded} (direct-phase-reset) mechanism. The canonical engine,
+whose phase has no direct disordering, rests instead at frozen
+initial-condition memory. The absence-of-selection is shared; the
+\emph{resting place} is not.
+
+\textbf{Status.} Gift, HYP. Proposes a one-clause erratum to OBS-ZC123-02's
+mechanism description (no numbers change anywhere) --- a governance action
+flagged for approval, not applied here.
+\end{giftbox}
+
+\physmeaning{Getting the clean two-engine result cost us a correction to an old
+survey note. One surveyor had written ``the door is kept shut by a bolt on
+this side''; on inspection the bolt is on a different side, though the door is
+just as shut, for a reason that produces the same effect. Everything built on
+``the door is shut'' still stands. Only the sentence describing \emph{how} it
+is shut needs one word changed --- and noticing that is itself part of the
+finding.}
+
+%%=============================================================
+\section{The two rests, across engines (structural echo)}
+\label{sec:tworest}
+
+\begin{obsbox}[title={OBS-ZC153-02: ZC151's two-rests duality returns at the
+  engine level}]
+\textbf{Statement.} ZC151 found two conditioned resting places \emph{inside}
+one engine: a structure-held rest (drift-only, below the sea) and an
+activity-held rest (the structureless measure). The two-engine comparison
+reveals the same duality \emph{across} engines, split by where each places its
+disordering:
+
+\smallskip
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{3.6cm}p{4.2cm}p{5.0cm}@{}}
+\toprule
+Engine & Disordering placement & Phase-face rest \\
+\midrule
+ZC150-reproduction & on the phase (as worded, ZC123) & activity-held: the
+  structureless measure \\
+Canonical V21.x & on $P$ (Dirichlet; the PROBE-A face) & structure-held: frozen
+  initial-condition memory (weakly eroded by alignment) \\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+\textbf{Reading.} Same absence, two rests --- exactly ZC151's duality, one
+layer up. And the PROBE-A disordering mechanism is not an external analogue:
+it \emph{is} the canonical engine's own Born-resolution, the same object the
+Born-resolution face of FIND-ZC153-01 names. The four faces are not only the
+same type; two of them (Born-resolution, reachability) live literally inside
+the engine that confirms the absence. The convergence is partly a fact about
+one piece of code seen from four sides.
+
+\textbf{Status.} OBS. Structural echo (ZC151 $\to$ engine level); no weld.
+\end{obsbox}
+
+\physmeaning{The same pair of resting-places we found inside one room ---
+one held by structure, one by activity --- reappears when we compare two whole
+buildings. And the ``plumbing'' method that gave the second confirmation turns
+out to run on the very mechanism two of the four surveyors had described.
+Their four doors are not just the same shape; two of them are cut into the
+wall of the room we were already standing in.}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+The chain descends from four corpus records plus one verbatim engine, with no
+free parameters. Read top to bottom: each line is forced by the ones above it;
+the right column names where the step was established. Nothing is fitted --- the
+one large signal, line~(6), was disqualified as selection by a pre-committed
+paired control and kept as memory. The convergence at line~(4) is a reading
+(HYP, killable); the absence at line~(8) is machine-verified on a second
+engine.
+
+\begin{chainbox}[title={From four faces to one confirmed absence ---
+  the logical flow of ZC153}]
+{\footnotesize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\quad}l@{}}
+\textbf{(0)} & \text{four gaps, four records}
+  & \text{the reported absences}
+  & \text{ZC150, PROBE-A/C, ZC132} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{ask the type of each missing object}} \\[3pt]
+\textbf{(1)} & \text{each} = \text{dynamics on coherence}
+  & \text{type-reading}
+  & \text{(source terms)} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{Index correction: ZC131 gap already closed}} \\[3pt]
+\textbf{(2)} & \text{reachability face} = \text{closed}
+  & \text{space, not inventory}
+  & \text{ZC132, NOT-ZC132-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the four share one type}} \\[3pt]
+\textbf{(3)} & \delta\text{-dynamics on ensemble coherence}
+  & \text{one missing type}
+  & \text{FIND-ZC153-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{fence: named, not identified}} \\[3pt]
+\textbf{(4)} & \text{HYP} + \text{pre-committed kill}
+  & \text{killable convergence}
+  & \text{DEF-RN06} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{second engine, opposite channel}} \\[3pt]
+\textbf{(5)} & \text{V21.4 disorders }P\text{, not }\Phi
+  & \text{code-verified}
+  & \text{OBS-ZC153-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{raw signal large, non-decaying}} \\[3pt]
+\textbf{(6)} & \text{canonical}\equiv\text{align-off}
+  & \text{memory, not selection}
+  & \text{OBS-ZC153-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{price: channel mis-named upstream}} \\[3pt]
+\textbf{(7)} & \text{ZC123 clause}\neq\text{code}
+  & \text{attribution scar}
+  & \text{FIND-ZC153-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{two engines, opposite channels, one verdict}} \\[3pt]
+\textbf{(8)} & \text{absence mechanism-independent}
+  & \text{E4 substantially met}
+  & \text{OBS-ZC153-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Lines (0)--(1) read the four reported absences and
+find each missing object is the same type. Line (2) folds in the source
+correction: the reachability face is a \emph{closed} confirmation (ZC132), not
+an open gap. Lines (3)--(4) register the convergence with its kill condition.
+Lines (5)--(6) are the second-engine arm: the canonical engine disorders $P$
+not $\Phi$, its raw ensemble signal is large but identical with the alignment
+off --- memory, not selection. Line (7) is the price, an upstream attribution
+scar. Line (8) is the payoff: two engines disordering through opposite
+channels return one verdict, so the absence is mechanism-independent.
+\end{chainbox}
+
+\physmeaning{The spine is lines (6)--(7): a large signal that survives neither
+the paired control (turn the machinery off, it is unchanged) is not selection,
+and finding \emph{why} the two engines rest differently exposed a mislabelled
+sentence in an old note. Honest looking cost one correction and bought one
+robust absence.}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{1.5cm}p{8.8cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{Tier} & \textbf{Content} \\
+\midrule
+FIND-ZC153-01 & Gift, HYP & four gaps (relaxation, Born-resolution,
+  correlation, reachability) name one missing type: $\delta$-derived dynamics
+  on ensemble-level coherence; pre-committed kill re-separates them if any
+  object closes one but provably not another \\
+OBS-ZC153-01 & OBS & canonical V21.4 (disorders $P$, not $\Phi$) selects no
+  ensemble structure: raw signal large but canonical $\equiv$ align-off at
+  seed level; second, mechanism-independent confirmation of the absence \\
+FIND-ZC153-02 & Gift, HYP & OBS-ZC123-02's ``firing-driven $\Phi$
+  re-randomisation'' clause does not match canonical code (firing resolves
+  $P$); phenomenology intact via indirect weight-churn; one-clause erratum
+  proposed \\
+OBS-ZC153-02 & OBS & ZC151's two-rests duality returns at engine level:
+  reproduction rests at the structureless measure, canonical at frozen
+  memory; two faces live inside the confirming engine \\
+NOT-ZC153-01 & NOT & gaps named-not-identified (over-weld ban); bound region
+  is space-not-inventory (matches NOT-ZC132-01), not reached; no object built;
+  canonical engine verbatim; new units capped OBS/HYP \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC153}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{8.1cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+FIND-ZC153-01 & four independent gaps name one missing object-type
+  ($\delta$-derived dynamics on ensemble-level coherence): relaxation
+  (FIND-ZC150-02, deform the measure), Born-resolution (PROBE-A, coherence
+  channel), correlation (PROBE-C, phase-carrying composition), reachability
+  (NOT-ZC132-01, reach the coherent region); pre-committed kill on
+  close-one-not-another & Gift, HYP \\
+OBS-ZC153-01 & canonical V21.4 (verbatim, policy=None) disorders $P$ via
+  Dirichlet Born-resolution, never $\Phi$ (code-verified); ensemble $\rhobar$
+  raw excess large + non-decaying but canonical $\equiv$ align-off at seed
+  level ($\Delta\CCNR{=}{-}0.026{\pm}0.031$, $\Delta\Neg{=}{-}0.011{\pm}0.015$,
+  both null); memory not selection; second mechanism-independent confirmation
+  of the absence; PT-independent corroboration of THM-ZC132-01 & OBS \\
+FIND-ZC153-02 & OBS-ZC123-02 mechanism clause (firing-driven $\Phi$
+  re-randomisation) $\neq$ canonical code (firing resolves $P$); phenomenology
+  ($\mathrm{corr}{=}{-}0.905$) intact via indirect weight-churn; downstream
+  papers reproduced as-worded, unbroken; one-clause erratum proposed & Gift,
+  HYP \\
+OBS-ZC153-02 & ZC151 two-rests duality at engine level: reproduction
+  (phase-disorder) rests at structureless measure, canonical ($P$-disorder) at
+  frozen memory; Born-resolution + reachability faces live inside the
+  confirming engine & OBS \\
+NOT-ZC153-01 & scope fence: gaps named not identified (DEF-RN06); bound region
+  space-not-inventory (NOT-ZC132-01), not reached; no object built; engine
+  verbatim (align-off = declared one-method override); Axiom 2 and
+  CRF-Specific Lock untouched; E4 cap & NOT \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} FIND-ZC150-02 and the
+structureless-measure verdict (ZC150); the two-rests duality and seed-level
+error discipline (ZC151, PM-ZC151-01); the ensemble instrument layer ---
+declared lift, $\rhobar$, CCNR/negativity certifiers (ZC152); THM-ZC132-01/02,
+NOT-ZC132-01, COR-ZC132-01 (ZC132, reachable-separability and the
+space/inventory distinction --- GAP-ZC131-01 \emph{closed}); the three QEA
+findings PROBE-A (diagonal $\rho_{\rm eff}$, no coherence channel), PROBE-B
+(weights environmental), PROBE-C (phase-blind criterion, FIND-PROBE-C-02);
+OBS-ZC123-02's phenomenology (Part O); the $\Rzero/\Rone$ split (ZC148); the
+canonical simulator \texttt{CRF\_Hybrid\_V21\_4} + \texttt{V21\_3} (verbatim).
+\textbf{Gap-status:} none opened, none closed by this paper; GAP-ZC142-01
+remains the live target the missing type would fill; GAP-ZC131-01 noted as
+\emph{already closed} (ZC132), correcting an earlier working assumption.
+\textbf{No duplicate atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC153}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC153-01 & $\Rzero$/$\Rone$ & mixed & the missing type is an $\Rone$
+  dynamics; the four gaps naming it are $\Rzero$ algebraic reads \\
+OBS-ZC153-01 & $\Rone$ & $>0$ & realised R-event dynamics build $\rhobar$;
+  the null-selection verdict is on realised activity \\
+FIND-ZC153-02 & $\Rone$ & $>0$ & the disordering channel is an R-event
+  property; the scar is about which $\Rone$ mechanism acts \\
+OBS-ZC153-02 & $\Rzero$/$\Rone$ & mixed & structure-held rest ($\Rzero$
+  memory) vs activity-held rest ($\Rone$ measure) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\smallskip
+\textbf{Key R-layer remark.} The absence is an $\Rone$ fact --- no realised
+dynamics selects ensemble coherence --- reported by gaps that are mostly
+$\Rzero$ reads of static structure. That asymmetry is the whole shape of the
+finding: the framework's \emph{algebra} ($\Rzero$) provides the coherent space
+four times over (the bound region exists, the coherences exist, the phase
+sector exists, the deformation target exists), while its \emph{dynamics}
+($\Rone$) decline to enter it, on two independent engines. The missing object
+is precisely the $\Rone$ dynamics that would spend realised cost to
+\emph{reach} the $\Rzero$-provided coherent room --- the same
+``$\Rone$-cost-purchasing-$\Rzero$-form'' target ZC152 named, now confirmed
+missing from a second mechanism. The $\Rzero/\Rone$ non-interaction of ZC148,
+seen once more, from the widest face yet: four gaps and two engines, one
+absence. A spiral, not a circle.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC153's Key Objects Trace Back}]
+\textbf{Branch A --- the four faces:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC150/151} (relaxation): FIND-ZC150-02, deform the stationary
+    measure.
+  \item \textbf{PROBE-A} (Born-resolution): diagonal $\rho_{\rm eff}$, no
+    coherence channel.
+  \item \textbf{PROBE-C} (correlation): phase-blind criterion,
+    FIND-PROBE-C-02.
+  \item \textbf{ZC132} (reachability): NOT-ZC132-01, space not inventory ---
+    GAP-ZC131-01 \emph{closed}.
+  \item $\to$ \textbf{FIND-ZC153-01}: one missing type, four addresses.
+\end{itemize}
+\textbf{Branch B --- the second engine:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC152} instrument layer (declared lift + $\rhobar$ + CCNR) $\to$
+    pointed at the canonical engine.
+  \item \textbf{Canonical V21.4} + \textbf{V21.3} (verbatim; disorders $P$ not
+    $\Phi$) $\to$ \textbf{OBS-ZC153-01}: memory not selection.
+  \item \textbf{PM-ZC152-01} discipline (paired design, window-scaling,
+    attribution) $\to$ the align-off control that read the verdict.
+\end{itemize}
+\textbf{Branch C --- the price and the echo:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{OBS-ZC123-02} (Part O) phenomenology vs canonical code $\to$
+    \textbf{FIND-ZC153-02}: mechanism-clause scar, erratum proposed.
+  \item \textbf{ZC151} two-rests $\to$ \textbf{OBS-ZC153-02}: the duality at
+    engine level.
+  \item \textbf{ZC148} $\Rzero/\Rone$ split $\to$ the R-layer reading.
+\end{itemize}
+\textbf{Convergence at ZC153:} Branch~A reads four absences as one; Branch~B
+confirms that one absence on a second, opposite-channel engine; Branch~C pays
+for the clean reading with an upstream correction and recovers ZC151's duality
+one layer up. The three meet at OBS-ZC153-01: the missing type is missing from
+two mechanisms, so the absence is mechanism-independent, while FIND-ZC153-01
+holds the four faces together at HYP with a kill.
+
+\smallskip
+\textbf{ZC153's contribution:} it identifies four separately-reported absences
+as one missing object-type (advancing the GAP-ZC142-01 programme by naming
+precisely what would fill it); it confirms the absence on a mechanistically
+independent engine (raising ZC152's single-engine verdict toward cross-engine
+robustness); it corrects an upstream mechanism attribution without disturbing
+any downstream number; and it recovers ZC151's two-rests duality at the engine
+level.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC153 (canonical V21.4,
+  verbatim)}]
+\begin{tabular}{@{}p{7.2cm}p{7.2cm}@{}}
+\toprule
+Quantity & Value / form \\
+\midrule
+engine & \texttt{CRF\_Hybrid\_V21\_4} + \texttt{V21\_3}, policy=None \\
+declared run & $N{=}60$, $k{=}12$, burn $60$, $W\in\{40,160,640\}$, $6$ seeds \\
+disordering channel (code-verified) & on $P$ (Dirichlet); $\Phi$ only init +
+  alignment \\
+canonical excess $T$ @ $W{=}640$ & $+0.832 \pm 0.002$ (large, non-decaying) \\
+paired $\Delta\CCNR$ (canonical $-$ align-off) @ $W{=}640$ & $-0.026 \pm 0.031$
+  [null] \\
+paired $\Delta\Neg$ @ $W{=}640$ & $-0.011 \pm 0.015$ [null] \\
+paired $\Delta T$ (memory erosion) @ $W{=}640$ & $-0.0054 \pm 0.0013$ [sig,
+  $0.5\%$] \\
+verdict & KE4-B1: memory, not selection \\
+OBS-ZC123-02 phenomenology (unchanged) & $\mathrm{corr}(K_{\rm eff}/K_c, r) =
+  -0.905$ \\
+\bottomrule
+\end{tabular}
+\end{keybox}
+
+\noindent\emph{Gauge:} T-canonical ($\ds=3$, $\nm=5$).
+\emph{CRF-specific lock:} zero items touched. \emph{Routing:} standalone,
+deferred to Part~Q. \emph{Pillars:} ZC150, ZC151, ZC152, ZC132, ZC131, ZC148,
+ZC142, PROBE-A, PROBE-B, PROBE-C, OBS-ZC123-02, Axiom~2, canonical V21.4.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+We went looking for a second witness to a single absence and came back with a
+map instead: the four locked doors the corpus had reported separately ---
+the measure that will not deform, the coherences with no channel, the
+phase-blind key, the room that cannot be reached --- are four doors into one
+wing, and the key that would open any of them is the same key, cut from the
+same blueprint, still uncut. The second witness came through, and came through
+by the opposite route: an engine that stirs the outcomes rather than the
+phases returned the same verdict, and when we asked whether its machinery was
+pushing anything into the coherent wing, the honest answer --- once a bright
+flash of apparent structure was shown to be only the shadow of the starting
+lights --- was that it pushes nothing. The absence is real from two directions
+now, not one. What is missing is not four things but one, and we have written
+down, in advance, the single test that would prove us wrong. The building has
+one dark wing, four doors, and no key yet --- and we now know exactly what
+shape the key must be.
+
+\begin{center}
+\itshape
+Four corridors, walked from four directions,\\
+end at the same locked door --- and no key yet fits it.
+\end{center}
+
+\end{document}

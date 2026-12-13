@@ -1,0 +1,83 @@
+bash
+
+cd /home/claude && python3 - <<'EOF'
+import numpy as np
+
+def negativity(rho, dA, dB):
+    r4 = rho.reshape(dA, dB, dA, dB)
+    pt = r4.transpose(2,1,0,3).reshape(dA*dB, dA*dB)
+    ev = np.linalg.eigvalsh((pt+pt.conj().T)/2)
+    return (np.sum(np.abs(ev))-1)/2
+
+def dft(k):
+    m = np.arange(k)
+    return np.exp(2j*np.pi*np.outer(m,m)/k)/np.sqrt(k)
+
+def run(p,q,k,r,mode):
+    """mode: 'walk' = (X_p (x) X_q)^m ; 'chi3' = X_p^m (x) 1 ; 'chi5' = 1 (x) X_q^m"""
+    D=p*q
+    psi=np.zeros((k,p,q),dtype=complex)
+    for m in range(k):
+        if mode=='walk':  psi[m, m%p, m%q]=1/np.sqrt(k)
+        elif mode=='chi3': psi[m, m%p, 0  ]=1/np.sqrt(k)
+        elif mode=='chi5': psi[m, 0,   m%q]=1/np.sqrt(k)
+    v=psi.reshape(k*D); rho=np.outer(v,v.conj()).reshape(k,D,k,D)
+    mm=np.arange(k); damp=(r**np.abs(mm[:,None]-mm[None,:])) if r>0 else np.eye(k)
+    rho=rho*damp[:,None,:,None]
+    F=dft(k); tot=0.0
+    for out in range(k):
+        f=F[out,:].conj()
+        block=np.einsum('m,n,mdne->de',f,f.conj(),rho)
+        pr=np.real(np.trace(block))
+        if pr>1e-14: tot+=pr*negativity(block/pr,p,q)
+    return tot
+
+print("[CONTROL] single-factor conditioning must yield ZERO at every r:")
+for mode in ['chi3','chi5']:
+    vals=[run(3,5,3,r,mode) for r in [0.3,0.7,1.0]]
+    print(f"  mode={mode}: Neg_avg(r=0.3,0.7,1.0) = {[f'{v:.2e}' for v in vals]}")
+
+print("\n[CLOSED FORM] Neg_avg(r) = (1/k) * sum_d (k-d) r^d  -- verification:")
+for k in [2,3,5,7]:
+    for r in [0.25,0.6,0.9]:
+        num=run(3 if k<=3 else 5, 7, k, r, 'walk')
+        pred=sum((k-d)*r**d for d in range(1,k))/k
+        print(f"  k={k}, r={r}: machine={num:.10f}  formula={pred:.10f}  "
+              f"diff={abs(num-pred):.1e}")
+
+print("\n[OUTCOME UNIFORMITY] all Fourier outcomes equally likely, equal Neg (k=3, r=0.7):")
+p,q,k,r=3,5,3,0.7
+D=p*q; psi=np.zeros((k,p,q),dtype=complex)
+for m in range(k): psi[m,m%p,m%q]=1/np.sqrt(k)
+v=psi.reshape(k*D); rho=np.outer(v,v.conj()).reshape(k,D,k,D)
+mm=np.arange(k); damp=r**np.abs(mm[:,None]-mm[None,:]); rho=rho*damp[:,None,:,None]
+F=dft(k)
+for out in range(k):
+    f=F[out,:].conj(); block=np.einsum('m,n,mdne->de',f,f.conj(),rho)
+    pr=np.real(np.trace(block))
+    print(f"  outcome {out}: prob={pr:.6f}, Neg={negativity(block/pr,p,q):.6f}")
+EOF
+Output
+
+[CONTROL] single-factor conditioning must yield ZERO at every r:
+  mode=chi3: Neg_avg(r=0.3,0.7,1.0) = ['3.70e-17', '1.11e-16', '7.40e-17']
+  mode=chi5: Neg_avg(r=0.3,0.7,1.0) = ['3.70e-17', '-5.55e-17', '1.48e-16']
+
+[CLOSED FORM] Neg_avg(r) = (1/k) * sum_d (k-d) r^d  -- verification:
+  k=2, r=0.25: machine=0.1250000000  formula=0.1250000000  diff=5.6e-17
+  k=2, r=0.6: machine=0.3000000000  formula=0.3000000000  diff=5.6e-17
+  k=2, r=0.9: machine=0.4500000000  formula=0.4500000000  diff=2.8e-16
+  k=3, r=0.25: machine=0.1875000000  formula=0.1875000000  diff=5.6e-17
+  k=3, r=0.6: machine=0.5200000000  formula=0.5200000000  diff=2.2e-16
+  k=3, r=0.9: machine=0.8700000000  formula=0.8700000000  diff=5.6e-16
+  k=5, r=0.25: machine=0.2445312500  formula=0.2445312500  diff=1.1e-16
+  k=5, r=0.6: machine=0.8083200000  formula=0.8083200000  diff=1.1e-16
+  k=5, r=0.9: machine=1.6288200000  formula=1.6288200000  diff=2.2e-16
+  k=7, r=0.25: machine=0.2600383634  formula=0.2698451451  diff=9.8e-03
+  k=7, r=0.6: machine=0.8099788228  formula=0.9792822857  diff=1.7e-01
+  k=7, r=0.9: machine=1.5715444185  formula=2.2923887143  diff=7.2e-01
+
+[OUTCOME UNIFORMITY] all Fourier outcomes equally likely, equal Neg (k=3, r=0.7):
+  outcome 0: prob=0.333333, Neg=0.630000
+  outcome 1: prob=0.333333, Neg=0.630000
+  outcome 2: prob=0.333333, Neg=0.630000

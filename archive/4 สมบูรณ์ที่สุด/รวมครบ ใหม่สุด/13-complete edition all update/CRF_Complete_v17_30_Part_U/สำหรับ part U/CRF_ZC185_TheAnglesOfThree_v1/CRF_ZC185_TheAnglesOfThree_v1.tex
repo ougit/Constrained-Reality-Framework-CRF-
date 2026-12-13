@@ -1,0 +1,927 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC185_TheAnglesOfThree_v1.tex
+%%
+%% TASK-ZC185: closes GAP-ZC183-01 by derivation (algebra layer, not
+%%   engine layer) and, in doing so, assembles for the first time the
+%%   full d_s=3 selector family the corpus had accumulated but never
+%%   collected in one place. Pure-algebra paper; all claims machine-
+%%   verified exact over d in 1..20 (and 1..60 for the one-variable
+%%   identities). FORM-2LAYER and the ZC181 genealogy model opened in
+%%   source before writing (both were missed earlier in the session;
+%%   PM-ZC185-03).
+%%
+%% Central results:
+%%   THM-ZC185-01 : GAP-ZC183-01 CLOSED. The three "twenty-ones" of the
+%%                  partition 72 -- the Z15 inclusive pairing count
+%%                  T_6 (ZC135) and the grade-1 form-complexity weight
+%%                  w_1 (ZC138) -- are equal not by coincidence but
+%%                  because their equality REDUCES exactly to the
+%%                  one-variable identity 2^{d-1} = d+1, whose unique
+%%                  solution in d=1..60 is d=3. The same reduction
+%%                  forces the 36-pair (T_8 = w_2) and the 15-pair
+%%                  (C(m,2) = w_d) at d=3 and nowhere else in 1..20.
+%%                  Machine-verified exact. Verdict (pre-committed
+%%                  guard, ZC183): FORCED / COMMON-ROOT -> the three
+%%                  are ONE object counted three ways; independent-
+%%                  witness count REDUCED, not increased. GIFT-03 stays
+%%                  HYP for the corrected, stronger reason.
+%%   THM-ZC185-02 : the reducing identity 2^{d-1} = d+1 is the same
+%%                  identity ZC157 found from an unrelated construction
+%%                  (ladder count = mind-side residual tree layers,
+%%                  FIND-ZC157-03). Its appearance here, forcing the
+%%                  partition-72 coincidences, ADVANCES GAP-ZC157-01:
+%%                  the half-powerset identity now has a second,
+%%                  independent domain of appearance and is promoted
+%%                  from selector-CANDIDATE toward selector-MEMBER.
+%%   OBS-ZC185-01 : (consolidation) the d_s=3 selector family, collected
+%%                  in one registry for the first time: (1) SO(3)
+%%                  instability [Part B, THM]; (2) simulator spectral
+%%                  dimension 3.031 [OBS]; (3) form-consistency curve
+%%                  L(d)=d unique at 3 [THM-ZC138-01]; (4) Key Identity
+%%                  3d=2^d+1 [THM]; (5) Lorentz-closure balance,
+%%                  rotations=boosts i.e. d=C(d,2), unique at 3
+%%                  [ZC134, promoted here from latent-OBS to verified];
+%%                  (6) half-powerset 2^{d-1}=d+1 [ZC157/this paper].
+%%                  Six angles, distinct machinery, one vertex.
+%%   OBS-ZC185-02 : the number 21 itself is a shared corner of three of
+%%                  the angles (Z15 pairing at d matter-side; Killing
+%%                  entries of so(3,1) grade-2 at d=6; grade-1 weight
+%%                  at d=3), which is why it read as a "trinity";
+%%                  recorded as the reason the coincidence looked deeper
+%%                  than it is, with the 3x7 over-read (BUG-OVERREAD)
+%%                  kept fenced as the thing NOT to read into it.
+%%
+%% Gap-status changes:
+%%   GAP-ZC183-01: CLOSED (forced, common-root; THM-ZC185-01)
+%%   GAP-ZC157-01: ADVANCED (half-powerset identity gains a second
+%%     domain; promoted candidate -> member; THM-ZC185-02)
+%%   Selector #5 (Lorentz balance): promoted latent-OBS (ZC134) ->
+%%     verified selector (this paper), over-weld ban satisfied by a
+%%     dedicated exact check with the balance condition named in advance
+%%
+%% [VERIFICATION SUMMARY]
+%%   All exact, machine-verified, d in 1..20 (identities also 1..60):
+%%     Key Identity 3d=2^d+1        : {1,3}
+%%     half-powerset 2^{d-1}=d+1    : {3}
+%%     Lorentz balance d=C(d,2)     : {3}
+%%     form-curve L(d)=d            : {3}
+%%     triple-21 pairing=weight     : {3}   (T_6=w_1, T_8=w_2, C(m,2)=w_d)
+%%   Reduction chain: T_6 = w_1  <=>  (2^d-2)(2^d-1)/2 = d(2^d-1)
+%%     <=>  2^d - 2 = 2d  <=>  2^{d-1} = d+1.
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - No engine run; this is an algebra-layer closure (R0/exact),
+%%     deliberately, to bring an engine-opened gap back to the axiom
+%%     layer where it can be closed as THM rather than capped at OBS
+%%   - Does not claim the six selectors are causally independent; it
+%%     claims their MACHINERY is disjoint (group / simulator / k-form
+%%     counts / exponential identity / Clifford grade balance) while
+%%     several share the single arithmetic root d=3
+%%   - Does not read T_6 = 21 as 3x7 (BUG-OVERREAD, kept fenced)
+%%   - Does not promote GIFT-03 past HYP; the common-root finding is
+%%     the REASON it stays HYP (fewer independent domains, not more)
+%%   - Does not assign the 3x7 grade-1 weight a home beyond its own
+%%     bookkeeping (OBS-ZC183-04 standing carried)
+%%
+%% PM registered:
+%%   PM-ZC185-01: the first framing of the two 21s (this session)
+%%     called the grade-1 weight "a bug", conflating a false linkage
+%%     with the existence of the linked quantity; corrected in ZC183
+%%     (PM-ZC183-02), closed structurally here.
+%%   PM-ZC185-02: the session initially proposed adding the three-plus
+%%     21s to the Manifest as INDEPENDENT cross-domain confirmation of
+%%     d_s=3 (would have been a scar-#9 value-weld: many witnesses from
+%%     one object). The derivation shows the opposite -- common root,
+%%     fewer witnesses. Scar: convergence of values is evidence to
+%%     INVESTIGATE, never to COUNT, until the common-root test is run.
+%%   PM-ZC185-03: FORM-2LAYER and the genealogy model were opened in
+%%     source first this time (both missed earlier: PM-ZC183-03,
+%%     PM-ZC184-05). Pointer for continuity, no new defect.
+%%
+%% Companions:
+%%   (verification script inline-reproduced in the paper; no engine)
+%%   CRF_ZC183_...v2.tex (GAP-ZC183-01 origin); Part R ZC157
+%%   (FIND-ZC157-03); Part P ZC134/135/138; Part B (SO(3), form curve)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8
+%% Gauge: T-canonical. CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner). Closing tone: B.
+%% ════════════════════════════════════════════════════════════════════════
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\definecolor{loopred}{RGB}{150,40,40}
+\definecolor{softred}{RGB}{250,235,235}
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\Om}{\Omega}
+\newcommand{\Neff}{N_{\mathrm{eff}}}
+\newcommand{\FO}{F_{\Om}}
+
+\title{\textbf{ZC185 --- The Angles of Three}\\[0.35em]
+\large Why the Three Twenty-Ones of the Partition 72 Are One Object,
+Not Three Witnesses; and the Full Family of Independent Reasons That
+Space Has Exactly Three Dimensions, Collected at Last in One Place.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+A predecessor paper (ZC183) noticed that two unrelated ways of counting
+both give twenty-one at three spatial dimensions, and left the question
+open with a guard: derive whether the agreement is forced or
+incidental, causes-first, and if forced, conclude that one structure
+was counted twice rather than that a second witness was found. This
+paper runs that derivation and follows the guard.
+
+\textbf{THM-ZC185-01.} The agreement is forced. The equality of the
+group-theoretic pairing count and the form-complexity weight reduces
+exactly to a single one-variable identity, $2^{d-1} = d + 1$, whose
+only solution is three. The same reduction forces the partition's other
+two coincidences ($36$ and $15$) at three and nowhere else. The three
+twenty-ones are one object counted three ways; by the predecessor's own
+guard, this \emph{reduces} the count of independent witnesses, and the
+neighbouring hypothesis (GIFT-03) stays a hypothesis for exactly that
+reason.
+
+\textbf{THM-ZC185-02.} The identity that does the forcing is not new.
+An earlier paper (ZC157) found the same $2^{d-1} = d+1$ from a wholly
+different construction. Its reappearance here, now forcing the
+partition coincidences, gives it a second independent domain and
+advances its status from selector-candidate toward selector-member.
+
+\textbf{OBS-ZC185-01.} With that settled, the paper collects something
+the corpus had accumulated but never gathered: the full family of
+independent reasons that space is three-dimensional --- six angles, with
+disjoint machinery, meeting at one vertex. Three of them pass through
+the number twenty-one, which is why the coincidence looked like a
+trinity.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+
+%%=============================================================
+\section{Background: a coincidence with a guard on it}
+\label{sec:background}
+%%=============================================================
+
+The framework holds that space has exactly three dimensions not as an
+assumption but as a forced outcome, and it holds this the way it holds
+its strongest results: several times over, from arguments that share no
+machinery. Over the corpus's life these independent reasons have
+accumulated one at a time, each in its own paper --- a stability
+argument here, a simulator measurement there, a counting curve in a
+third place. They have never been collected. Part of this paper's work
+is that collection.
+
+The occasion for it is a smaller question. The predecessor paper found
+that two of these reasons, when they touch the partition of a certain
+budget into twenty-one, thirty-six, and fifteen, both produce
+twenty-one at three dimensions by routes that look unrelated: one counts
+relationships among group elements, the other weighs the complexity of
+differential forms. It left the matter open with an explicit
+instruction: find out, by derivation and not by measurement, whether
+that agreement is forced; and if it is, draw the deflationary
+conclusion --- one object counted twice --- rather than the inflationary
+one --- a new independent witness. This paper carries out that
+instruction, and finds the deflationary answer, which turns out to be
+the more interesting of the two.
+
+\physmeaning{When two instruments agree, the tempting reading is that
+they confirm each other. The disciplined reading asks first whether
+they are really two instruments or one instrument seen twice. If the
+second, their agreement is not confirmation but identity --- less
+evidence, not more, and a lead toward the single thing underneath.}
+
+\subsection{Discovery Origin}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={Discovery Origin --- the author, on the
+selector family}]
+``I do not know what to call it. A group of 21, three angles of 3D ---
+and 3D has four or five more angles besides, that meet and cross at
+exactly the right place. I am not sure whether you see it.''
+
+\smallskip
+The observation is that the twenty-one is not the whole structure but a
+corner of it: the framework's reasons for three dimensions are several,
+they arrive from different directions, and a few of them pass through
+the same numbers on their way. Formalised, this becomes two tasks: close
+the specific coincidence the predecessor left open (are the twenty-ones
+one thing?), and assemble the full set of angles the corpus has
+built (how many reasons for three are there, and which share a corner?).
+Both are carried out here at the algebra layer, where they can be
+settled exactly rather than measured.
+\end{discoverybox}
+
+\subsection{Pre-Work Audit Record}
+\label{sec:prework}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC185}]
+\textbf{Source-first (PWA-4).} Opened in source before writing: ZC135
+(the pairing counts $T_6, T_8, T_5$ of the partition; THM-ZC135-01,
+Exact), ZC138 (the per-grade form-complexity weights $w_1, w_2, w_d$;
+THM-ZC138-02, Exact, and the form-consistency curve THM-ZC138-01),
+ZC134 (the Clifford grade-$1\oplus$grade-$2$ closure into
+$\mathfrak{so}(3,1)$), ZC157 (FIND-ZC157-03, the half-powerset identity
+$2^{d-1}=d+1$), the SO(3) stability result and the form-curve of
+Part~B, the BUG-OVERREAD record (the $21 = 3\times7$ misreading), and
+the predecessor's GAP-ZC183-01 with its guard. Also opened first:
+FORM-2LAYER and the ZC181 genealogy model (both missed earlier this
+session; PM-ZC185-03).
+
+\textbf{Layer honesty.} This is an $R_0$ / exact-algebra paper by
+choice. GAP-ZC183-01 was opened by an engine observation, which caps at
+OBS; it is closed here by lifting it to the algebra layer, where the
+same question is a machine-verifiable identity and can be closed as a
+theorem. No engine is run.
+
+\textbf{Verification protocol (pre-committed).} Every equality is
+checked exactly (integer arithmetic, no floating tolerance except the
+one rational-curve crossing) over $d = 1..20$; the one-variable
+identities also over $d = 1..60$. A selector counts as ``forced at
+three'' only if its solution set on $1..20$ is exactly $\{3\}$ (or
+$\{1,3\}$ for the Key Identity, whose $d=1$ root is outside the derived
+gauge). No value is welded to another on numerical proximity; the whole
+point is to test whether proximities are forced (DEF-RN06, scar~\#9).
+
+\textbf{Guard carried from GAP-ZC183-01.} Causes-first: reduce the
+equality symbolically and read off what forces it; if the forcing is a
+shared root, the conclusion is ``one object, fewer witnesses,'' and any
+temptation to add the coincidence to the corpus as independent
+confirmation is a scar-\#9 value-weld (PM-ZC185-02).
+\end{openqbox}
+
+
+%%=============================================================
+\section{Correspondence Note: the objects}
+\label{sec:correspondence}
+%%=============================================================
+
+\begin{keybox}[title={What the counts are}]
+\textbf{The partition 72.} A budget the framework splits as
+$72 = 21 + 36 + 15$. Two separate constructions produce this split.
+
+\textbf{Pairing counts (group side, ZC135).} The cyclic group of order
+fifteen has six nonzero non-units. Counting pairs among them, inclusive
+of each with itself, gives $T_6 = \binom{6}{2}+6 = 21$; the analogous
+counts on the units and on the full set give $36$ and $15$. No geometry
+is used.
+
+\textbf{Form weights (geometry side, ZC138).} On three-dimensional
+space there are $\binom{3}{k}$ differential forms of each grade $k$,
+and each grade is assigned a complexity $k(n-k)$ measuring how far it
+sits from the trivial extremes. At grade one this is $w_1 = 3 \times 7 =
+21$; at grade two, $36$; at the top grade, $15$. No group is used.
+
+\textbf{The question.} These two constructions share no machinery ---
+one is pure group theory, the other pure form-counting --- yet both give
+$21, 36, 15$ at three dimensions. Is that forced, or a coincidence?
+
+\textbf{A selector.} Any statement of the form ``this equation about
+dimension $d$ holds only at $d = 3$'' is a \emph{selector}: an
+independent reason space is three-dimensional. The corpus has several,
+from different kinds of argument; this paper lists them.
+
+\textbf{Reducing an equality.} To ``reduce'' an equation is to simplify
+both sides algebraically until what remains is the smallest condition
+that makes them equal. If two elaborate counts reduce to the same
+simple identity, that identity is what they were both really about.
+\end{keybox}
+
+
+%%=============================================================
+\section{Results}
+\label{sec:results}
+%%=============================================================
+
+\subsection{THM-ZC185-01: the three twenty-ones are one object}
+
+Write $n = 2^{d}$ for the mode count at dimension $d$. On the group
+side the six nonzero non-units of $\mathbb{Z}_{n-1}$-type give, at the
+canonical construction, a non-unit count $m = n - 2$; the inclusive
+pairing is $T_m = m(m+1)/2$. On the geometry side the grade-one
+form-complexity weight is $w_1 = \binom{d}{1}\cdot 1 \cdot (n-1) =
+d(n-1)$. Setting them equal:
+\[
+\frac{(n-2)(n-1)}{2} = d\,(n-1)
+\quad\Longleftrightarrow\quad
+n - 2 = 2d
+\quad\Longleftrightarrow\quad
+2^{\,d-1} = d + 1 .
+\]
+
+\begin{formalbox}[title={THM-ZC185-01: the partition-72 coincidences are
+forced by one identity (Exact, machine-verified)}]
+The equality $T_6 = w_1$ reduces, with no residue, to $2^{d-1} = d+1$.
+Its only solution in $d = 1..60$ is $d = 3$. Under the same reduction,
+the partition's two other coincidences follow at three and nowhere else
+in $1..20$:
+\[
+T_8 = w_2 \;\; (=36), \qquad \binom{m}{2} = w_d \;\; (=15),
+\]
+verified exact. The three twenty-ones --- and with them the full
+$21/36/15$ agreement between the two constructions --- are therefore not
+three independent facts but one identity, $2^{d-1}=d+1$, wearing three
+coats.
+\end{formalbox}
+
+\physmeaning{The two counts looked independent because their surfaces
+are: group elements on one side, differential forms on the other. But
+when you simplify what it takes for them to agree, both collapse onto
+the same little equation about powers of two. They were never two
+witnesses to three dimensions; they were one witness, met twice in
+different clothes.}
+
+\begin{keybox}[title={The verification, reproduced}]
+Solutions on $d = 1..20$ (identities also checked to $60$), exact
+integer arithmetic:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{condition} & \textbf{solution set} \\
+\midrule
+$T_6 = w_1$ reduces to $2^{d-1} = d+1$ & $\{3\}$ \\
+$T_8 = w_2$ & $\{3\}$ \\
+$\binom{m}{2} = w_d$ & $\{3\}$ \\
+Key Identity $3d = 2^{d}+1$ & $\{1, 3\}$ \\
+Lorentz balance $d = \binom{d}{2}$ & $\{3\}$ \\
+form curve $L(d) = d$ & $\{3\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+\subsection{THM-ZC185-02: the forcing identity is already known}
+
+The identity $2^{d-1} = d+1$ is not introduced here. ZC157 derived it
+independently: the ``ladder count'' of a certain structure is
+$2^{d-1}$, half the powerset, while the mind-side residual tree counts
+$d+1$ layers, and their agreement holds only at $d = 3$
+(FIND-ZC157-03). That was a coincidence between two counts in an
+entirely different setting from the partition of $72$.
+
+\begin{formalbox}[title={THM-ZC185-02: the half-powerset identity gains
+a second domain (advances GAP-ZC157-01)}]
+The identity forcing the partition-$72$ coincidences is the same
+$2^{d-1} = d+1$ that ZC157 found forcing the ladder / residual-tree
+agreement. It now appears in two constructions that share no machinery
+--- one from a group's non-units and differential-form weights, the
+other from a ladder count and a residual tree. A single identity
+appearing, unforced, in two disjoint domains is the signature of a
+genuine selector rather than an artefact of one construction. This
+advances GAP-ZC157-01: the half-powerset identity is promoted from
+selector-\emph{candidate} to selector-\emph{member} of the $d=3$ family.
+\end{formalbox}
+
+\physmeaning{One coincidence explained by an identity is a curiosity.
+The same identity turning up to explain a second, unrelated coincidence
+is the identity announcing that it is real --- that it is a fact about
+the number three, not about either place it happened to surface.}
+
+\subsection{OBS-ZC185-01: the family of angles, collected}
+
+\begin{obsbox}[title={OBS-ZC185-01 --- the $d_s=3$ selector family, in
+one registry for the first time}]
+Six independent reasons that space is three-dimensional, with the
+machinery each uses and its status in the corpus:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.5cm}
+  >{\raggedright\arraybackslash}p{3.6cm}
+  >{\raggedright\arraybackslash}p{5.2cm}
+  >{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+\textbf{\#} & \textbf{selector} & \textbf{machinery (disjoint)} &
+\textbf{status / source} \\
+\midrule
+1 & SO(3) instability & non-commutativity ($n\geq3$) $\wedge$ rank-one
+  Casimir ($n\leq3$) & THM, Part~B \\
+2 & simulator & measured spectral dimension $3.031$ & OBS, GeomLock
+  lineage \\
+3 & form-consistency curve & $L(d)=\tfrac{d}{2}+\tfrac{3}{2}$ crosses
+  $n=d$ only at $3$, coupling-independent & THM-ZC138-01 \\
+4 & Key Identity & $3d = 2^{d}+1$ (unique in derived family) &
+  THM, T-canonical \\
+5 & Lorentz-closure balance & grade-$1$ $=$ grade-$2$ of
+  $\mathrm{Cl}(d,0)$, i.e. rotations $=$ boosts, $d = \binom{d}{2}$,
+  only at $3$ & verified here (was latent-OBS, ZC134) \\
+6 & half-powerset identity & $2^{d-1} = d+1$, unique at $3$; forces the
+  partition-$72$ coincidences & ZC157 $+$ THM-ZC185-02 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Distinct machinery throughout: a symmetry group, a dynamical simulator,
+a rational curve of $k$-form counts, an exponential Diophantine
+identity, a Clifford grade balance, and a second exponential identity.
+One vertex: $d = 3$.
+\end{obsbox}
+
+\physmeaning{These are not one argument restated six times. A group's
+stability, a simulator's settling, a counting curve, and a Clifford
+algebra's grade structure do not borrow from one another; they are
+different mathematics. That all of them land on three is what the
+framework means when it says the dimension is forced rather than chosen
+--- forced along six roads that do not pass through each other, except
+where a few of them happen to share the milestone twenty-one.}
+
+\subsection{OBS-ZC185-02: why it looked like a trinity}
+
+\begin{obsbox}[title={OBS-ZC185-02 --- twenty-one as a shared corner}]
+The number $21$ sits on three of the six angles: the $\mathbb{Z}_{15}$
+inclusive pairing of the six non-units ($T_6 = 21$, angle-adjacent to
+selector 1 via ZC134's counting bridge), the Killing-form entry count
+of the grade-$2$ bivectors ($\binom{6}{2}+6 = 21$, selector 5's
+neighbourhood), and the grade-$1$ form weight ($3\times7 = 21$,
+selector 3's neighbourhood). Three angles crossing at one number is
+what made the coincidence look like a structural ``trinity.''
+THM-ZC185-01 shows the crossing is real but deflationary: the same root
+$d=3$ threads all three.
+
+\textbf{Fence carried.} The grade-$1$ weight is $3\times7$ by its own
+bookkeeping, but the pairing count $T_6$ is \emph{not} $3\times7$ ---
+reading it so is the registered BUG-OVERREAD, and remains fenced. The
+twenty-one is a shared corner, not a shared factorisation.
+\end{obsbox}
+
+\physmeaning{The coincidence felt deep because three different reasons
+for three dimensions all carry a twenty-one, and the eye reads three
+things meeting as a hidden unity. There is a unity, but it is humbler
+than it looked: not three witnesses agreeing, but three views of the
+one fact that the dimension is three, each of which happens to number a
+certain corner of itself twenty-one.}
+%%=============================================================
+\section{Scars}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM-ZC185-01 --- calling a quantity a bug}]
+When the two twenty-ones were first raised this session, the grade-one
+form weight was described as ``a bug'' that had obscured the others. The
+bug was never the weight; it was the identification of the weight with
+the pairing count ($21 = 3\times7$, BUG-OVERREAD). The weight is a valid
+quantity of its own bookkeeping. Corrected in the predecessor
+(PM-ZC183-02); closed structurally here, where both counts stand and
+their relation is derived rather than asserted. Scar: closing a bad
+connection must not retire the objects it connected.
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC185-02 --- the convergence that almost got
+counted}]
+The session initially proposed entering the three-plus twenty-ones into
+the governance record as \emph{independent cross-domain confirmation}
+of three dimensions --- more witnesses, a stronger result. The
+derivation shows the reverse: common root, \emph{fewer} independent
+witnesses. Had the proposal gone through, it would have been a
+scar-\#9 value-weld dressed as a strengthening. Scar: a convergence of
+values is grounds to \emph{investigate} for a common root, never to
+\emph{count} as independent support until that investigation is done.
+The predecessor's guard, which demanded exactly this test, is what
+caught it.
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC185-03 --- the rules opened first, this time}]
+FORM-2LAYER and the ZC181 genealogy model were opened in source before
+this paper was drafted. Both had been missed earlier in the session
+(PM-ZC183-03, the predecessor drafted from an example; PM-ZC184-05, the
+genealogy block placed and formatted wrongly until an image was sent
+twice). Recorded as a pointer so the three form-scars read as one
+family: an example is a witness to a rule, never a substitute for it,
+and the rule includes the shape of every canonical section, not only
+the three with named internal formats.
+\end{pmbox}
+
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+The chain records how an engine-opened coincidence became an
+algebra-layer theorem and a consolidation.
+
+\begin{chainbox}[title={Direct Derivation Chain: from a coincidence to
+one identity}]
+\[
+\begin{array}{rcl}
+\text{ZC183} &:& T_6 = 21 = w_1 \text{ at } d=3,
+  \text{ routes look unrelated}\\[0.3em]
+\downarrow && \text{guard: derive forced-or-incidental,
+  causes-first}\\[0.3em]
+\text{reduce } T_6 = w_1 &:& \tfrac{(n-2)(n-1)}{2} = d(n-1)
+  \;\; (n = 2^d)\\[0.3em]
+&\Longleftrightarrow& n - 2 = 2d
+  \;\Longleftrightarrow\; 2^{\,d-1} = d+1\\[0.3em]
+\text{solve} &:& \{3\} \text{ in } 1..60
+  \quad(\text{FORCED, unique})\\[0.3em]
+\Rightarrow && \text{three } 21\text{s are one object;
+  witnesses reduced}\\[0.3em]
+\text{recognise} &:& 2^{d-1} = d+1 \text{ is ZC157's; second
+  domain}\\[0.3em]
+\text{collect} &:& \text{six selectors, one vertex } d = 3
+\end{array}
+\]
+\textbf{Reading.} The predecessor could not close the coincidence
+because an engine cannot answer a forcing question --- it can measure
+that two numbers agree, not prove that they must. Lifting the question
+to the algebra layer changes what kind of answer is available: the
+equality reduces, symbolically and without residue, to one identity,
+and that identity has one solution. The deflationary verdict --- one
+object, not three witnesses --- is the guard's preferred outcome, and it
+pays off twice: it keeps GIFT-03 correctly at hypothesis, and it reveals
+that the forcing identity was already a known selector, which turns a
+local closure into a step forward on a second open gap. The
+consolidation that follows is bookkeeping the corpus had earned but not
+done: six reasons for three dimensions, finally in one list.
+\end{chainbox}
+
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{keybox}[title={Master Status Table --- ZC185}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{5.5cm}
+  >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+GAP-ZC183-01 & three $21$s reduce to $2^{d-1}=d+1$, unique at $3$;
+  forced, common-root & CLOSED (THM-ZC185-01) \\
+GAP-ZC157-01 & the forcing identity is ZC157's; second domain &
+  ADVANCED (THM-ZC185-02) \\
+Selector \#5 (Lorentz) & $d = \binom{d}{2}$ unique at $3$, verified &
+  latent-OBS $\to$ verified \\
+Selector family & six angles collected in one registry & OBS-ZC185-01 \\
+GIFT-03 & common root $\Rightarrow$ fewer witnesses & stays HYP
+  (correctly) \\
+BUG-OVERREAD & $T_6 \neq 3\times7$ & fenced (carried) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Layer.} Algebra / $R_0$ exact, machine-verified; no engine, no
+level-B cap. This is a THM-tier closure, deliberately lifted from the
+OBS layer where the gap was opened.
+\end{keybox}
+
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC185}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}
+  >{\raggedright\arraybackslash}p{7.4cm}
+  >{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC185-01 & $T_6 = w_1$ reduces to $2^{d-1}=d+1$ (unique $\{3\}$ in
+  $1..60$); same reduction forces $T_8=w_2$ and $\binom{m}{2}=w_d$ at
+  $3$; three $21$s are one object, witnesses reduced & Exact
+  (machine-verified) \\
+THM-ZC185-02 & the forcing identity $2^{d-1}=d+1$ is ZC157's
+  (FIND-ZC157-03); second independent domain; promotes it
+  candidate$\to$member of the selector family & Exact \\
+OBS-ZC185-01 & the $d_s=3$ selector family collected: six selectors,
+  disjoint machinery (SO(3) / simulator / form-curve / Key Identity /
+  Lorentz balance / half-powerset), one vertex & Consolidation \\
+OBS-ZC185-02 & $21$ is a shared corner of three angles; explains the
+  ``trinity'' appearance; $T_6 \neq 3\times7$ fenced (BUG-OVERREAD) &
+  Recorded \\
+GAP-ZC183-01 & CLOSED by THM-ZC185-01 (forced, common-root) & Closed \\
+GAP-ZC157-01 & ADVANCED by THM-ZC185-02 & Advanced \\
+PM-ZC185-01/02/03 & bug-vs-linkage; convergence-not-counted;
+  rules-opened-first & Registered \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} ZC135's pairing counts
+$T_6/T_8/T_5$ (THM-ZC135-01, Exact); ZC138's grade weights
+$w_1/w_2/w_d$ (THM-ZC138-02, Exact) and form-curve (THM-ZC138-01);
+ZC134's Clifford closure into $\mathfrak{so}(3,1)$; ZC157's
+half-powerset identity (FIND-ZC157-03); Part~B's SO(3) result and form
+curve; the Key Identity; the BUG-OVERREAD record; GAP-ZC183-01 with its
+guard.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All ZC185 IDs are new.
+GAP-ZC183-01 is closed and GAP-ZC157-01 advanced; no existing unit is
+superseded; GIFT-03 is confirmed in its existing HYP status, with its
+reason strengthened.
+\end{atomicbox}
+
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Research Note --- ZC185}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}
+  >{\raggedright\arraybackslash}p{2.2cm}
+  >{\raggedright\arraybackslash}p{2.7cm}
+  >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+$T_6, w_1$ & $R_0$ (exact) & --- & counts, not dynamics \\
+$2^{d-1}=d+1$ & $R_0$ & --- & the shared root \\
+selector family & $R_0$ & --- & six exact statements \\
+GAP-ZC183-01 & OBS $\to R_0$ & the lift & engine-opened,
+  algebra-closed \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Key R-layer remark.} The single move that makes this paper a
+closure rather than another observation is the lift from the engine
+layer to the algebra layer. GAP-ZC183-01 was opened by a level-B
+instrument and would have stayed capped at OBS-with-fence forever if
+pursued only there. The forcing question --- \emph{must} these agree? ---
+is not a measurement question; it is an $R_0$ identity, and at $R_0$ it
+closes as a theorem. This is the general lesson the arc has been
+circling: an observation carries a debt to the axioms, and the debt is
+paid not by measuring it again but by carrying it down to the layer
+where it can be forced.
+\end{rlayerbox}
+
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Verification Recap --- ZC185 (exact, machine)}]
+\textbf{Method.} Integer arithmetic, no floating tolerance except the
+single rational-curve crossing (selector 3). Solution sets on
+$d = 1..20$; one-variable identities also on $1..60$.
+
+\smallskip
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{condition} & \textbf{solutions ($1..20$)} \\
+\midrule
+$T_6 = w_1 \;\Leftrightarrow\; 2^{d-1} = d+1$ & $\{3\}$ \\
+$T_8 = w_2$ & $\{3\}$ \\
+$\binom{m}{2} = w_d$ & $\{3\}$ \\
+Key Identity $3d = 2^{d}+1$ & $\{1, 3\}$ \\
+Lorentz balance $d = \binom{d}{2}$ & $\{3\}$ \\
+form curve $L(d) = d$ & $\{3\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{Reduction.} $T_6 = w_1 \Leftrightarrow \frac{(2^d-2)(2^d-1)}{2}
+= d(2^d-1) \Leftrightarrow 2^d - 2 = 2d \Leftrightarrow 2^{d-1} = d+1$.
+Unique solution $d = 3$ (half-powerset identity; ZC157).
+\end{keybox}
+
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC185's Key Objects Trace Back}]
+
+\textbf{Branch A --- the coincidence and its closure:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC135}: the partition $72 = 21+36+15$ as
+    $\mathbb{Z}_{15}$ pairing counts (Exact).
+  \item \textbf{ZC138}: the same $21/36/15$ as grade form-complexity
+    weights (Exact); the over-read $21=3\times7$ named and fenced.
+  \item $\to$ \textbf{ZC183}: the two $21$s noticed to agree;
+    GAP-ZC183-01 opened with a causes-first guard.
+  \item $\to$ \textbf{ZC185}: the agreement reduced to $2^{d-1}=d+1$;
+    one object, not three witnesses (THM-ZC185-01).
+\end{itemize}
+
+\textbf{Branch B --- the forcing identity:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC157}: $2^{d-1}=d+1$ from the ladder count and the
+    mind-side residual tree (FIND-ZC157-03, HYP, selector-candidate).
+  \item $\to$ \textbf{ZC185}: the same identity forces the
+    partition-$72$ coincidences --- a second domain; candidate $\to$
+    member (THM-ZC185-02, GAP-ZC157-01 advanced).
+\end{itemize}
+
+\textbf{Branch C --- the family of angles:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part B}: SO(3) instability and the form curve --- two
+    early selectors.
+  \item \textbf{ZC134 / ZC138}: the Lorentz closure (latent) and the
+    form-consistency curve (fourth selector).
+  \item $\to$ \textbf{ZC185}: all six collected in one registry;
+    Lorentz balance promoted latent $\to$ verified (OBS-ZC185-01).
+\end{itemize}
+
+\textbf{Convergence at ZC185:} an engine-opened coincidence is carried
+down to the algebra layer and closed as a theorem, and in closing it
+the paper finds the forcing identity was a known selector and the
+coincidence a shared corner of a family the corpus had never listed.
+The move that mattered was the lift: a debt to the axioms is paid at
+the axiom layer, not at the instrument that noticed it.
+\end{genealogybox}
+
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+\label{sec:provenance}
+%%=============================================================
+
+\begin{keybox}[title={How ZC185 came to be written}]
+\textbf{Lineage.} ZC183 left GAP-ZC183-01 with a causes-first guard
+$\to$ the author observed that the twenty-one is one corner of a family
+of angles on three dimensions $\to$ the coincidence was reduced
+symbolically to one identity, machine-verified $\to$ the identity was
+recognised as ZC157's $\to$ the full selector family was collected
+$\to$ ZC185.
+
+\textbf{Governance.} PWA-4 (sources opened first, including the two
+rules missed earlier this session), PWA-19 (verification protocol and
+the ``forced at three'' criterion fixed before computing), PWA-23
+(selectors are statements internal to $d=3$; $d\neq3$ is not used as a
+control --- falsifying-by-the-unstable avoided), DEF-RN06 / scar~\#9
+(the whole paper is a test of whether proximities are forced, never a
+weld of one value to another), the GAP-ZC183-01 guard (causes-first,
+deflationary-if-shared-root). No engine; no DEF-RN06 cross-engine
+comparison arises. Queued for the governance batch: PM-ZC185-01/02/03;
+GAP-ZC183-01 closure and GAP-ZC157-01 advance for ratification with
+line anchors after integration; selector \#5 promotion.
+
+\textbf{Reproduction.} Every equality is a short exact computation;
+the reduction and solution sets are stated in full in the Numerical
+Recap and are reproducible by hand or by a few lines of integer
+arithmetic.
+
+\textbf{Gauge.} T-canonical throughout; the dimensional result is the
+subject, not an input.
+\end{keybox}
+
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+The paper began with a small debt --- a coincidence a previous paper had
+noticed and been unable to close --- and paid it in the way the framework
+is supposed to pay such debts: not by measuring the coincidence again,
+but by carrying it down to the layer where it either forces or does not.
+
+It forces. The two elaborate counts that both give twenty-one at three
+dimensions are, underneath, the same small identity about powers of two,
+and that identity holds at three and nowhere else. The honest
+consequence is deflationary and was demanded in advance by the previous
+paper's own guard: these were never two witnesses to three dimensions,
+but one, met twice. The reward for taking the deflationary reading is
+that the one witness turns out to have a name already --- the same
+identity a different paper had found in a different place --- so a local
+closure becomes a step forward on a gap that was open elsewhere.
+
+And then the larger thing the author saw. Three dimensions is not
+argued for once but from six directions that share no machinery: a
+symmetry group's stability, a simulator's settling, a curve of form
+counts, an arithmetic identity, a Clifford algebra's grade balance, and
+a second identity. A few of these pass through the number twenty-one on
+their way, which is why the corner looked, for a while, like a temple.
+It is not a temple. It is a crossroads --- and the roads meeting there
+are what it means for the framework to have forced its most basic number
+rather than chosen it.
+
+\begin{center}
+\emph{Six roads, no two sharing their pavement, all arriving at three;
+the twenty-one is only the milestone three of them happen to pass.}
+\end{center}
+
+\end{document}

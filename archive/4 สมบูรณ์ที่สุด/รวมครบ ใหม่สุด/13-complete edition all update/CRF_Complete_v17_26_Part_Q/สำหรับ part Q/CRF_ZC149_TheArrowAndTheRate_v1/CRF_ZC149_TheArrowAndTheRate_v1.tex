@@ -1,0 +1,883 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC149_TheArrowAndTheRate_v1.tex
+%%
+%% Primary audience tier: 1 (Practitioner)   [UPG-24, Style Guide v3.8 §31.1]
+%% On-ramp for tier below (0): yes (Background section)
+%%
+%% TASK-ZC149: ZC145 proved CRF is single-frame on ONE axis — rate (every node
+%%   accumulates resolution at the universal Gamma_coup; cv~0.048 sub-Poisson).
+%%   This paper adds a SECOND, orthogonal axis — the arrow (irreversibility) —
+%%   and shows the two do not interact. Irreversibility is not spread evenly
+%%   across the d_s|n_m cut: it is concentrated on the n_m side, carried by the
+%%   single nibbedha (chi_5) generator, while d_s is fully reversible (boost
+%%   both signs; hana<->visesa inverse pair). Yet this concentrated arrow does
+%%   NOT threaten single-frame, because Axiom 2's tick is choice-blind by
+%%   definition, and the canonical simulator (V21.4) keeps charge strictly
+%%   decoupled from rate. Verified: E1 bit-identity (opposite policies, same
+%%   seed -> identical firing trajectory). The arrow lives in the charge; the
+%%   rate lives in the frame; they never cross.
+%%
+%% Central results:
+%%
+%%   OBS-ZC149-01 (three independent sources converge): time t (Axiom 2,
+%%     t=|R_events|) counts ALL R-events choice-blind; barami B(t) (DEF-Z204)
+%%     counts only nibbedha; DEF-MB04 counts visesa+nibbedha. t is neither:
+%%     both B and DEF-MB04-barami are strict sub-counts of t. So t != B(t):
+%%     the universal clock is not the barami accumulator.
+%%   THM-ZC149-01 (Derived, corpus-grounded): irreversibility is
+%%     cut-asymmetric. Of the four Agentive choices, three (hana/thiti/visesa)
+%%     act on d_s (chi_3, reversible: hana<->visesa inverse, thiti null); only
+%%     nibbedha acts on n_m (chi_5, +1 only, the unique irreversible
+%%     generator, FIND-TC2-02). The boost (ZC143) is likewise d_s-side and
+%%     reversible (rapidity both signs). The arrow of time is carried on the
+%%     n_m sector alone.
+%%   THM-ZC149-02 (Derived): the concentrated arrow does not create a second
+%%     frame. Axiom 2 increments t by +1 per R-event REGARDLESS of choice
+%%     type; choice changes the charge (Q3,Q5,B), never the tick. Arrow and
+%%     rate are orthogonal: arrow-in-charge, rate-in-frame. Two nodes with
+%%     16x-different barami histories still share one clock tick-for-tick.
+%%   OBS-ZC149-02 (machine-verified, E1 bit-identity): V21.4 run at fixed seed
+%%     under policy=None vs nibbedha-heavy (80%) gives BIT-IDENTICAL
+%%     spontaneous firing (571=571 fires, state-checksum diff 0.00e+00) across
+%%     8931 agentive events, while ledgers diverge 16x (B: 7165 vs 448). The
+%%     charge overlay is alive and policy-sensitive; the base dynamics are
+%%     untouched. Back-door to a second frame via choice-frequency: closed.
+%%   FIND-ZC149-01 (Gift, HYP): this narrows NOT-ZC145-01. If frame
+%%     multiplicity is to emerge at a higher (R_0/generative) layer, it CANNOT
+%%     come from choice/charge dynamics, which are rate-neutral by construction
+%%     and by measurement. The search space for a second frame is reduced by
+%%     one whole mechanism.
+%%
+%% Scars / boundaries:
+%%   PM-ZC149-01 (probe-integrity, PWA-24 discipline, caught BEFORE running):
+%%     a naive "compare per-node rate across policies" test would be a
+%%     tautology — the canonical V21.4 decouples charge from rate BY DESIGN
+%%     (CRF-Specific Lock), so a null cv-difference reports the Lock, not
+%%     physics. Replaced by the E1 bit-identity test, which verifies the
+%%     architecture AND rules out an RNG-stream confound. Same family as
+%%     PM-ZC148-01 (global-phase tautology), but caught before the run.
+%%   BUG-BARAMI-COLLISION (NEW, MED): the term "Barami" labels two distinct
+%%     objects across formal parts. Part F DEF-MB04 defines Barami =
+%%     accumulated record of {visesa, nibbedha} (2-of-4), matching the origin
+%%     (Council Session Story, 1 May 2026: barami = the road of repeated
+%%     "going forward"/visesa). Part C CLM-Z205 labels the chi_5-only
+%%     (nibbedha) sector the "Barami sector" (1-of-4). The genesis intent and
+%%     Part F agree; Part C's label is the outlier — the chi_5 sector should
+%%     be renamed "nibbedha sector"/"chi_5 sector", not "Barami sector". Same
+%%     species as BUG-KAPPA-COLLISION (one name, distinct objects). Fix =
+%%     relabel Part C, not redefine barami.
+%%   NOT-ZC149-01: this does NOT derive a second frame, nor forbid one at a
+%%     higher layer; it removes one candidate mechanism (choice/charge) from
+%%     the NOT-ZC145-01 search. It does NOT modify Axiom 2 or the CRF-Specific
+%%     Lock; the charge overlay stays additive.
+%%
+%% [NUMERICAL SUMMARY — T-canonical + simulator-declared]
+%%   d_s=3, n_m=5, D=15, n=8 (T-canonical)
+%%   chi_3(hana,thiti,visesa,nibbedha) = (-1,0,+1,0) mod 3  (DEF-Z205)
+%%   chi_5(hana,thiti,visesa,nibbedha) = ( 0,0, 0,+1) mod 5  (DEF-Z205)
+%%   E1 (N=100, 120 sweeps, seed=12345): policy=None vs nibbedha-heavy
+%%     fires 571=571 (identical); state-checksum diff = 0.00e+00
+%%     agentive events = 8931 (non-vacuous)
+%%   ledger divergence (nibbedha-heavy vs thiti-heavy): B = 7165 vs 448 (~16x)
+%%   corpus (ZC145): universal per-node rate cv~0.048, ~5x sub-Poisson
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT derive a second inertial frame; it removes one candidate
+%%     mechanism from NOT-ZC145-01's search space.
+%%   - Does NOT modify Axiom 2, the CRF-Specific Lock, or the charge overlay.
+%%   - Does NOT resolve BUG-BARAMI-COLLISION (registers it; fix deferred to a
+%%     Part C relabel session).
+%%   - Does NOT reproduce ZC145's rate-uniformity result; it cites it and adds
+%%     the orthogonal arrow axis.
+%%   - Does NOT use the mind-side barami<->cost coupling (EQ-MB03/P-MB02) as a
+%%     rate coupling; that is an intra-mind law, not a charge->matter-rate law.
+%%
+%% Gap-status changes:
+%%   NOT-ZC145-01: NARROWED — choice/charge dynamics removed as a candidate
+%%     source of higher-layer frame multiplicity (FIND-ZC149-01).
+%%   BUG-BARAMI-COLLISION: OPENED (MED); fix = relabel Part C CLM-Z205.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-20 Discovery Note REQUIRED; UPG-33 chainbox; UPG-32 coltitle=white).
+%%   Council-exclusion checklist applied: paper body carries CRF lexicon only.
+%%   Gauge: T-canonical. CRF-specific lock: zero items touched.
+%%   Routing: ZC149 standalone, deferred to Part Q. Pillars: ZC145, ZC143,
+%%   ZC148, Part C (DEF-Z204/205, CLM-Z205), Part F (DEF-MB02/03/04),
+%%   Axiom 2, Council Session Story (genesis provenance only).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=deepblue,
+  citecolor=deepblue}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\so}{\mathfrak{so}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_{\mathrm{m}}}
+\providecommand{\Ithree}{I_3}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\Gcoup}{\Gamma_{\mathrm{coup}}}
+\providecommand{\Revents}{\mathcal{R}_{\mathrm{events}}}
+\providecommand{\chithree}{\chi_3}
+\providecommand{\chifive}{\chi_5}
+\providecommand{\Qthree}{Q_3}
+\providecommand{\Qfive}{Q_5}
+\providecommand{\Rzero}{R_0}
+\providecommand{\Rone}{R_1}
+
+%% Custom boxes carried from ZC145/ZC148 (chain/atomic/rlayer + obs/pm)
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}%
+}{}
+\@ifundefined{discoverybox}{%
+  \newtcolorbox{discoverybox}[1][]{colback=orange!6, colframe=orange!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Discovery Origin}, breakable, #1}%
+}{}
+\definecolor{obsteal}{RGB}{20,110,110}
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+    coltitle=white, fonttitle=\bfseries, title={Observation}, breakable, #1}%
+}{}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\@ifundefined{pmbox}{%
+  \newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+    coltitle=white, fonttitle=\bfseries, title={Pattern-Mismatch Note}, breakable, #1}%
+}{}
+\definecolor{bugred}{RGB}{140,30,30}
+\@ifundefined{bugbox}{%
+  \newtcolorbox{bugbox}[1][]{colback=bugred!7, colframe=bugred,
+    coltitle=white, fonttitle=\bfseries, title={Bug Register Entry}, breakable, #1}%
+}{}
+\makeatother
+
+\title{%
+  \textbf{\color{deepblue}ZC149: The Arrow and the Rate}\\[0.3em]
+  \large Irreversibility is concentrated on the $\nm$ sector, carried by the
+  one $\text{nibbedha}$ generator --- yet it never touches the universal
+  clock-rate, so the single frame of ZC145 survives a second, orthogonal
+  test\\[0.2em]
+  \small\color{mutedgray}
+  ``The clock does not care which way you chose.\\
+  It ticks the same for the step forward and the step that cannot be undone.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{July 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5, n=8 fixed).
+% CRF-Specific Lock: zero items touched.
+% Pillars: ZC145, ZC143, ZC148, Part C, Part F, Axiom 2.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC145 proved CRF has a single inertial frame along one axis: \emph{rate}.
+Every node accumulates resolution at the universal $\Gcoup$ (per-node
+$\mathrm{cv}\approx0.048$, sub-Poisson), so there is no rate-difference and
+hence no second observer. This paper adds a second, orthogonal axis ---
+\emph{the arrow} (irreversibility) --- and shows the two never interact.
+
+\textbf{OBS-ZC149-01}: three independent sources converge on $t\neq B(t)$.
+Time (Axiom 2, $t=|\Revents|$) counts \emph{all} R-events choice-blind;
+barami $B(t)$ (Part~C, DEF-Z204) counts only \emph{nibbedha}; Part~F DEF-MB04
+counts \emph{visesa}$+$\emph{nibbedha}. Both barami definitions are strict
+sub-counts of $t$; the universal clock is not the barami accumulator.
+\textbf{THM-ZC149-01} (Derived): irreversibility is cut-asymmetric. Three of
+the four Agentive choices act on $\ds$ (via $\chithree$, reversible ---
+\emph{hāna}$\leftrightarrow$\emph{visesa} inverse, \emph{ṭhiti} null); only
+\emph{nibbedha} acts on $\nm$ (via $\chifive$, $+1$ only). The boost (ZC143)
+is likewise $\ds$-side and reversible. The arrow of time rides the $\nm$
+sector alone.
+
+\textbf{THM-ZC149-02} (Derived): this concentrated arrow does not make a
+second frame. Axiom 2 increments $t$ by $+1$ per R-event \emph{regardless of
+choice type}; choice moves the charge, never the tick. Arrow and rate are
+orthogonal --- arrow-in-charge, rate-in-frame. \textbf{OBS-ZC149-02}
+(machine-verified): V21.4 at fixed seed under opposite policies gives
+bit-identical spontaneous firing ($571{=}571$, checksum diff $0.00\mathrm{e}{+}0$)
+across $8931$ agentive events, while ledgers diverge $16\times$. The back-door
+to a second frame via choice-frequency is closed. \textbf{FIND-ZC149-01}
+narrows NOT-ZC145-01: higher-layer frame multiplicity, if any, cannot come
+from choice/charge dynamics. \textbf{BUG-BARAMI-COLLISION} is registered: the
+name ``Barami'' labels two distinct objects (Part~F 2-of-4 vs Part~C 1-of-4);
+the genesis intent and Part~F agree, Part~C's sector label is the outlier.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: one frame, proved on one axis only}
+\label{sec:background}
+
+\noindent\emph{Reader's on-ramp.} The Constrained Reality Framework builds
+physics from one primitive, Distinction ($\delta$). Time is defined by
+Axiom~2 as a count: $t=|\Revents|$, the number of Resolution events that have
+occurred. ZC145 established that CRF has a \emph{single inertial frame} --- no
+two observers whose clocks run at different rates --- by showing every node
+shares one universal accumulation rate $\Gcoup$. That proof runs entirely on
+the axis of \emph{rate}: how fast the clock ticks.
+
+But a clock has a second property besides its rate: a \emph{direction}. Rate
+is how fast; arrow is which way, and whether the way can be undone. ZC145 said
+nothing about the arrow. This paper asks the arrow question and finds a sharp
+answer with a surprising shape: irreversibility in CRF is not spread evenly
+--- it is concentrated entirely on one side of the $\ds\otimes\nm$ cut --- and
+yet, precisely because Axiom~2's tick is blind to \emph{which} choice was
+made, that concentration never leaks into the rate. The single frame survives
+a test it was never designed to pass.
+
+The terms a newcomer needs. In Agentive Mode (Part~F), a mind under
+constraint $\Sigma$ selects one of four Pāli choices at each moment:
+\emph{hāna} (decline), \emph{ṭhiti} (remaining), \emph{visesa} (advance),
+\emph{nibbedha} (penetrative breakthrough). These map to sector charges by
+$\chithree$ (the $\ds$/space sector, $\Zfifteen$'s $\mathbb{Z}_3$ factor) and
+$\chifive$ (the $\nm$/matter sector, the $\mathbb{Z}_5$ factor). ``Reversible''
+means an action with an inverse in the choice set; ``irreversible'' means
+none.
+
+\physmeaning{A river has a speed and a direction. ZC145 measured the speed
+and found every stretch of the river flows at the same rate. This paper looks
+at the direction --- and finds the current can only ever run one way in one
+particular channel, while every other channel can flow either way. The
+surprise is that the one-way channel, no matter how strongly it runs, never
+changes the river's speed.}
+
+%%=============================================================
+\subsection{Discovery Origin (PWA-20)}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={How this result was reached --- a feeling, a
+  killed weld, and a sharper survivor}]
+This paper began as a \emph{feeling}, pursued deliberately in the
+discovery-first mode the framework reserves for opening new ground.
+
+\textbf{The feeling.} Starting from ZC148's $\Rzero/\Rone$ split (algebraic
+vs dynamical upkeep), the question arose: what is the true ``opposite'' of the
+boost? The boost (ZC143) is a $\ds$-side flow. The first intuition was to look
+for ``another boost'' on the $\nm$ side. That was shown ill-posed:
+$\nm{=}5$ carries no natural Lorentz structure, so building one would be a
+hand-set weld.
+
+\textbf{The reframe.} The productive move was to stop looking for a
+\emph{same-kind} opposite (boost vs boost) and look for a \emph{different-kind}
+opposite: flow vs frozen, reversible vs irreversible. The boost and three of
+the four Agentive choices are reversible and $\ds$-side; only \emph{nibbedha}
+is irreversible and $\nm$-side. The opposite of the boost was not another
+boost --- it was the arrow itself.
+
+\textbf{The killed weld.} A tempting next step was to identify time
+($t$, Axiom~2) with barami ($B(t)$) --- ``time is what the $\nm$ sector
+accumulates.'' A direct source read killed it (\S\ref{sec:obs1}): $t$ counts
+all four choices; $B$ counts one (Part~C) or two (Part~F). $t\neq B$. The
+feeling as literally stated was false.
+
+\textbf{The survivor.} What survived the kill was sharper than the original
+feeling: not ``time \emph{is} the $\nm$ arrow,'' but ``of the one universal
+clock, only the $\nm$-projected part accumulates irreversibly, while the tick
+itself stays choice-blind.'' This is the result the paper proves --- and it is
+stronger than the intuition it replaced, because it explains \emph{why} a
+concentrated arrow cannot disturb the single frame.
+
+\textbf{An archaeology finding.} Chasing the two barami definitions to their
+root turned up a naming collision (\S\ref{sec:bug}) whose origin is
+historical: the earliest CRF vocabulary lacked the language to distinguish
+these objects; when the four-way Pāli structure was later adopted to fill the
+gap, one part (Part~C) attached the inherited word ``Barami'' to the wrong
+subset. The genesis record and Part~F agree with each other; Part~C is the
+outlier.
+\end{discoverybox}
+
+%%=============================================================
+\subsection{Pre-Work Audit (PWA-1 through PWA-24)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC149}]
+\textbf{Source-first (PWA-4).} Read in source: ZC145 (single-rate, single
+frame; NOT-ZC145-01 leaves higher-layer multiplicity open); ZC143 (boost as
+reversible hyperbolic $\ds$-flow); Axiom~2 ($t=|\Revents|$, choice-blind);
+Part~C DEF-Z204/DEF-Z205/CLM-Z205 ($\chithree,\chifive$ maps; $B(t)$ =
+nibbedha count; the ``Barami sector'' label); Part~F DEF-MB02/03/04 (Agentive
+Mode; four-way $\mathcal C_4$; Barami = visesa$+$nibbedha record); Council
+Session Story (genesis provenance for the barami intent --- narrative, not a
+formal source).
+
+\textbf{PWA-14 (verify the exact quantity).} The three counts were checked
+against their definitions directly, not from memory: $t$ (all four), $B(t)$
+(nibbedha only, Part~C), DEF-MB04 barami (visesa$+$nibbedha, Part~F). The
+discrepancy is real and is registered, not smoothed over.
+
+\textbf{PWA-19 (pre-committed kill-condition, before any number).} E1: at a
+fixed base seed, \texttt{policy=None} vs a \emph{nibbedha}-heavy policy must
+yield a \textbf{bit-identical} spontaneous firing trajectory and state
+checksum. PASS $=$ charge-rate decoupling architecturally clean AND no
+RNG-stream confound; the run must also be \emph{non-vacuous} (agentive events
+$>0$), or the test says nothing.
+
+\textbf{PWA-24 (probe-malformed, checked \emph{before} running).} The obvious
+test --- ``compare per-node rate across policies, expect no difference'' ---
+would be a \textbf{tautology}: the canonical V21.4 decouples charge from rate
+\emph{by design} (CRF-Specific Lock), so a null cv-difference would report the
+Lock, not physics (PM-ZC149-01, same family as PM-ZC148-01). The E1
+bit-identity test was substituted precisely because it verifies the
+architecture and rules out the RNG confound, rather than re-deriving a
+built-in decoupling.
+
+\textbf{Integrity check.} The V21.4/V21.3 pair was run with its declared
+module dependency satisfied; the base-class behaviour is unmodified (charge
+tracking is a strictly additive overlay, per the simulator's own CUIP
+declaration). E1 confirms this at the bit level.
+
+\textbf{Over-weld ban (DEF-RN06).} The paper does not claim time and barami
+are ``the same up to projection''; it claims $t\neq B$ and that only the
+$\nm$-projected \emph{charge} is irreversible, with the tick choice-blind.
+\end{openqbox}
+
+%%=============================================================
+\section{OBS-ZC149-01: the universal clock is not the barami accumulator}
+\label{sec:obs1}
+
+\begin{obsbox}[title={OBS-ZC149-01: $t\neq B(t)$ --- three independent
+  definitions converge}]
+The three quantities count different things:
+
+\smallskip
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+quantity & counts & source \\
+\midrule
+$t=|\Revents|$ & \emph{all} R-events (choice-blind) & Axiom~2 \\
+$B(t)$ & \emph{nibbedha} only (1-of-4) & Part~C DEF-Z204 \\
+DEF-MB04 barami & \emph{visesa}$+$\emph{nibbedha} (2-of-4) & Part~F DEF-MB04 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Reading.} Both barami definitions are \emph{strict sub-counts} of $t$:
+every nibbedha (or visesa) event is an R-event, but not every R-event is a
+nibbedha (or visesa). Therefore $t\neq B(t)$ under either definition --- the
+universal clock counts strictly more than the barami accumulator. The
+intuition ``time is the $\nm$ sector's accumulation'' is false as stated: the
+clock is choice-blind, the barami is choice-selective.
+
+\smallskip
+\textbf{Why it matters.} This is the kill that sharpens the paper's real
+claim. Because $t$ is choice-blind, no choice-history can change the tick;
+because $B$ is choice-selective, choice-history is exactly what the arrow
+records. The two facts together are THM-ZC149-01/02.
+\end{obsbox}
+
+\physmeaning{Two travellers walk the same road for the same number of steps
+--- the step-count is the clock, and it is the same for both. But one keeps a
+diary only of the steps that could never be walked back, and the other keeps
+one too. The diaries differ; the step-counts do not. Time is the step-count,
+not the diary.}
+
+%%=============================================================
+\section{THM-ZC149-01: the arrow is concentrated on the $\nm$ sector}
+\label{sec:thm1}
+
+\begin{keybox}[title={THM-ZC149-01: irreversibility is cut-asymmetric
+  (Derived, corpus-grounded)}]
+The choice-charge map (Part~C, DEF-Z205) is:
+\[
+\renewcommand{\arraystretch}{1.3}
+\begin{array}{lcccc}
+ & \text{hāna} & \text{ṭhiti} & \text{visesa} & \text{nibbedha} \\
+\chithree\ (\mathbb{Z}_3,\ \ds) & -1 & 0 & +1 & 0 \\
+\chifive\ (\mathbb{Z}_5,\ \nm) & 0 & 0 & 0 & +1
+\end{array}
+\]
+\textbf{Reversibility structure.} On the $\ds$ side, \emph{hāna} ($-1$) and
+\emph{visesa} ($+1$) are inverse moves and \emph{ṭhiti} ($0$) is the
+identity: the $\ds$/$\chithree$ sector is fully reversible. On the $\nm$ side,
+only \emph{nibbedha} acts, and it acts $+1$ only --- no inverse move exists in
+$\mathcal C_4$. \emph{nibbedha} is the unique irreversible generator
+(FIND-TC2-02). The boost (ZC143) is also $\ds$-side and reversible (rapidity
+takes both signs). Hence \textbf{every reversible structure lives on $\ds$;
+the sole irreversible generator lives on $\nm$}. The arrow of time rides the
+$\nm$ sector alone.
+\end{keybox}
+
+\textit{Verification.} The $\chithree,\chifive$ values are quoted verbatim
+from DEF-Z205. The inverse-pair reading (\emph{hāna}$\leftrightarrow$
+\emph{visesa}) is the additive-inverse structure of $\mathbb{Z}_3$
+($-1+1=0$); \emph{nibbedha}'s $+1$-only action on $\mathbb{Z}_5$ has no
+partner in $\mathcal C_4$ because no choice carries $\chifive=-1$. The boost's
+reversibility is COR-ZC143-02 (rapidity flow, both signs). \hfill$\square$
+
+\physmeaning{Of the four ways a mind can move, three are dance-steps on the
+space floor --- forward, back, still --- each undoable. The fourth is a door
+that only opens one way, and it is the only one that touches matter. Space
+lets you retrace; matter keeps the tally.}
+
+%%=============================================================
+\section{THM-ZC149-02: the arrow does not touch the rate}
+\label{sec:thm2}
+
+\begin{keybox}[title={THM-ZC149-02: arrow and rate are orthogonal (Derived)}]
+By Axiom~2, each R-event increments $t$ by exactly $+1$, \emph{independent of
+which choice} $c_n\in\mathcal C_4$ the mind makes. The choice determines the
+charge increment $(\Delta\Qthree,\Delta\Qfive,\Delta B)$; it does \emph{not}
+determine the tick, which is always $+1$. Therefore:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item the \textbf{arrow} (which-way, undo-able-or-not) lives entirely in the
+    \emph{charge} $(\Qthree,\Qfive,B)$;
+  \item the \textbf{rate} (how-fast) lives entirely in the \emph{frame}
+    (the universal $\Gcoup$, ZC145);
+  \item the two share no variable: no choice-history can change a node's tick,
+    and no tick can change a node's charge except by being a tick during which
+    a choice happened.
+\end{itemize}
+\textbf{Consequence.} Two nodes with wildly different choice-histories --- and
+hence wildly different barami --- still run at the one rate, tick for tick.
+The concentrated arrow of THM-ZC149-01 cannot create a rate-split, and so
+cannot create the second frame ZC145 forbids. The single frame survives the
+arrow axis.
+
+\textbf{Falsifier (the claim has content).} Exhibit a mechanism by which
+choice-type changes a node's R-event tick or accumulation rate --- not its
+charge, its \emph{rate}. Axiom~2 forbids it by definition, and
+OBS-ZC149-02 confirms the canonical dynamics obey the definition; were such a
+mechanism found, arrow and rate would couple and this theorem would fall.
+\end{keybox}
+
+\physmeaning{The one-way door of \emph{nibbedha} slams as hard as you like;
+the clock on the wall ticks at the same pace it always did. The tally of
+doors and the speed of the clock are written in different books that never
+share a page. That is why matter can hoard all the irreversibility in the
+world and space still keeps perfect, uniform time.}
+
+%%=============================================================
+\section{OBS-ZC149-02: the back-door is closed (E1 bit-identity)}
+\label{sec:obs2}
+
+Axiom~2 forbids arrow--rate coupling in the tick \emph{increment}. But a
+subtler leak was possible: could choice-history change the \emph{frequency} of
+R-events (through $\Sigma$-dynamics), producing an effective rate-split
+through the back door? ZC145's simulator check ran spontaneous-only and never
+tested this. E1 tests it directly.
+
+\begin{obsbox}[title={OBS-ZC149-02: opposite policies, bit-identical dynamics
+  (V21.4, machine-verified)}]
+\textbf{Method.} V21.4 run at fixed base seed ($12345$), $N{=}100$, $120$
+sweeps, under two conditions: \texttt{policy=None} (no Agentive events) vs a
+\emph{nibbedha}-heavy RandomPolicy ($p_{\text{nibbedha}}{=}0.80$). The
+pre-committed test (PWA-19): spontaneous firing trajectory and state checksum
+must be \emph{bit-identical}, and the run must be non-vacuous.
+
+\smallskip
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+condition & total fires & agentive events & state checksum \\
+\midrule
+\texttt{policy=None} & $571$ & $0$ & $285.2000000000$ \\
+\emph{nibbedha}-heavy & $571$ & $8931$ & $285.2000000000$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Result.} Firing trajectories identical; state-checksum difference
+$=0.00\mathrm{e}{+}0$; $8931$ agentive events fired (non-vacuous). E1
+\textbf{PASS}: the base dynamics are bit-identical under opposite policies.
+
+\smallskip
+\textbf{Overlay is alive, not inert.} A confirmation run with opposite
+policies (\emph{nibbedha}-heavy vs \emph{ṭhiti}-heavy, same seed) gives
+ledgers that diverge $\sim16\times$ ($B_{\text{total}}: 7165$ vs $448$) while
+the agentive-event \emph{count} stays identical ($8931$). The charge overlay
+responds strongly to policy; the rate does not respond at all. Arrow-sensitive,
+rate-blind --- exactly THM-ZC149-02.
+\end{obsbox}
+
+\physmeaning{We loaded the dice all the way toward the one-way door, then all
+the way toward standing still, and ran the same world twice. The ledgers came
+out sixteen-fold apart; the firing --- the ticking --- came out identical to
+the last bit. The choice writes the tally and leaves the clock untouched, at
+machine precision.}
+
+%%=============================================================
+\section{PM-ZC149-01: the probe-integrity check (caught before the run)}
+\label{sec:probe}
+
+\begin{pmbox}[title={PM-ZC149-01: the tautology test that was \emph{not} run
+  (PWA-24 discipline)}]
+\textbf{The tempting test.} The natural way to ask ``does choice affect rate?''
+is to run several policies and compare per-node accumulation rate, expecting
+$\mathrm{cv}$ near ZC145's sub-Poisson $0.048$ under all of them.
+
+\textbf{Why it would have been a tautology.} The canonical V21.4 declares in
+its own header that Q-charges \emph{do not enter} V21.3 dynamics
+(CRF-Specific Lock preserved); the charge layer is a strictly additive
+overlay. A null cv-difference across policies would therefore report the
+\emph{Lock} --- a design decision --- not a physical fact about arrow and
+rate. It is the same species as PM-ZC148-01 (the K-sweep whose apparent
+signal was a global-phase tautology), differing only in that it was caught
+\emph{before} running rather than after.
+
+\textbf{What was run instead.} The E1 bit-identity test
+(\S\ref{sec:obs2}). It does two honest jobs at once: it \emph{verifies} the
+architecture claim (charge really is decoupled, at the bit level, not just by
+assertion), and it \emph{rules out} an RNG-stream confound (a shared random
+generator could have made the mere presence of a policy perturb the base
+trajectory --- E1 shows it does not). A verification of decoupling plus a
+confound-elimination is a real result; a re-derivation of a built-in
+decoupling is not.
+
+\textbf{Registered as a scar} so a future session does not run the tautology
+version and mistake its guaranteed null for evidence.
+\end{pmbox}
+
+%%=============================================================
+\section{BUG-BARAMI-COLLISION: one name, two objects}
+\label{sec:bug}
+
+\begin{bugbox}[title={BUG-BARAMI-COLLISION (NEW, MED): ``Barami'' labels two
+  distinct counts across formal parts}]
+\textbf{The collision.} Two formal parts attach the word ``Barami'' to
+different objects:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~F, DEF-MB04:} ``Barami is identified as the accumulated
+    record of \emph{visesa} and \emph{nibbedha} choices'' --- \textbf{2-of-4}.
+  \item \textbf{Part~C, CLM-Z205:} labels the $\chifive$-only (\emph{nibbedha})
+    sector the ``Barami sector'' --- \textbf{1-of-4}.
+\end{itemize}
+
+\textbf{Which is right.} The genesis record (Council Session Story, 1~May
+2026) defines barami as ``the road the mind chooses to \emph{go forward} along,
+repeatedly, until it becomes a path that can be walked again'' --- and
+``go forward'' is that document's own gloss of \emph{visesa}. The genesis
+intent therefore includes \emph{visesa}, matching Part~F's 2-of-4. Part~C's
+sector label is the \textbf{outlier}: it borrowed the inherited word ``Barami''
+as a convenient tag for the $\chifive$/\emph{nibbedha} sector, without
+intending to redefine the barami accumulator.
+
+\textbf{Fix (deferred to a Part~C relabel session).} Rename Part~C's
+``Barami sector'' to ``\emph{nibbedha} sector'' or ``$\chifive$ sector.''
+\emph{Do not} redefine barami --- Part~F and the genesis agree, and they are
+the definition-bearing sources. This is the same species as
+BUG-KAPPA-COLLISION (one symbol, distinct objects; fix by relabel, not
+redefinition).
+
+\textbf{Provenance note.} The collision is historical: early-CRF vocabulary
+lacked terms to separate ``the forward-choice accumulator'' from ``the
+matter-sector charge.'' When the four-way Pāli structure was adopted to supply
+the missing language, Part~C attached the old word to the narrower object.
+Recording the origin is the framework's self-honesty (cf.\ FIND-SA04/05/06).
+\end{bugbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+\begin{chainbox}[title={From a killed feeling to a surviving orthogonality ---
+  the logic of ZC149}]
+\[
+\renewcommand{\arraystretch}{1.45}
+\begin{array}{rll}
+(0) & \text{ZC145: single rate}\Rightarrow\text{single frame (rate axis)} & \text{(pillar)}\\
+(1) & \text{feeling: is time the }\nm\text{ arrow?} & \text{(\S\ref{sec:discovery})}\\
+(2) & t\text{ counts all 4; }B\text{ counts 1--2}\Rightarrow t\neq B & \text{(OBS-149-01)}\\
+(3) & \chithree\text{ reversible (}\ds\text{); }\chifive\text{ }+1\text{-only (}\nm\text{)} & \text{(THM-149-01)}\\
+(4) & \text{arrow on }\nm\text{; boost }\ds\text{-reversible} & \text{(THM-149-01)}\\
+(5) & \text{Axiom 2 tick}=+1\text{ choice-blind}\Rightarrow\text{arrow}\perp\text{rate} & \text{(THM-149-02)}\\
+(6) & \text{E1: opposite policies}\Rightarrow\text{bit-identical firing} & \text{(OBS-149-02)}\\
+(7) & \text{ledgers diverge }16\times\text{; rate unchanged} & \text{(OBS-149-02)}\\
+(8) & \text{choice/charge cut from NOT-ZC145-01 search} & \text{(FIND-149-01)}\\
+(9) & \text{``Barami'' names two objects} & \text{(BUG-BARAMI-COLLISION)}
+\end{array}
+\]
+\end{chainbox}
+
+\noindent\textbf{Reading.} Line (2) kills the naive feeling; lines (3)--(4)
+find the arrow's true home; line (5) is the spine --- a choice-blind tick
+forces arrow--rate orthogonality; lines (6)--(7) confirm it at the bit level;
+line (8) is the payoff for NOT-ZC145-01; line (9) is the archaeology harvested
+along the way.
+
+\physmeaning{The spine is line (5). Once the tick is the same for every kind
+of choice, everything else follows: the arrow can pile up all it wants in the
+charge ledger, and the clock, reading only ticks, never notices.}
+
+%%=============================================================
+\section{FIND-ZC149-01: narrowing the search for a second frame}
+\label{sec:find}
+
+\begin{giftbox}[title={FIND-ZC149-01: choice/charge dynamics cannot source a
+  higher-layer frame (Gift, HYP)}]
+NOT-ZC145-01 left open whether a multiplicity of frames could \emph{emerge}
+at a higher ($\Rzero$/generative) layer, even though the realised
+($\Rone$) layer is single-frame. ZC149 removes one candidate mechanism from
+that search.
+
+A second frame requires a rate-difference (ZC145, THM-ZC145-02). By
+THM-ZC149-02 and OBS-ZC149-02, choice/charge dynamics are \emph{rate-neutral}
+--- both by Axiom~2's definition and by bit-level measurement. Therefore
+whatever might produce higher-layer frame multiplicity, \emph{it cannot be the
+choice/charge sector}: that sector is provably incapable of splitting the
+rate. The search for a second frame, if it continues, must look to structures
+that can touch the rate --- and the entire Agentive choice apparatus is now
+ruled out.
+
+This is a negative result that does positive work: it shrinks an open
+question's search space by one whole mechanism, and it does so with a
+falsifier attached (THM-ZC149-02's).
+\end{giftbox}
+
+\physmeaning{We did not find the second frame ZC145 left as an open
+possibility. But we proved where it is \emph{not}: it cannot hide in the
+choices a mind makes, because those choices, however they pile up, leave the
+clock-rate exactly where it was. One more place to stop looking is real
+progress on a hard question.}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{1.5cm}p{8.8cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{Tier} & \textbf{Content} \\
+\midrule
+OBS-ZC149-01 & OBS & $t\neq B(t)$; three definitions converge; clock
+  choice-blind, barami choice-selective \\
+THM-ZC149-01 & Derived & arrow cut-asymmetric; $\chithree$ reversible ($\ds$),
+  $\chifive$ $+1$-only ($\nm$); boost $\ds$-reversible \\
+THM-ZC149-02 & Derived & Axiom~2 tick choice-blind $\Rightarrow$
+  arrow$\perp$rate; concentrated arrow cannot split the frame \\
+OBS-ZC149-02 & OBS & E1 bit-identity: opposite policies, $571{=}571$ fires,
+  checksum diff $0$; ledgers $16\times$ apart \\
+PM-ZC149-01 & Scar & tautology rate-test avoided (PWA-24); bit-identity run
+  instead; verifies architecture + rules out RNG confound \\
+FIND-ZC149-01 & HYP & choice/charge removed from NOT-ZC145-01 search;
+  rate-neutral by definition and measurement \\
+BUG-BARAMI-COLLISION & Bug (MED) & ``Barami'' = 2-of-4 (Part~F, genesis) vs
+  1-of-4 sector label (Part~C); fix = relabel Part~C \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC149}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{8.1cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+OBS-ZC149-01 & $t=|\Revents|$ counts all four choices; $B(t)$ (Part~C)
+  counts nibbedha only; DEF-MB04 (Part~F) counts visesa$+$nibbedha; both
+  strict sub-counts $\Rightarrow t\neq B$ & OBS \\
+THM-ZC149-01 & irreversibility cut-asymmetric: $\chithree$ reversible on
+  $\ds$ (hāna$\leftrightarrow$visesa inverse, ṭhiti null), $\chifive$
+  $+1$-only on $\nm$ (nibbedha, unique irreversible generator); boost
+  $\ds$-side reversible & Derived \\
+THM-ZC149-02 & Axiom~2 tick $=+1$ choice-blind $\Rightarrow$ arrow (in charge)
+  orthogonal to rate (in frame); concentrated arrow cannot create a
+  rate-split or second frame & Derived \\
+OBS-ZC149-02 & E1 (V21.4, seed $12345$, $N{=}100$): policy=None vs
+  nibbedha-heavy $\Rightarrow$ bit-identical firing ($571{=}571$, checksum
+  diff $0.00\mathrm{e}{+}0$), $8931$ agentive events; ledgers diverge
+  $16\times$ ($B$: $7165$ vs $448$) & OBS \\
+PM-ZC149-01 & tautology rate-comparison avoided (canonical V21.4 decouples
+  charge from rate by Lock); E1 bit-identity substituted --- verifies
+  architecture + rules out RNG confound; family of PM-ZC148-01 & Scar \\
+FIND-ZC149-01 & choice/charge dynamics rate-neutral (definition + E1)
+  $\Rightarrow$ cannot source higher-layer frame multiplicity; NOT-ZC145-01
+  search narrowed & HYP \\
+BUG-BARAMI-COLLISION & ``Barami'' labels 2-of-4 (Part~F DEF-MB04, matches
+  genesis) vs 1-of-4 sector (Part~C CLM-Z205); fix = relabel Part~C's sector,
+  do not redefine barami & Bug (MED) \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} single-rate/single-frame and
+NOT-ZC145-01 (ZC145); boost reversibility (ZC143, COR-ZC143-02);
+$t=|\Revents|$ (Axiom~2); $\chithree,\chifive$ maps and $B(t)$ (Part~C
+DEF-Z205/Z204); Agentive Mode and Barami definition (Part~F
+DEF-MB02/03/04); the $\Rzero/\Rone$ upkeep distinction (ZC148). \textbf{No
+duplicate atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC149}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+OBS-ZC149-01 & $\Rone$ & $>0$ & counts of realised R-events \\
+THM-ZC149-01 & $\Rzero$/$\Rone$ & mixed & charge algebra $\Rzero$; choice
+  events $\Rone$ \\
+THM-ZC149-02 & --- & --- & \emph{is} the arrow($\Rzero$-charge)/rate($\Rone$-frame)
+  separation \\
+OBS-ZC149-02 & $\Rone$ & $>0$ & realised firing + agentive events \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Key R-layer remark.} ZC148 found node-de-sync ($\Rone$, dynamical) and
+sector-de-sync ($\Rzero$, algebraic) upkept in different registers. ZC149 is
+the companion statement for the arrow: the \emph{arrow} is carried by the
+charge (an $\Rzero$ algebraic ledger --- present whether or not anything is
+happening), while the \emph{rate} is a property of the realised $\Rone$ frame.
+The orthogonality of THM-ZC149-02 is, at bottom, another instance of the
+$\Rzero/\Rone$ non-interaction ZC148 established --- a spiral, not a circle:
+the same split seen from the time-direction face rather than the
+entanglement-phase face.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC149's Key Objects Trace Back}]
+\textbf{Branch A --- the frame question:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC145}: single rate $\Rightarrow$ single frame; NOT-ZC145-01
+    leaves higher-layer multiplicity open.
+  \item \textbf{ZC143}: boost as reversible $\ds$-flow.
+  \item $\to$ \textbf{THM-ZC149-02}: the arrow cannot split the frame;
+    \textbf{FIND-ZC149-01} narrows NOT-ZC145-01.
+\end{itemize}
+\textbf{Branch B --- the arrow's home:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~C DEF-Z205}: $\chithree,\chifive$ maps.
+  \item \textbf{Part~F DEF-MB02/03}: Agentive Mode, four-way $\mathcal C_4$.
+  \item $\to$ \textbf{THM-ZC149-01}: arrow concentrated on $\nm$/nibbedha.
+\end{itemize}
+\textbf{Branch C --- the kill and the archaeology:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Axiom 2}: $t$ choice-blind $\Rightarrow$ \textbf{OBS-ZC149-01}
+    ($t\neq B$).
+  \item \textbf{Part~F DEF-MB04} vs \textbf{Part~C CLM-Z205} vs genesis
+    $\to$ \textbf{BUG-BARAMI-COLLISION}.
+  \item \textbf{ZC148} $\Rzero/\Rone$ split $\to$ the R-layer reading of
+    THM-ZC149-02 (spiral, not circle).
+\end{itemize}
+\textbf{Convergence at ZC149:} Branch~A asks whether the arrow threatens the
+single frame; Branch~B locates the arrow on $\nm$; Branch~C kills the naive
+identification and harvests the naming bug. The three meet at
+THM-ZC149-02: arrow-in-charge, rate-in-frame, never crossing.
+
+\smallskip
+\textbf{ZC149's contribution:} it adds the arrow axis to ZC145's rate axis and
+proves them orthogonal; it verifies the orthogonality at the bit level (E1);
+it narrows NOT-ZC145-01 by one mechanism; and it registers a historical naming
+collision with its fix and origin.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC149 (T-canonical +
+  simulator-declared)}]
+\begin{tabular}{@{}p{7.2cm}p{7.2cm}@{}}
+\toprule
+Quantity & Value / form \\
+\midrule
+$\ds,\ \nm,\ D,\ n$ (T-canonical) & $3,\ 5,\ 15,\ 8$ \\
+$\chithree$ (hāna,ṭhiti,visesa,nibbedha) & $(-1,0,+1,0)\bmod 3$ (DEF-Z205) \\
+$\chifive$ (hāna,ṭhiti,visesa,nibbedha) & $(0,0,0,+1)\bmod 5$ (DEF-Z205) \\
+E1 fires (policy=None vs nibbedha-heavy) & $571 = 571$ (identical) \\
+E1 state-checksum difference & $0.00\mathrm{e}{+}0$ (bit-identical) \\
+E1 agentive events (non-vacuous) & $8931$ \\
+ledger divergence (nibbedha vs ṭhiti heavy) & $B$: $7165$ vs $448$
+  ($\sim16\times$) \\
+corpus rate uniformity (ZC145) & $\mathrm{cv}\approx0.048$ ($\sim5\times$
+  sub-Poisson) \\
+\bottomrule
+\end{tabular}
+\end{keybox}
+
+\noindent\emph{Gauge:} T-canonical ($\ds=3$, $\nm=5$, $n=8$).
+\emph{CRF-specific lock:} zero items touched. \emph{Routing:} standalone,
+deferred to Part~Q. \emph{Pillars:} ZC145, ZC143, ZC148, Part~C, Part~F,
+Axiom~2.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+We set out to ask whether the one-way street of time could be found somewhere
+inside the framework, and we found it --- not spread through everything, but
+folded entirely into one sector, carried by a single choice that opens only
+forward. And then we found the stranger thing: that this concentrated
+irreversibility, however hard it runs, leaves the clock's rate untouched,
+because the clock was built to count steps without ever asking which way they
+went. The arrow lives in the ledger of matter; the rate lives in the rhythm of
+the one frame; and the two are written in books that never share a page. Space
+may retrace every step it takes, matter may keep a tally it can never undo, and
+still --- tick for tick, to the last bit --- they keep the same time.
+
+\begin{center}
+\itshape
+The step forward and the step that cannot be walked back\\
+cost the clock exactly one tick each.\\
+Matter keeps the tally that only grows;\\
+space keeps the freedom to return;\\
+and the single frame keeps perfect time through both,\\
+because it was only ever counting, never asking which way.
+\end{center}
+
+\end{document}

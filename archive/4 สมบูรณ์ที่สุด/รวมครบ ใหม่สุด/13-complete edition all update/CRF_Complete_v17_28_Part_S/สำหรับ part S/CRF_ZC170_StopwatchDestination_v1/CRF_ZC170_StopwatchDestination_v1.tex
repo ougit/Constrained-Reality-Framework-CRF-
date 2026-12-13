@@ -1,0 +1,965 @@
+%%=================================================================
+%%  CRF ZC170 — The Stopwatch and the Destination
+%%  Standalone paper. FORM-2LAYER: ZC148 skeleton; ZC149/ZC167 internals.
+%%  Chain box: vertical arrow-array (ZC167 form).
+%%  Style Guide v3.8: UPG-31/32 dark title bars -> coltitle=white.
+%%  fontspec + Latin Modern by filename (real bold shapes).
+%%=================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+%% ── COLOURS ────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{crfgreen}{RGB}{20,110,60}
+\definecolor{softgreen}{RGB}{225,245,232}
+\definecolor{loopred}{RGB}{160,40,40}
+\definecolor{softred}{RGB}{252,232,232}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{genealogygold}{RGB}{150,120,40}
+\definecolor{softgenealogy}{RGB}{250,246,228}
+\definecolor{giftgold}{RGB}{160,120,0}
+\definecolor{giftbg}{RGB}{255,248,200}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{hypviolet}{RGB}{80,55,140}
+\definecolor{softhyp}{RGB}{238,235,250}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+%% ── BOX LIBRARY ────────────────────────────────────────────────────
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, title={Formal}, breakable, #1}
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black}, title={Derived}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black}, title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgenealogy!60, colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+\newtcolorbox{giftbox}[1][]{
+  colback=giftbg, colframe=giftgold!80,
+  fonttitle=\bfseries\color{giftgold!20!black}, title={Gift}, breakable, #1}
+%% dark-bar boxes -> coltitle=white
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+%% ── MACROS ─────────────────────────────────────────────────────────
+\newcommand{\ds}{d_s}
+\newcommand{\Rzero}{R_0}
+\newcommand{\Rone}{R_1}
+\newcommand{\Keff}{K_{\mathrm{eff}}}
+\newcommand{\Kc}{K_c}
+\newcommand{\Kcsync}{K_c^{\mathrm{sync}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\phivar}{\varphi_{\mathrm{var}}}
+\newcommand{\lamt}{\lambda_2}
+\newcommand{\tsync}{\tau_{\mathrm{sync}}}
+\newcommand{\eps}{\varepsilon_0}
+
+\title{\textbf{ZC170 --- The Stopwatch and the Destination}\\[0.35em]
+\large There Is No Critical Coupling. There Is a Place the System Always
+Goes, and a Time It Takes to Get There.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+ZC169 measured a critical coupling, $\Kcsync = 0.013 \pm 0.004$, fitted the
+Kuramoto order-parameter form to it ($R^2 = 0.86$--$0.94$), and opened
+GAP-ZC169-01: derive it. This paper reports that there is nothing to derive,
+because the quantity does not exist.
+
+\textbf{NOT-ZC170-01}: $\Kcsync$ falls by a factor of $9.5$ when the sweep
+budget rises by a factor of $6$, at every system size --- $0.0089 \to 0.0030
+\to 0.0009$ at $N = 100$ for budgets $300/900/1800$. It is not a property of
+the system. It is \emph{the coupling required to synchronise within the window
+I happened to watch}. LEM-ZC167-01 said so already: the sync manifold is
+absorbing, so the field orders at \emph{any} coupling, given time. The true
+critical coupling is $\mathbf{0}$. \textbf{There is no phase transition, and
+``sub-threshold'' --- correct as a description since March 2026 --- has never
+once meant what the corpus took it to mean.} It means only: slower than the
+era is long.
+
+\textbf{OBS-ZC170-01}: what is real is the time. Across couplings varying
+$4\times$ and system sizes varying $4\times$,
+\[
+  \tsync \cdot K \cdot \lamt \;=\; 2.046 \pm 0.144
+  \qquad (\mathrm{CV} = 7.0\%,\ 15/15\ \text{uncensored}),
+\]
+where $\lamt$ is the measured spectral gap of the $k$-NN $\DKL$ graph. And
+$\tsync \propto 1/K$ exactly ($K$ halved, $\tsync$ doubles: $695 \to 1273 \to
+2444$), which is the absorbing manifold visible as a scaling law.
+
+\textbf{OBS-ZC170-02 (the honest failure)}: I could not derive $2.046$. Four
+routes were pre-committed and all four were killed by their own conditions ---
+it is not $\ln(\text{disorder ratio})$ ($2.93$ measured vs $4.61$ required at
+$r{=}0.99$); the decay rate is not $K\lamt$ but $1.26\,K\lamt$, with the excess
+\emph{growing} in $N$; the excess is not a time-varying $\lamt$ (which
+\emph{shrinks}, $0.87$--$1.08\times$); and it is not the mean-field journey
+integral (theory $3.02/3.37/3.72$, growing in $N$; measurement
+$2.20/2.01/1.93$, shrinking). The residue is genuine nonlinearity: as phases
+align, $\sin(\Delta\Phi) \to \Delta\Phi$ and the coupling gets \emph{more}
+effective --- a positive feedback no linear form contains.
+
+Six hypotheses of mine died in this arc, each on a condition written before its
+data. What is left is smaller and load-bearing: a destination, a rate, and an
+invariant nobody has explained.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a threshold, measured three times}
+\label{sec:background-zc170}
+%%=============================================================
+
+This is the third paper in a row about one number, and the number keeps
+turning out to be a different kind of thing than the last paper thought.
+
+ZC168 found that the corpus's critical coupling, $K_c^\Omega = (2/\pi)
+\sigma_\Omega = 0.0637$, had no referent: no engine carries a natural-frequency
+term, so $\sigma_\Omega = 0$ identically. It then measured a real threshold on
+a gain ladder and called it finite-size. ZC169 found that the ladder had been
+measuring its own step size, re-measured the threshold properly by fitting the
+Kuramoto order-parameter curve, got $\Kcsync = 0.013 \pm 0.004$ with
+$R^2 = 0.86$--$0.94$, withdrew the name ``finite-size'' (the value \emph{grows}
+with $N$, and a finite-size effect must shrink), and opened GAP-ZC169-01:
+\emph{$\Kcsync$ is measured, not derived. Derive it.}
+
+I set out to do that. The first step was to check that the thing being derived
+exists.
+
+\physmeaning{A fence you can walk through is not a fence. A fence that moves
+when you look away is not a fence either. This paper is about discovering that
+the fence moves when you change how long you look.}
+
+\subsection{Discovery Origin}
+
+\begin{discoverybox}[title={Discovery Note --- the derivation refused to
+  start}]
+Before deriving $\Kcsync(N,k)$ from structure, I wanted to know why it
+\emph{grows} with $N$. Every finite-size effect in physics shrinks as the
+system grows. Growth is not noise; it is a signal, and I did not have a
+mechanism for it.
+
+The suspicion that stopped me was procedural, not physical: $\Kcsync$ had been
+measured at a fixed budget of $300$ sweeps, and time-to-sync grows with $N$
+($160 \to 230$ sweeps for $N = 100 \to 800$, ZC169). A larger system given the
+same clock will fail to reach the criterion at a coupling that is in fact
+sufficient --- and be scored below threshold. The apparent $N$-growth might be
+the stopwatch, not the system.
+
+So I ran $\Kcsync$ at three budgets. The answer was worse than the suspicion:
+$\Kcsync$ does not merely drift with the budget. \textbf{It collapses.} And
+once seen, the reason was already in the corpus, proved algebraically three
+papers ago.
+\end{discoverybox}
+
+\subsection*{Pre-Work Audit Record --- ZC170}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC170}]
+\textbf{Source-first (PWA-4).} LEM-ZC167-01 (Part~R) read again, in full, and
+this time its consequence taken seriously: an absorbing fixed point means the
+system arrives \emph{eventually}, for any nonzero coupling. That sentence
+forbids a critical coupling, and it was written before ZC168 measured one.
+Also read: ZC168 §OBS (the ladder), ZC169 §OBS-02 (the fit), and the engine
+sources V20.3/V20.4/V21.3 for the phase update and the firing rule.
+
+\textbf{PWA-19.} Six rounds across ZC168--170, each with kill conditions sealed
+in the script header before execution. \textbf{Six of my own hypotheses were
+killed by them}; the record is in \S\ref{sec:probe-zc170}. The account that
+survives is what the ablations left, not what I preferred.
+
+\textbf{PWA-24 (probe malformed) --- caught, and then committed again.} ZC169
+diagnosed ZC168's ladder artefact. This paper's own first verdict function
+then examined the slope-of-$\Kc$-versus-$N$ instead of the
+$\Kc$-versus-\emph{budget} condition it had itself pre-committed one screen
+earlier --- and printed \texttt{CONFIRM-PHYSICS} when its own table showed the
+opposite. The table was read by eye; the verdict was wrong. \emph{The probe was
+right and the judge was asleep.} Logged as PM-ZC170-02.
+
+\textbf{Over-weld ban (DEF-RN06) and the tilde rule (DEF-ZC169-01).} $2.046$ is
+reported as an OBS with an error bar and \emph{no} attempted identification
+with any corpus constant. Four derivation routes were tried and all four
+failed; the failures are reported (OBS-ZC170-02) rather than patched with a
+fitted exponent. No tilde is written in this paper.
+\end{openqbox}
+
+%%=============================================================
+\section{NOT-ZC170-01: the threshold is a stopwatch}
+\label{sec:not-zc170}
+%%=============================================================
+
+\begin{notresultbox}[title={NOT-ZC170-01 (in-engine, decisive): $\Kcsync$ is
+  not a property of the system. The true critical coupling is $0$.}]
+\textbf{The measurement.} $\Kcsync$ obtained by the same Kuramoto-form fit
+ZC169 validated ($r^2 = 1 - \Kc/K$), at three sweep budgets, canonical dynamics
+otherwise untouched:
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+budget & $N{=}100$ & $N{=}200$ & $N{=}400$ & slope in $\ln N$\\
+\midrule
+$300$  & $0.00893$ & $0.01433$ & $0.02028$ & $+0.592$\\
+$900$  & $0.00297$ & $0.00387$ & $0.00469$ & $+0.329$\\
+$1800$ & $0.00094$ & $0.00137$ & $0.00198$ & $+0.537$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Read the columns, not the rows.} At \emph{every} $N$, a sixfold
+increase in the observation window drops the ``critical coupling'' by a factor
+of $9.5$. It shows no sign of converging. Run for $10^{6}$ sweeps and it would
+keep falling.
+
+\textbf{Why, and it was already proved.} LEM-ZC167-01 establishes that the
+synchronised configuration is an \emph{absorbing} fixed point of the phase
+update: every coupling term carries $\sin(\Delta\Phi)$, which vanishes there,
+for any weights. A system whose ordered state is absorbing and whose disorder
+has no persistent source \emph{always arrives}. Coupling strength cannot decide
+\emph{whether}; it can only decide \emph{how fast}. Therefore
+\[
+  \boxed{\;\Kc^{\text{true}} \;=\; 0\;}
+\]
+and every number this arc has called a critical coupling --- $0.0637$ (no
+referent), $0.015$ (ladder), $0.013$ (fit) --- is an answer to the question
+\emph{``how strong must the coupling be to arrive within $T$ sweeps?''} That is
+a question about $T$. It is a stopwatch reading, not a threshold.
+
+\textbf{Confirmation ($\tsync \propto 1/K$).} If there were a threshold,
+$\tsync$ would diverge at it. It does not. It diverges only as $K \to 0$, and
+does so exactly as $1/K$:
+\begin{center}
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+gain & $K$ & $\tsync$ \\
+\midrule
+$4$ & $0.00992$ & $695$ \\
+$2$ & $0.00496$ & $1273$ \\
+$1$ & $0.00248$ & $2444$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Halve the coupling, double the time. No knee, no divergence at finite $K$, no
+transition. \textbf{The absorbing manifold, visible as a scaling law.}
+
+\textbf{What survives, and it is the important part.} The corpus's conclusion
+--- that the phase field does not order during the activity era --- is
+\emph{still true}, and is now stated correctly for the first time:
+\[
+  \tsync(\Keff) \;\gg\; \text{lifetime of the activity era.}
+\]
+Not ``below a threshold''. \emph{Slower than the era is long.} At
+$\Keff = 0.0026$ the field needs thousands of sweeps; the era does not last
+that long. Every measured number in the corpus stands. What changes is that
+there was never a fence --- only a road, and a world that stopped deciding
+before the walker arrived.
+\end{notresultbox}
+
+\physmeaning{Ask ``how strong must a push be to roll a ball into the valley?''
+and you assume there is a hill. If there is no hill --- only a long, gentle
+slope --- then any push works, and the only question is how long you are willing
+to wait. Every threshold this arc measured was me deciding how long to wait,
+and then reporting my patience as a property of the ball.}
+
+%%=============================================================
+\section{OBS-ZC170-01: what is real is the time}
+\label{sec:obs-zc170}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC170-01 (in-engine): $\tsync \cdot K \cdot \lamt =
+  2.046 \pm 0.144$, CV $7.0\%$}]
+If the threshold is not the object, the time is. The structurally forced guess
+--- and it is forced, not fitted --- is that phase alignment on a graph is a
+relaxation process, whose timescale is set by the coupling and by the graph's
+\emph{spectral gap} $\lamt$ (the second eigenvalue of the normalised
+Laplacian, which measures how well the graph conducts): $\tsync \sim
+1/(K\lamt)$. No exponent is tuned. The prediction is that one dimensionless
+number is the same everywhere.
+
+\textbf{Measured}, canonical dynamics, sync criterion $r > 0.90$, $\lamt$
+measured per run, two seeds, $15$ cases spanning gains $8$--$32$ and
+$N = 100$--$400$:
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$N$ & $\lamt$ (measured) & $K$ range & $\tsync$ range &
+  $\tsync K \lamt$ (mean)\\
+\midrule
+$100$ & $0.374$ & $0.021$--$0.083$ & $290 \to 69$ & $2.201$\\
+$200$ & $0.286$ & $0.020$--$0.079$ & $342 \to 93$ & $2.006$\\
+$400$ & $0.220$ & $0.019$--$0.077$ & $408 \to 124$ & $1.932$\\
+\midrule
+\multicolumn{4}{r}{\textbf{all 15 cases}} &
+  $\mathbf{2.046 \pm 0.144}$\\
+\multicolumn{4}{r}{coefficient of variation} & $\mathbf{7.0\%}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$K$ varies $4\times$, $N$ varies $4\times$, $\lamt$ varies $1.7\times$,
+$\tsync$ varies $6\times$ --- and the product moves by $7\%$.
+
+\textbf{Status: OBS, and only OBS.} The \emph{form} $\tsync \sim 1/(K\lamt)$ is
+structurally motivated and the data support it strongly. The \emph{constant}
+$2.046$ is measured and \textbf{not derived}; four attempts are recorded as
+failures in OBS-ZC170-02. It is not welded to any corpus constant, and the
+residual $N$-trend (it drifts $2.20 \to 1.93$) is stated, not smoothed away.
+\end{obsbox}
+
+\physmeaning{Take the road and the walker. How long the journey takes is set by
+how hard you push (the coupling) and by how well the roads connect (the
+spectral gap). Multiply the time by both and you get the same number every
+time, whatever the map, whatever the push. That number is the \emph{length of
+the journey} --- and I do not yet know why it is the length it is.}
+
+%%=============================================================
+\section{OBS-ZC170-02: four ways I could not derive it}
+\label{sec:failure-zc170}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC170-02 (honest failure): the constant $2.046$
+  resists four pre-committed derivations}]
+Each route below was written with its own kill condition \emph{before} the data
+were seen. All four fired. They are reported because a corpus that only records
+what worked cannot tell a wall from a scaffold (DEF-ZC169-01).
+
+\textbf{Route 1 --- ``it is the shadow of my sync criterion.''} If disorder
+decays exponentially, the constant should be $\ln(\text{disorder}_0 /
+\text{disorder}_\tau)$, and should therefore track $\ln(1/(1-r_{\text{sync}}))$
+as the criterion is tightened.
+\begin{center}
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$r_{\text{sync}}$ & measured constant & $\ln(1/(1-r))$ \\
+\midrule
+$0.70$ & $1.65$ & $1.20$\\
+$0.90$ & $2.16$ & $2.30$\\
+$0.99$ & $\mathbf{2.93}$ & $\mathbf{4.61}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{KILLED.} The system syncs \emph{faster} than exponential late on. The
+constant is not the criterion's shadow.
+
+\textbf{Route 2 --- ``the rate is exactly $K\lamt$.''} Fitting the full decay
+of $1 - r(t)$ gives a rate, and its ratio to $K\lamt$ should be $1$.
+Measured: $\mathbf{1.26 \pm 0.12}$ --- and \emph{trending in $N$}
+($1.06 \to 1.27 \to 1.38$). \textbf{KILLED.} There is a systematic excess,
+not noise.
+
+\textbf{Route 3 --- ``the excess is a time-varying $\lamt$.''} If the graph
+tightens as $P$ crystallises, the true rate is $K\lamt(t) > K\lamt(0)$, which
+would explain both the excess and its growth in $N$. Measured: $\lamt$
+\emph{shrinks} along the path ($0.87$--$1.08\times$; mostly below $1$), and
+using the path average makes the ratio \emph{worse} ($1.20 \to 1.30$). The
+$N$-trend survives. \textbf{KILLED.}
+
+\textbf{Route 4 --- ``$2.046$ is the mean-field journey integral.''} For
+Ott--Antonsen flow $\dot r = c\,r(1-r^2)$, the journey $\int
+dr/[r(1-r^2)] = \ln(r/\sqrt{1-r^2})$ is a pure number fixed by the endpoints.
+With the \emph{measured} $r_0$ (which confirms $r_0 = 1/\sqrt{N}$: $0.0983$ vs
+$0.1000$ at $N{=}100$):
+\begin{center}
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$N$ & journey (theory) & measured $\tsync K \lamt$\\
+\midrule
+$100$ & $3.02$ & $2.20$\\
+$200$ & $3.37$ & $2.01$\\
+$400$ & $3.72$ & $1.93$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{KILLED, twice over}: wrong magnitude \emph{and} wrong direction ---
+theory grows in $N$, measurement shrinks. Direct test of the flow form:
+$(\dot r)/[r(1-r^2)]$ is not constant along the path (CV $11$--$21\%$), and its
+ratio to $K\lamt$ climbs $1.24 \to 1.67 \to 2.02$ with $N$. \textbf{The
+mean-field flow form does not hold on this graph.}
+
+\textbf{What the four failures agree on.} Every linear or mean-field
+description undershoots, and undershoots \emph{more} in larger systems. The
+consistent diagnosis is \textbf{nonlinearity}: as phases align, $\sin(\Delta
+\Phi) \to \Delta\Phi$ and the coupling becomes \emph{more} effective, so
+ordering accelerates itself. A bigger system starts further from order and so
+spends longer in the regime where that feedback compounds. Recorded as a
+diagnosis, at OBS --- \emph{not} as a mechanism, because I have not tested it,
+and the whole lesson of this arc is what happens when a plausible unmeasured
+mechanism is written as though it were settled.
+\end{obsbox}
+
+\physmeaning{The walkers do not merely walk. The closer they get to walking in
+step, the easier stepping in step becomes --- so the last stretch is faster than
+the first, and no equation that assumes a constant pace will ever give the
+right total. That is what all four of my equations assumed.}
+
+%%=============================================================
+\section{The probe record: six hypotheses, six deaths}
+\label{sec:probe-zc170}
+%%=============================================================
+
+\begin{probebox}[title={Probe record across ZC168--ZC170 --- every one of them
+  mine, every one killed by a condition written before its data}]
+\begin{enumerate}[leftmargin=2.2em, noitemsep]
+  \item \textbf{Coupling starvation to $\eps$} (ZC168, Test~A). Hypothesis:
+    Born-rule convergence drives $\langle\DKL\rangle \to \eps$, so the coupling
+    dies. Killed: it settles at $0.052 \approx 7\eps$.
+  \item \textbf{Graph rewiring} (ZC168, Tests~C--E). Hypothesis: the $k$-NN
+    graph rewires $18\%$ per sweep, so order can never form. Evidence looked
+    spectacular ($\phivar \to 0.0000$, $r \to 1.0000$ on freezing). Killed by
+    Test~H: freezing the graph \emph{also} raised the coupling $9.3\times$; hold
+    the coupling fixed and freezing does nothing. A confound, not a mechanism.
+  \item \textbf{Born-rule suppression} (ZC168, Test~I). Killed: ablating the
+    reset raised the coupling only $3\times$ --- still no ordering.
+  \item \textbf{$\Kcsync$ is finite-size} (ZC169). Killed here: it is not a
+    system property at all; it is a budget reading (NOT-ZC170-01).
+  \item \textbf{rate $= K\lamt$} (ZC170, Route~2). Killed: the ratio is $1.26$
+    and trends in $N$.
+  \item \textbf{$2.046$ is the mean-field journey} (ZC170, Route~4). Killed:
+    wrong size and wrong direction.
+\end{enumerate}
+
+\textbf{And a seventh, from outside.} A reader's intuition --- \emph{the
+variables act on something, and that something acts back} --- predicted a
+back-reaction: $\Phi$ reshaping the graph that shapes $\Phi$. Tested (does
+$\lamt$ track $r$ along the path? does severing the feedback change the rate?).
+\textbf{Killed in this engine}: $\mathrm{corr}(r, \lamt) = 0.07$; freezing the
+neighbour list at sweep $100$ changes the rate by $7\%$, and in the
+\emph{wrong direction}. In V20.3--V21.3 the firing rule contains no $\Phi$ at
+all, so no back-reaction is structurally possible. \emph{The intuition was
+right about the shape of the question and was refuted by the engine it was
+asked of} --- which turns out to be the interesting part, and is
+HYP-ZC171-01 below.
+
+\textbf{Why the record is kept.} Not for humility. Because the difference
+between $\sigma_\Omega$ and $2.046$ is not that one is true --- it is that one
+was measured, and its failures were written down. Scripts:
+\texttt{zc170\_budget.py}, \texttt{zc170\_tau.py}, \texttt{zc170\_decay.py},
+\texttt{zc170\_lam2t.py}, \texttt{zc170\_flow.py}, \texttt{zc170\_back.py}.
+\end{probebox}
+
+%%=============================================================
+\section{HYP-ZC171-01: the loop the engine lost}
+\label{sec:hyp-zc170}
+%%=============================================================
+
+\begin{hypbox}[title={HYP-ZC171-01: mass as memory of coherence, or mass as a
+  counter? V18 and V20.3 answer differently.}]
+The back-reaction test failed in V21.3 because the firing rule contains no
+$\Phi$. But it did not always. Comparing the engines line by line:
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{4.6cm}p{4.6cm}@{}}
+\toprule
+& \textbf{V18} & \textbf{V20.3 / V21.3} \\
+\midrule
+what accumulates &
+  \verb|interference| $= \sum_j \cos(\Phi_j{-}\Phi_i)\,\DKL{,}_{ij}$ &
+  \verb|local_time| $\mathrel{+}= 1$ \\
+mass &
+  $1 + \text{coupling} \times \textstyle\sum \text{interference}$ &
+  $1 + \kappa \times \text{(count of events)}$ \\
+does $\Phi$ enter? & \textbf{yes} & \textbf{no} \\
+loop & closed: $\Phi \to$ mass $\to$ threshold $\to$ firing $\to P \to \DKL
+  \to \Phi$ & open \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In V18, mass records \emph{whether the resolutions happened in phase}. A node
+that fires while its neighbourhood is coherent gains more mass than one that
+fires into disorder --- and mass raises the firing threshold, so the phase field
+governs when the world may next decide. \textbf{The wave acts on matter, and
+matter acts back on the wave.} In V20.3 onward, mass counts events. Coherence
+is forgotten. The loop is cut.
+
+\textbf{The hypothesis.} The residual anomalies of this paper --- the $1.26$,
+its growth in $N$, the shrinking of $2.046$ where mean-field says it should
+grow --- may be artefacts of measuring a system \emph{with the loop cut} using
+theory built for a system \emph{with the loop closed}.
+
+\textbf{The test, and what is at stake.} Restore the interference accumulator in
+V21.3 (engine-verbatim otherwise) and ask three questions.
+\emph{(i)} Does $\mathrm{corr}(r, \lamt)$ become nonzero --- i.e.\ does the
+back-reaction appear?
+\emph{(ii)} Does $2.046$ move?
+\emph{(iii)} \textbf{Does $\phivar = 0.473$ survive?} That last is the one that
+matters: DER-ZC169-01 ($\phivar = \tfrac12 - \sqrt{\ds}/n^2$, gap $0.013\%$) is
+the strongest derived identity in this arc, and it was established on the
+loop-cut engine. If it depends on the loop being cut, the corpus has a much
+larger question than a critical coupling.
+
+Status \textbf{HYP}, explicitly. The engine difference is a documented fact; the
+claim that it explains the anomalies is not tested. It is written here with an
+ID and a ledger row on the day it was thought of --- DEF-ZC169-01, applied to
+myself.
+\end{hypbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain-zc170}
+%%=============================================================
+
+\noindent The chain runs from a threshold I set out to derive, through the
+discovery that it is not a thing, to the invariant that replaces it and the one
+I could not explain. Read top to bottom; the right column names where each step
+is settled.
+
+\begin{chainbox}[title={From a threshold to a stopwatch --- the logical flow of
+  ZC170}]
+{\footnotesize
+\[
+\renewcommand{\arraystretch}{1.3}
+\begin{array}{rll}
+(0) & \text{GAP-ZC169-01: derive } \Kcsync = 0.013
+    & \text{the errand}\\
+    & \downarrow & \text{but why does it \emph{grow} with } N?\\
+(1) & \tsync \text{ grows with } N;\ \text{budget was fixed at }300
+    & \text{the suspicion}\\
+(2) & \Kc \text{ at budgets } 300/900/1800:\ 0.0089/0.0030/0.0009
+    & \textbf{it collapses}\\
+(3) & \Kc \text{ is a reading of the clock, not of the system}
+    & \text{NOT-170-01}\\
+    & \downarrow & \text{and LEM-167-01 said so already}\\
+(4) & \text{sync absorbing} \Rightarrow \text{arrival at \emph{any} } K > 0
+    & \Kc^{\text{true}} = 0\\
+(5) & \tsync \propto 1/K \text{ exactly } (695 \to 1273 \to 2444)
+    & \text{no transition}\\
+(6) & \text{``sub-threshold''} = \text{slower than the era is long}
+    & \text{corpus conclusion stands}\\
+    & \downarrow & \text{so measure the \emph{time}}\\
+(7) & \tsync \cdot K \cdot \lamt = 2.046 \pm 0.144,\ \mathrm{CV}\,7\%
+    & \text{OBS-170-01}\\
+(8) & \text{4 derivations of } 2.046 \text{ pre-committed}
+    & \text{all 4 killed}\\
+(9) & \text{rate} = 1.26\,K\lamt,\ \text{excess grows in } N
+    & \text{nonlinearity (OBS)}\\
+    & \downarrow & \text{one structural lead}\\
+(10)& \text{V18 had } \Phi \to \text{mass}; \text{V20.3 cut it}
+    & \text{HYP-ZC171-01}
+\end{array}
+\]}
+\end{chainbox}
+
+\noindent\textbf{Reading.} Line~(1) is the only methodological move in the
+paper, and it is the one that matters: before deriving a quantity, check that
+changing your \emph{instrument} does not change it. Lines~(2)--(3) are the
+collapse. Line~(4) is the humbling part --- the result was available
+algebraically in ZC167 and I measured a threshold anyway, twice, in two papers,
+because the word ``sub-threshold'' was in the corpus and I was busy fixing
+\emph{which} threshold rather than asking whether there was one. Line~(6) is
+what survives, and it is the corpus's original claim, finally stated in a form
+that is true. Lines~(7)--(9) are the new object and the honest limit of my
+understanding of it. Line~(10) is where the next paper starts.
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status-zc170}
+%%=============================================================
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{4.2cm}p{3.0cm}p{3.2cm}p{3.8cm}@{}}
+\toprule
+\textbf{Item} & \textbf{After ZC169} & \textbf{Now} & \textbf{Basis}\\
+\midrule
+$\Kcsync = 0.013 \pm 0.004$ & measured threshold &
+  \textbf{VOID (budget reading)} & NOT-ZC170-01\\
+$\Kc^{\text{true}}$ & --- & $\mathbf{0}$ &
+  LEM-ZC167-01 + $\tsync \propto 1/K$\\
+``critical coupling'' (concept) & central &
+  \textbf{RETIRED for this system} & no transition exists\\
+``sub-threshold'' & true, measured fence &
+  \textbf{true: $\tsync \gg$ era} & restated, not retracted\\
+GAP-ZC169-01 (derive $\Kcsync$) & Open &
+  \textbf{DISSOLVED} & the object does not exist\\
+$\tsync \cdot K \cdot \lamt$ & --- &
+  $\mathbf{2.046 \pm 0.144}$ (CV $7\%$) & OBS-ZC170-01\\
+$\tsync \propto 1/K$ & --- & \textbf{exact} & absorbing manifold\\
+decay rate & --- & $1.26\,K\lamt$, excess grows in $N$ & OBS-ZC170-02\\
+mean-field / linear forms & assumed &
+  \textbf{all four fail} & OBS-ZC170-02\\
+back-reaction ($\Phi \to$ graph) & --- &
+  \textbf{absent in V21.3} & $\mathrm{corr} = 0.07$\\
+V18 had $\Phi \to$ mass loop & --- & \textbf{documented} & HYP-ZC171-01\\
+LEM-ZC167-01 & pillar &
+  \textbf{pillar --- now load-bearing} & it forbade the threshold\\
+DER-ZC169-01 ($\phivar$) & derived, $0.013\%$ &
+  \textbf{unchanged --- but see HYP-171} & tested only loop-cut\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\noindent\textbf{What is not damaged.} DER-ZC169-01 ($\phivar = \tfrac12 -
+\sqrt{\ds}/n^2$, gap $0.013\%$) does not use a threshold and is untouched here.
+NOT-ZC168-01 ($\sigma_\Omega$ has no referent) is untouched and, if anything,
+strengthened: the quantity it debunked was standing in for a transition that
+does not exist. THM-ZC168-01 (GAP-ZC167-01 CLOSED) is untouched. Every measured
+number in the corpus stands.
+
+%%=============================================================
+\section{GAP-ZC170-01: the number nobody has explained}
+\label{sec:gap-zc170}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC170-01: derive $2.046$ --- and mind that four
+  roads are already closed}]
+The invariant $\tsync \cdot K \cdot \lamt = 2.046 \pm 0.144$ (CV $7.0\%$,
+$15/15$ uncensored) is the sharpest unexplained number in this arc. It is
+\emph{not} the same kind of object as $\sigma_\Omega$: it has a referent (a
+measured time, a measured coupling, a measured spectral gap), a form motivated
+by structure, an error bar, and a reproduction. It is a debt, not a ghost. But
+it is a debt.
+
+\textbf{Closed roads} (do not retry without new structure):
+\emph{(i)} $\ln$ of the disorder ratio --- the criterion sweep refutes it;
+\emph{(ii)} rate $= K\lamt$ --- the ratio is $1.26$ and trends in $N$;
+\emph{(iii)} time-varying $\lamt$ --- it shrinks, and using it makes the fit
+worse;
+\emph{(iv)} the mean-field journey integral --- wrong magnitude and wrong
+direction in $N$.
+
+\textbf{Open roads.}
+\emph{(a)} A finite-$N$ Kuramoto treatment that keeps the $\sin$ nonlinearity
+rather than linearising it, on a graph with the measured $\lamt$. The excess is
+$26\%$ and grows with $N$; a correct treatment must produce a $26\%$ excess
+that grows with $N$, and must be checked against $r_{\text{sync}} = 0.99$,
+where the discrepancy with the exponential form is largest ($2.93$ vs $4.61$).
+\emph{(b)} HYP-ZC171-01: the anomalies may be artefacts of the severed
+$\Phi \to$ mass loop. If restoring it changes $2.046$, the constant belongs to
+the \emph{loop-cut} engine and its derivation was never going to be found in
+the loop-cut theory.
+
+\textbf{Forbidden.} No identification of $2.046$ with $\eps$, $\kappa$
+(either sector), $D_0$, $\ln 2$, $\sqrt{\ds}$, or any product thereof, on
+numerical proximity. That is the move that made $\sigma_\Omega$, and it is
+easier to make now than it was then, because $2.046$ \emph{feels} like it
+should be $2$ --- and $2$ is a number with many friends in this corpus. It is
+$2.046 \pm 0.144$ across a $6\times$ range in $\tsync$, and it drifts
+systematically ($2.20 \to 2.01 \to 1.93$). \emph{A closer number is still not a
+referent.}
+\end{openqbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry-zc170}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC170 (1 of 2): results}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.9cm}p{8.0cm}p{1.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+NOT-ZC170-01 & $\Kcsync$ is not a system property: it falls $9.5\times$ when
+  the sweep budget rises $6\times$, at every $N$ ($0.0089/0.0030/0.0009$ at
+  $N{=}100$). LEM-ZC167-01's absorbing fixed point forbids a threshold: the
+  field orders at \emph{any} $K > 0$, given time. $\Kc^{\text{true}} = 0$;
+  there is no phase transition. Confirmed by $\tsync \propto 1/K$ exactly
+  ($695 \to 1273 \to 2444$). ``Sub-threshold'' means only $\tsync \gg$ era
+  lifetime --- the corpus's conclusion, restated correctly & Not-result
+  \\[3pt]
+OBS-ZC170-01 & $\tsync \cdot K \cdot \lamt = 2.046 \pm 0.144$
+  (CV $7.0\%$, $15/15$ uncensored) across $K$ varying $4\times$, $N$ varying
+  $4\times$, $\lamt$ varying $1.7\times$, $\tsync$ varying $6\times$. $\lamt$
+  measured per run (normalised-Laplacian gap of the $k$-NN $\DKL$ graph). Form
+  $\tsync \sim 1/(K\lamt)$ is structurally motivated; the constant is
+  \textbf{measured, not derived} & OBS \\[3pt]
+OBS-ZC170-02 & Four pre-committed derivations of $2.046$ all killed:
+  $\ln$(disorder ratio) ($2.93$ vs $4.61$ at $r{=}0.99$); rate $= K\lamt$
+  (ratio $1.26$, trends in $N$); time-varying $\lamt$ (it \emph{shrinks};
+  path-average makes it worse); mean-field journey integral (theory
+  $3.02/3.37/3.72$ \emph{grows} in $N$, measurement $2.20/2.01/1.93$
+  \emph{shrinks}). Diagnosis at OBS: genuine nonlinearity ---
+  $\sin(\Delta\Phi) \to \Delta\Phi$ as phases align, so ordering accelerates
+  itself & OBS \\[3pt]
+HYP-ZC171-01 & V18 accumulated mass from $\sum_j\cos(\Phi_j{-}\Phi_i)\DKL{,}_{ij}$
+  --- coherence-weighted --- closing the loop $\Phi \to$ mass $\to$ threshold
+  $\to$ firing $\to P \to \DKL \to \Phi$. V20.3 onward replaced it with an event
+  \emph{counter} ($1 + \kappa\,|\mathcal{R}_i|$), cutting the loop; the firing
+  rule now contains no $\Phi$ (confirmed: $\mathrm{corr}(r,\lamt) = 0.07$;
+  severing the graph feedback changes the rate $7\%$, wrong sign). Hypothesis:
+  ZC170's anomalies are artefacts of measuring a loop-cut engine with
+  loop-closed theory. \textbf{Test must include whether $\phivar = 0.473$
+  survives loop restoration} & HYP \\
+\bottomrule
+\end{tabular}}
+\end{atomicbox}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC170 (2 of 2): scars and the
+  gap}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.9cm}p{8.0cm}p{1.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+PM-ZC170-01 & I measured a critical coupling twice, in two papers, on a system
+  whose ordered state ZC167 had already \emph{proved} absorbing --- which
+  forbids a threshold. The proof was in the corpus, in a paper I cited, in the
+  lemma I extended. I was busy fixing \emph{which} threshold and never asked
+  whether there was one. \emph{A word in the corpus was doing the work of a
+  question} & Scar \\[3pt]
+PM-ZC170-02 & This paper's own first verdict function checked the slope of
+  $\Kc$ versus $N$ instead of the $\Kc$-versus-\emph{budget} condition it had
+  itself pre-committed one screen earlier, and printed
+  \texttt{CONFIRM-PHYSICS} while its table showed collapse. The probe was
+  right; the judge was asleep. Third PWA-24 catch in three papers, and the
+  first where the pre-commitment was correct and the \emph{checking of it} was
+  not & Scar \\[3pt]
+GAP-ZC170-01 & Derive $2.046$. Four roads closed (OBS-ZC170-02). Open: a
+  finite-$N$ Kuramoto treatment retaining the $\sin$ nonlinearity on a graph
+  with measured $\lamt$ --- it must produce a $26\%$ excess that grows with $N$;
+  or HYP-ZC171-01, if the constant belongs to the loop-cut engine. Welding to
+  any corpus constant is forbidden --- especially to $2$, which $2.046$
+  resembles and which has many friends here & Gap \\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+\noindent\textbf{Used verbatim (not re-derived).} LEM-ZC167-01 (absorbing sync
+manifold --- the load-bearing result of this paper); THM-ZC168-01;
+NOT-ZC168-01; DER-ZC169-01; DEF-ZC169-01 (the tilde rule, applied to
+HYP-ZC171-01 on the day it was thought of); the V18 / V20.3 / V21.3 engine
+sources.
+
+\noindent\textbf{No duplicate atomic units found.} A corpus-wide search for a
+prior statement that CRF's phase field has no critical coupling returns
+LEM-ZC167-01 --- which \emph{proves} it, algebraically, without saying it. The
+sentence ``therefore there is no threshold'' does not appear anywhere before
+this paper. That is the whole distance between having a result and knowing what
+one has.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer-zc170}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC170}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{2.7cm}p{1.6cm}p{1.2cm}p{5.7cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+NOT-ZC170-01 & $\Rzero$ & $0$ & the absence of a transition is an algebraic
+  fact about the update; the budget sweep only makes it visible \\
+OBS-ZC170-01 & $\Rone$ & $>0$ & $\tsync$ is a duration; it is \emph{paid}, in
+  sweeps \\
+OBS-ZC170-02 & $\Rone$ & $>0$ & the four failures are measured on realised
+  trajectories \\
+HYP-ZC171-01 & mixed & --- & the loop, if restored, would couple $\Rone$
+  (wave) to the mass that gates $\Rone$ events \\
+PM-ZC170-01/\allowbreak{}02 & --- & --- & scars \\
+GAP-ZC170-01 & mixed & --- & an $\Rone$ invariant seeking an $\Rzero$
+  derivation \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Key R-layer remark.} The layer split explains the entire error of this
+arc in one line. \emph{Whether} the field orders is $\Rzero$: it is settled by
+the update equation, costs nothing, needs no run, and was proved in
+LEM-ZC167-01. \emph{When} it orders is $\Rone$: it is paid, in sweeps, and it
+is the only thing a simulation can measure. For three papers I treated an
+$\Rone$ measurement ($\tsync$, through the proxy $\Kc$) as though it were an
+$\Rzero$ fact (a threshold), and the corpus did the same for one hundred and
+sixty-seven --- because the word ``sub-threshold'' names an $\Rzero$ structure
+while the phenomenon it was invented to describe is purely $\Rone$. Both
+quantities are real. Only one of them is a threshold, and it is the one that
+equals zero. What is left --- $2.046$ --- is honestly $\Rone$, and any
+derivation of it must therefore be a derivation about \emph{duration}, not
+about structure; that is a different kind of theorem than CRF has yet written,
+and it is why the constant is still standing.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC170 came to be written}]
+\textbf{Lineage.} LEM-ZC167-01 (the absorbing manifold --- which forbade the
+threshold and was not heard) $\to$ ZC168 (the ghost $\sigma_\Omega$ removed; a
+threshold measured on a ladder) $\to$ ZC169 (the ladder artefact caught; the
+threshold re-measured properly; GAP-ZC169-01 opened: derive it) $\to$
+\textbf{ZC170} (the threshold dissolves; the time is the object; the constant
+resists).
+
+\textbf{Why this paper exists.} Because before deriving $\Kcsync$ I checked
+whether changing the observation window changed it. It did --- catastrophically.
+The check took one script and cost the last three papers a central claim each.
+It should have been the first thing anyone did, in March 2026.
+
+\textbf{Governance.} \textbf{GAP-ZC169-01: DISSOLVED} --- not closed, not
+reframed; the object it asked about does not exist. \textbf{GAP-ZC170-01:
+opened} (derive $2.046$). \textbf{HYP-ZC171-01: registered on the day it was
+thought of}, per DEF-ZC169-01. Errata: ZC169's OBS-ZC169-02 ($\Kcsync = 0.013
+\pm 0.004$, ``sub-threshold on a measured instrument'') is superseded --- the
+\emph{fit} was sound and the \emph{form} was right, but the quantity fitted is a
+function of the budget; ZC169's reading (2) must be restated as
+$\tsync(\Keff) \gg$ era. ZC168's OBS-ZC168-01 is likewise void as a threshold
+claim. \emph{Both papers are preserved, not rewritten} (scar discipline).
+BUG-K-COLLISION: the recommendation to re-open at MED now has a third instance
+--- the K-block (DEF-ZC133-01) contains a member, $\Kc$, that is not a constant
+of any kind. Bug Register and Index registration deferred to the next
+governance batch; deferral targets name an event type, not a volume.
+
+\textbf{A note on what the corpus was right about.} From March 2026 to today,
+every paper in this line concluded that the phase field does not order during
+the activity era. That conclusion has now survived the destruction of three
+successive arguments for it --- a frequency-spread threshold that did not exist,
+a finite-size threshold that was a ladder artefact, and a fitted threshold that
+was a stopwatch. It is true. It was always true. What the corpus lacked was not
+the finding but the \emph{name}: the phenomenon is a duration, and it was called
+a fence.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Recap --- ZC170 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{4.8cm}p{3.4cm}p{4.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Status} \\
+\midrule
+$\Kc$ at budget $300/900/1800$
+  ($N{=}100$) &
+  $0.0089/0.0030/0.0009$ & \textbf{a clock reading} \\
+$\Kc^{\text{true}}$ & $\mathbf{0}$ & no phase transition \\
+$\tsync$ at $K$ halved twice & $695 \to 1273 \to 2444$ &
+  $\tsync \propto 1/K$ exactly \\
+\midrule
+$\lamt$ ($N = 100/200/400$) & $0.374/0.286/0.220$ & measured per run \\
+$\tsync \cdot K \cdot \lamt$ & $\mathbf{2.046 \pm 0.144}$ &
+  CV $7.0\%$, $15/15$ \\
+\quad per $N$ & $2.20/2.01/1.93$ & drift stated, not smoothed \\
+\midrule
+decay rate $/\,(K\lamt)$ & $1.26 \pm 0.12$ & excess grows in $N$ \\
+constant at $r_{\text{sync}} = 0.99$ & $2.93$ (theory $4.61$) &
+  faster than exponential \\
+mean-field journey (theory) & $3.02/3.37/3.72$ & \emph{grows} in $N$ \\
+measured invariant & $2.20/2.01/1.93$ & \emph{shrinks} --- form refuted \\
+$r_0$ measured vs $1/\sqrt{N}$ & $0.0983$ vs $0.1000$ & confirmed \\
+\midrule
+$\mathrm{corr}(r, \lamt)$ along path & $0.07$ & no back-reaction in V21.3 \\
+rate change on severing graph & $+7\%$ & wrong sign; graph is passive \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+%%=============================================================
+
+\noindent
+For three papers I hunted a fence, and the last of them ended by asking me to
+derive its height --- so I began, as one should, by checking that the fence
+stayed still when I looked away, and it did not: it fell by a factor of nine
+when I watched six times as long, which is the behaviour of a stopwatch and not
+of a wall. The proof had been in the corpus since ZC167, in the lemma I myself
+extended: a system whose ordered state absorbs it always arrives, so coupling
+cannot decide \emph{whether}, only \emph{how fast}, and a threshold is
+forbidden. I did not hear it, because the word \emph{sub-threshold} was already
+in the corpus and a word in place will do the work of a question for a hundred
+and sixty-seven papers. What replaces it is smaller and stranger and, I think,
+better: there is no fence, there is a destination --- the field always comes into
+unison, at any coupling, if the world is patient --- and the only real quantity
+is the length of the walk, which multiplies with the push and with the
+connectedness of the roads to give the same number every time, two-point-oh-four
+-six, across every size and strength I could reach. I cannot derive it. Four
+roads I laid toward it are closed, and I have written down which four, and why,
+and on what day, so that no one --- including me, in March, in some later year
+--- mistakes the scaffolding for the wall again. The corpus was right all along
+that the wave does not settle while the world is deciding. It simply was not a
+fence that kept it moving. It was the shortness of the day.
+
+\end{document}

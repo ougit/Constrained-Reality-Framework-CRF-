@@ -1,0 +1,1236 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC192_TheHalvingOfTheBudget_v2.tex
+%%
+%% TASK-ZC195: the four grade terms of the K35 budget at the canonical
+%%   gauge are 0, 21, 36, 15 -- and all four are triangular numbers
+%%   (T_0, T_6, T_8, T_5). This paper asks what condition each
+%%   triangularity IS, written as an identity in (d_s, n), and finds
+%%   that two of the four conditions are registered selectors of the
+%%   framework: grade one gives the half-powerset identity, the top
+%%   grade gives the Key Identity. The remaining non-trivial one is the
+%%   grade-two condition -- which is exactly GAP-ZC192-01.
+%%   Pure-algebra paper. PWA-23 strictly observed: NO scan over d_s;
+%%   every general claim is a symbolic factorisation with n carried as a
+%%   FREE symbol, and n = 2^{d_s} imposed only where declared.
+%%   FORM-2LAYER: section ORDER and the internal format of the three
+%%   canonical sections opened in source (ZC191, ZC194) before writing.
+%%
+%% Central results:
+%%   THM-ZC195-01 : (grade-triangularity theorem, Exact) For each grade
+%%                  of the K35 budget, the condition w_k = T_m with m a
+%%                  structurally named index factorises as follows:
+%%                    k = 0      : 0 = T_0, unconditional
+%%                    k = 1      : w_1 = T_{2 d_s}  <=>  n = 2 d_s + 2
+%%                                 = the half-powerset identity
+%%                    k = 2      : w_2 = T_n  <=>  2 d_s(d_s-1)(n-2)
+%%                                 = n(n+1), a curve NOT in the selector
+%%                                 registry
+%%                    k = d_s    : w_top = T_{n_m}  <=>  n_m = 2 d_s - 1
+%%                                 <=>  3 d_s = 2^{d_s} + 1
+%%                                 = the KEY IDENTITY
+%%                  The selector arrives once per grade, and the grades
+%%                  do not all get the same one.
+%%   COR-ZC195-01 : the fifteen-coincidence is forced. w_top = d_s n_m
+%%                  identically, and |Z15| = T_{n_m} (THM-Z101); the two
+%%                  are equal precisely when the Key Identity holds.
+%%                  The E4 demotion of this value match stands as an
+%%                  EVIDENTIAL verdict; the DERIVATIONAL content it
+%%                  discarded is recovered here as a reach record
+%%                  (PWA-43 Type 3). Corrects the characterisation in
+%%                  PM-ZC193-01 ("no forced relation").
+%%   OBS-ZC195-01 : coat ambiguity of the triangular index. For grade
+%%                  one, {2 d_s, n-2} give the SAME condition and
+%%                  {n_m + 1} gives a different one. Reported, not
+%%                  resolved by choosing (OBS-ZC191-01 pattern).
+%%   OBS-ZC195-02 : two species of root. ZC191 located agreements at the
+%%                  rational layer with root (d_s - 3) and the
+%%                  exponential a passenger. Not every agreement in this
+%%                  arc is of that species: w_2 + w_top - w_1 versus
+%%                  n_m(n_m+1) has root (n - 2^{d_s}) instead. The
+%%                  corpus has named only one of the two.
+%%   REACH-ZC195-01 : reach record under PWA-43 Type 3. Nothing promoted.
+%%
+%% Gap-status changes:
+%%   GAP-ZC192-01: NARROWED (not closed). The question is no longer
+%%     "why do two counts agree at 36" but "why is the grade-two
+%%     triangularity curve not a registered selector when the grade-one
+%%     and top-grade ones are".
+%%   GAP-ZC195-01: OPENED -- is total triangularity of the grade
+%%     decomposition equivalent to the CONJUNCTION of the selector
+%%     family? If yes, the six-member family is the grade decomposition
+%%     of a single condition. Not claimed here.
+%%
+%% [VERIFICATION SUMMARY]
+%%   All symbolic, machine-verified (sympy, exact rational arithmetic,
+%%   n carried free):
+%%     2 w_1   - 2 T_{2 d_s} = -2 d_s (2 d_s - n + 2)
+%%     2 w_top - 2 T_{n_m}   = -(d_s - n)(3 d_s - n - 1)
+%%     2 w_2   - 2 T_n       = 2 d_s^2 n - 4 d_s^2 - 2 d_s n + 4 d_s
+%%                             - n^2 - n   (irreducible; roots {3,8} at
+%%                             d_s = 3)
+%%     w_2 + w_top - w_1     = d_s (d_s - 1)(n - 3)
+%%     n_m (n_m + 1)         = (n - d_s)(n - d_s + 1)
+%%     difference at d_s = 3 = -(n - 8)(n - 3)
+%%   At T-canonical (the attractor, not a test point):
+%%     w = [0, 21, 36, 15]; triangular indices [0, 6, 8, 5].
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - No engine run; algebra layer (R0/exact) by choice
+%%   - Does NOT scan d_s. Values at d_s != 3 are function evaluations,
+%%     never controls, never evidence (PWA-23)
+%%   - Does NOT add a seventh selector. The grade-two curve is recorded
+%%     as an unregistered condition, not promoted (ZC185/ZC191 precedent)
+%%   - Does NOT promote anything. Every convergence here is PWA-43
+%%     Type 3 and produces reach, not confidence
+%%   - Does NOT overturn the E4 demotion of the fifteen-coincidence; it
+%%     overturns only the claim that the relation was unforced
+%%   - Does NOT close GAP-ZC192-01
+%%   - Does NOT claim total triangularity is equivalent to the selector
+%%     family -- that is GAP-ZC195-01, opened not answered
+%%
+%% PM registered:
+%%   PM-ZC195-01: NOT-ZC192-01's disposition was lossy in the species
+%%     PWA-43 was written for, one level over. The kill ("w_2 = T_n is
+%%     not an identity") was correct; what was never asked is what CURVE
+%%     the equation defines. Scar #24 applies to falsifications, not
+%%     only to convergences. Proposes PWA-44.
+%%   PM-ZC195-02: PM-ZC193-01 recorded that the fifteen case was "a value
+%%     match between quantities with no forced relation". That is false;
+%%     the relation is forced by the Key Identity. v2 of ZC193 is owed;
+%%     v1 and v2 both preserved (No-Loss).
+%%   PM-ZC195-03: methodological self-disclosure. The triangular index
+%%     was read off a single gauge value and then generalised, which is a
+%%     fitted parametrisation. The only thing standing between this
+%%     method and the manufacture of selectors at will is the admission
+%%     rule (structurally named indices only) plus the mandatory report
+%%     of coat ambiguity. Registered so the guard travels with the
+%%     result.
+%%
+%% Companions:
+%%   zc195_triangular_probe.py (Probe class, Manifest S0 -- stays with
+%%     this paper, no Rule 8 registration)
+%%   Part B (K35, grade decomposition, matter split); THM-Z101;
+%%   ZC157/ZC162/ZC185 (half-powerset); ZC191 (per-dimension split,
+%%   rational layer); ZC192 (balance identity, NOT-ZC192-01);
+%%   ZC193 v2 (window theorem, COR-ZC193-01); ZC194 (PWA-43 Type 3,
+%%   layer family, budget family)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8,
+%%   Manifest v2.4, PWA Note v3.6 (PWA-43), LexiconLock v5
+%% Gauge: T-canonical. CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner). Closing tone: B.
+%% ════════════════════════════════════════════════════════════════════════
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+\definecolor{reachgreen}{RGB}{25,90,60}
+\definecolor{softreach}{RGB}{230,246,238}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{reachbox}[1][]{
+  colback=softreach, colframe=reachgreen,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\definecolor{loopred}{RGB}{150,40,40}
+\definecolor{softred}{RGB}{250,235,235}
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\ds}{d_s}
+\newcommand{\nm}{n_m}
+\newcommand{\Zfifteen}{\mathbb{Z}_{15}}
+\newcommand{\Gcal}{\mathcal{G}}
+
+\title{\textbf{ZC192 --- The Halving of the Budget} \\ (v2)\\[0.35em]
+\large A Census of Five Allocations, One More Than the Census Declared;
+a Conjecture Killed by Its Own Orientation; and the Observation That an
+Assembly Is What Makes an Absence Visible.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+v1 of this paper set four historical statements about the composition of
+seventy-two beside one another for the first time, derived the balance
+identity $(w_1 + w_{\ds}) - w_2 = -\ds(n-1)(\ds-3)$, and killed the
+bridge $w_2 = T_n$ as an identity (NOT-ZC192-01), opening GAP-ZC192-01.
+All of that stands and is carried unaltered.
+
+\textbf{Allocation E.} The census was one short. Part~B records
+$n(n{+}1) / [\nm(\nm{+}1)] = 72/30 = 12/5$, comparing the whole budget
+with the matter sector's own. Under v1's own two-species taxonomy this
+is a \emph{comparison}, not a split --- the same species as $72{:}56$ ---
+and v1 did not contain it. The omission is registered here as
+PM-ZC192-03, because a census that names its own completeness has made a
+checkable claim.
+
+\textbf{NOT-ZC192-02.} The two ratios in the corpus, $17/7$ (matter over
+space, \emph{inside} the budget) and $12/5$ (budget over matter sector),
+satisfy $|17\cdot5 - 12\cdot7| = 1$ and differ by
+$1/35 = 1/[\nm(n-1)]$. Tested rather than fenced, the pairing fails.
+The three facts are one: $a/b - c/d = (ad-bc)/bd$, so the difference and
+the thirty-five are restatements of the determinant. The reduced
+determinant is a consequence of the unreduced one, $18$, equalling the
+product of the two gcds. And the pairing is orientation-dependent:
+written the other way the determinant is $169$, not $1$. Since the two
+ratios put the matter side in the numerator of one and the denominator
+of the other, and since they belong to v1's two different species, no
+structural statement licenses the orientation that makes the pairing
+work. \textbf{Killed, not fenced.}
+
+\textbf{GAP-ZC192-01 is now closed} --- by ZC195.0, by reframe: there
+were never two counts agreeing at thirty-six, but one quadratic whose
+roots at the crystallised dimension are $\{\ds,\,2^{\ds}\}$. Recorded
+here so this paper's own gap does not read as open.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+
+%%=============================================================
+\section{Background: one number, five allocations}
+\label{sec:background}
+%%=============================================================
+
+The number seventy-two enters CRF as a coupling combination. K35 states
+that $\Gcal^2/\varepsilon_{\rm EIC} = n(n+1) = 72$, and the corpus has,
+at several separate moments, said something about how that number is
+composed. The statements were written years apart, in different Parts,
+for different purposes, and --- so far as the sources record --- had
+never been placed beside one another until v1 of this paper did it.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{4.1cm}
+  >{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+& \textbf{statement} & \textbf{source} & \textbf{reading given there} \\
+\midrule
+A & $72 = 2T_8$, $T_8 = 36$ & Part~A, K35 discovery &
+  inclusive pairwise KL comparisons; the full information budget \\
+B & $72 : 56 = (n{+}1) : (n{-}1)$ & Part~B, K35--K38 &
+  inclusive versus exclusive pair budgets \\
+C & $72 = 0 + 21 + 36 + 15$ & Part~B, form structure &
+  grade-complexity weights of $\mathrm{Cl}(3)$ \\
+D & $72/\ds = 7 + 17$ & ZC191 &
+  space share versus matter share, per dimension \\
+\rowcolor{softgold!40}
+\textbf{E} & $72 : 30 = n(n{+}1) : \nm(\nm{+}1)$ & Part~B, sector
+  budgets & the whole budget versus the matter sector's own \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+Rows A--D are v1's census, carried unaltered. \textbf{Row E is new to
+this version}, and it was in Part~B the whole time --- in the same
+document as rows B and C, which v1 did read. What made it visible was
+not a new source but the assembly itself: four rows placed in a table,
+each classified by species, leave a shape into which a fifth fits.
+
+\subsection{Discovery Origin}
+
+\begin{discoverybox}[title={Discovery Origin --- the author, on what an
+assembly shows}]
+\emph{``When I observe the pattern of the phenomenal system and then
+assemble it, we see the phenomena combining into a larger pattern of the
+phenomenal system --- and it usually has some gap in it that we could not
+see. Only after assembling do we see that gap. And when we look at how
+the phenomena behave once combined into a system, sometimes we can
+imagine or infer the missing phenomenon that ought to be there. Simply
+put: like seeing 1 2 3 4 6 7 8 9 10, and seeing that 5 is missing.''}
+
+The remark was made about method in general and applies to this paper
+exactly. v1 assembled four statements about seventy-two that had never
+been compared, classified them into two species, and derived a balance
+identity from the comparison. The assembly is what made the fifth
+statement's absence visible: once four rows carry a species label, a
+statement of the same species sitting unlisted in one of the sources
+already read is no longer invisible --- it is a hole in a table.
+
+\textbf{Why this is a method claim and not a consolation.} The
+individual statements had each been read, some of them many times. What
+had not existed was the \emph{shape} they make together, and an absence
+is a property of a shape, not of an item. That is why no amount of
+re-reading Part~B on its own would have surfaced row~E, and why v1 ---
+whose whole contribution was to build the shape --- is also the reason
+the omission became findable.
+
+\textbf{The corresponding hazard, and it is this paper's scar.} A census
+that builds a shape acquires the authority of a shape, and v1 titled
+itself \emph{one number, four allocations}. Nothing in v1 stated how the
+four were known to be all of them. See PM-ZC192-03.
+
+\textbf{Author's framing, carried.} The gap is not found by looking
+harder at the items. It is found by looking at what they make.
+\end{discoverybox}
+
+\subsection{What is carried from v1, unaltered}
+
+\begin{keybox}[title={v1 results, all standing}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule
+\textbf{unit} & \textbf{content} \\
+\midrule
+the two species & \textbf{split}: a statement that divides one object
+  into shares summing to it (rows C, D). \textbf{comparison}: a
+  statement that sets two different numbers side by side (rows A, B) \\
+balance identity & $(w_1 + w_{\ds}) - w_2 = -\ds(n-1)(\ds-3)$, exact,
+  $n$ free \\
+NOT-ZC192-01 & $w_2 = T_n$ is \textbf{not} an identity; killed by
+  pre-committed condition. The kill stands and is not reversed \\
+GAP-ZC192-01 & opened by that kill: why do the two counts agree at
+  thirty-six? \\
+PM-ZC192-01/02 & registered in v1; carried \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{No result of v1 is withdrawn in v2.} v1 is preserved as a file
+(No-Loss). What v2 adds is one row, one killed conjecture, one scar, one
+naming collision, and the closure notice for GAP-ZC192-01.
+\end{keybox}
+
+\subsection{Pre-Work Audit Record}
+
+\begin{probebox}[title={Pre-committed kill conditions (PWA-19)}]
+\textbf{KILL-E1.} The fifth allocation must be sourced to a Part,
+verbatim, with the reading that Part gives it. If it exists only as
+arithmetic assembled here, it is not an allocation and does not enter
+the census.
+
+\smallskip
+\textbf{KILL-E2.} It must classify under v1's \emph{own} taxonomy ---
+split or comparison. If it classifies under neither, the taxonomy is
+incomplete and \emph{that} is the finding; a third species must not be
+invented to house one member.
+
+\smallskip
+\textbf{The unimodular pairing, tested before any fence (PWA-47).}
+
+\textbf{KILL-U1.} $|ad-bc| = 1$ for the reduced fractions is the whole
+claim. The companion facts --- that the difference is $1/35$, and that
+$35 = \nm(n-1)$ --- are restatements, since
+$a/b - c/d = (ad-bc)/bd$. They are not independent support and must not
+be counted as such.
+
+\textbf{KILL-U2.} Reduction to lowest terms is not a polynomial
+operation, so the testable structural statement concerns the
+\emph{unreduced} determinant. If the unreduced determinant equals
+exactly the product of the two gcds, the reduced value is a consequence
+of that and carries no separate content.
+
+\textbf{KILL-U3} (genericity). If the determinant condition holds
+identically in $(\ds,n)$, it selects nothing.
+
+\textbf{KILL-U4} (orientation). $17/7$ places the matter side in the
+numerator; $12/5$ places it in the denominator. If the pairing requires
+the two to be read in a chosen orientation, and no structural statement
+licenses that choice, the pairing is bookkeeping and is refused.
+
+\smallskip
+\textbf{Standing.} PWA-23 (no scan over $\ds$; $n$ free where general);
+PWA-46 ($\ds = 3$ as crystallised outcome, never as selection).
+
+\smallskip
+\textbf{Instrument.} \texttt{zc192\_v2\_probe.py} (Probe class,
+Manifest~\S0). Exact integer and rational arithmetic; no engine.
+\end{probebox}
+
+
+%%=============================================================
+\section{Correspondence Note: what an ``allocation'' is}
+\label{sec:correspondence}
+%%=============================================================
+
+\begin{keybox}[title={For a reader from outside}]
+\textbf{The number.} $n(n+1) = 72$ at the canonical gauge, where
+$n = 2^{\ds} = 8$. It is the right-hand side of K35, whose status in the
+master constant lattice is \textbf{Derived} (see the K35 Closure
+Record); this paper neither raises nor lowers that.
+
+\textbf{Two species of statement about it.} A \emph{split} divides
+seventy-two into parts that sum to seventy-two: $0+21+36+15$, or
+$3\times(7+17)$. A \emph{comparison} sets seventy-two beside a different
+number: $72$ against $56$, or $72$ against $30$. The distinction matters
+because only a split constrains the internal structure of the object;
+a comparison constrains the relation between two objects and says
+nothing about how either is composed.
+
+\textbf{Why the distinction is this paper's spine.} v1's contribution
+was to notice that the corpus had been treating both species as
+``statements about how 72 is made'', when only one of them is. Row~E,
+added here, is a comparison. It therefore does \emph{not} tell us how
+seventy-two is composed, and its absence from v1 did not corrupt any of
+v1's conclusions --- which is precisely why the omission survived: a
+missing item that changes no result leaves no trace in the results.
+
+\textbf{Frame, carried.} Every ratio below is defined at every
+dimension. $n = 2^{\ds}$ is the separate curve of configurations that
+crystallise. $\ds = 3$ is where the conditions meet it, not where they
+become true.
+\end{keybox}
+
+
+%%=============================================================
+\section{Results}
+\label{sec:results}
+%%=============================================================
+
+\subsection{Allocation E, and the census corrected}
+
+\begin{formalbox}[title={OBS-ZC192-03: the fifth allocation}]
+Part~B records, in the same section that supplies rows B and C:
+\[
+  \frac{n(n+1)}{\nm(\nm+1)} \;=\; \frac{72}{30} \;=\; \frac{12}{5},
+\]
+read there as the whole budget against the matter sector's own budget.
+
+\smallskip
+\textbf{KILL-E1 discharged:} sourced to Part~B verbatim, with Part~B's
+own reading.
+
+\smallskip
+\textbf{KILL-E2 discharged:} it classifies as a \textbf{comparison}
+under v1's taxonomy. The test is v1's own: does the statement's
+right-hand side sum with something to give the left? Here
+$72 - 30 = 42$, which is not a share of anything registered. Contrast
+row~D, where $21 + 51 = 72$ exactly. Row~E is the same species as
+row~B ($72$ against $56$).
+
+\smallskip
+\textbf{Consequence for the census.} Five allocations, in two species:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}
+  >{\raggedright\arraybackslash}p{4.6cm}
+  >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{species} & \textbf{members} & \textbf{what it constrains} \\
+\midrule
+split & C ($0{+}21{+}36{+}15$), D ($7{+}17$ per dimension) &
+  the internal composition of $72$ \\
+comparison & A ($72 = 2T_8$), B ($72{:}56$), \textbf{E ($72{:}30$)} &
+  the relation of $72$ to another object \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{Not claimed.} That the census is now complete. v1 claimed
+completeness implicitly and was wrong; v2 states instead what it has:
+five statements found, two species, and no argument that the list is
+exhaustive. See PM-ZC192-03.
+\end{formalbox}
+
+\begin{obsbox}[title={OBS-ZC192-04 --- a naming collision, registered}]
+Row~E's source describes the $72$ as the \textbf{space sector} and the
+$30$ as the \textbf{matter sector}. Row~D's source (ZC191) describes,
+\emph{inside} that same $72$, a space share of $21$ and a matter share of
+$51$.
+
+Two different partitions use the same pair of words, and both are live:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}
+  >{\raggedright\arraybackslash}p{4.4cm}
+  >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{source} & \textbf{``space''} & \textbf{``matter''} \\
+\midrule
+Part~B (row E) & the whole $72$ & the separate $30$ \\
+ZC191 (row D) & $21$, inside the $72$ & $51$, inside the $72$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+Neither is an error in its own document. The collision is that a reader
+meeting ``the space sector'' cannot tell from the phrase which partition
+is meant, and the two differ by more than a factor: in one, matter is
+outside the seventy-two; in the other, matter is most of it. Registered
+for the Bug Register and offered to LexiconLock as a disambiguation
+entry; species of BUG-BARAMI-COLLISION. This paper uses the
+unambiguous forms \emph{space share} / \emph{matter share} for the
+internal partition and \emph{sector budget} for the external comparison.
+\end{obsbox}
+
+\subsection{NOT-ZC192-02: the unimodular pairing, killed}
+
+\begin{notresultbox}[title={NOT-ZC192-02 --- the two ratios are not a
+Farey pair in any licensed sense}]
+\textbf{The conjecture as it arose.} The corpus carries two ratios:
+\[
+  R_1 = \frac{51}{21} = \frac{17}{7}
+  \quad(\text{matter share over space share, \emph{inside} the budget;
+  row D}),
+\]
+\[
+  R_2 = \frac{72}{30} = \frac{12}{5}
+  \quad(\text{budget over matter sector; row E}).
+\]
+They satisfy $|17\cdot5 - 12\cdot7| = 1$ and
+$R_1 - R_2 = 1/35 = 1/[\nm(n-1)]$ --- apparently three agreements, and
+apparently a unimodular (Farey-neighbour) pair.
+
+\smallskip
+\textbf{KILL-U1 fires: the three agreements are one.} For any reduced
+fractions, $a/b - c/d = (ad-bc)/(bd)$. Given $|ad-bc| = 1$, the
+difference is \emph{necessarily} $1/(bd)$, and $bd = 7 \times 5 = 35$ is
+just the product of the two denominators. That $35 = \nm(n-1)$ restates
+which denominators they are. One content, three dresses.
+
+\smallskip
+\textbf{KILL-U2 fires: the reduced determinant is a consequence.}
+Unreduced,
+\[
+  |A D - C B| = |51\cdot30 - 72\cdot21| = 18,
+\]
+and $\gcd(51,21)\cdot\gcd(72,30) = 3\cdot 6 = 18$. The reduced
+determinant is $18/18 = 1$ \emph{because} the unreduced determinant
+happens to equal the product of the gcds. The striking number is $18$,
+and it is not $1$.
+
+\smallskip
+\textbf{KILL-U3 does \emph{not} fire.} The unreduced determinant,
+symbolically with $n$ free,
+\[
+  AD - CB = n^4 + 2n^3 + n^2 - 4\ds n^3 - 3\ds n^2 + \ds n
+  + 3\ds^2 n^2 - \ds^2 - \ds^3 n + \ds^3,
+\]
+is neither identically zero nor constant. So the quantity is a genuine
+function of $(\ds,n)$ and the pairing is not vacuous. This is recorded
+because it is the one test the conjecture passes, and a kill that
+suppresses the passing test is not honest.
+
+\smallskip
+\textbf{KILL-U4 fires, and it is decisive.} $R_1$ places the matter side
+in the \emph{numerator}; $R_2$ places it in the \emph{denominator}.
+Written in the other orientation the determinant is not $1$:
+\[
+  \left|\,\tfrac{7}{17} \ \text{vs} \ \tfrac{12}{5}\,\right| \to 169,
+  \qquad
+  \left|\,\tfrac{17}{7} \ \text{vs} \ \tfrac{5}{12}\,\right| \to 169 .
+\]
+Unimodularity therefore holds for one of four ways of writing the pair,
+and nothing in the framework says which way is the right one. Worse,
+the two ratios are not the same kind of statement at all: $R_1$ is a
+\textbf{split} ($21+51 = 72$) and $R_2$ is a \textbf{comparison}
+($72-30 = 42$, a share of nothing). v1's own taxonomy separates them,
+and the pairing requires reading across that separation.
+
+\smallskip
+\textbf{Verdict.} \textbf{Killed}, under DEF-RN07 --- not fenced. A
+value relation that survives only in one of four orientations, between
+two statements the paper's own taxonomy assigns to different species, is
+bookkeeping.
+
+\smallskip
+\textbf{What is \emph{not} killed.} That $\ds = 3$ makes both ratios come
+out as they do is unremarkable and untouched; both descend from the root
+and their values are what ZC191 and Part~B derived. Nothing about rows D
+or E is disturbed. What dies is the \emph{pairing}, as a structure.
+\end{notresultbox}
+
+\physmeaning{Two fractions in a corpus can be made to look like
+neighbours in the Farey sequence if one is free to choose which way up
+each is written. The framework fixes the value of each ratio and does
+not fix its orientation, because orientation is a choice of what to call
+the whole and what to call the part --- and here the two ratios disagree
+about which side matter is on. When a relation depends on a choice the
+theory does not make, the relation belongs to the notation.}
+
+\subsection{GAP-ZC192-01: closed elsewhere, recorded here}
+
+\begin{formalbox}[title={GAP-ZC192-01 --- CLOSED BY REFRAME (ZC195.0)}]
+This paper's v1 opened GAP-ZC192-01 after NOT-ZC192-01 killed
+$w_2 = T_n$ as an identity: why, then, do the two counts agree at
+thirty-six?
+
+The question was mis-posed, and ZC195.0 closed it by reframe. There are
+not two counts. There is one quadratic, $2w_2 = 2T_n$, whose two roots
+at the crystallised dimension are
+\[
+  n \in \{\,\ds,\ 2^{\ds}\,\} = \{3,\,8\},
+\]
+the matter-free configuration and the realised mode count. Thirty-six is
+$w_2$ at the upper root; the lower root lands on the matter-free line
+exactly on $\ds(\ds-3)(2\ds-1) = 0$, and the upper is then forced to
+$2^{\ds}$ by Vieta together with $2^{\ds-2} = \ds-1$.
+
+\smallskip
+\textbf{Disposition.} PWA-43 Type~3: shared root, reach recorded,
+nothing promoted. \textbf{NOT-ZC192-01 stands unmodified} --- the kill
+was correct; what v1 lacked was the second question, which PWA-44 now
+requires (write the solution set before recording a death).
+
+\smallskip
+\textbf{Why it is recorded in v2 at all.} A gap opened by a paper reads
+as that paper's open question until the paper says otherwise. Leaving
+the closure to be discovered three papers downstream is the same
+bookkeeping failure this version exists to correct.
+\end{formalbox}
+
+
+%%=============================================================
+\section{What Is Refused}
+\label{sec:refused}
+%%=============================================================
+
+\begin{obsbox}[title={Four refusals}]
+\textbf{The unimodular pairing is killed, not fenced.} NOT-ZC192-02.
+Orientation-dependent, cross-species, and three-facts-one-content.
+
+\smallskip
+\textbf{No third species is invented.} Row~E classifies as a comparison
+under the existing taxonomy (KILL-E2). Had it not, the finding would
+have been that the taxonomy is incomplete --- not that a new box was
+needed for one member.
+
+\smallskip
+\textbf{Completeness is not claimed.} v2 does not assert that five is
+all. It asserts that five are found, in two species, with no exhaustive
+argument. See PM-ZC192-03.
+
+\smallskip
+\textbf{Nothing is promoted.} Row~E adds a member to a census; it
+supports no claim and raises no status. The balance identity and
+NOT-ZC192-01 are carried exactly as v1 had them.
+\end{obsbox}
+
+\begin{gapbox}[title={GAP-ZC192-02 --- is the census closable?}]
+Five statements about the composition of seventy-two have been found by
+reading. Nothing establishes that there are not more.
+
+\textbf{What would settle it.} A derivation of the \emph{form} an
+allocation can take --- i.e.\ a proof that any statement of the form
+``$72$ relates thus to $X$'' with $X$ registered must be a split into
+grade weights, a split by dimension, or a comparison against one of
+$\{2T_n,\, n(n-1),\, \nm(\nm{+}1)\}$. Then the census is a theorem
+rather than a search.
+
+\textbf{What would kill it.} A sixth allocation of a species neither
+listed nor derivable, which would show the classification itself is
+incomplete rather than merely the list.
+
+\textbf{Method note.} Per the Discovery Origin, the productive move is
+not to search the sources again but to look at the shape the five make.
+An absence is a property of the shape.
+\end{gapbox}
+
+
+%%=============================================================
+\section{Scars}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM-ZC192-03 --- a census that named its own
+completeness}]
+v1 was titled \emph{one number, four allocations} and its background
+section stated that the corpus had ``at four separate moments'' said
+something about how seventy-two is composed. Nothing in v1 established
+that four was all of them. The fifth was in Part~B, in the same section
+that supplied two of the four v1 did list.
+
+\textbf{Why it survived.} Row~E is a comparison, so its absence changed
+no conclusion of v1: the balance identity is derived from the splits,
+and NOT-ZC192-01 concerns rows A and C. \textbf{A missing item that
+changes no result leaves no trace in the results.} There was no
+inconsistency to catch, no number that failed to add up --- only a
+smaller table than the sources supported.
+
+\textbf{Species and kin.} The same shape as PM-ZC195.2-01 (a function's
+far half unread because the sum's coefficient deleted it): in both
+cases the omission is invisible from inside the use that caused it.
+
+\textbf{Discriminator.} A count in a title or an abstract is a claim
+about the whole corpus and requires the same standard as any other such
+claim: state where the search ran and what it covered, or state a
+number-free description (``the statements found''). Do not write
+\emph{four} unless the fifth's absence has been tested for. And when a
+paper's contribution is to assemble items into a shape, the shape is the
+instrument that will reveal any missing item --- so the completeness
+question should be asked in that paper, where it is cheapest, not left
+for a successor.
+
+\textbf{Repair.} v2's title and census are number-free about
+exhaustiveness; GAP-ZC192-02 carries the question explicitly.
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC192-04 --- three dresses counted as three
+witnesses}]
+The unimodular pairing arrived carrying three apparent agreements:
+$|ad-bc| = 1$; the difference equalling $1/35$; and $35$ equalling
+$\nm(n-1)$. Under E4 that reads as a small pile of independent
+corroborations, and a pile is more persuasive than an item.
+
+They are one fact. $a/b - c/d = (ad-bc)/(bd)$ is an identity of
+arithmetic, so given the determinant, both companions follow with no
+further content. The third is a restatement of which denominators the
+fractions have.
+
+\textbf{Discriminator.} Before counting agreements, check whether any of
+them is an algebraic consequence of another. Two facts that follow from
+each other by a schoolbook identity are one fact wearing two dresses,
+and E4's arithmetic must be done on contents, not on sentences. Kin to
+PWA-43's Type~3 at the level of a single object: correlated statements
+add nothing, whether the correlation runs through a shared derivation or
+through a two-line identity.
+
+\textbf{Note on the honest half.} The pairing passed KILL-U3 --- the
+determinant is a genuine function of $(\ds,n)$, not a tautology --- and
+the kill records that pass. A conjecture that fails three tests and
+passes one has still failed; suppressing the pass would make the record
+of the failure less useful than the failure itself.
+\end{pmbox}
+
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+\begin{chainbox}[title={Direct Derivation Chain: an assembly, a hole, and
+a killed pairing}]
+\[
+\begin{array}{rcl}
+\delta &\to& \ds = 3 \quad(\text{attractor; R-layer joint,
+  declared})\\[0.3em]
+&\to& n = 2^{\ds} = 8,\;\; \nm = n-\ds = 5,\;\;
+  n(n{+}1) = 72\\[0.3em]
+\text{v1} &:& \text{four statements about } 72 \text{ assembled;
+  two species named}\\[0.3em]
+&& \text{split: } 0{+}21{+}36{+}15,\;\; \ds\times(7{+}17)\\[0.3em]
+&& \text{comparison: } 72{=}2T_8,\;\; 72{:}56\\[0.3em]
+\downarrow && \text{the assembly is the instrument: a shape shows a
+  hole}\\[0.3em]
+\text{row E} &:& 72{:}30 = n(n{+}1) : \nm(\nm{+}1)
+  \quad(\text{Part~B, unlisted in v1})\\[0.3em]
+&& \text{species: comparison } (72-30 = 42,\ \text{a share of
+  nothing})\\[0.3em]
+\Rightarrow && \text{OBS-ZC192-03; census five, two species,
+  exhaustiveness open}\\[0.3em]
+\text{pairing} &:& R_1 = 17/7 \ (\text{split}),\quad
+  R_2 = 12/5 \ (\text{comparison})\\[0.3em]
+&& |17\cdot5-12\cdot7| = 1,\quad R_1-R_2 = 1/35 = 1/[\nm(n{-}1)]\\[0.3em]
+\text{U1} &:& a/b-c/d = (ad-bc)/bd
+  \Rightarrow \text{three dresses, one content}\\[0.3em]
+\text{U2} &:& |AD-CB| = 18 = \gcd\cdot\gcd
+  \Rightarrow \text{reduced } 1 \text{ is a consequence}\\[0.3em]
+\text{U3} &:& AD-CB \text{ not constant, not zero}
+  \quad(\text{the one test passed})\\[0.3em]
+\text{U4} &:& \text{other orientation} \to 169;
+  \text{ cross-species}\\[0.3em]
+\Rightarrow && \textbf{NOT-ZC192-02: killed, not fenced}\\[0.3em]
+\text{carried} &:& \text{GAP-ZC192-01 CLOSED by reframe (ZC195.0)}
+\end{array}
+\]
+\textbf{Reading.} Lines one and two are $\delta$-forced and carried from
+Part~B. Lines three to five are v1, unaltered. Line six is the method
+claim of this version and the only line that is not algebra: an assembly
+is an instrument, and what it detects is absence. Lines seven and eight
+are the fifth row and its species test, both discharged against v1's own
+taxonomy rather than a new one. The pairing block runs the four
+pre-committed conditions in order and records that one of them passed;
+the kill follows from U1, U2 and U4 together, of which U4 is decisive
+because it shows the relation depends on a choice the framework does not
+make. The last line imports a closure this paper's gap received
+elsewhere, so that the gap does not read as open in its own home.
+\end{chainbox}
+
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{keybox}[title={Master Status Table --- ZC192 v2}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}p{5.7cm}
+  >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+Two species & split vs comparison & carried from v1 \\
+Balance identity & $(w_1{+}w_{\ds}) - w_2 = -\ds(n{-}1)(\ds{-}3)$ &
+  carried, Exact \\
+NOT-ZC192-01 & $w_2 = T_n$ not an identity & carried, unmodified \\
+\textbf{Allocation E} & $72{:}30 = n(n{+}1):\nm(\nm{+}1)$; species
+  \emph{comparison} & \textbf{OBS-ZC192-03}, new \\
+Census & five found, two species; exhaustiveness \textbf{not} claimed &
+  corrected \\
+Naming collision & ``space/matter'' names two different partitions,
+  both live & \textbf{OBS-ZC192-04}, new \\
+Unimodular pairing & orientation-dependent (1 vs 169); cross-species;
+  three dresses one content & \textbf{NOT-ZC192-02} (killed) \\
+$|AD-CB| = 18 = \gcd\cdot\gcd$ & reduced determinant is a consequence &
+  NOT-ZC192-02 \\
+$AD-CB$ not constant & the one test the pairing passed &
+  recorded \\
+GAP-ZC192-01 & one quadratic, roots $\{\ds,2^{\ds}\}$ &
+  \textbf{CLOSED BY REFRAME} (ZC195.0) \\
+GAP-ZC192-02 & is the census closable? & \textbf{OPENED} \\
+K35 & status \textbf{Derived} (master lattice) & carried, untouched \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Layer.} Algebra / $R_0$ exact, machine-verified; no engine. The
+sole R-layer joint is the crystallisation of $\ds$.
+\end{keybox}
+
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC192 v2}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{7.3cm}
+  >{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+OBS-ZC192-03 & the fifth allocation: $72{:}30 = n(n{+}1):\nm(\nm{+}1)$
+  (Part~B), species \emph{comparison}; census now five in two species,
+  exhaustiveness not claimed & New (v2) \\
+OBS-ZC192-04 & naming collision: ``space/matter sector'' (Part~B,
+  external) versus ``space/matter share'' (ZC191, internal); both live;
+  species of BUG-BARAMI-COLLISION & New (v2) \\
+NOT-ZC192-02 & the $17/7$ : $12/5$ unimodular pairing killed ---
+  orientation-dependent ($1$ vs $169$), cross-species, and three
+  agreements reducing to one content; unreduced determinant $18$ equals
+  the gcd product & New (v2), killed \\
+PM-ZC192-03 & a census that named its own completeness; a missing item
+  changing no result leaves no trace in the results & New (v2) \\
+PM-ZC192-04 & three dresses counted as three witnesses; E4's arithmetic
+  must be done on contents & New (v2) \\
+GAP-ZC192-02 & is the census closable? & Opened (v2) \\
+NOT-ZC192-01 & $w_2 = T_n$ not an identity & carried, unmodified \\
+GAP-ZC192-01 & closed by reframe (ZC195.0) & closure recorded \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} Part~A's $72 = 2T_8$; Part~B's
+K35 and its master-lattice status \textbf{Derived}, the $72{:}56$
+comparison, the grade decomposition, and the sector ratio $72{:}30$;
+ZC191's per-dimension split $7 + 17$ and $w_1 = \ds(n-1)$; ZC195.0's
+closure of GAP-ZC192-01 and its roots $\{\ds, 2^{\ds}\}$; PWA-43's
+taxonomy; PWA-44 (write the solution set before recording a death);
+PWA-47 (attempt the account before fencing).
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All new v2 IDs are new. Every
+v1 unit is carried unaltered; none is superseded and none is withdrawn.
+NOT-ZC192-01's kill stands. v1 is preserved as a file (No-Loss); v2 adds
+one census row, one killed conjecture, one collision, two scars, one
+gap, and the closure notice for GAP-ZC192-01.
+\end{atomicbox}
+
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Research Note --- ZC192 v2}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{2.3cm}
+  >{\raggedright\arraybackslash}p{2.4cm}
+  >{\raggedright\arraybackslash}p{3.3cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+the five allocations & $R_0$ & --- & counts and ratios \\
+balance identity & $R_0$ & --- & one line, $n$ free \\
+$AD-CB$ symbolic & $R_0$ & --- & exact, $n$ free \\
+species classification & governance & --- & v1's taxonomy \\
+$\ds = 3$ & \textbf{not $R_0$} & crystallisation & attractor
+  (Part~B) \\
+K35 & Derived & 0.021\% & master lattice; cap inherited \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Key R-layer remark.} This version was produced by two
+instructions, and both are method rather than mathematics. The first is
+the observation that an assembly is an instrument: individual statements
+can each be read many times without the set they belong to ever being
+looked at, and an absence is a property of the set. v1 built the set and
+therefore built the thing that would show its own gap --- but v1 also
+declared a count, and a declared count is what stops a reader from
+asking whether the set is complete. The cheapest place to ask the
+exhaustiveness question was v1, and it was not asked there.
+
+\smallskip\noindent
+The second instruction was to test before fencing. The unimodular
+pairing had been recorded as a high-fence observation --- interesting,
+scar~\#9 species, hold pending a common-root test. One pass killed it,
+and the kill is worth more than the fence was: a fenced item sits in the
+record indistinguishable from work not yet done, whereas
+NOT-ZC192-02 tells a future reader exactly why the pairing fails and
+under which of four orientations it appears to succeed. The general form
+of this is PWA-47, proposed in ZC195.2 and exercised here for the first
+time on a conjecture that did \emph{not} survive --- which is the more
+informative direction, since the rule's value is precisely that it
+resolves fences in both directions rather than promoting them.
+
+\smallskip\noindent
+One methodological detail is recorded so it is not lost. The pairing
+passed one of its four tests: the determinant is a genuine function of
+$(\ds,n)$, neither zero nor constant. A kill that reports only the
+failures produces a record from which a later reader cannot tell whether
+the conjecture was ever plausible, and will therefore rediscover it.
+Reporting the passed test is what makes the death final.
+\end{rlayerbox}
+
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Verification Recap --- ZC192 v2 (exact, machine)}]
+\textbf{Method.} Exact integer and rational arithmetic; no floating
+point; no engine. $n$ carried free where the statement is general. No
+scan over $\ds$ supports any claim (PWA-23).
+
+\smallskip
+\textbf{At the crystallised gauge} ($\ds = 3$, $n = 8$, $\nm = 5$):
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{quantity} & \textbf{value} \\
+\midrule
+$n(n+1)$ total budget & $72$ \\
+$n(n-1)$ exclusive & $56$ \\
+$\ds(n-1) = w_1$ space share & $21$ \\
+$72 - 21$ matter share & $51$ \\
+$\nm(\nm+1)$ matter sector & $30$ \\
+grade decomposition & $0 + 21 + 36 + 15 = 72$ \\
+per dimension & $72/\ds = 24 = 7 + 17$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{The pairing, tested:}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{test} & \textbf{result} \\
+\midrule
+$R_1 = 51/21$ reduced & $17/7$ \\
+$R_2 = 72/30$ reduced & $12/5$ \\
+$|17\cdot5 - 12\cdot7|$ & $1$ \\
+$R_1 - R_2$ & $1/35$; $35 = 7\cdot5 = \nm(n-1)$ \\
+unreduced $|51\cdot30 - 72\cdot21|$ & $\mathbf{18}$ \\
+$\gcd(51,21)\cdot\gcd(72,30)$ & $3\cdot6 = \mathbf{18}$ \\
+$|7/17$ vs $12/5|$ & $\mathbf{169}$ \\
+$|17/7$ vs $5/12|$ & $\mathbf{169}$ \\
+$AD-CB$ identically zero? & no \\
+$AD-CB$ constant in $(\ds,n)$? & no \\
+$21 + 51$ & $72$ \;\;(row D is a split) \\
+$72 - 30$ & $42$ \;\;(row E is a comparison) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{Reproduction by hand.} The determinant test is two
+multiplications. The gcd observation is $51 = 3\cdot17$, $21 = 3\cdot7$,
+$72 = 6\cdot12$, $30 = 6\cdot5$, so the unreduced determinant is
+$3\cdot6$ times the reduced one. The orientation test is the same two
+multiplications with one fraction inverted.
+\end{keybox}
+
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC192 v2's Key Objects Trace Back}]
+
+\textbf{Branch A --- the number and its statements:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A}: $72 = 2T_8$ at the K35 discovery; the
+    $T_8 = \binom{9}{2}$ reading.
+  \item \textbf{Part~B}: $72{:}56$; the grade decomposition;
+    \textbf{and $72{:}30$}, which is row~E.
+  \item \textbf{ZC191}: the per-dimension split $7 + 17$; the ratio
+    $17/7$.
+  \item \textbf{ZC192 v1}: the four assembled; two species named; the
+    balance identity; NOT-ZC192-01; GAP-ZC192-01.
+  \item $\to$ \textbf{ZC192 v2}: the fifth found by looking at the
+    shape, not the sources.
+\end{itemize}
+
+\textbf{Branch B --- the gap this paper opened:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{NOT-ZC192-01}: $w_2 = T_n$ killed as an identity.
+  \item \textbf{GAP-ZC192-01}: why do the counts agree at thirty-six?
+  \item \textbf{ZC195.0}: mis-posed --- one quadratic, roots
+    $\{\ds,2^{\ds}\}$; closed by reframe. PWA-44 proposed from the same
+    material.
+  \item $\to$ \textbf{ZC192 v2}: the closure recorded in the gap's own
+    home.
+\end{itemize}
+
+\textbf{Branch C --- fencing versus testing:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{DEF-RN07 / scar~\#9}: the over-weld ban; value matches
+    without accounts are fenced.
+  \item \textbf{ZC195.2, PM-ZC195.2-02}: a fence held where an account
+    was available; \textbf{PWA-47} proposed --- attempt the account
+    first, fence what survives.
+  \item $\to$ \textbf{ZC192 v2}: PWA-47 exercised on a conjecture that
+    did not survive. NOT-ZC192-02.
+\end{itemize}
+
+\textbf{Convergence at ZC192 v2:} the paper that first assembled the
+statements about seventy-two is also the paper whose assembly made its
+own omission visible. That is not irony; it is the mechanism. A set is
+what shows a gap, and the only way to build the set is to write down
+what one has --- which is simultaneously the act that fixes a count in
+the title. The repair is not to assemble more carefully but to leave the
+count open, and to ask the exhaustiveness question in the paper that
+builds the shape, where it is cheapest.
+\end{genealogybox}
+
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+\label{sec:provenance}
+%%=============================================================
+
+\begin{keybox}[title={How ZC192 v2 came to be written}]
+\textbf{Lineage.} v1 assembled four allocations and opened GAP-ZC192-01
+$\to$ ZC195.0 closed that gap by reframe $\to$ during the ZC195 arc the
+Part~B ratio $72/30$ was noticed absent from v1's census $\to$ the author
+instructed that the fifth allocation be added and that the unimodular
+pairing be \emph{proved or killed} rather than fenced, per the rule
+proposed in ZC195.2 $\to$ the author supplied the governing method
+observation (an assembly is what makes an absence visible) $\to$ four
+pre-committed conditions were run on the pairing; one passed and three
+failed $\to$ ZC192 v2.
+
+\textbf{Governance.} PWA-4 (sources opened: Part~A and Part~B for rows
+A, B, C and E, ZC191 for row D, ZC195.0 for the closure, the K35
+Closure Record for K35's status, PWA Note v3.6, LexiconLock v5.1,
+Manifest v2.4, Style Guide v3.8); PWA-19 (KILL-E1/E2 and KILL-U1..U4
+fixed before running; verdicts read once); PWA-20 (Discovery Origin
+present, carrying the author's method statement); PWA-23 (no scan; $n$
+free); PWA-34 (FORM-2LAYER checked against the opened rule, with ZC191
+and ZC195.0 opened as format models for section order \emph{and} for the
+internal format of the three canonical sections, including the
+Background prose preceding the Discovery Origin); PWA-42; PWA-43
+(Type~3 discipline; and PM-ZC192-04 applies its logic to correlated
+statements within one object); PWA-44 (recorded as what v1 lacked);
+PWA-46 (crystallisation, not selection); \textbf{PWA-47} (test before
+fencing --- exercised here); DEF-RN07 (the pairing killed under it). No
+engine; Rule~8 inapplicable.
+
+\textbf{Queued for the governance batch.} OBS-ZC192-04's naming
+collision for the Bug Register and LexiconLock; PM-ZC192-03/04;
+GAP-ZC192-02's opening and GAP-ZC192-01's CLOSED-BY-REFRAME transition,
+for ratification with line anchors after integration; and, jointly with
+the ZC195 family's queue, PWA-44/45/46/47 with occurrence counts.
+
+\textbf{No-Loss.} v1 is preserved as a file and no v1 unit is altered or
+withdrawn. v2 is additive in content and corrective only in its claim of
+completeness, which is retracted explicitly rather than quietly widened.
+
+\textbf{Gauge.} T-canonical. The dimensional result is inherited,
+declared as an R-layer joint, and never treated as a value selected from
+alternatives.
+\end{keybox}
+
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+The first version of this paper did something small and useful: it took
+four statements about how seventy-two is composed, written years apart in
+different Parts for different purposes, and set them in one table. Doing
+that required naming what kind of statement each one was, and the two
+kinds turned out to matter --- a split constrains how the number is made,
+a comparison does not.
+
+What the table then did, without being asked, was show a hole. The fifth
+statement had been in Part~B all along, in the same section that supplied
+two of the four listed. No amount of rereading Part~B would have found it,
+because there was nothing wrong with Part~B; the missing item was missing
+from a shape that did not exist until the first version built it. That is
+the general form of the thing: an absence is a property of a set, and a
+set is what an assembly makes. It is why the paper that first assembled
+these statements is also the paper whose omission this version repairs,
+and the two facts are the same fact.
+
+The first version also gave a number. \emph{Four allocations} is a claim
+about the whole corpus, and nothing in the paper tested it. A count in a
+title is cheap to write and expensive to check, and the missing fifth
+changed no conclusion --- it was a comparison, and the results ran on the
+splits --- so there was no inconsistency anywhere to catch it. A missing
+item that changes no result leaves no trace in the results. This version
+leaves the count open and puts the exhaustiveness question where it
+belongs: in the paper that builds the shape.
+
+The other addition is a subtraction. Two ratios in the corpus, seventeen
+over seven and twelve over five, satisfy the Farey-neighbour condition
+and differ by exactly one over thirty-five, which is one over the product
+of the matter modes and the active modes. Three agreements, and a
+handsome one. Tested, they are one agreement wearing three dresses, since
+the difference of two fractions with unit determinant is forced to be one
+over the product of their denominators. The unit determinant is itself a
+consequence of an unreduced eighteen matching the product of two greatest
+common divisors. And the whole relation holds for one of the four ways of
+writing the pair: turn either fraction over and it becomes a hundred and
+sixty-nine. The framework fixes each ratio's value and says nothing about
+which way up to write it --- and the two put matter on opposite sides, and
+belong to the two different species this paper itself distinguishes. A
+relation that needs a choice the theory does not make belongs to the
+notation.
+
+It would have been safe to fence that observation and move on. Fencing
+was the disposition it arrived with. But a fence is indistinguishable, in
+the record, from work not yet started, and one pass was enough to end it
+properly. The kill is worth more than the fence would have been --- and
+it is worth recording that the conjecture passed one of its four tests,
+because a death report that lists only failures is a death report a later
+reader will not believe.
+
+\begin{center}
+\emph{Assemble the parts and the shape will tell you what is missing;
+then test what the shape suggests, because a fence is only a promise to
+look later.}
+\end{center}
+
+\end{document}

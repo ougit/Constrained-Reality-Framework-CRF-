@@ -1,0 +1,735 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC172_OneClockFiveMasks_v1.tex
+%%
+%% TASK-ZC172: Answer GAP-ZC169-01 by showing its object is not a coupling.
+%%   K_c^sync is tau_sync in disguise: every symptom ZC169 registered
+%%   (unusual N-growth, intercept excess, underivability) is the shadow of a
+%%   fixed observation window held up to an absorbing system.
+%%
+%% Central results:
+%%   OBS-ZC172-01 : K_c falls without floor as the budget rises (3-4x per
+%%                  budget tripling, every N); the Kuramoto fit itself dies
+%%                  (R^2 < 0.9) at long budget -- the instrument built to find
+%%                  a threshold fails because there is none to find.
+%%   OBS-ZC172-02 : the fit intercept (theory 1.0) converges to 1 as the
+%%                  budget grows (1.16-1.38 -> 1.11-1.16); its N-spread
+%%                  collapses with it. The "excess where the derivation lives"
+%%                  is under-convergence, the same species as phi_var=0.473.
+%%   OBS-ZC172-03 : the arc's artefacts read back to ONE clock. tau recovered
+%%                  from the product relation (2.046/(K lam2)) matches
+%%                  directly measured tau at every (N,seed); honest accounting
+%%                  of which faces are independent is given in-text.
+%%   NOT-ZC172-01 : a two-timescale ("two-face") reading was produced twice
+%%                  and killed twice: once as mapping contamination (an
+%%                  inserted 0.19), once by direct two-clock measurement
+%%                  (count-face/phase-face ratio flat in N).
+%%   GAP-ZC172-01 : OPENED. The N-drift of tau*K*lam2 (2.68->2.05->1.87,
+%%                  slope -0.09..-0.11) survived SEVEN pre-committed kill
+%%                  probes. It is real, instrument-clean, and unexplained.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   K_c at budget 300/900/1800 (N=400): 0.02028 / 0.00469 / 0.00198(R2 .77)
+%%   intercept at budget 300/900 (N=400): 1.377 -> 1.163
+%%   tau divergence as K->0 (N=200): K .0099/.0050/.0025 -> tau 695/1273/2444
+%%   product drift (gain 8): 2.677 -> 2.046 -> 1.869  (N = 100/200/400)
+%%   count/phase clock ratio: 0.184/0.197/0.191 (flat in N)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not derive the N-drift. It opens GAP-ZC172-01 and stops.
+%%   - Does not ratify its own verdicts; all gap-status changes PROPOSED.
+%%   - Does not modify any engine (canonical V21.3 wrappers throughout).
+%%
+%% PM registered (all this session, all the author's-assistant's):
+%%   PM-ZC172-01: extrapolated a slope from two points before checking R^2;
+%%     the third point reversed it and the fit was already invalid.
+%%   PM-ZC172-02: an inserted constant (0.19 = 1-0.9^2) in one tau-mapping
+%%     produced a structured-looking "two-face" split, stable across seeds,
+%%     ratio growing with N. Nearly welded to COR-ZC144-01. Killed by
+%%     removing the constant. Species: PM-PROBE-A-CONTAM-01.
+%%   PM-ZC172-03: the clean two-clock ratio measured 0.19 -- numerically
+%%     colliding with the inserted multiplier -- and was dismissed as
+%%     coincidence BY ASSERTION. The author demanded the check. Verified:
+%%     the ratio tracks the arbitrary count-level (0.077/0.196/0.566 at
+%%     levels 1.5/3/6), not 1-S^2. Coincidence -- now known, not guessed.
+%%   PM-ZC172-04: f_phivar in the five-face probe used threshold
+%%     0.095 = (1/2)(1-0.9^2) and is therefore tau_meas in a mask (the circle
+%%     identity), not an independent face. The "three-face cluster" contained
+%%     ONE genuinely independent face (the product relation).
+%%
+%% Gap-status changes (PROPOSED — governance step required):
+%%   GAP-ZC169-01: DISSOLVED (its object, K_c^sync, is not a coupling).
+%%   GAP-ZC172-01: OPENED (the N-drift, seven kills survived).
+%%
+%% PWA candidate (author decision): PWA-25 "reproducible != physical" --
+%%   a feature stable across seeds may still be tied to the measurement grid;
+%%   test by moving the grid and asking whether the feature tracks a physics
+%%   scale or stays pinned to the grid (the N=300 bump stayed pinned).
+%%
+%% Companions:
+%%   CRF_ZC167 (LEM-ZC167-01), CRF_ZC168_v2, CRF_ZC169 (GAP-ZC169-01),
+%%   CRF_ZC170 (OBS: tau*K*lam2), CRF_ZC171 (mode-level closure).
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner).
+%%
+%% Discovery origin:
+%%   The author, watching artefacts recur across the arc, reported that "the
+%%   current stopped flowing" at them -- a felt sense, not a theorem. Probing
+%%   it produced a false two-face (caught), a lens arithmetic (the inserted
+%%   constant re-displayed the product's N-drift as a growing ratio), and
+%%   finally the isolation of the one genuinely unexplained object in the
+%%   arc. The current was stuck exactly where the real thing was hiding.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{crfgreen}{RGB}{20,110,60}
+\definecolor{softgreen}{RGB}{225,245,232}
+\definecolor{loopred}{RGB}{160,40,40}
+\definecolor{softred}{RGB}{252,232,232}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, title={Formal}, breakable, #1}
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black}, title={Derived}, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black}, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\ds}{d_s}
+\newcommand{\Keff}{K_{\mathrm{eff}}}
+\newcommand{\Kc}{K_c}
+\newcommand{\Kcs}{K_c^{\mathrm{sync}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\phivar}{\varphi_{\mathrm{var}}}
+\newcommand{\lamt}{\lambda_2}
+\newcommand{\tsync}{\tau_{\mathrm{sync}}}
+\newcommand{\eps}{\varepsilon_0}
+
+\title{\textbf{ZC172 --- One Clock, Five Masks}\\[0.35em]
+\large $\Kcs$ Was $\tsync$ in Disguise. Every Constant the Arc Chased Was the
+Same Descent, Photographed Through a Fixed Window --- and One Genuine Unknown
+Survives All Seven Attempts to Kill It.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+GAP-ZC169-01 registered three honest puzzles about the measured critical
+coupling $\Kcs \approx 0.013$: it resisted derivation, it grew with $N$
+(anomalously, for a Kuramoto-type transition), and the fit intercept exceeded
+its theoretical value of $1$ by an $N$-growing margin. This paper dissolves
+all three at once by showing the object is not a coupling.
+
+\textbf{OBS-ZC172-01}: $\Kcs$ falls without floor as the observation budget
+rises --- $3$--$4\times$ per budget tripling, at every $N$ --- and at long
+budget the Kuramoto fit itself dies ($R^2 < 0.9$): the instrument built to
+locate a threshold fails because there is no threshold to locate. Directly:
+$\tsync$ diverges $\sim 1/K$ as $K \to 0$ ($695 \to 1273 \to 2444$ sweeps),
+with synchronisation at \emph{every} coupling, exactly as the absorbing
+manifold (LEM-ZC167-01) requires. $\Kcs$ is the coupling needed to
+synchronise \emph{within the window one happened to watch}: it is
+$\tau_{\mathrm{sync}}$ in disguise.
+
+\textbf{OBS-ZC172-02}: the intercept excess converges to the theoretical $1$
+as the budget grows ($1.16$--$1.38 \to 1.11$--$1.16$), and its $N$-spread
+collapses with it. The ``excess where the derivation lives'' (ZC169's own
+words) is under-convergence --- the same species as $\phivar = 0.473$
+(COR-ZC171-01): a moving quantity photographed mid-descent.
+
+\textbf{OBS-ZC172-03}: recovering $\tau$ from the arc's artefacts at the same
+$(N, \mathrm{seed})$ shows they read one clock. The product relation
+$\tau = 2.046/(K\lamt)$ --- the one genuinely independent face --- matches the
+directly measured $\tsync$ at every point.
+
+\textbf{NOT-ZC172-01}: a two-timescale reading was produced and killed twice.
+An inserted constant ($0.19 = 1 - 0.9^2$) in one recovery mapping manufactured
+a structured, seed-stable, $N$-growing split --- nearly welded to
+COR-ZC144-01 before a decontamination check collapsed it. A direct two-clock
+measurement (count-face vs phase-face, no mappings) then found the ratio flat
+in $N$. One clock, not two. The lens arithmetic explains why the fake looked
+structured: the inserted constant re-displayed the product's real $N$-drift
+as a growing ratio, $\mathrm{ratio} = (1/0.19)/\mathrm{product}$, exact to
+two decimals.
+
+\textbf{GAP-ZC172-01 (opened)}: that $N$-drift --- $\tau K \lamt$ falling
+$2.68 \to 2.05 \to 1.87$ across $N = 100/200/400$, slope $-0.09$ to $-0.11$
+--- survived \emph{seven} pre-committed kill probes ($\lamt$ weights, $K$
+definition, sparsity, $\lamt$ timing, the restored loop, the grid bump, and
+graph-freezing back-reaction). It is real, instrument-clean, and unexplained.
+It is the one thing in the arc that is not a mask.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: three puzzles, one object}
+\label{sec:bg}
+%%=============================================================
+
+ZC169 measured $\Kcs \approx 0.013$ by the Kuramoto mean-field fit
+$r^2 = 1 - \Kc/K$ and, with the discipline the corpus demands, registered what
+it could not explain as GAP-ZC169-01: (i) $\Kcs$ resisted every derivation
+route; (ii) it grew with $N$ (log-log slope $\approx +0.28$), which a
+mean-field transition does not do; (iii) the fit intercept came out
+$1.17$--$1.32$ against a theoretical $1.00$, the excess growing with $N$ ---
+``probably where the derivation lives.''
+
+ZC170 then found the timescale ($\tsync$) and its closed form at the canonical
+regime ($\tau K \lamt = 2.046$, CV $7\%$); ZC171 found the mode-level system
+absorbing and $\phivar = 0.473$ a crossing rather than a state. This paper
+asks the question those two make askable: \emph{was there ever a coupling in
+GAP-ZC169-01 at all?}
+
+\subsection{Discovery Origin}
+\begin{discoverybox}
+The author reported, in his own terms, that the research current stopped
+flowing at the arc's recurring artefacts --- a felt observation, not a
+theorem: artefacts kept appearing, and something in their recurrence would
+not release. Probing that feeling produced, in order: a false two-timescale
+reading (manufactured by an inserted constant, caught by decontamination); a
+piece of lens arithmetic showing the fake's apparent structure was the
+product's real $N$-drift re-displayed; and the isolation of that drift as the
+arc's one genuine unknown. The current was stuck exactly where the real thing
+was hiding under the masks.
+\end{discoverybox}
+
+%%=============================================================
+\section{OBS-ZC172-01: the threshold falls without floor}
+\label{sec:obs1}
+%%=============================================================
+
+If $\Kcs$ is a property of the system, it must not depend on how long one
+watches. It does, strongly and monotonically.
+
+\begin{obsbox}[title={OBS-ZC172-01: $\Kcs$ vs observation budget --- no floor}]
+Kuramoto fit $r^2 = 1 - \Kc/K$, gain ladder $1.0 \times 1.4^i$, $k = 20$,
+two seeds, canonical V21.3 dynamics.
+\begin{center}
+\small
+\begin{tabular}{@{}r c c c@{}}
+\toprule
+budget & $N{=}100$ & $N{=}200$ & $N{=}400$ \\
+\midrule
+$300$  & $0.00893$ & $0.01433$ & $0.02028$ \\
+$900$  & $0.00297$ & $0.00387$ & $0.00469$ \\
+$1800$ & $0.00094^{*}$ & $0.00137^{*}$ & $0.00198^{*}$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^{*}$fit $R^2 = 0.69$--$0.77$ at budget $1800$: below the
+$0.9$ validity gate. The values are recorded; they are not trusted.}
+\end{center}
+$\Kcs$ falls $3$--$4\times$ per budget tripling at every $N$ and shows no
+floor. At long budget the fit's own $R^2$ collapses: the instrument built to
+find a threshold cannot find one, because \emph{the whole gain ladder
+synchronises} and there is no sub-critical branch left to anchor the fit.
+The instrument's failure is itself the evidence.
+
+Directly, on the same engine: as $K \to 0$ ($0.0099 \to 0.0050 \to 0.0025$,
+$N = 200$), $\tsync = 695 \to 1273 \to 2444$ --- divergence $\sim 1/K$, with
+synchronisation at every coupling tested. There is no critical coupling.
+There is only a longer wait.
+\end{obsbox}
+
+\physmeaning{$\Kcs$ is the coupling needed to synchronise within the window
+one happened to watch. Watch longer and less suffices; watch forever and none
+is needed. What ZC169 measured was $\tsync$ wearing a coupling's clothes ---
+exactly what LEM-ZC167-01's absorbing endpoint requires, now measured on the
+quantity GAP-ZC169-01 was written about.}
+
+%%=============================================================
+\section{OBS-ZC172-02: the intercept was mid-descent}
+\label{sec:obs2}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC172-02: intercept $\to 1$ as the budget grows}]
+Same fits; theoretical intercept $1.000$.
+\begin{center}
+\small
+\begin{tabular}{@{}r c c c c@{}}
+\toprule
+budget & $N{=}100$ & $N{=}200$ & $N{=}400$ & $N$-spread \\
+\midrule
+$300$ & $1.161$ & $1.294$ & $1.377$ & $0.216$ \\
+$900$ & $1.113$ & $1.148$ & $1.163$ & $0.050$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Both the excess over $1$ and its growth with $N$ collapse together as the
+window lengthens. GAP-ZC169-01's item (iii) --- the excess ``where the
+derivation lives'' --- is under-convergence: $r$ had not reached the endpoint
+when the fit was taken. It is the same species as $\phivar = 0.473$
+(COR-ZC171-01): a value the field passes through, photographed as if it
+rested there. There is no geometry to derive.
+\end{obsbox}
+
+%%=============================================================
+\section{OBS-ZC172-03: the artefacts read one clock}
+\label{sec:obs3}
+%%=============================================================
+
+If the arc's artefacts are projections of $\tsync$ onto different instrument
+axes, then $\tau$ recovered from each --- by its stated definition, no tuned
+constants --- must agree with the directly measured $\tsync$ at the same
+$(N, \mathrm{seed})$.
+
+\begin{obsbox}[title={OBS-ZC172-03: recovered vs measured $\tau$ (gain 8, two
+seeds)}]
+\begin{center}
+\small
+\begin{tabular}{@{}r r c c@{}}
+\toprule
+$N$ & seed & $\tsync$ (measured) & $\tau$ from $2.046/(K\lamt)$ \\
+\midrule
+$100$ & $12345$ & $335$ & $256$ \\
+$100$ & $999$   & $246$ & $270$ \\
+$200$ & $12345$ & $374$ & $374$ \\
+$200$ & $999$   & $312$ & $353$ \\
+$400$ & $12345$ & $432$ & $473$ \\
+$400$ & $999$   & $385$ & $489$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The product relation --- the one genuinely independent recovery, using only
+this run's $(K, \lamt)$ and the fixed session constant $2.046$ --- predicts
+the measured $\tau$ to within $10$--$27\%$ at every point, with the deviation
+carrying the known $N$-drift (Section~\ref{sec:gap}).
+
+\textbf{Honest accounting (PM-ZC172-04).} A $\phivar$-based recovery was also
+run and agreed closely --- but its threshold, $0.095 = \tfrac12(1 - 0.9^2)$,
+makes it $\tsync$ in a mask via the circle identity
+$\phivar = \tfrac12(1-r^2)$: the same crossing, not an independent face. A
+$\Kc$-based recovery split away by $2.5$--$3\times$; Section~\ref{sec:not}
+shows that split was manufactured. One measured clock, one independent
+prediction of it, and two masks.
+\end{obsbox}
+
+\physmeaning{$0.473$, $\Kcs$, the intercept excess, the product value, the
+$N{=}300$ bump --- each was an instrument that assumed a resting state,
+applied to a system that never rests, returning a still photograph of a
+descent. Five artefacts; one clock; one mismatch between tools that expect
+stillness and a system that only slows.}
+
+%%=============================================================
+\section{NOT-ZC172-01: two-face, produced twice, killed twice}
+\label{sec:not}
+%%=============================================================
+
+\begin{notresultbox}[title={NOT-ZC172-01: there is no second timescale here}]
+\textbf{First production (contamination).} The $\Kc$-based recovery used
+$\Kc^{\mathrm{eff}} = K(1 - 0.9^2) = 0.19\,K$ --- a constant inserted with no
+intent beyond ``$r = 0.9$ is the sync criterion.'' It split from the measured
+clock by $2.5$--$3\times$, stably across seeds, with the ratio \emph{growing}
+in $N$ ($1.96 \to 2.57 \to 2.81$): every signature of structure.
+Decontamination (recover with the actually fitted $\Kc$, no inserted
+constant) collapsed the split to $1.02 \to 0.70 \to 0.43$ --- gone, and
+$N$-reversed. The two-face was the multiplier's.
+
+\textbf{Why the fake looked structured (the lens arithmetic).} With
+$\mathrm{product} \equiv \tsync K \lamt$,
+\[
+  \frac{\tau_{\Kc}}{\tsync} \;=\; \frac{1/(0.19\,K\lamt)}{\tsync}
+  \;=\; \frac{1/0.19}{\mathrm{product}} \;=\; \frac{5.26}{\mathrm{product}} .
+\]
+Checked against the raw numbers: predicted $1.97 / 2.57 / 2.82$ vs measured
+$1.96 / 2.57 / 2.81$. The inserted constant acted as a lens: it re-displayed
+the product's \emph{real} falling $N$-drift ($2.68 \to 2.05 \to 1.87$) as a
+rising ratio. The apparent structure was genuine structure --- belonging to
+the drift, not to a second clock.
+
+\textbf{One constant, both sides (the full anatomy).} The same $0.19$ entered
+\emph{two} recoveries in opposite algebraic positions. In $f_{\phivar}$ it
+entered as the threshold $\tfrac12(1-0.9^2) = \tfrac12 \cdot 0.19$ ---
+\emph{glue}: through the circle identity this makes that face the same
+crossing as the measured clock, pulling it into the cluster by construction.
+In $f_{\Kc}$ it entered as a divisor ($\Kc^{\mathrm{eff}} = 0.19\,K$) ---
+\emph{wedge}: inflating that face by $1/0.19 = 5.26$ away from the cluster.
+The entire two-cluster taxonomy --- three faces together, one apart --- was
+manufactured \emph{on both sides} by a single contamination appearing in two
+places, and it then invited a meaning (``phase-face vs coupling-face'') that
+was pattern-matched onto machinery. This is worse than coincidence: it
+reproduces at $100\%$ and always looks meaningful. What remains after
+removing the constant from both positions is exactly one independent face
+(the product relation) genuinely agreeing with the measured clock.
+
+\textbf{Second production and clean kill.} Two clocks were then measured
+directly, no mappings: $t_{\mathrm{phase}}$ ($r$ crosses $0.9$) and
+$t_{\mathrm{count}}$ (mean cumulative R-events crosses a fixed level). Ratio
+across $N = 100/200/400$, three seeds: $0.184 / 0.197 / 0.191$ --- flat.
+One clock.
+
+\textbf{The residual coincidence, checked not asserted (PM-ZC172-03).} That
+flat ratio, $\approx 0.19$, numerically collides with the inserted
+multiplier. The author demanded this not be dismissed by assertion. Varying
+the arbitrary count level ($1.5/3.0/6.0$) moves the ratio
+$0.077 / 0.196 / 0.566$; varying the sync criterion moves it only weakly and
+it never pins to $1 - S^2$ across levels. The collision is a point
+coincidence of two hand-chosen parameters --- now known by measurement.
+\end{notresultbox}
+
+%%=============================================================
+\section{GAP-ZC172-01: the one thing that is not a mask}
+\label{sec:gap}
+%%=============================================================
+
+\begin{gapbox}[title={GAP-ZC172-01 (OPENED): the $N$-drift of
+$\tsync K \lamt$}]
+At the canonical regime (event-counter mass, $k = 20$), the product
+$\tsync K \lamt$ falls with $N$: $2.677 \to 2.046 \to 1.869$ across
+$N = 100/200/400$ (gain $8$), log-log slope $-0.09$ to $-0.11$, reproduced in
+three independent measurement configurations across this arc.
+
+Seven pre-committed kill probes failed to explain it:
+\begin{center}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+suspect & verdict \\
+\midrule
+$\DKL$ in $\lamt$'s weights & killed (slope diff $0.023$) \\
+$\DKL$ in $K$'s definition & killed (definitions identical to 5 dp) \\
+fixed-$k$ sparsity & killed (fixing $k/N$ \emph{reverses} the slope) \\
+$\lamt$ sampling time & clear ($-0.112$ vs $-0.094$) \\
+the restored $\Phi\!\to\!$mass loop & killed as cause (it \emph{amplifies},
+  $-0.41$) \\
+measurement-grid bump & unrelated (pinned to $N$-grid, not $\tau$) \\
+back-reaction (graph frozen at $100$) & killed (sign flips with seed) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The drift is real, instrument-clean by seven independent audits, and
+unexplained. Question as opened: \emph{what makes the diffusion form
+$\tau \sim 1/(K\lamt)$ increasingly over-predict order as $N$ grows, when
+neither the coupling, the graph, the sampling, the mass law, nor the
+neighbour dynamics carries the effect?}
+
+Status: OPEN. Nothing in this paper answers it; this paper only proves that
+nothing yet tried does.
+\end{gapbox}
+
+\physmeaning{Under five masks there was one face, and under the face there is
+one genuine unknown. The felt sense that the current would not flow past the
+artefacts was, in retrospect, accurate to the object: the drift sat inside
+every one of them --- it is the deviation the product face shows against the
+measured clock in OBS-ZC172-03, the thing the lens magnified, the residue no
+audit removes.}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{7.0cm} l@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+OBS-ZC172-01 & $\Kcs$ falls without floor with budget; fit dies at long
+  budget & measured \\
+OBS-ZC172-02 & intercept $\to 1$, $N$-spread collapses & measured \\
+OBS-ZC172-03 & artefacts read one clock; product face predicts $\tsync$ &
+  measured \\
+NOT-ZC172-01 & no second timescale; two-face killed twice & established \\
+GAP-ZC169-01 & object was $\tau_{\mathrm{sync}}$ in disguise, not a coupling & DISSOLVED
+  \emph{(prop.)} \\
+GAP-ZC172-01 & $N$-drift of the product; seven kills survived & OPENED \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Gap-status changes are \emph{proposed}: verdicts are ratified against source
+statements with line anchors in a dedicated governance step, after
+integration assigns this paper its Part-R line numbers.
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+\begin{chainbox}[title={Direct Derivation Chain: from the absorbing endpoint
+to the dissolved coupling}]
+\[
+\begin{array}{rcl}
+\text{LEM-ZC167-01} &:& r = 1 \text{ absorbing} \Rightarrow
+   \text{order at any } K \text{, given time}\\[0.3em]
+\downarrow && \text{then any measured ``}\Kc\text{'' must be window-relative}\\[0.3em]
+\text{OBS-ZC172-01} &:& \Kcs \text{ falls } 3\text{--}4\times
+   \text{ per budget tripling; no floor}\\[0.3em]
+\downarrow && \tsync \sim 1/K \text{ diverges; sync at every } K\\[0.3em]
+\text{OBS-ZC172-02} &:& \text{intercept excess} \to 1
+   \text{ (mid-descent artefact)}\\[0.3em]
+\downarrow && \text{all three GAP-ZC169-01 items} = \text{window shadows}\\[0.3em]
+\text{GAP-ZC169-01} &:& \textbf{DISSOLVED --- its object is } \tsync\\[0.3em]
+\downarrow && \text{one residue no audit removes}\\[0.3em]
+\text{GAP-ZC172-01} &:& \textbf{OPENED --- the } N\text{-drift, seven kills
+   survived}
+\end{array}
+\]
+\textbf{Reading.} The manifold makes every threshold window-relative; the
+budget scan confirms it on the very quantity ZC169 measured; the intercept
+follows as the same species of mid-descent photograph. What dissolves is the
+coupling. What remains --- isolated by removing everything else --- is a real
+$N$-dependence in the ordering time that no examined mechanism carries.
+\end{chainbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC172}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{8.4cm} l@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+OBS-ZC172-01 & $\Kcs$ budget-dependent without floor; Kuramoto fit dies at
+  long budget; $\tsync \sim 1/K$ diverges & Measured \\
+OBS-ZC172-02 & fit intercept converges to $1$ with budget; excess and its
+  $N$-growth are under-convergence & Measured \\
+OBS-ZC172-03 & arc artefacts read one clock; $2.046/(K\lamt)$ predicts
+  measured $\tsync$ per run & Measured \\
+NOT-ZC172-01 & no second timescale: contaminated split collapses on
+  decontamination; direct two-clock ratio flat in $N$ & Established \\
+GAP-ZC172-01 & $N$-drift of $\tau_{\mathrm{sync}} K \lambda_2$ ($-0.09..-0.11$); seven
+  pre-committed kills survived; unexplained & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim.} LEM-ZC167-01; OBS-ZC170-01 ($\tau K \lamt$ at the
+canonical regime); COR-ZC171-01 ($\phivar$ as crossing); canonical V21.3
+engine dynamics (unmodified, measurement wrappers only).
+
+\smallskip\noindent
+\textbf{No duplicate.} OBS/NOT/GAP-ZC172 are new IDs. GAP-ZC169-01's
+dissolution is \emph{proposed}, not asserted.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Note --- ZC172}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+OBS-ZC172-01 & $R_0 \to R_{\max}$ & budgets $300/900/1800$ & Kuramoto-fit scan \\
+OBS-ZC172-02 & $R_0 \to R_{\max}$ & same scans & intercept track \\
+OBS-ZC172-03 & $R_0 \to R_{\max}$ & $1500$-sweep runs & five-face recovery \\
+NOT-ZC172-01 & $R_0 \to R_{\max}$ & paired runs + level scan & decontam.\ +
+  two-clock \\
+GAP-ZC172-01 & --- & seven probes & the surviving residue \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Key remark.} Every quantity in this paper is an
+$R_0 \to R_{\max}$ trajectory statement; every artefact it dissolves was an
+$R_0$-style reading of one point on such a trajectory. The arc's recurring
+error, stated once: treating a descent as a state. The surviving drift is the
+first quantity in the arc that is a genuine property of the trajectory
+\emph{as a whole} --- which may be why no point-wise audit touches it.
+\end{rlayerbox}
+
+%%=============================================================
+\section{Post-Mortem Register}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM Register --- ZC172 (all this session)}]
+\textbf{PM-ZC172-01} (Type: trend-from-two-points). A slope trajectory
+($+0.592 \to +0.329$) was extrapolated to zero before the third point
+($+0.537$) and before checking $R^2$ --- which was already below the validity
+gate. Caught by the pre-committed gate itself.
+
+\textbf{PM-ZC172-02} (Type: probe contamination; species
+PM-PROBE-A-CONTAM-01). An inserted constant ($0.19$) manufactured a
+seed-stable, $N$-structured two-timescale split, one step from being welded
+to COR-ZC144-01. Killed by decontamination. The near-miss is preserved
+because the fake carried every surface signature of a real result.
+
+\textbf{PM-ZC172-03} (Type: dismissal-by-assertion). The direct two-clock
+ratio measured $\approx 0.19$, colliding numerically with the inserted
+multiplier, and was waved off as coincidence without a check. The author
+refused the wave-off. The check (level scan $0.077/0.196/0.566$) confirmed
+coincidence --- the difference being that it is now measured, not declared.
+
+\textbf{PM-ZC172-04} (Type: tautological face). The $\phivar$-based $\tau$
+recovery used threshold $\tfrac12(1 - 0.9^2)$ and is the measured clock in a
+mask via the circle identity --- not independent evidence. The ``cluster of
+three agreeing faces'' contained one genuinely independent face.
+
+\textbf{Pattern.} Two fakes produced, two fakes killed, both by conditions
+or checks demanded \emph{before} belief. The author's contribution in this
+paper was twice methodological: refusing the two-face when it was too neat,
+and refusing the coincidence when it was too convenient.
+\end{pmbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC172 came to be written}]
+\textbf{Lineage.} ZC169 (GAP-ZC169-01 opened: derive $K_c^{\mathrm{sync}}$) $\to$ ZC170
+(the threshold dissolves under a moving observation window; the time becomes
+the object) $\to$ ZC171 (the mode-level system settled; the loop refuted as
+explanation) $\to$ \textbf{ZC172} (the object of GAP-ZC169-01 shown not to be
+a coupling at all, and the arc's five readings shown to be one clock).
+
+\textbf{Why this paper exists.} Because a threshold that moves with the
+budget is not a threshold, and every symptom ZC169 had registered ---
+unusual $N$-growth, an intercept excess, underivability --- is what a fixed
+observation window produces when it is held up to an absorbing system. The
+paper's method is to strip each reading in turn and check what survives:
+seven pre-committed kill probes, five masks removed, one residue left
+standing.
+
+\textbf{Governance.} \textbf{GAP-ZC169-01: DISSOLVED} --- its object is
+$\tau_{\mathrm{sync}}$ in disguise; a stopwatch reading wearing a threshold's name.
+\textbf{GAP-ZC172-01: OPENED} --- the $N$-drift of $\tau_{\mathrm{sync}} K \lambda_2$
+($2.677 \to 2.046 \to 1.869$) survived all seven kill probes and is real,
+instrument-clean, and unexplained. \textbf{NOT-ZC172-01} records a two-face
+reading that was produced twice and killed twice --- once as mapping
+contamination (an inserted $0.19$; PM-ZC172-02), once by direct two-clock
+measurement (PM-ZC172-03). All gap-status changes PROPOSED; ratification is a
+dedicated governance step.
+
+\textbf{A note on the discipline.} The two false two-face readings are the
+paper's most useful output. Both were produced by the same species of error
+--- a constant chosen for convenience becoming a structural claim --- and
+both were caught only because the kill conditions had been sealed first. The
+arc's honest residue, GAP-ZC172-01, is what is left after removing everything
+that could be removed.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+\noindent
+The arc measured a threshold, a constant, a variance, an intercept, and a
+bump. Under audit, each was the same photograph: a system that only ever
+slows down, shot through a window that assumed it would stop. The gap that
+asked for the threshold's derivation dissolves --- there was never a
+threshold, only a wait --- and what steps out from under the five masks is
+one small, hard, honest thing: the wait itself depends on $N$ in a way that
+seven audits cannot assign to any part of the instrument. That is
+GAP-ZC172-01, and it is left open on purpose.
+
+\medskip
+\noindent
+The current knew before the probes did. It stopped where the masks were
+thickest --- which is where the one real face was.
+
+\end{document}

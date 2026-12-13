@@ -1,0 +1,780 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC178_WhatFiringReads_v1.tex
+%%
+%% TASK-ZC178: ZC177 confirmed a lock at the firing instant and killed its
+%%   geometric identification. Three questions remained, gated in
+%%   CRF_ZC178_LockComposition_PreCommit_v1.md BEFORE any probe ran:
+%%   what composes the locked value (Q-A), whether geometry appears in
+%%   the price beta (Q-B), and whether the corpus's two "F at fire"
+%%   numbers (0.593 and 1.502) can both be true (Q-C).
+%%
+%% Central results:
+%%   OBS-ZC178-01 : composition measured for the first time. Field -> fire:
+%%                  phi_var 0.473 -> 0.4765 (UNCHANGED); psi_grad
+%%                  0.036 -> 0.0176 (HALVED). The entire event-time
+%%                  reduction of F is carried by the Psi channel.
+%%                  CONFIRM-A2 at its gate (dim 8).
+%%   NOT-ZC178-01 : KILL-GEOM. |beta| at fire flat to 0.030 across dims
+%%                  8/10/12 (2.2592/2.2664/2.2367) while d_s/(2 ln 2)
+%%                  spans 0.344 (2.2022/1.9333/1.8584). Geometry does
+%%                  not appear in the price at event level.
+%%   DER-ZC178-01 : the F-ledger clash dissolves. median(F_led/f12) =
+%%                  1.0000 to machine precision at every dim; V20.5
+%%                  computes idv_before with the same sweep's F, so the
+%%                  per-event identity is exact by construction.
+%%                  F_implied = 0.593 cannot be an event-level fact:
+%%                  it is an aggregate-substitution artefact (mean
+%%                  H_before and mean mass into a nonlinear bracket).
+%%   FIND-ZC178-01: scar-and-replace for HN-03. The evidence line
+%%                  "F = 0.593 < 1 => firing nodes are the most
+%%                  synchronised" loses its number and gains a cleaner
+%%                  one: firing nodes carry HALF the population
+%%                  psi_grad. Mechanism survives; carrier replaced.
+%%   NOT-ZC178-02 : the K7' correction term does not scale with n.
+%%                  phi_var(fire) is flat 0.470-0.477 across dims 6-12
+%%                  while 1/2 - sqrt(d_s)/n^2 predicts 0.473/0.484/0.489.
+%%                  A-2 confirmed at the gauge point ONLY.
+%%   GAP-ZC178-01 : the halving of psi_grad at fire has no mechanism.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   dim 8 (n=6987) : phi_var .4765 psi_grad .01757 f12 1.5047
+%%                    |beta| 2.2592 ds 3.053
+%%   dim 10 (n=18638): phi_var .4753 psi_grad .01757 f12 1.5037
+%%                    |beta| 2.2664 ds 2.680
+%%   dim 12 (n=34046): phi_var .4703 psi_grad .01765 f12 1.4993
+%%                    |beta| 2.2367 ds 2.576
+%%   dim 6 (budget, 1200 sw, 1 seed, n=1631): phi_var .4743
+%%                    psi_grad .01735 f12 1.5024 |beta| 2.386 ds 3.393
+%%   beta nan-fraction 0.000 at every dim (PWA-24 guard clear)
+%%   F_led/f12 = 1.0000 (q25=q75=1.0000) at every dim
+%%   Field references: phi_var 0.4734, psi_grad 0.0360, F 1.527 (V20.3)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not test the phase axis (within-run, across percolation):
+%%     that is ZC179, pre-committed separately
+%%   - Does not test K3's entropy channel ((H_a+H_b)/2 = sqrt(d_s))
+%%   - Does not promote the psi_grad "half" to a structural claim
+%%   - Does not adjudicate the 3.7% offset between |beta| and f12/ln2
+%%
+%% PM registered: [none new this paper; PM-ZC177-01 stands]
+%%
+%% Gap-status changes:
+%%   GAP-ZC177-01 (composition of the lock): CLOSED as posed —
+%%     the composition is measured; the channel is identified as Psi
+%%   GAP-ZC178-01 OPENED (mechanism of the halving)
+%%
+%% Companions:
+%%   CRF_ZC178_LockComposition_PreCommit_v1.md (governing instrument)
+%%   CRF_ZC178_RunLog_v1.md (raw run record)
+%%   CRF_ZC177_TheReadingIsLocked_v1.tex (predecessor)
+%%   CRF_TLS_v3_WaveChain (K7'/K8 field-level identities)
+%%   CRF_NodeLifecycle_v3 (HN-03, the replaced evidence line)
+%%   CRF_21_Full (F_implied = 0.593, the dissolved clash)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8
+%% Gauge: T-canonical; engine dims 6-12 are probe embeddings (PWA-23:
+%%   embedding scans test tracking claims only).
+%% CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner)
+%%
+%% Closing tone: B (contemplative)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\Om}{\Omega}
+\newcommand{\Neff}{N_{\mathrm{eff}}}
+\newcommand{\FO}{F_{\Om}}
+
+
+\title{\textbf{ZC178 --- What Firing Reads}\\[0.35em]
+\large The Locked Value Is Composed of an Unchanged Phase Term and a
+Halved Identity Term; the Price of Becoming Real Does Not Track the
+Geometry; and Two Corpus Numbers for ``$F$ at Fire'' Are Reconciled by
+Showing One of Them Was Never an Event-Level Fact.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+A node in the CRF simulator accumulates informational tension until it
+crosses a threshold and \emph{fires} --- resolving one possibility into
+one fact. ZC177 established that a certain field quantity,
+$f_{12} = (1+\varphi_{\mathrm{var}})(1+\psi_{\mathrm{grad}})$, is
+\emph{locked} at the firing instant: it reads $1.502$ every time,
+though the field itself never stops moving. ZC177 also killed the
+identification of that value with the geometry ($d_s/2$). What the
+lock is made of, and whether geometry survives anywhere in the
+accounting, was left open and pre-committed.
+
+\textbf{OBS-ZC178-01 (composition).} $f_{12}$ has two factors: a phase
+term and an identity (speciation) term. Measured at fire against the
+population: the phase term is \emph{unchanged}
+($0.473 \to 0.4765$); the identity term is \emph{halved}
+($0.036 \to 0.0176$). The entire event-time reduction of $F$ rides on
+the identity channel. Firing nodes are not the phase-stillest nodes;
+they are the ones aligned in identity with their neighbours.
+
+\textbf{NOT-ZC178-01 (the price).} Across embedding dimensions
+$8/10/12$ the per-event price $|\beta|$ is flat to $0.030$
+($2.259/2.266/2.237$) while $d_s/(2\ln 2)$ spans $0.344$. The price of
+becoming real does not track the measured geometry.
+
+\textbf{DER-ZC178-01 (the ledger).} The corpus held two numbers for
+``$F$ at fire'': $0.593$ (\#21 Full) and $1.502$ (ZC177). A same-log
+test returns a ratio of $1.0000$ to machine precision --- the engine's
+per-event identity is exact by construction --- so $0.593$ can never
+be an event-level fact. It is an aggregate-substitution artefact: mean
+entropy and mean mass placed inside a nonlinear bracket. The clash
+dissolves.
+
+One consequence is a repair, not a loss. A standing corpus claim
+(``firing nodes are the most synchronised'') rested on the artefact;
+it now rests on the halving instead. The mechanism survives; only its
+carrier is replaced.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+
+%%=============================================================
+\section{What the reader needs}
+\label{sec:orientation}
+%%=============================================================
+
+CRF models the universe as a network of nodes, each holding a
+probability distribution over $n = 8$ modes. Between events, two
+fields drift across the network: $\Phi$, a phase field (how
+synchronised a node is with its neighbours), and $\Psi$, an identity
+field (which of the matter-type clusters a node belongs to). Their
+combined amplitude is
+\[
+  f_{12} = (1 + \varphi_{\mathrm{var}})(1 + \psi_{\mathrm{grad}}),
+\]
+where $\varphi_{\mathrm{var}}$ is phase variance and
+$\psi_{\mathrm{grad}}$ is the identity gradient across neighbours.
+When a node's informational tension crosses threshold it \emph{fires}:
+one possibility becomes one fact, and the node pays a price $\beta$ in
+lost possibility.
+
+ZC177 measured $f_{12}$ \emph{at the firing instant} for the first
+time and found it locked --- median $1.5023$, six-percent spread over
+$6{,}825$ events --- while showing it does not follow the emergent
+spatial dimension $d_s$. This paper opens the locked value and asks
+what it is made of, whether the price tracks geometry, and how two
+incompatible corpus numbers for the same object can both be on record.
+All three questions were gated before any data was read.
+
+%%=============================================================
+\section{The probe}
+\label{sec:probe}
+%%=============================================================
+
+\begin{probebox}[title={Pre-committed design (ZC178 pre-commit;
+gates fixed before the run)}]
+\textbf{Instrument.} \texttt{CRF\_Hybrid\_V20\_5.py}, dynamics
+verbatim; every quantity read from the engine's own per-event log
+(recorded \emph{before} Born resampling); no measurement code added.
+Grid: dim $\in \{8,10,12\}$, $N = 500$, $550$ sweeps, fresh seeds
+$\{4000,4001,4002\}$ (PWA-30). Crystallised tier $=$ mass $> 2.0$.
+Budget cell: dim 6 at $1200$ sweeps, reported, never gating.
+
+\textbf{Q-A (composition).} Measure $\varphi_{\mathrm{var}}$ and
+$\psi_{\mathrm{grad}}$ separately at fire.
+A-1 (uniform-phase): $\varphi_{\mathrm{var}} \approx \tfrac12$ at
+every dim, $\psi_{\mathrm{grad}} \approx 0$.
+A-2 (field structure holds at fire):
+$\varphi_{\mathrm{var}} \approx \tfrac12 - \sqrt{d_s}/n^2$ at dim 8
+and $\psi_{\mathrm{grad}} \in [0.015, 0.045]$.
+A-3 (conspiracy): components move, product stays flat $\Rightarrow$
+instrument audit first.
+
+\textbf{Q-B (the price).} Three predictions declared:
+P-phase $|\beta| = f_{12}/\ln 2 = 2.168$, flat;
+P-geom $|\beta| = d_s/(2\ln 2)$, tracking;
+P-energy $|\beta| = 2n^2K^*(n)/(n-1)$.
+CONFIRM-GEOM: corr $> 0.8$ and mean deviation $< 0.08$.
+KILL-GEOM: $|\beta|$ flat (spread $< 0.06$) while $d_s/(2\ln2)$ spans
+$> 0.25$. Phase-vs-energy declared probably undecidable in advance.
+
+\textbf{Q-C (the ledger).} From the same log, reconstruct per event
+the $F$ that the $\beta$ bookkeeping implies and compare it to the
+logged $f_{12}$, event by event.
+CONFIRM-LEDGER: median ratio in $[0.80, 1.25]$ (the clash is an
+aggregation artefact). CONFIRM-SUPPRESS: ratio in $[0.40, 0.70]$
+(real; instrument audit follows).
+
+Guards: PWA-24 (audit the instrument before reading output; a
+nan-fraction ceiling declared for the $\beta$ column), E4 cap
+(single engine family, nothing past OBS), DEF-RN06 (no
+numerical-proximity matching beyond the declared tests).
+\end{probebox}
+
+%%=============================================================
+\section{OBS-ZC178-01: the composition of the lock}
+\label{sec:obs1}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC178-01: the phase term is unchanged; the
+identity term is halved (CONFIRM-A2 at its gate)}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+& \textbf{field (population)} & \textbf{at fire} & \textbf{change} \\
+\midrule
+$\varphi_{\mathrm{var}}$ (phase)    & $0.4734$ & $0.4765$ &
+  unchanged \\
+$\psi_{\mathrm{grad}}$ (identity)   & $0.0360$ & $0.0176$ &
+  \textbf{halved} \\
+$f_{12}$ (product)                  & $1.527$  & $1.5047$ &
+  $-1.5\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Per dim (crystallised tier, medians pooled over seeds):
+dim 8 ($n{=}6987$) $\varphi_{\mathrm{var}} = 0.4765$,
+$\psi_{\mathrm{grad}} = 0.01757$;
+dim 10 ($n{=}18638$) $0.4753$, $0.01757$;
+dim 12 ($n{=}34046$) $0.4703$, $0.01765$;
+dim 6 (budget, $n{=}1631$) $0.4743$, $0.01735$.
+
+A-2 gate met at dim 8: $|0.4765 - 0.4727| = 0.0038 < 0.005$ and
+$\psi_{\mathrm{grad}} = 0.0176 \in [0.015, 0.045]$. A-1 not met
+($\varphi_{\mathrm{var}}$ is not $\tfrac12$). No A-3 flag.
+\textbf{Status: Measured (OBS; E4 cap).}
+\end{obsbox}
+
+\physmeaning{The event-time reduction of the wave amplitude is not a
+phase effect. A firing node carries its neighbourhood's phase disorder
+whole --- it is no stiller than anyone else --- but it carries only
+half of the population's identity gradient. What the threshold selects
+is nodes that have become \emph{like} their neighbours in kind, not
+nodes that have fallen into step with them in phase. The lock is an
+identity phenomenon wearing a wave-amplitude number.}
+
+%%=============================================================
+\section{NOT-ZC178-01: the price does not track the geometry}
+\label{sec:not1}
+%%=============================================================
+
+\begin{notresultbox}[title={NOT-ZC178-01: KILL-GEOM on the
+pre-committed clause}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+dim & $|\beta|$ med & $d_s$ & $d_s/(2\ln 2)$ & $n_{\mathrm{cryst}}$ \\
+\midrule
+ 8 & $2.2592$ & $3.053$ & $2.2022$ &  6987 \\
+10 & $2.2664$ & $2.680$ & $1.9333$ & 18638 \\
+12 & $2.2367$ & $2.576$ & $1.8584$ & 34046 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Spread of $|\beta|$: $0.0297 < 0.06$. Span of $d_s/(2\ln 2)$:
+$0.3437 > 0.25$. Correlation $0.479$; mean deviation $0.256$. The KILL
+clause fires on its own terms. The $\beta$ column's nan-fraction is
+$0.000$ at every dim, clearing the declared instrument guard.
+Phase-vs-energy: \textbf{undecidable} as declared in advance (measured
+slope dim 8 $\to$ 12 is $-1.0\%$; P-phase predicts $-0.35\%$,
+P-energy $-2.6\%$; seed scatter $\pm 1.5\%$).
+\textbf{Status: Not-Result (measured).}
+\end{notresultbox}
+
+Every event-level quantity measured in this run is flat across
+embeddings --- $f_{12}$ ($1.499$--$1.505$), $\varphi_{\mathrm{var}}$
+($0.470$--$0.477$), $\psi_{\mathrm{grad}}$ ($0.0173$--$0.0177$),
+$|\beta|$ ($2.237$--$2.266$) --- while $d_s$ itself moves by half a
+unit. The event-level exchange bookkeeping is geometry-blind on this
+engine family.
+
+\begin{notresultbox}[title={NOT-ZC178-02: the correction term does not
+scale with $n$}]
+The field identity $\varphi_{\mathrm{var}} = \tfrac12 -
+\sqrt{d_s}/n^2$ predicts $0.473$ at $n{=}8$, $0.484$ at $n{=}10$,
+$0.489$ at $n{=}12$. Measured at fire: $0.4765 / 0.4753 / 0.4703$ ---
+flat, and mildly \emph{decreasing} where the formula rises. A-2 is
+therefore confirmed \emph{at the gauge point only}; the correction
+term's $n$-scaling is unsupported at event level. Recorded under
+DEF-RN06: no reading is placed on the agreement at $n = 8$ beyond the
+gate it met. \textbf{Status: Not-Result (measured).}
+\end{notresultbox}
+
+%%=============================================================
+\section{DER-ZC178-01: the ledger clash dissolves}
+\label{sec:der1}
+%%=============================================================
+
+The corpus carried two numbers for the same-sounding object. \#21 Full
+reported $F_{\mathrm{implied}} = 0.593$ ``at R-events'' and drew a
+physical conclusion from its being less than one. ZC177 measured
+$f_{12} = 1.502$ at R-events. Both cannot describe the same quantity.
+
+\begin{formalbox}[title={DER-ZC178-01: $0.593$ is an
+aggregate-substitution artefact, not an event-level fact}]
+\textbf{Test.} From the same log, for every crystallised event,
+reconstruct the $F$ implied by the $\beta$ bookkeeping,
+\[
+  F_{\mathrm{led}} = \frac{|\beta_{\mathrm{ev}}|\,\kappa}
+  {\bigl|H_a \ln(1{+}m{+}\kappa) - H_b \ln(1{+}m)\bigr|},
+\]
+and compare with the logged $f_{12}$ for that same event.
+
+\textbf{Result.} $\mathrm{median}(F_{\mathrm{led}}/f_{12}) = 1.0000$
+at every dim, with $q_{25} = q_{75} = 1.0000$ --- machine precision.
+
+\textbf{Why (source-verified).} V20.5 computes $\mathrm{IDV}_{\rm
+before}$ with the \emph{same sweep's} $\varphi_{\mathrm{var}}$ and
+$\psi_{\mathrm{grad}}$, so the per-event identity $\Delta\mathrm{IDV}
+= F \cdot (\text{bracket})$ holds by construction. There is no room at
+event level for an $F$ of $0.593$.
+
+\textbf{Diagnosis.} $F_{\mathrm{implied}}$ was built as
+$\beta_{\mathrm{sim}}/\beta_{H,m}$, where $\beta_{H,m}$ substitutes
+the \emph{mean} $H_{\mathrm{before}}$ ($1.764$) and the \emph{mean}
+mass ($1.619$) into a nonlinear bracket. A mean of a nonlinear
+function is not the function of the mean; the deficit is a Jensen /
+covariance artefact --- the same species the March closure corrected
+when it replaced marginal means with per-quartile joint averages and
+closed the bracket identity to $0.67\%$.
+\textbf{Status: Derived (from source semantics $+$ same-log
+measurement).}
+\end{formalbox}
+
+\physmeaning{Two numbers, one name, no contradiction: they were never
+measuring the same thing. One is a per-event product; the other is a
+ratio of two population averages that each hide a distribution. The
+corpus did not disagree with itself --- it had two ledgers, and only
+one of them was ever reading events.}
+
+%%=============================================================
+\section{FIND-ZC178-01: scar and replacement}
+\label{sec:find1}
+%%=============================================================
+
+\begin{formalbox}[title={FIND-ZC178-01: HN-03's evidence line loses its
+number and gains a better one}]
+The Node Lifecycle hypothesis HN-03 (collective $\Omega$ excess) was
+recorded as \emph{Supported} with the evidence line ``$F = 0.593 < 1$
+$\Rightarrow$ firing nodes have lower than average phase variance and
+speciation gradient; firing nodes are the most synchronised nodes.''
+
+DER-ZC178-01 removes the number: $0.593$ is an artefact of aggregation
+and cannot support an event-level statement about firing nodes.
+
+OBS-ZC178-01 supplies a replacement measured at event level, and it is
+sharper than the claim it replaces: firing nodes have the
+\emph{population's} phase variance (not lower) and \emph{half} the
+population's speciation gradient. The direction of HN-03's mechanism
+survives --- firing is preferentially selected in aligned
+neighbourhoods --- but the alignment is in $\Psi$, not $\Phi$.
+
+Scar discipline: the original line is preserved, annotated, and
+superseded in a new version; nothing is erased. \textbf{Status:
+Finding (governance entry queued).}
+\end{formalbox}
+
+%%=============================================================
+\section{What this does and does not touch}
+\label{sec:scope}
+%%=============================================================
+
+The KILL in NOT-ZC178-01 is a statement about \emph{embedding} scans:
+dimensions $10$ and $12$ are engine configurations that, by CRF's own
+stability results, never become worlds. Killing a tracking claim there
+does not touch a claim that holds only at the attractor. Two such
+claims remain untested here and undamaged: the entropy-channel
+identity $(H_a + H_b)/2 = \sqrt{d_s}$, and the per-phase price
+spectrum $\beta(d_s) = d_s\mathcal{G}$, which lives on the
+\emph{phase} axis within a single run --- pre-committed separately as
+ZC179. The $3.7\%$ offset between the measured $|\beta|$ and
+$f_{12}/\ln 2$ is recorded and not adjudicated. The halving of
+$\psi_{\mathrm{grad}}$ is measured, not explained.
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{keybox}[title={Master Status Table --- ZC178}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Note} \\
+\midrule
+Composition of the lock & Measured (OBS) & phase unchanged, identity
+  halved \\
+$|\beta|$ tracks $d_s$ (embedding) & Killed & flat 0.030 vs span
+  0.344 \\
+$F_{\mathrm{implied}} = 0.593$ at event level & Killed & aggregation
+  artefact \\
+Ledger identity at event level & Derived & ratio $1.0000$, exact by
+  construction \\
+HN-03 evidence line & Replaced & carrier swapped, mechanism kept \\
+$K7'$ $n$-scaling at fire & Killed & flat where formula rises \\
+Phase vs energy prediction & Undecidable & declared in advance \\
+Halving mechanism & Open & GAP-ZC178-01 \\
+Phase-axis spectrum & Locked, unrun & ZC179 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+The chain runs from a locked number, through its two factors, to the
+channel that carries it.
+
+\begin{chainbox}[title={Direct Derivation Chain: opening the locked
+value}]
+\[
+\begin{array}{rcl}
+\text{ZC177} &:& f_{12}(\mathrm{fire}) = 1.502,\ \text{locked},\
+  \text{not geometric}\\[0.3em]
+\downarrow && \text{open the product into its two factors}\\[0.3em]
+\varphi_{\mathrm{var}}(\mathrm{fire}) &=& 0.4765 \approx
+  \varphi_{\mathrm{var}}(\text{field}) = 0.4734
+  \quad \text{(no selection)}\\[0.3em]
+\psi_{\mathrm{grad}}(\mathrm{fire}) &=& 0.0176 \approx
+  \tfrac12\,\psi_{\mathrm{grad}}(\text{field}) = 0.0360
+  \quad \text{(selection here)}\\[0.3em]
+\downarrow && \text{so the threshold conditions on }\Psi
+  \text{, not }\Phi\\[0.3em]
+\text{ledger check} &:& F_{\mathrm{led}}/f_{12} = 1.0000
+  \Rightarrow \text{one }F\text{ at event level}\\[0.3em]
+\Rightarrow && F_{\mathrm{implied}} = 0.593 \text{ is aggregation, not
+  measurement}\\[0.3em]
+\text{price} &:& |\beta| \text{ flat across embeddings ---
+  geometry absent here}
+\end{array}
+\]
+\textbf{Reading.} Opening the product answered more than it was asked.
+The locked number is not one phenomenon but two: a phase term that
+firing does not select on, and an identity term that it halves. Once
+the event-level ledger is shown to be exact, the corpus's older
+conflicting number is identified as a statistic about populations
+rather than a fact about events --- and the claim it supported is
+re-founded on the measurement that replaced it.
+\end{chainbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC178}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{8.4cm} l@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+OBS-ZC178-01 & composition at fire: $\varphi_{\mathrm{var}}$
+  $0.473 \to 0.4765$ (unchanged), $\psi_{\mathrm{grad}}$
+  $0.036 \to 0.0176$ (halved); CONFIRM-A2 at dim 8;
+  $n = 6987/18638/34046$ over dims $8/10/12$ & Measured \\
+NOT-ZC178-01 & KILL-GEOM: $|\beta|$ spread $0.0297$ vs
+  $d_s/(2\ln2)$ span $0.3437$; corr $0.479$; nan-fraction $0.000$
+  & Measured \\
+NOT-ZC178-02 & $K7'$ correction does not scale with $n$:
+  $\varphi_{\mathrm{var}}(\mathrm{fire})$ flat $0.470$--$0.477$ over
+  dims $6$--$12$ where the formula spans $0.473$--$0.489$ & Measured \\
+DER-ZC178-01 & event-level ledger identity exact:
+  $\mathrm{median}(F_{\mathrm{led}}/f_{12}) = 1.0000$
+  ($q_{25}{=}q_{75}{=}1.0000$); $F_{\mathrm{implied}} = 0.593$
+  identified as aggregate-substitution artefact & Derived \\
+FIND-ZC178-01 & HN-03 evidence line replaced: carrier $0.593$ struck,
+  replaced by the measured $\Psi$-halving; mechanism preserved
+  & Finding \\
+GAP-ZC178-01 & mechanism of the halving: why does firing read half the
+  population identity gradient? & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} \texttt{CRF\_Hybrid\_V20\_5}
+dynamics and its per-event log (columns 0--8, unmodified);
+ZC177's OBS-01/NOT-01 as the standing predecessor; field-level values
+$\varphi_{\mathrm{var}} = 0.4734$, $\psi_{\mathrm{grad}} = 0.0360$,
+$F = 1.527$ (V20.3 measurement, TLS v3 reference); the $K7'$ and $K8$
+identities as stated targets, not re-derived; \#21 Full's
+$F_{\mathrm{implied}} = 0.593$ as the tested object; PWA-24, PWA-30,
+DEF-RN06, E4 cap as governance.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All ZC178 IDs are new;
+GAP-ZC177-01 is closed as posed by OBS-ZC178-01 and re-opened in a
+narrower form as GAP-ZC178-01.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Research Note --- ZC178}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+$\varphi_{\mathrm{var}}$ (phase) & R1 (wave) & continuous & measured
+  at fire, unselected \\
+$\psi_{\mathrm{grad}}$ (identity) & R1 (wave) & continuous & measured
+  at fire, halved \\
+$f_{12}$ (amplitude) & R1 $\to$ R$_{\max}$ & read once & the lock \\
+$\beta_{\mathrm{ev}}$ (price) & R$_{\max}$ & $\approx 2.25$ per event
+  & flat across embeddings \\
+$F_{\mathrm{implied}}$ & aggregate & --- & not an R-layer quantity
+  at all \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Key R-layer remark.} The two wave-layer factors behave
+differently at the seam: one passes through untouched, the other is
+conditioned. This is the first evidence that the R1$\to$R$_{\max}$
+seam is \emph{selective by channel} --- it does not sample the wave,
+it samples the $\Psi$ component of the wave. The last row is the
+paper's methodological point: a quantity assembled from population
+averages has no R-layer, and treating it as if it did is what produced
+a four-month contradiction.
+\end{rlayerbox}
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Recap --- ZC178 (T-canonical)}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.0cm}
+  >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Note} \\
+\midrule
+$\varphi_{\mathrm{var}}$(fire) & $0.4765 / 0.4753 / 0.4703$ &
+  dims $8/10/12$; field $0.4734$ \\
+$\psi_{\mathrm{grad}}$(fire) & $0.01757 / 0.01757 / 0.01765$ &
+  field $0.0360$ \\
+$f_{12}$(fire) & $1.5047 / 1.5037 / 1.4993$ & field $1.527$ \\
+$|\beta|$(fire) & $2.2592 / 2.2664 / 2.2367$ & spread $0.0297$ \\
+$d_s$ measured & $3.053 / 2.680 / 2.576$ & span $0.477$ \\
+$F_{\mathrm{led}}/f_{12}$ & $1.0000$ & $q_{25}{=}q_{75}{=}1.0000$ \\
+dim 6 (budget cell) & $\varphi_{\mathrm{var}} 0.4743$,
+  $f_{12} 1.5024$ & 1200 sweeps, 1 seed, $n{=}1631$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Grid: $N = 500$, $550$ sweeps, seeds $\{4000,4001,4002\}$ per dim;
+crystallised tier mass $> 2.0$; $\beta$ nan-fraction $0.000$
+throughout.
+\end{keybox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC178's Key Objects Trace Back}]
+
+\textbf{Branch A --- the composition question:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Wave Paper / WaveDeriv}: $F$ factorised into phase and
+    identity terms; both derived at field level.
+  \item $\to$ \textbf{TLS v3 (K7$'$, K8)}: sharpened field-level forms
+    ($\tfrac12 - \sqrt{d_s}/n^2$; $\sigma_\Psi/\ln\varphi$).
+  \item $\to$ \textbf{ZC177}: the product measured at fire, locked.
+  \item $\to$ \textbf{ZC178/OBS-01}: the factors measured separately
+    at fire --- the channel identified.
+\end{itemize}
+
+\textbf{Branch B --- the price question:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{\#21 family}: $\beta$ measured, $|\beta| = d_s/(2\ln
+    2)$ proposed as the identity to close.
+  \item $\to$ \textbf{ZC177}: the $f_{12}$ route to ``$d_s$'' killed.
+  \item $\to$ \textbf{ZC178/NOT-01}: the direct price route killed on
+    the embedding axis; the phase axis left standing for ZC179.
+\end{itemize}
+
+\textbf{Branch C --- the ledger:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{\#21b}: $H_{\mathrm{before}}$ measured as a
+    population mean.
+  \item $\to$ \textbf{\#21 Full}: means substituted into the bracket;
+    $F_{\mathrm{implied}} = 0.593$ born.
+  \item $\to$ \textbf{NodeLifecycle v3}: $0.593$ adopted as HN-03's
+    evidence.
+  \item $\to$ \textbf{March closure}: the same species of error
+    (marginal means vs joint averages) found and corrected at field
+    level, closing the bracket identity to $0.67\%$.
+  \item $\to$ \textbf{ZC178/DER-01 $+$ FIND-01}: the artefact
+    identified at event level; the dependent claim re-founded.
+\end{itemize}
+
+\textbf{Convergence at ZC178:} one measurement --- opening a product
+into its factors --- settled a composition question, killed a
+geometric route, dissolved a four-month numerical contradiction, and
+repaired a standing hypothesis's evidence. The corpus lost a number it
+had been carrying and gained one it can defend.
+\end{genealogybox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC178 came to be written}]
+\textbf{Lineage.} ZC177's KILL left the locked value unexplained
+$\to$ three questions gated in a pre-commit before any probe
+$\to$ instrument audited (log columns, nan-guard, and the same-sweep
+$F$ semantics verified in source) $\to$ grid run on fresh seeds
+$\to$ verdicts read once $\to$ \textbf{ZC178}.
+
+\smallskip
+\textbf{Governance.} PWA-19 (gates before data; single read), PWA-4
+(source read before reasoning), PWA-24 (instrument audited first;
+nan-fraction clear), PWA-30 (fresh 4000-family seeds), PWA-23 (the
+embedding scan's scope stated, not overreached), DEF-RN06 (the
+``half'' and the $3.7\%$ offset recorded, unmatched), E4 cap (single
+engine family; nothing past OBS/DER-from-source). Queued for the
+governance batch: FIND-ZC178-01 (HN-03 evidence replacement,
+append-only), the $F_{\mathrm{implied}}$ artefact as a Bug Register
+entry in the aggregation-species family, and NOT-ZC178-02 as the
+resolution of the competing $\varphi_{\mathrm{var}}$ correction pair
+flagged in ZC177's provenance note.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{We opened one number and found two.\\
+One had nothing to say about firing; the other said everything.\\
+And a contradiction we had carried for four months\\
+turned out to be a question about what an average is.}
+\end{center}
+
+\end{document}

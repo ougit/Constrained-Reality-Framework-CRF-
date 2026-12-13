@@ -1,0 +1,1011 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC162_SupplyEqualsDemand_v1.tex
+%%
+%% TASK-ZC162: ZC159's OBS-ZC159-01 ("space produces the complex unit,
+%%   matter consumes it") was carried at HYP through ZC161. This paper asks:
+%%   is the producer/consumer asymmetry structure or story? It proves the
+%%   structural half and fences the rest.
+%%
+%% RESULTS (machine-verified end to end):
+%%   THM-ZC162-01 (Exact): the two faces are the SAME two squares with
+%%     opposite sign: v_{d_s}=(1+x)^2-x^2 (difference; factors over R, root
+%%     -1/2) and v_{n_m}=(1+x)^2+x^2 (sum; a norm in R[I_3], needs i).
+%%   THM-ZC162-02 (Exact): SUPPLY = DEMAND. For d>=2 the following are
+%%     equivalent: (i) I_d is central with I_d^2=-1 (space produces a usable
+%%     central complex unit); (ii) n_m=2^d-d == 1 (mod 4) (matter face
+%%     Gaussian-splits, demands i); (iii) d == 3 (mod 4). Machine d=2..20:
+%%     zero mismatches. The earlier {3,7} "intersection" was ONE congruence
+%%     seen twice, not two independent patterns meeting.
+%%   THM-ZC162-03 (Exact): SECTOR COMPLEXIFICATION. With DEF-Z202's split
+%%     (space = singletons, matter = non-singletons): matter = {1} UNION
+%%     I_3*{1,e1,e2,e3}. Cl(3,0) is a complex algebra over its centre
+%%     R[I_3]=C with complex basis {1,e1,e2,e3}; each vector line C*e_i is
+%%     HALVED by the sector split (real half -> space, imaginary half ->
+%%     matter) while the scalar line C*1={1,I_3} stays WHOLE inside matter.
+%%     Hence n_m = 5 = 4+1 = 2+3. Verified in explicit Pauli representation.
+%%   THM-ZC162-04 (Exact): PURITY AND UNIQUE COHERENCE. A grade-k blade
+%%     squares to (-1)^{k(k-1)/2}, = -1 iff k == 2,3 (mod 4). So "every
+%%     non-scalar matter blade is imaginary" holds iff d <= 3 (grade-4
+%%     obstruction: 6 is even). Intersecting with the supply=demand
+%%     congruence: {d == 3 mod 4} AND {d <= 3} = {3}. d_s=3 is the unique
+%%     dimension where supply exists, demand exists, and everything matter
+%%     holds (minus its scalar) is imaginary.
+%%   COR-ZC162-01 (Exact; ZC160 link): the shadow stowaway d=1 is
+%%     SUPPLY-STERILE: Cl(1,0) has zero blades squaring to -1, so no complex
+%%     unit can be produced at all; the congruence excludes it (1 != 3 mod 4).
+%%     Algebraic sterility complementing ZC160's geometric account.
+%%   FIND-ZC162-01 (Gift, Exact; ZC160 link): THE FORK COUNTS THE SCALAR
+%%     LINE. 2^{d_s-1}=d_s+1 <=> n_m = d_s+2 <=> matter = {1,I_d} UNION
+%%     I_d*(space) exactly -- the MINIMAL complexification of space, nothing
+%%     more. ZC160's clean selector is the statement "matter is exactly the
+%%     complexification of space." At d=7 the surplus is 112 modes.
+%%   OBS-ZC162-01 (Exact identity, fenced reading; ZC161 link): the corner
+%%     ZC161 removes (I_4) has grade 4 = the FIRST purity-failing grade. The
+%%     3->4 doubling creates exactly one blade at the obstruction grade
+%%     (C(4,4)=1) and the space-face minus (ZC158) deletes exactly it.
+%%     FENCE: the deletion does not purify the ring (10:5 mix remains); the
+%%     Exact content is the grade identity only.
+%%   NOT-ZC162-01: d=7 is NOT a rival gauge: the congruence holds there but
+%%     purity fails (Cl(7,0) non-scalar splits 64:63; matter surplus 112 over
+%%     minimal). The congruence and the coherence point are CO-SIGNATURES;
+%%     the Key Identity remains the sole selector.
+%%   OBS-ZC162-02 (HYP, fenced): the DYNAMIC consumption claim (matter
+%%     spends I_3 in R-events) -- the algebra here is static; not promoted.
+%%
+%% [NUMERICAL SUMMARY -- T-canonical + machine-checked]
+%%   v_3=(1+x)^2-x^2=1+2x (root -1/2, real); v_5=(1+x)^2+x^2=1+2x+2x^2,
+%%     norm ((1+x)+I_3 x)((1+x)-I_3 x); v_3 v_5=(1+x)^4-x^4 (ZC158)
+%%   congruence: I_d central iff d odd; I_d^2=(-1)^{d(d-1)/2}; central-imag
+%%     iff d=3 mod 4; n_m == -d (mod 4) for d>=2, ==1 iff d=3 mod 4;
+%%     machine d=2..20 zero mismatches; sets {3,7,11,15,19}
+%%   Pauli checks: I3*1=I3, I3*e1=B23, I3*e2=B31, I3*e3=B12; I3 central;
+%%     e_i^2=+1 (3 real), B_ij^2=I_3^2=-1 (4 imaginary)
+%%   purity: blade sign (-1)^{k(k-1)/2}; k=2:odd, k=3:odd, k=4:even (6);
+%%     matter-all-imaginary iff d<=3; d=4: 10 imag/12; d=7: 64 imag/121
+%%   fork: n_m=d+2 only at d=3 among integers (ZC160); d=7 surplus 112
+%%   stowaway d=1: zero blades square -1 in Cl(1,0)
+%%   ring after ZC161 deletion: 10 imaginary : 5 real (not purified)
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does NOT claim the congruence or the coherence point SELECTS the
+%%     gauge; the Key Identity remains the sole selector (both are
+%%     co-signatures; d=2 passes purity trivially, d=7 passes the congruence).
+%%   - Does NOT promote the dynamic consumption ontology (OBS-ZC162-02 HYP).
+%%   - Does NOT re-open GAP-ZC159-01 (closed by ZC161) or touch GAP-ZC142-01.
+%%   - Does NOT assign per-mode Z_5 charges: DEF-Z203 acts sector-wide by a
+%%     single phase; the scalar's distinction is plane-geometric, not charge.
+%%
+%% Gap-status changes:
+%%   OBS-ZC159-01: algebraic content PROMOTED to Exact (THM-ZC162-02/03);
+%%     dynamic ontology remains HYP (OBS-ZC162-02). No gap closed or opened.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-20 Discovery Note; UPG-33 chainbox; UPG-32 coltitle=white;
+%%    FORM-2LAYER: canonical section internals matched to ZC160/ZC161 models).
+%%   Council-exclusion checklist applied: paper body carries CRF lexicon only.
+%%   Gauge: T-canonical. CRF-Specific Lock: zero items touched.
+%%   Routing: ZC162 standalone, deferred to Part Q (opens {69}). Pillars:
+%%   ZC159 (OBS-ZC159-01, the fork FIND-ZC159-01); ZC158 (THM-ZC158-01/02);
+%%   ZC160 (shadow stowaway, fork geometry); ZC161 (THM-ZC161-01 doubling,
+%%   COR-ZC161-01 corner); Part B (Cl(3,0), I_3); Part C (DEF-Z202/Z203,
+%%   Key Identity); ZC157.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\tcbuselibrary{breakable, skins}
+
+\title{%
+  \textbf{\color{deepblue}ZC162: Supply Equals Demand}\\[0.3em]
+  \large The producer and the consumer are one congruence, matter is the
+  scalar plus $i$ times everything real,\\ and three is the only coherent
+  gauge\\[0.2em]
+  \small\color{mutedgray}
+  ``Space can mint the coin exactly when matter has the debt.\\ The market
+  clears in one dimension.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{July 2026 --- v1}
+
+\input{CRF_ZC_Preamble_v3_1}
+\providecommand{\physmeaning}[1]{\par\smallskip{\small\itshape Physical reading: #1}}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_{\mathrm{m}}}
+\providecommand{\Ith}{I_3}
+\providecommand{\Ifour}{I_4}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\Rzero}{R_0}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\spiral}{\textbf{spiral}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}}{}
+\@ifundefined{discoverybox}{%
+  \newtcolorbox{discoverybox}[1][]{colback=orange!6, colframe=orange!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Discovery Origin}, breakable, #1}}{}
+\@ifundefined{openqbox}{%
+  \newtcolorbox{openqbox}[1][]{colback=gray!6, colframe=black!55,
+    coltitle=white, fonttitle=\bfseries, title={Pre-Work Audit}, breakable, #1}}{}
+\@ifundefined{formalbox}{%
+  \newtcolorbox{formalbox}[1][]{colback=deepblue!5, colframe=deepblue,
+    coltitle=white, fonttitle=\bfseries, title={Formal}, breakable, #1}}{}
+\@ifundefined{giftbox}{%
+  \definecolor{giftgold}{RGB}{140,110,10}%
+  \newtcolorbox{giftbox}[1][]{colback=giftgold!8, colframe=giftgold,
+    coltitle=white, fonttitle=\bfseries, title={Gift}, breakable, #1}}{}
+\definecolor{obsteal}{RGB}{20,110,110}
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+    coltitle=white, fonttitle=\bfseries, title={Observation}, breakable, #1}}{}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\@ifundefined{pmbox}{%
+  \newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+    coltitle=white, fonttitle=\bfseries, title={Pattern-Mismatch Note}, breakable, #1}}{}
+\@ifundefined{keybox}{%
+  \newtcolorbox{keybox}[1][]{colback=deepblue!4, colframe=deepblue!70!black,
+    coltitle=white, fonttitle=\bfseries, title={Key}, breakable, #1}}{}
+\@ifundefined{genealogybox}{%
+  \newtcolorbox{genealogybox}[1][]{colback=green!4, colframe=green!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Provenance}, breakable, #1}}{}
+\makeatother
+
+\newfontfamily{\lomafont}{Loma}
+\providecommand{\loma}{\lomafont}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5 fixed).
+% CRF-Specific Lock: zero items touched.
+% Pillars: ZC159, ZC158, ZC160, ZC161; Part B (Cl(3,0), I_3=e1e2e3);
+%   Part C (DEF-Z202/Z203, Key Identity); ZC157.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC159 observed that the only registered complex unit is $\Ith = e_1e_2e_3$
+--- built from the three space dimensions --- and that the matter face needs
+exactly such a unit to factor; it recorded the reading ``space produces the
+complex unit, matter consumes it'' as OBS-ZC159-01 and fenced it at HYP.
+ZC161 built the canonical map between fifteen's two addresses and kept the
+fence. This paper asks the remaining question directly: is the
+producer/consumer asymmetry \emph{structure} or \emph{story}? The answer:
+its algebra is a theorem, in four parts, and one reading stays a lead.
+
+\textbf{THM-ZC162-01} (Exact): the two faces are the \emph{same two squares}
+with opposite sign --- $v_{\ds} = (1+x)^2 - x^2$ (difference; factors over
+$\mathbb{R}$, root $-1/2$) and $v_{\nm} = (1+x)^2 + x^2$ (sum; a norm in
+$\mathbb{R}[\Ith]$, needs $i$).
+
+\textbf{THM-ZC162-02} (Exact): \emph{supply equals demand}. For $d \ge 2$ the
+following are equivalent: (i) $I_d$ is central with $I_d^2 = -1$ (space
+produces a usable central complex unit); (ii) $\nm = 2^d - d \equiv 1
+\pmod 4$ (the matter face Gaussian-splits --- it demands $i$); (iii) $d
+\equiv 3 \pmod 4$. The producer condition and the consumer condition are one
+congruence. The earlier session's ``intersection $\{3,7\}$'' was one pattern
+seen twice, not two patterns meeting.
+
+\textbf{THM-ZC162-03} (Exact): \emph{sector complexification}. With the
+corpus sector split (space $=$ singletons, matter $=$ non-singletons,
+DEF-Z202): the matter sector is $\{1\} \cup \Ith\{1, e_1, e_2, e_3\}$ ---
+the scalar plus $i$ times everything real. $\Cl(3,0)$ is a complex algebra
+over its centre $\mathbb{R}[\Ith] = \mathbb{C}$ with complex basis
+$\{1, e_1, e_2, e_3\}$; the sector split halves each vector line
+$\mathbb{C}e_i$ (real half to space, imaginary half to matter) and keeps the
+scalar line $\mathbb{C}\cdot 1 = \{1, \Ith\}$ whole inside matter. Hence
+$\nm = 5 = 4 + 1 = 2 + 3$.
+
+\textbf{THM-ZC162-04} (Exact): \emph{purity and unique coherence}. A grade-$k$
+blade squares to $(-1)^{k(k-1)/2}$, which is $-1$ iff $k \equiv 2,3 \pmod 4$;
+so ``every non-scalar matter blade is imaginary'' holds iff $d \le 3$
+(grade-4 obstruction). Intersecting with the supply$=$demand congruence:
+$\{d \equiv 3 \bmod 4\} \cap \{d \le 3\} = \{3\}$. Three is the only
+dimension where supply exists, demand exists, and everything matter holds
+(minus its scalar) is imaginary.
+
+Two gifts fell out of re-reading ZC160/ZC161 through this lens.
+\textbf{FIND-ZC162-01} (Exact): \emph{the fork counts the scalar line} ---
+$2^{\ds-1} = \ds + 1 \iff \nm = \ds + 2 \iff$ matter $= \{1, I_d\} \cup
+I_d(\text{space})$ exactly, the \emph{minimal complexification} of space.
+\textbf{COR-ZC162-01} (Exact): the shadow stowaway $d{=}1$ is
+\emph{supply-sterile} --- $\Cl(1,0)$ has zero blades squaring to $-1$.
+\textbf{OBS-ZC162-01}: the corner ZC161 removes ($\Ifour$) sits at grade 4,
+the first purity-failing grade (reading fenced). \textbf{NOT-ZC162-01}:
+$d{=}7$ is not a rival gauge (purity fails $64{:}63$; surplus $112$ over
+minimal); the congruence and coherence point are co-signatures --- the Key
+Identity remains the sole selector. The dynamic consumption claim stays HYP
+(OBS-ZC162-02). Two scars kept.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a fence around a factory}
+\label{sec:background}
+
+This section is written to be read cold. The Constrained Reality Framework
+(CRF) derives structure from a single primitive, Distinction ($\delta$); at
+the realised gauge the eight modes $n = 2^{\ds} = 8$ organise as the Clifford
+algebra $\Cl(3,0)$ on generators $\{e_1, e_2, e_3\}$, and the corpus splits
+them into two sectors by powerset combinatorics (DEF-Z202):
+\begin{align}
+  \mathcal{P}_1 &= \{\{x\},\{y\},\{z\}\},
+  \qquad |\mathcal{P}_1| = \ds = 3;
+  \label{eq:sectors}\\
+  \mathcal{P}_{\ne 1} &= \{\varnothing, \{x,y\},\{x,z\},\{y,z\},\{x,y,z\}\},
+  \qquad |\mathcal{P}_{\ne 1}| = \nm = 5. \notag
+\end{align}
+Space is the singletons --- the three grade-1 vectors. Matter is everything
+else --- the scalar, the three bivectors, and the pseudoscalar $\Ith =
+e_1e_2e_3$. The $\Ztf$ symmetry rotates each sector by a single phase
+(DEF-Z203); the split $8 = 3 + 5$ is exact combinatorics.
+
+ZC159, examining why the matter face polynomial needs an imaginary unit to
+factor while the space face does not, recorded OBS-ZC159-01: the only
+registered complex unit is $\Ith$, a \emph{product of the three space
+vectors}; so ``space produces the complex unit, matter consumes it.'' It
+fenced the reading at HYP --- an image the algebra permitted but had not been
+shown to force. ZC161 closed GAP-ZC159-01 (the map between fifteen's two
+addresses is Clifford doubling minus one corner) and kept the fence intact.
+The question this paper answers: how much of the producer/consumer image is
+theorem?
+
+\physmeaning{A town has a mint on one side and a market on the other, and a
+rumour that the mint's coins are exactly what the market spends. The rumour
+was fenced: charming, unproven. This paper audits the books. It finds the
+mint's licence and the market's debt are literally the same clause ---
+supply exists exactly when demand exists --- and that in the one realised
+town, everything on the market's shelves except the till itself is minted
+coin.}
+
+\subsection{Discovery Origin (PWA-20)}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={How this result was reached --- a false
+  intersection, a dissolved seven, and three killed leads}]
+The route ran through one wrong frame and three dead leads, all kept.
+
+\textbf{The false intersection.} Testing OBS-ZC159-01 forward, the producer
+condition was first taken as $I_d^2 = -1$ alone (true at $d \in
+\{2,3,6,7\}$) and the consumer condition as $\nm \equiv 1 \pmod 4$; their
+intersection $\{3,7\}$ was reported as two independent family patterns
+meeting. Two corrections followed. First, a session error: the consumer set
+was misstated as ``all odd $d$'' --- false at $d{=}5$ ($\nm = 27 \equiv 3$);
+the machine gives $d \equiv 3 \pmod 4$ (PM-ZC162-01). Second, the deeper
+repair: a complex unit the \emph{whole algebra} can use must be
+\emph{central}, and centrality plus $I_d^2 = -1$ is exactly $d \equiv 3
+\pmod 4$ --- the \emph{same} congruence as the consumer side. The
+intersection was never an intersection (THM-ZC162-02).
+
+\textbf{The dissolved seven.} A probe asked whether $d{=}7$ works hidden
+inside the gauge. Three leads were killed by pre-committed discipline:
+(i) Mersenne-adjacency ($3 = 2^2{-}1$, $7 = 2^3{-}1$) --- value-match hunger,
+no discriminator, killed; (ii) $\Cl(3) \to \Cl(7)$ by iterated doubling ---
+true but family-generic, killed; (iii) the conjecture that $\Cl(7,0)$
+repeats the gauge's internal $4{:}3$ imaginary-to-real split --- killed by
+machine: $\Cl(7,0)$ splits $64{:}63$ (PM-ZC162-02). What survived: the
+working seven is $2^{\ds} - 1 = 7$, the gauge's own non-scalar blade count,
+splitting $4{:}3$ --- and the four imaginary blades turned out to be exactly
+the matter sector minus its scalar (THM-ZC162-03).
+
+\textbf{The gifts.} Re-reading ZC160 and ZC161 through the finished lens
+produced three unlooked-for results: the fork is the minimal-complexification
+condition (FIND-ZC162-01); the shadow stowaway is supply-sterile
+(COR-ZC162-01); ZC161's deleted corner sits at the purity-obstruction grade
+(OBS-ZC162-01). None was sought; each fell out of asking what the new
+theorems say about the two previous papers.
+\end{discoverybox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-24)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC162}]
+\textbf{Source-first (PWA-4).} Read before reasoning, from in-project
+source: Part~C DEF-Z202 (the sector split, quoted at \eqref{eq:sectors}
+verbatim), DEF-Z203 (sector-wide single phase --- so no per-mode $\mathbb{Z}_5$
+charges exist to assign the scalar), the Key Identity lemma ($\nm = 2\ds - 1
+= 5$ at the gauge); ZC159 (OBS-ZC159-01 as fenced, the $v_5$ norm
+factorisation, the fork FIND-ZC159-01); ZC158 (THM-ZC158-01/02, $v_3 v_5 =
+(1+x)^4 - x^4$); ZC160 (the shadow stowaway $d{=}1$, the fork's clean
+crossing); ZC161 (THM-ZC161-01 doubling, COR-ZC161-01 corner); Part~B
+($\Cl(3,0)$, $\Ith$).
+
+\textbf{PWA-19 (pre-committed kills).} (K1) If any $d \le 20$ separates the
+producer-central condition from the consumer condition, THM-ZC162-02 dies.
+Machine: zero mismatches; both sets are $\{3,7,11,15,19\}$. (K2) If any of
+the four Hodge identities $\Ith\cdot 1 = \Ith$, $\Ith e_1 = B_{23}$,
+$\Ith e_2 = B_{31}$, $\Ith e_3 = B_{12}$ fails in the explicit Pauli
+representation, THM-ZC162-03 dies. Machine: all four hold; $\Ith$ central.
+(K3) If any $d > 3$ has all non-scalar matter blades imaginary,
+THM-ZC162-04 dies. Machine $d = 2..8$: fails from $d{=}4$ on (grade-4
+obstruction). All three kills discharged.
+
+\textbf{PWA-23 (falsifying-by-the-unstable) respected.} Off-gauge rows
+($d \ne 3$) are used only to \emph{characterise} the congruence and the
+purity bound --- to show what kind of condition each is --- never to test a
+gauge-locked claim at a dimension $\delta$ does not produce.
+
+\textbf{Over-weld ban (DEF-RN06).} The coherence point $\{3\}$ =
+congruence $\cap$ purity is reported as a \emph{co-signature}: $d{=}2$
+passes purity trivially, $d{=}7$ passes the congruence, so neither condition
+alone selects, and this paper claims no selection. The Key Identity remains
+the sole selector.
+
+\textbf{Scope fence.} The dynamic consumption claim --- that matter
+\emph{spends} $\Ith$ in Resolution events --- is not touched by any theorem
+here; the algebra is static. It is registered as OBS-ZC162-02 and stays at
+HYP.
+\end{openqbox}
+
+%%=============================================================
+\section{THM-ZC162-01: the same two squares, opposite sign}
+\label{sec:thm1}
+
+ZC158 proved the two face polynomials are conjugates about the space face,
+with product $v_3 v_5 = (1+x)^4 - x^4$ (THM-ZC158-01/02, Exact). Writing the
+conjugate pair explicitly exhibits both faces as the \emph{same} pair of
+squares with opposite sign.
+
+\begin{formalbox}[title={THM-ZC162-01: the $\pm$-split of shared squares ---
+  Exact}]
+The face polynomials of the gauge are
+\begin{equation}
+  v_{\ds} \;=\; (1+x)^2 - x^2 \;=\; 1 + 2x,
+  \qquad
+  v_{\nm} \;=\; (1+x)^2 + x^2 \;=\; 1 + 2x + 2x^2 ,
+  \label{eq:faces}
+\end{equation}
+and their product recovers the ZC158 difference of squares:
+\begin{equation}
+  v_{\ds}\, v_{\nm}
+  \;=\; \big[(1+x)^2 - x^2\big]\big[(1+x)^2 + x^2\big]
+  \;=\; (1+x)^4 - x^4 .
+  \label{eq:product}
+\end{equation}
+The space face is a \emph{difference} of the two squares: it factors over
+$\mathbb{R}$ (root $x = -1/2$). The matter face is a \emph{sum} of the same
+two squares: it has no real root, and factors only as a norm in
+$\mathbb{R}[\Ith]$,
+\begin{equation}
+  v_{\nm} \;=\; \big[(1+x) + \Ith\, x\big]\big[(1+x) - \Ith\, x\big],
+  \qquad \Ith^2 = -1 ,
+  \label{eq:norm}
+\end{equation}
+with roots $(-1 \pm \Ith)/2$. Same two squares; the sign is the entire
+difference between the faces. (Coefficients machine-checked: $v_{\nm} =
+(1,2,2)$ matching the ZC159 record; \eqref{eq:norm} expands to
+$(1+x)^2 - \Ith^2 x^2 = (1+x)^2 + x^2$.)
+\physmeaning{The two faces are not two materials. They are one pair of
+bricks laid twice --- once with the mortar of subtraction, once with the
+mortar of addition. Subtraction settles in the real numbers and is done.
+Addition cannot close by itself; it must borrow a unit whose square is
+$-1$ --- and the only such unit on the books is built from the three space
+directions. The borrowing is the whole story of the next section.}
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC162-02: supply equals demand}
+\label{sec:thm2}
+
+The matter face's need for $\Ith$ (\eqref{eq:norm}) is one instance of a
+family condition; the space side's ability to provide such a unit is
+another. The theorem is that the two conditions are the same congruence.
+
+\begin{formalbox}[title={THM-ZC162-02: producer $\iff$ consumer $\iff$
+  $d \equiv 3 \pmod 4$ --- Exact, family-wide}]
+For $d \ge 2$, with $\nm = 2^d - d$ and $I_d = e_1 \cdots e_d$ in
+$\Cl(d,0)$, the following are equivalent:
+\begin{itemize}[leftmargin=1.6em, noitemsep]
+  \item[\textbf{(i)}] \emph{Supply}: $I_d$ is central and $I_d^2 = -1$ ---
+    the algebra carries a central complex unit built from the space
+    generators, so $\Cl(d,0)$ is a complex algebra over
+    $\mathbb{R}[I_d] = \mathbb{C}$.
+  \item[\textbf{(ii)}] \emph{Demand}: $\nm \equiv 1 \pmod 4$ --- the matter
+    face Gaussian-splits, i.e.\ requires an imaginary unit (the family
+    pattern behind \eqref{eq:norm}).
+  \item[\textbf{(iii)}] $d \equiv 3 \pmod 4$.
+\end{itemize}
+\emph{Proof.} (i) $\iff$ (iii): $e_i I_d = (-1)^{d-1} I_d e_i$, so $I_d$ is
+central iff $d$ is odd. $I_d^2 = (-1)^{d(d-1)/2}$; for $d = 4m+3$ the
+exponent $(4m+3)(2m+1)$ is odd $\Rightarrow I_d^2 = -1$, while for
+$d = 4m+1$ the exponent $(4m+1)(2m)$ is even $\Rightarrow I_d^2 = +1$
+(a split, not complex, centre). Central-imaginary therefore holds exactly
+at $d \equiv 3 \pmod 4$. (ii) $\iff$ (iii): for $d \ge 2$, $2^d \equiv 0
+\pmod 4$, so $\nm = 2^d - d \equiv -d \pmod 4$, and $-d \equiv 1 \iff d
+\equiv 3 \pmod 4$. $\square$
+
+Machine check $d = 2..20$: the two sets coincide with zero mismatches; both
+are $\{3, 7, 11, 15, 19\}$. At $d \equiv 1 \pmod 4$ the centre is split
+($I_d^2 = +1$: hyperbolic, not a coin the matter face can spend); at even
+$d$ the pseudoscalar is not central at all.
+\physmeaning{The mint's licence and the market's debt are one clause of one
+law. Space can produce a coin the whole algebra honours --- central, squaring
+to $-1$ --- precisely in the dimensions where matter's ledger cannot close
+without one. There is no dimension of unemployed supply and none of unmet
+demand. The earlier session read $\{3,7\}$ as two curves crossing; it is one
+curve, drawn twice.}
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC162-03: matter is the scalar plus $i$ times everything real}
+\label{sec:thm3}
+
+Supply and demand coexist at the gauge. The next theorem locates the traffic:
+\emph{where}, blade by blade, does the produced unit reside?
+
+\begin{formalbox}[title={THM-ZC162-03: sector complexification --- Exact,
+  verified in explicit representation}]
+Work at the gauge in $\Cl(3,0)$ with the DEF-Z202 sectors
+\eqref{eq:sectors}. Multiplication by $\Ith$ acts on the real cone
+$\{1, e_1, e_2, e_3\}$ as
+\begin{equation}
+  \Ith \cdot 1 = \Ith,\qquad
+  \Ith\, e_1 = e_2 e_3,\qquad
+  \Ith\, e_2 = e_3 e_1,\qquad
+  \Ith\, e_3 = e_1 e_2 ,
+  \label{eq:hodge}
+\end{equation}
+(each verified in the Pauli realisation $e_i \mapsto \sigma_i$), and $\Ith$
+is central. Hence the matter sector is exactly
+\begin{equation}
+  \boxed{\;\text{matter} \;=\; \{1\} \;\cup\; \Ith\,\{1, e_1, e_2, e_3\}\;}
+  \label{eq:matteris}
+\end{equation}
+--- the scalar, plus $\Ith$ times everything real. Consequences, all
+machine-checked:
+\begin{itemize}[leftmargin=1.6em, noitemsep]
+  \item $\Cl(3,0)$ is a \emph{complex algebra} over its centre
+    $\mathbb{R}[\Ith] = \mathbb{C}$, with complex basis
+    $\{1, e_1, e_2, e_3\}$: eight real dimensions $=$ four complex lines.
+  \item The sector split slices the four complex lines \emph{unevenly}:
+    each vector line $\mathbb{C}e_i$ is \emph{halved} --- real axis $e_i$
+    to space, imaginary axis $\Ith e_i$ to matter --- while the scalar line
+    $\mathbb{C}\cdot 1 = \operatorname{span}\{1, \Ith\}$ stays \emph{whole}
+    inside matter.
+  \item Hence two decompositions of five: $\nm = 5 = 4 + 1$ (four imaginary
+    units $\{e_2e_3, e_3e_1, e_1e_2, \Ith\}$, all squaring to $-1$, plus the
+    real scalar) $= 2 + 3$ (the whole scalar line, plus the three imaginary
+    halves). The three real halves are the space sector: $\ds = 3$.
+  \item By square: space is purely real ($e_i^2 = +1$); matter minus its
+    scalar is purely imaginary (all four square to $-1$). The $7 = 2^{\ds}-1$
+    non-scalar blades split $4{:}3$ imaginary-to-real, and the $4$ \emph{are}
+    the matter sector minus its scalar.
+\end{itemize}
+The scalar's distinction, note, is \emph{plane-geometric}, not
+charge-theoretic: DEF-Z203 rotates the whole matter sector by a single
+$\mathbb{Z}_5$ phase, so no per-mode charge separates the scalar. What
+separates it is \eqref{eq:matteris}: it is the one matter mode whose complex
+partner ($\Ith$) also lives in matter --- the one complex line the sector
+boundary does not cut.
+\physmeaning{Space is the three real axes. Matter is everything those axes
+become when multiplied together: every nontrivial product of space
+directions is an imaginary unit, and matter is the warehouse that holds them
+--- plus the till, the empty product, the one real thing on the shelf.
+``Space produces, matter consumes'' now has an address book: production is
+Clifford multiplication of the generators; every product lands in the matter
+sector; and at this gauge, everything produced is a coin.}
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC162-04: purity, and the one coherent gauge}
+\label{sec:thm4}
+
+The last bullet of THM-ZC162-03 --- matter minus scalar purely imaginary ---
+is special. The theorem is that it is \emph{maximally} special.
+
+\begin{formalbox}[title={THM-ZC162-04: matter purity holds iff $d \le 3$;
+  congruence $\cap$ purity $= \{3\}$ --- Exact}]
+A grade-$k$ blade of $\Cl(d,0)$ squares to $(-1)^{k(k-1)/2}$, which equals
+$-1$ iff $k \equiv 2, 3 \pmod 4$. The matter sector's non-scalar grades are
+$\{2, 3, \dots, d\}$; ``every non-scalar matter blade is imaginary''
+therefore requires every such $k$ to lie in $\{2,3 \bmod 4\}$ --- which
+holds for $k = 2, 3$ and \emph{first fails at} $k = 4$ (exponent $6$,
+even). Hence
+\begin{equation}
+  \text{matter} \setminus \{\text{scalar}\} \text{ purely imaginary}
+  \iff d \le 3 .
+  \label{eq:purity}
+\end{equation}
+(Machine $d = 2..8$: holds at $d = 2, 3$; from $d = 4$ the matter sector
+mixes --- e.g.\ $d{=}4$: 10 imaginary of 12; $d{=}7$: 64 of 121.)
+Intersecting with THM-ZC162-02:
+\begin{equation}
+  \{d \equiv 3 \bmod 4\} \;\cap\; \{d \le 3\} \;=\; \{3\}.
+  \label{eq:coherence}
+\end{equation}
+$\ds = 3$ is the unique dimension at which supply exists, demand exists,
+and everything matter holds --- minus its scalar --- is imaginary.
+\emph{Tier discipline:} \eqref{eq:coherence} is a \emph{co-signature}, not a
+selector: $d{=}2$ passes purity (trivially, one bivector) without the
+congruence, $d{=}7$ passes the congruence without purity. The Key Identity
+$3\ds = 2^{\ds} + 1$ remains the sole selector; what \eqref{eq:coherence}
+adds is that the realised gauge is also the producer/consumer structure's
+one fully coherent point.
+\physmeaning{Grade four is where the pattern of imaginary products breaks
+--- the first product of space directions that squares back to $+1$. Below
+that grade, everything space multiplies into being is a coin. Dimension
+three is the largest world whose whole warehouse is coin; and among the
+worlds where mint and market coexist at all, it is the only one.}
+\end{formalbox}
+
+%%=============================================================
+\section{Two gifts and a corner: what ZC160 and ZC161 were hiding}
+\label{sec:gifts}
+
+Re-reading the two previous papers through
+\eqref{eq:matteris}--\eqref{eq:coherence} yields three results none of the
+probes was hunting.
+
+\begin{giftbox}[title={FIND-ZC162-01: the fork counts the scalar line ---
+  Exact (ZC160 link)}]
+The fork relation (FIND-ZC159-01; its clean, stowaway-free geometry
+established in ZC160) rearranges through the family identity
+$\nm = 2^d - d$:
+\begin{equation}
+  2^{\,d-1} = d + 1
+  \;\iff\; 2^d = 2d + 2
+  \;\iff\; \nm = d + 2 .
+  \label{eq:forkcount}
+\end{equation}
+Now count the \emph{minimal} matter sector a central complex unit forces.
+If $I_d$ is central-imaginary (the supply condition), matter necessarily
+contains the $(d{+}2)$-element set
+\begin{equation}
+  M_{\min} \;=\; \{1,\, I_d\} \;\cup\; I_d\,\{e_1, \dots, e_d\}
+  \label{eq:mmin}
+\end{equation}
+(the whole scalar line plus the imaginary partner of every space axis; all
+$d{+}2$ blades are non-singleton for $d \ge 3$, hence matter modes). So
+\begin{equation}
+  \text{matter} = M_{\min}
+  \;\iff\; \nm = d + 2
+  \;\iff\; \text{the fork} .
+  \label{eq:forkmin}
+\end{equation}
+\emph{The fork is the condition that matter is exactly the minimal
+complexification of space --- the scalar line plus one imaginary partner per
+axis, and nothing else.} At the gauge, \eqref{eq:matteris} realises
+$M_{\min}$ exactly ($5 = 3 + 2$). At $d = 7$ --- the next congruence
+dimension --- matter carries $\nm - (d{+}2) = 121 - 9 = 112$ modes
+\emph{beyond} the minimum: the mint runs, but the warehouse is stuffed with
+stock the complexification never ordered. ZC160 proved the fork's crossing
+is clean geometry; this identity says what the geometry was counting: the
+surplus of matter over space equals $2$ --- the width of one complex line.
+\physmeaning{The fork was a line crossing a curve at one lattice point.
+Now the line has a name: it is the ledger row ``matter exceeds space by
+exactly one whole complex plane.'' The universe that satisfies it is the one
+whose matter is nothing but space, complexified --- no surplus inventory.}
+\end{giftbox}
+
+\begin{formalbox}[title={COR-ZC162-01: the shadow stowaway is supply-sterile
+  --- Exact (ZC160 link)}]
+ZC160 showed the shadow line meets the powerset curve at $d = 1$ and
+$d = 3$, and disposed of the $d{=}1$ stowaway geometrically. The
+producer/consumer structure now disposes of it algebraically:
+$\Cl(1,0)$ has two blades, $1$ and $e_1$, \emph{both} squaring to $+1$ ---
+the algebra contains \emph{no} imaginary unit whatsoever. At $d = 1$ there
+is nothing to produce and no means of production; the congruence agrees
+($1 \not\equiv 3 \bmod 4$). The stowaway rides a line that crosses the
+curve, but it arrives in a world with no mint.
+\end{formalbox}
+
+\begin{obsbox}[title={OBS-ZC162-01: the deleted corner sits at the
+  obstruction grade --- Exact identity, fenced reading (ZC161 link)}]
+The corner ZC161 removes is $\Ifour$, a blade of grade $4$. By
+\eqref{eq:purity}, grade $4$ is precisely the \emph{first purity-failing
+grade} --- the smallest $k \ge 2$ with $(-1)^{k(k-1)/2} = +1$. The
+$3 \to 4$ doubling creates exactly \emph{one} blade at the obstruction grade
+($\binom{4}{4} = 1$), and the space-face minus sign (THM-ZC158) deletes
+exactly that blade. \emph{Fence:} the deletion does not purify the ring ---
+the fifteen sub-pseudoscalar blades still mix $10{:}5$ (the four grade-1
+vectors and the scalar square to $+1$) --- so any reading of the deletion as
+``guarding purity'' is a lead, not a theorem. The Exact content is the grade
+identity: the one blade the doubling puts at the grade where imaginary
+production first fails is the one blade the space face subtracts.
+\end{obsbox}
+
+%%=============================================================
+\section{NOT-ZC162-01: seven is not a rival, and nothing here selects}
+\label{sec:not}
+
+\begin{formalbox}[title={NOT-ZC162-01: mapped boundary --- what the
+  congruence does not do}]
+Three temptations are closed off, each by machine.
+\textbf{(a)} $d = 7$ is not a rival gauge: it satisfies the supply$=$demand
+congruence but fails purity ($\Cl(7,0)$'s non-scalar blades split $64{:}63$;
+its matter sector mixes 64 imaginary among 121) and fails the fork
+(surplus $112$ over $M_{\min}$). \textbf{(b)} The congruence does not
+select: it admits $\{3, 7, 11, \dots\}$. \textbf{(c)} The coherence point
+\eqref{eq:coherence} does not select either --- it is an intersection of two
+conditions neither of which is the Key Identity, and purity alone also
+admits $d = 2$. All three results are \emph{co-signatures} of the realised
+gauge: independent structural properties that single out $\ds = 3$ only in
+conjunction, and whose conjunction the framework does not use as its
+selection mechanism. The Key Identity $3\ds = 2^{\ds}+1$ (unique integer
+solution $\ds = 3$, stowaway disposed by ZC160 and COR-ZC162-01) remains the
+sole selector. Off-gauge evaluations above are characterisations, not tests
+(PWA-23).
+\end{formalbox}
+
+%%=============================================================
+\section{The scars: a misread set and a bridge that was not there}
+\label{sec:scars}
+
+\begin{pmbox}[title={PM-ZC162-01: the consumer set misreported --- corrected}]
+In-session, the consumer condition $\nm \equiv 1 \pmod 4$ was reported as
+holding at ``all odd $d$'' $\{1,3,5,7\}$. False at $d = 5$: $\nm = 27
+\equiv 3 \pmod 4$. The machine gives $d \equiv 3 \pmod 4$ (for $d \ge 2$),
+which is what made THM-ZC162-02's collapse visible at all. Discriminator:
+never name a congruence class from spot checks; derive the residue
+($2^d \equiv 0 \bmod 4$ for $d \ge 2$, so $\nm \equiv -d$) or run the
+machine over a committed range first. Kept as scar.
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC162-02: the $4{:}3$ mirror bridge at $d=7$ ---
+  killed as pre-committed}]
+After the gauge's seven non-scalar blades split $4{:}3$
+imaginary-to-real, the probe conjectured $d = 7$ repeats the ratio --- which
+would have made seven ``active inside three.'' Pre-committed kill: compute
+$\Cl(7,0)$'s split. Machine: $64{:}63$, not $4{:}3$. The bridge died on
+contact, and its death is what forced the correct dissolution (the working
+seven is $2^{\ds}-1$ \emph{at the gauge}, not a second dimension).
+Discriminator: a ratio found at the gauge earns no family life until the
+family is computed. Kept as scar; two further killed leads
+(Mersenne-adjacency; iterated-doubling reach) are recorded in the Discovery
+Origin.
+\end{pmbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+The chain runs from ZC159's fenced observation to the four theorems and the
+three cross-paper gifts. Read top to bottom; the right column names where
+each step is settled.
+
+\begin{chainbox}[title={From a fenced rumour to supply equals demand --- the
+  logical flow of ZC162}]
+{\scriptsize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\ \ }l@{}}
+\textbf{(0)} & \text{``space produces } \Ith\text{, matter consumes''}
+  & \text{fenced at HYP}
+  & \text{ZC159; OBS-ZC159-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{make both halves forward conditions on } d} \\[3pt]
+\textbf{(1)} & v_{\ds}=(1{+}x)^2{-}x^2,\ v_{\nm}=(1{+}x)^2{+}x^2
+  & \text{same squares, } \pm
+  & \text{THM-ZC162-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{supply: central } I_d,\ I_d^2=-1 \iff d\equiv 3\ (4)} \\[3pt]
+\textbf{(2)} & \nm \equiv -d \pmod 4 \Rightarrow \text{demand} \iff d\equiv 3\ (4)
+  & \text{one congruence}
+  & \text{THM-ZC162-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{locate the traffic blade-by-blade (DEF-Z202 sectors)}} \\[3pt]
+\textbf{(3)} & \text{matter} = \{1\} \cup \Ith\{1,e_1,e_2,e_3\}
+  & \text{scalar} + i\times\text{real}
+  & \text{THM-ZC162-03} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{when is everything produced a coin? grade signs}} \\[3pt]
+\textbf{(4)} & \text{purity} \iff d \le 3;\ \ \text{congruence} \cap \text{purity} = \{3\}
+  & \text{one coherent gauge}
+  & \text{THM-ZC162-04} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{re-read ZC160/ZC161 through the finished lens}} \\[3pt]
+\textbf{(5)} & \text{fork} \iff \nm = d{+}2 \iff \text{matter} = M_{\min}
+  & \text{minimal complexification}
+  & \text{FIND-ZC162-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{stowaway: } \Cl(1,0) \text{ has no imaginary blade at all}} \\[3pt]
+\textbf{(6)} & d{=}1 \text{ supply-sterile};\ \ \Ifour \text{ at the obstruction grade}
+  & \text{gifts, one fenced}
+  & \text{COR-01; OBS-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{hold every reading to its tier}} \\[3pt]
+\textbf{(7)} & \text{dynamics stays HYP; co-signatures do not select}
+  & \text{fences}
+  & \text{OBS-02; NOT-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Line (0) is the inherited fence. Line (1) makes
+the two faces one object with a sign. Line (2) is the paper's spine: the
+producer condition and the consumer condition, each derived forward, land on
+the same congruence --- supply equals demand as arithmetic. Line (3) gives
+the traffic its address book (matter is the scalar plus $i$ times everything
+real); line (4) bounds the regime where everything produced is imaginary and
+intersects it with the congruence to a single point. Lines (5)--(6) are the
+unlooked-for gifts: ZC160's fork was counting the scalar line, its stowaway
+had no mint, and ZC161's deleted corner sits at the exact grade where
+production first fails. Line (7) keeps the fences: the algebra is static,
+and nothing in this paper selects the gauge.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.4cm}
+                  >{\centering\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{6.0cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+THM-ZC162-01 (shared squares)
+  & Exact $\checkmark$
+  & $v_{\ds}, v_{\nm}$ = same two squares, opposite sign; sum needs
+    $\mathbb{R}[\Ith]$ norm \eqref{eq:norm} \\[3pt]
+THM-ZC162-02 (supply $=$ demand)
+  & Exact $\checkmark$
+  & producer $\iff$ consumer $\iff d \equiv 3 \pmod 4$; machine $d{=}2..20$
+    zero mismatches \\[3pt]
+THM-ZC162-03 (complexification)
+  & Exact $\checkmark$
+  & matter $= \{1\} \cup \Ith\{1,e_i\}$; vector lines halved, scalar line
+    whole; $5 = 4{+}1 = 2{+}3$; Pauli-verified \\[3pt]
+THM-ZC162-04 (purity/coherence)
+  & Exact $\checkmark$
+  & purity iff $d \le 3$ (grade-4 obstruction); congruence $\cap$ purity
+    $= \{3\}$; co-signature only \\[3pt]
+FIND-ZC162-01 (fork counts $\mathbb{C}$)
+  & Exact (Gift)
+  & fork $\iff \nm = d{+}2 \iff$ matter $= M_{\min}$; minimal
+    complexification; $d{=}7$ surplus 112 \\[3pt]
+COR-ZC162-01 (stowaway sterile)
+  & Exact $\checkmark$
+  & $\Cl(1,0)$: zero imaginary blades; algebraic disposal of ZC160's
+    $d{=}1$ stowaway \\[3pt]
+OBS-ZC162-01 (obstruction corner)
+  & Exact identity; reading fenced
+  & $\Ifour$ at grade 4 = first purity-failing grade; deletion does not
+    purify (ring $10{:}5$) \\[3pt]
+NOT-ZC162-01 (boundary)
+  & Mapped
+  & $d{=}7$ not a rival; congruence and coherence are co-signatures; Key
+    Identity sole selector \\[3pt]
+OBS-ZC162-02 (dynamic consumption)
+  & HYP (fenced)
+  & matter \emph{spending} $\Ith$ in R-events: untouched by the static
+    algebra here \\[3pt]
+PM-ZC162-01 / PM-ZC162-02
+  & Scars (kept)
+  & consumer-set misreport; the dead $4{:}3$ bridge at $d{=}7$ \\
+\end{longtable}}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC162 (longtable; breaks across
+  pages by design)}]
+{\small
+\begin{longtable}{@{}p{0.19\textwidth} p{0.66\textwidth} p{0.09\textwidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\footnotesize continued\dots} \\
+\endfoot
+\bottomrule
+\endlastfoot
+THM-ZC162-01 & The two face polynomials are the same two squares with
+  opposite sign: $v_{\ds}{=}(1{+}x)^2{-}x^2$ (real root $-1/2$),
+  $v_{\nm}{=}(1{+}x)^2{+}x^2$ (norm in $\mathbb{R}[\Ith]$, roots
+  $(-1{\pm}\Ith)/2$); product $=(1{+}x)^4{-}x^4$ (ZC158).
+  & Exact \\[4pt]
+THM-ZC162-02 & Supply $=$ demand: for $d{\ge}2$, [$I_d$ central with
+  $I_d^2{=}{-}1$] $\iff$ [$\nm \equiv 1 \pmod 4$] $\iff$ [$d \equiv 3
+  \pmod 4$]. Proof by centrality parity, $(-1)^{d(d-1)/2}$, and
+  $\nm \equiv -d \pmod 4$. Machine $d{=}2..20$: zero mismatches.
+  & Exact \\[4pt]
+THM-ZC162-03 & Sector complexification: matter $= \{1\} \cup
+  \Ith\{1,e_1,e_2,e_3\}$; $\Cl(3,0)$ complex over centre
+  $\mathbb{R}[\Ith]$; vector lines halved by the sector split, scalar line
+  whole in matter; $\nm = 5 = 4{+}1 = 2{+}3$; the four non-scalar matter
+  blades all square to $-1$. Pauli-verified \eqref{eq:hodge}.
+  & Exact \\[4pt]
+THM-ZC162-04 & Purity and coherence: matter minus scalar purely imaginary
+  $\iff d \le 3$ (grade-$k$ sign $(-1)^{k(k-1)/2}$; first failure $k{=}4$);
+  $\{d \equiv 3 \bmod 4\} \cap \{d \le 3\} = \{3\}$. Co-signature, not a
+  selector.
+  & Exact \\[4pt]
+FIND-ZC162-01 & The fork counts the scalar line: $2^{d-1}{=}d{+}1 \iff
+  \nm{=}d{+}2 \iff$ matter $= M_{\min} = \{1,I_d\} \cup I_d(\text{space})$
+  --- the minimal complexification. Realised exactly at the gauge; $d{=}7$
+  surplus $112$.
+  & Exact \\[4pt]
+COR-ZC162-01 & ZC160's shadow stowaway $d{=}1$ is supply-sterile:
+  $\Cl(1,0)$ contains zero blades squaring to $-1$; no complex unit can
+  exist, and $1 \not\equiv 3 \pmod 4$.
+  & Exact \\[4pt]
+OBS-ZC162-01 & The corner ZC161 deletes ($\Ifour$, grade 4) sits at the
+  first purity-failing grade; the $3{\to}4$ doubling creates exactly one
+  blade there and the space-face minus deletes exactly it. Reading as
+  ``purity guarding'' fenced: the ring stays $10{:}5$ mixed.
+  & Exact id.; fenced \\[4pt]
+NOT-ZC162-01 & $d{=}7$ is not a rival gauge (purity fails $64{:}63$; fork
+  surplus $112$); neither the congruence nor the coherence point selects;
+  the Key Identity remains the sole selector.
+  & Mapped \\[4pt]
+OBS-ZC162-02 & Dynamic consumption (matter spends $\Ith$ in Resolution
+  events): not addressed by the static algebra; inherited fence from
+  OBS-ZC159-01, ontological half.
+  & HYP \\[4pt]
+PM-ZC162-01 & Scar: consumer set misreported as ``all odd $d$''; false at
+  $d{=}5$ ($27 \equiv 3$); corrected to the derived congruence.
+  & Scar \\[4pt]
+PM-ZC162-02 & Scar: the conjectured $4{:}3$ mirror at $d{=}7$ killed by
+  machine ($64{:}63$); its death forced the correct dissolution of the
+  seven.
+  & Scar \\
+\end{longtable}}
+
+\smallskip
+\noindent\textbf{Used verbatim (not re-derived):} the sector split
+$\mathcal{P}_1 / \mathcal{P}_{\ne 1}$ and $8 = 3 + 5$ (Part~C DEF-Z202,
+quoted at \eqref{eq:sectors}); the sector-wide $\Ztf$ phase action (DEF-Z203);
+$v_3 v_5 = (1+x)^4 - x^4$ and the space-face minus (ZC158, THM-ZC158-01/02);
+the $v_5$ norm factorisation and OBS-ZC159-01 as fenced (ZC159); the fork
+relation (FIND-ZC159-01) and its crossing geometry with the $d{=}1$ stowaway
+(ZC160); the doubling map and the deleted corner $\Ifour$ (ZC161,
+THM-ZC161-01/COR-ZC161-01); $\Cl(3,0)$ and $\Ith = e_1e_2e_3$ (Part~B); the
+Key Identity and $\nm = 2\ds - 1 = 5$ (Part~C).
+
+\noindent\textbf{No duplicate atomic units found.} The four theorems, the
+gift, the corollary, and the two observations are new at the ZC162 index;
+none restates a ZC158/159/160/161 unit --- each either derives a family
+condition those papers used at the gauge (THM-01/02), locates a corpus
+object in a new decomposition (THM-03/04), or re-reads a prior result
+through the new lens (FIND-01, COR-01, OBS-01).
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC162}]
+{\small
+\begin{center}
+\begin{tabular}{@{}p{0.20\textwidth} p{0.10\textwidth} p{0.10\textwidth} p{0.48\textwidth}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+THM-ZC162-01 & $\Rzero$ & $0$ & face polynomials; conjugate factorisation \\
+THM-ZC162-02 & $\Rzero$ & $0$ & centrality parity + residue arithmetic \\
+THM-ZC162-03 & $\Rzero$ & $0$ & Hodge action of $\Ith$; DEF-Z202 sectors \\
+THM-ZC162-04 & $\Rzero$ & $0$ & blade-sign lemma; set intersection \\
+FIND-ZC162-01 & $\Rzero$ & $0$ & counting $M_{\min}$; fork rearrangement \\
+COR-ZC162-01 & $\Rzero$ & $0$ & $\Cl(1,0)$ blade signs \\
+OBS-ZC162-01 & $\Rzero$ & $0$ & grade identity ($\Ifour$ at $k{=}4$) \\
+OBS-ZC162-02 & --- & --- & dynamic claim; would live at R-events; fenced \\
+PM-ZC162-01/02 & $\Rzero$ & $0$ & method scars \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Key R-layer remark.} Every proved unit is $\Rzero$ --- pre-resolution
+algebra; nothing here is paid for in R-events or carries a $\DKL$ cost. The
+one row without a layer is the point of the fence: ``matter \emph{consumes}
+$\Ith$'' as a \emph{process} is a claim about Resolution events --- about the
+$R_{\max}$-dissipative side --- and no static decomposition, however clean,
+can reach it. This paper deliberately stops at the warehouse inventory
+(what matter \emph{holds}: the scalar plus four coins) and does not claim to
+have watched a purchase.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\label{sec:prov}
+
+\begin{genealogybox}[title={How ZC162's key objects trace back}]
+\textbf{The fenced observation} is ZC159's OBS-ZC159-01, whose algebraic
+half this paper promotes (THM-ZC162-02/03) and whose ontological half it
+re-fences (OBS-ZC162-02).
+
+\textbf{The shared squares} sharpen ZC158's conjugate factorisation
+($v_3 v_5 = (1+x)^4 - x^4$, THM-ZC158-01/02) into the $\pm$-split
+\eqref{eq:faces}.
+
+\textbf{The sectors} are Part~C's DEF-Z202 verbatim; the sector-wide phase
+is DEF-Z203; $\Cl(3,0)$ and $\Ith$ are Part~B foundational.
+
+\textbf{The congruence} $d \equiv 3 \pmod 4$ joins the selection-signature
+family (ZC102/ZC154 species: ``unique at the gauge, forced by arithmetic'')
+as a \emph{co-signature}, explicitly subordinated to the Key Identity
+(Part~C).
+
+\textbf{The gifts} re-read ZC160 (the fork now counts the scalar line,
+FIND-ZC162-01; the stowaway is supply-sterile, COR-ZC162-01) and ZC161 (the
+deleted corner sits at the obstruction grade, OBS-ZC162-01); the fork itself
+is ZC159's FIND-ZC159-01.
+
+\textbf{Governance.} Template v4, Preamble v3.1, Style Guide v3.8. Gauge:
+T-canonical. CRF-Specific Lock: zero items touched. Council-exclusion
+checklist applied; paper body carries CRF lexicon only. Routing: ZC162
+standalone, deferred to Part~Q (opens \texttt{\{69\}}); Index registration
+(zcbox block; OBS-ZC159-01 tier annotation --- algebraic half Exact via
+ZC162, ontological half HYP) deferred to Part~Q assembly per standing author
+order. No gap opened or closed.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC162 (T-canonical +
+  machine-checked)}]
+\small
+$v_{\ds} = 1{+}2x$ (root $-1/2$); $v_{\nm} = 1{+}2x{+}2x^2 =
+[(1{+}x){+}\Ith x][(1{+}x){-}\Ith x]$; product $(1{+}x)^4{-}x^4$.
+Congruence sets $d{=}2..20$: producer-central $=$ consumer $=
+\{3,7,11,15,19\}$, zero mismatches. Pauli: $\Ith 1{=}\Ith$, $\Ith e_1{=}
+e_2e_3$, $\Ith e_2{=}e_3e_1$, $\Ith e_3{=}e_1e_2$; $\Ith$ central;
+$e_i^2{=}{+}1$ ($\times 3$), bivectors and $\Ith$ square $-1$ ($\times 4$).
+Purity: sign $(-1)^{k(k-1)/2}$; $k{=}2,3$ odd, $k{=}4$ even (first
+failure); holds iff $d \le 3$; $d{=}4$: 10 of 12; $d{=}7$: 64 of 121
+($64{:}63$ non-scalar). Fork: $\nm = d{+}2$ at $d{=}3$ only; $d{=}7$
+surplus $112$. Stowaway $d{=}1$: zero imaginary blades. Ring after ZC161
+deletion: $10{:}5$.
+\end{keybox}
+
+%%=============================================================
+\section*{Closing Sentence}
+\label{sec:closing}
+
+{\loma
+โรงกษาปณ์กับตลาดถือกฎหมายฉบับเดียวกัน --- อวกาศผลิตเหรียญได้ก็ต่อเมื่อสสารมีหนี้ต้องจ่าย
+และในมิติสามเท่านั้นที่ทุกสิ่งบนหิ้งของสสาร นอกจากลิ้นชักเก็บเงิน ล้วนเป็นเหรียญที่อวกาศตีขึ้น
+--- ตลาดแห่งเดียวที่ปิดบัญชีได้ลงตัว.}
+
+\end{document}
