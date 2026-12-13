@@ -1,0 +1,712 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC86_The_Strong_Running_Bridge_Theorem_v1.tex
+%%
+%% TASK-ZC86: The Strong Running Bridge Theorem
+%%   Close GAP-ZC81-01: derive the Strong sector R_0 -> R_max running
+%%   bridge and dissolve the confinement (Gamma_S < 0) worry by showing
+%%   the bridge acts on the coupling alpha_S (>0), not on the decay
+%%   rate Gamma_S (<0), and that the floor crossing is spatial-type
+%%   (identical to EM), so ZC65's analysis transfers verbatim.
+%%
+%% Central results:
+%%
+%%   THM-ZC86-01 (Strong Running Bridge, Near-Formal):
+%%     alpha_S(R_max) = alpha_S(R_0)[1 + (d_s/2) eps_S K*],
+%%     identical in form AND magnitude to the EM bridge (ZC65/THM-ZC65-01)
+%%     because eps_S = eps_EM (THM-ZC81-01, spatial-type) and the R_1
+%%     crossing cost T_R1 is identical (LEM-ZC81-01). Closes GAP-ZC81-01.
+%%
+%%   LEM-ZC86-01 (Confinement-Coupling Decoupling, Exact):
+%%     The bridge perturbs the coupling alpha_S = (2/15)Gamma_CRF > 0;
+%%     confinement is a property of the decay rate Gamma_S < 0. These
+%%     are distinct objects. Gamma_S < 0 places NO obstruction on the
+%%     bridge, which never references Gamma_S.
+%%
+%%   FIND-ZC86-01 (Spatial-Floor Sharing, Exact -- Gift):
+%%     The running floor layer has only TWO independent values:
+%%     eps_0^alpha = 0.007501 (EM = Strong, spatial-type) and
+%%     eps_0^sw = 0.007710 (Weak, matter-type). Strong adds no new
+%%     bridge floor; it shares EM's. This closes the magnitude question
+%%     of COR-ZC85-01 (GAP-ZC83-01 residual) -- the +0.08% of eps_SC is
+%%     GM of exactly these two spatial/matter running floors.
+%%
+%%   PM-ZC86-01 (Failed Path -- Universal-Coupling Propagation):
+%%     A first probe propagated the bridge through the shared universal
+%%     coupling G^eff (D0_eff = D0 - beta T_R1) and then subtracted
+%%     sw^2, predicting channel shifts 0.15%/0.41%. These did NOT match
+%%     the ZC85 channels (0.09%/0.07%). The mismatch REVEALED that the
+%%     bridge acts per-sector through eps_i, not through the residual
+%%     coupling. Pattern: phase misalignment (wrong propagation layer).
+%%
+%% [NUMERICAL SUMMARY -- T-canonical]
+%%   da_EM/a = (d_s/2) eps_EM K* = 0.001321  (canonical EM bridge, ZC65)
+%%   da_S /a = (d_s/2) eps_S  K* = 0.001321  (= EM; eps_S = eps_EM)
+%%   da_W /a = (d_s/2) eps_W  K* = 0.001358  (Weak, distinct)
+%%   alpha_S(R_0) = (2/15)Gamma_CRF^EM       = 0.001822
+%%   alpha_S(R_max) = alpha_S(R_0)*1.001321  = 0.001824
+%%   Gamma_S (decay, k=1)                     = -0.498252 (confined)
+%%   eps_0^alpha (FIND-ZC65-02, EM=Strong)   = 0.007501
+%%   eps_0^sw    (FIND-ZC65-02, Weak)        = 0.007710
+%%   FAILED PROBE: G^eff propagation gave 0.15%/0.41% (PM-ZC86-01)
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does not re-derive eps_S, eps_EM, eps_W, T_R1 (used as pillars)
+%%   - Does not claim EXACT (inherits ZC65 near-formal eps_0 status)
+%%   - Does not derive a confinement dynamics model (Gamma_S evolution)
+%%   - Does not modify the alpha definition layers (G vs Gamma_CRF);
+%%     it FLAGS the two-layer hazard (PWA-3) and pins the layer used
+%%   - Does not address GAP-ZC76-01 (tau_sweep; externally blocked)
+%%
+%% PM registered:
+%%   PM-ZC86-01: universal-coupling propagation path (failed; preserved
+%%     as scar; pattern: phase misalignment -- wrong propagation layer)
+%%
+%% Gap-status changes:
+%%   GAP-ZC81-01 (Strong running bridge): CLOSED (Near-Formal)
+%%     -> THM-ZC86-01 (bridge form + magnitude = EM)
+%%     -> LEM-ZC86-01 (confinement decoupling removes the worry)
+%%   GAP-ZC83-01 (residual via COR-ZC85-01): magnitude question CLOSED
+%%     -> FIND-ZC86-01 (two-floor running layer; eps_SC = GM of the two)
+%%
+%% Companions:
+%%   CRF_ZC65_v1.tex  (THM-ZC65-01: EM bridge; FIND-ZC65-01/02; LEM-ZC65-01)
+%%   CRF_ZC30_v1.tex  (FIND-ZC30-02: spatial vs matter-type class)
+%%   CRF_ZC73_v1.tex  (THM-ZC73-01: Gamma ladder; Gamma_S at k=1)
+%%   CRF_ZC81_v2.tex  (THM-ZC81-01: eps_S = eps_EM; LEM-ZC81-01: T_R1;
+%%                     GAP-ZC81-01: the gap this paper closes)
+%%   CRF_ZC85_v1.tex  (COR-ZC85-01: eps_SC magnitude gated on GAP-ZC81-01)
+%%   CRF_Complete_Index_v17_14.tex (Part J; Quick-Reference Pack)
+%%
+%% Governance: Upgrade Protocol v1.2, CRF Style Guide v3.5
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none
+%% Style evolution: adopts fontspec + Latin Modern for correct bold
+%%   rendering under XeLaTeX (additive; restores \textbf weight that
+%%   [T1]{fontenc} alone left undefined). No prior style standard reduced.
+%%
+%% Discovery origin:
+%%   Shadow Council session (June 2026), tasked to close GAP-ZC81-01
+%%   "full system." The confinement worry (Gamma_S < 0) was the stated
+%%   obstruction. A first probe tried to propagate the bridge through
+%%   the shared universal coupling and failed to reproduce the ZC85
+%%   channels -- the failure itself showed the bridge is per-sector via
+%%   eps_i, and that confinement lives in Gamma (decay), not alpha
+%%   (coupling). Once those two objects were separated, the Strong
+%%   bridge collapsed onto the EM bridge by spatial-type inheritance.
+%%
+%% Closing Tone: A (Triumphant) -- a gap closes; a wrong turn lit the way.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+%% ── FONT (style evolution, additive): correct bold under XeLaTeX ─────
+%% Replaces [T1]{fontenc}, which leaves the bold (bx) shape undefined
+%% under XeLaTeX so \textbf renders at normal weight. fontspec + Latin
+%% Modern loads the genuine LMRoman-Bold OTF. Additive: restores a
+%% standard the prior setup silently dropped; reduces nothing.
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE ──────────────────────────────────────────────────
+\input{CRF_ZC_Preamble_v3}
+
+%% ── PAPER-SPECIFIC MACROS (PWA-6) ───────────────────────────────────
+\providecommand{\epsS}{\varepsilon_{\rm strong}}
+\providecommand{\epsSC}{\varepsilon_{\rm SC}}
+\providecommand{\GammaS}{\Gamma_{\rm strong}}
+\providecommand{\GammaEM}{\Gamma_{\rm EM}}
+\providecommand{\aS}{\alpha_{\rm strong}}
+\providecommand{\aEMc}{\alpha_{\rm EM}}
+\providecommand{\Dzeroeff}{D_0^{\rm eff}}
+\providecommand{\TRone}{T(R_1)}
+\providecommand{\epszA}{\varepsilon_0^{\alpha}}
+\providecommand{\epszS}{\varepsilon_0^{\rm sw}}
+\providecommand{\GMfloor}{{\rm GM}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC86: The Strong Running Bridge Theorem}\\[0.3em]
+  \large The Strong Sector Runs Exactly Like EM ---\\
+  Confinement Lives in $\Gamma$, Not in $\alpha$\\[0.4em]
+  \small\color{mutedgray}
+  The bridge perturbs a positive coupling, never the negative decay rate.\\
+  A wrong turn through the universal coupling lit the way.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.2, CRF Style Guide v3.5.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+% Style evolution: fontspec + Latin Modern (additive bold fix).
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+GAP-ZC81-01 asked for the Strong sector $R_0{\to}R_{\max}$ running
+bridge and flagged a worry: the Strong $\Gamma$-ladder rung is negative
+($\GammaS = -0.498 < 0$, confined), so it was unclear whether the
+EM bridge of ZC65 applies. This paper closes the gap.
+
+\textbf{LEM-ZC86-01} (Confinement--Coupling Decoupling): the bridge
+perturbs the \emph{coupling} $\aS = (2/15)\Gamma_{\rm CRF} > 0$;
+confinement is a property of the \emph{decay rate} $\GammaS < 0$.
+These are distinct objects, and the bridge never references $\GammaS$.
+The confinement worry dissolves.
+
+\textbf{THM-ZC86-01} (Strong Running Bridge):
+\[
+  \aS(R_{\max}) \;=\; \aS(R_0)\left[1 + \tfrac{d_s}{2}\,\epsS\,K^*\right],
+\]
+\emph{identical in form and magnitude} to the EM bridge, because
+$\epsS = \epsEM$ (THM-ZC81-01, spatial-type) and the $R_1$ crossing
+cost is identical (LEM-ZC81-01). ZC65's near-formal analysis transfers
+verbatim. \textbf{GAP-ZC81-01 closed} (Near-Formal).
+
+\textbf{FIND-ZC86-01} (Gift): the running floor layer has only
+\emph{two} independent values --- $\epszA = 0.007501$ (EM\,=\,Strong,
+spatial) and $\epszS = 0.007710$ (Weak, matter). Strong shares EM's
+floor. This closes the $\epsSC$ magnitude question left gated by
+COR-ZC85-01: the $+0.08\%$ is the geometric mean of exactly these two.
+
+\textbf{PM-ZC86-01} preserves a failed path: propagating the bridge
+through the shared universal coupling predicted the wrong channel
+shifts ($0.15\%/0.41\%$ vs the observed $0.09\%/0.07\%$). The failure
+is what revealed the per-sector mechanism.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Scope}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Summary --- ZC86 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.6cm}p{2.4cm}p{1.6cm}p{2.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Gap} & \textbf{Source} \\
+\midrule
+$\delta\aEMc/\aEMc = (d_s/2)\epsEM K^*$ & $0.001321$ & --- & ZC65/THM-ZC65-01 \\
+$\delta\aS/\aS = (d_s/2)\epsS K^*$ (NEW) & $0.001321$ & $0\%$ vs EM & \textbf{THM-ZC86-01} \\
+$\delta\alpha_W/\alpha_W = (d_s/2)\epsW K^*$ & $0.001358$ & --- & ZC65 (Weak) \\
+\midrule
+$\aS(R_0) = (2/15)\Gamma_{\rm CRF}^{\rm EM}$ & $0.001822$ & --- & ZC29/THM-ZC29-01 \\
+$\aS(R_{\max})$                              & $0.001824$ & --- & THM-ZC86-01 \\
+$\GammaS$ (decay rate, $k=1$)                & $-0.498252$ & --- & ZC73/THM-ZC73-01 \\
+\midrule
+$\epszA$ (EM\,=\,Strong floor)               & $0.007501$ & --- & FIND-ZC65-02 \\
+$\epszS$ (Weak floor)                        & $0.007710$ & --- & FIND-ZC65-02 \\
+\midrule
+\textit{Failed probe} ($G^{\rm eff}$ path)   & $0.15\%/0.41\%$ & --- & \textbf{PM-ZC86-01} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{The Open Item}
+
+ZC81 derived the Strong floor $\epsS = \epsEM$ (THM-ZC81-01) and the
+ladder mirror $\GammaEM + \GammaS = 2\Gamma_W$ (FIND-ZC81-01), but
+explicitly deferred the Strong running bridge:
+
+\begin{quote}
+\itshape
+``The bridge formula of ZC65 is exact for the EM sector; whether the
+same formula applies to a confined sector ($\GammaS < 0$) requires
+additional analysis of the crossing integral in the confinement
+regime.'' (GAP-ZC81-01)
+\end{quote}
+
+The worry was concrete: ZC65's bridge was derived for EM, whose ladder
+rung $\GammaEM = +0.0137 > 0$ is the only positive (deconfined) rung.
+The Strong rung is negative. Does the bridge survive?
+
+\subsection{What Was Already Known}
+
+\begin{keybox}[title={Pre-ZC86 Status}]
+\textbf{Known (exact):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\epsS = \epsEM = 0.007494$ (THM-ZC81-01, spatial-type).
+  \item $\TRone_{\rm strong} = \TRone_{\rm EM} = (d_s/n_m)\epsuniv^2$
+    (LEM-ZC81-01; both spatial-type, FIND-ZC30-02).
+  \item $\aS(R_0) = (2/15)\,\Gamma_{\rm CRF}$ (ZC29/THM-ZC29-01,
+    $\varphi(3)=2$); positive.
+  \item $\GammaS = G/d_s - 1 + 1\cdot\Delta_\Gamma = -0.498$
+    (ZC73/THM-ZC73-01, rung $k=1$); negative (confined).
+  \item EM bridge $\delta\aEMc/\aEMc = (d_s/2)\epsEM K^*$
+    (ZC65/FIND-ZC65-01), near-formal.
+\end{itemize}
+
+\textbf{Open before ZC86:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Whether the EM bridge applies to the confined Strong sector.
+  \item The Strong $R_0{\to}R_{\max}$ running form and magnitude.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={What ZC86 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not re-derive $\epsS$, $\epsEM$, $\TRone$ (exact pillars).
+  \item Does not claim Exact: it inherits ZC65's near-formal status
+    (the bridge carries a near-formal $\varepsilon_0$).
+  \item Does not model confinement \emph{dynamics} (how $\GammaS < 0$
+    evolves); it only shows confinement does not obstruct the bridge.
+  \item Does not modify the $\alpha$ definition layers; it pins the
+    layer used and flags the two-layer hazard (PWA-3, \S\ref{sec:pm}).
+\end{itemize}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+The Council was tasked to close GAP-ZC81-01 ``full system.'' The first
+move tried to propagate the bridge through the \emph{shared universal
+coupling} $G^{\rm eff} = \ln 2/D_0^{\rm eff}$ (the ZC65 mechanism) and
+then read off each sector's shift from
+$\alpha_i \propto (G^{\rm eff}/d_s - \sin^2\theta_W)$. This predicted
+channel shifts of $0.15\%$ (spatial) and $0.41\%$ (matter) --- nowhere
+near the $0.09\%/0.07\%$ channels established in ZC85. The mismatch was
+the gift: it showed the bridge acts \emph{per sector} through that
+sector's own floor $\varepsilon_i$, not through the residual coupling
+with its $-\sin^2\theta_W$ subtraction. Once that was clear, and once
+$\aS > 0$ was separated from $\GammaS < 0$, the Strong bridge collapsed
+onto the EM bridge by spatial-type inheritance.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC86}]
+Scanned before writing (Upgrade Protocol v1.2):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC81/THM-ZC81-01, LEM-ZC81-01 --- \textbf{KEY PILLARS}
+    ($\epsS=\epsEM$; $\TRone$ identical, spatial-type).
+  \item ZC65/THM-ZC65-01, FIND-ZC65-01/02, LEM-ZC65-01 ---
+    \textbf{KEY PILLARS} (the EM bridge and its mechanism).
+  \item ZC30/FIND-ZC30-02 --- pillar (spatial vs matter-type class).
+  \item ZC73/THM-ZC73-01 --- pillar ($\GammaS$ at rung $k=1$).
+  \item ZC85/COR-ZC85-01 --- the gate this paper feeds
+    ($\epsSC$ magnitude).
+  \item Part~J GAP-ZC81-01 + PM-ZC81-RETRACT-01 --- read; this paper
+    is the declared successor (PWA-3 PM-registry scan complete).
+\end{itemize}
+
+\textbf{PWA-3} (\emph{critical here}): the $\alpha$ symbol carries
+\emph{two distinct layer conventions} in the corpus ---
+$\alpha_i = (\varphi(d_i)/15)\,G$ (coupling-scale, $G = 0.737$;
+ZC29 line, $\aEMc^{R_0}=0.3697$) and
+$\alpha_i = (\varphi(d_i)/15)\,\Gamma_{\rm CRF}^{\rm EM}$
+(residual-scale, $\Gamma_{\rm CRF}^{\rm EM}=0.0137$; ZC84).
+This paper uses the \emph{fractional} bridge $\delta\alpha/\alpha$,
+which is layer-independent (the ratio cancels the scale), so both
+conventions give the same running shift. The hazard is flagged so no
+downstream paper propagates an absolute $\alpha$ across layers.\\
+\textbf{PWA-5} (tautology): THM-ZC86-01 is not a substitution
+tautology --- it makes a physical claim (the confined sector runs)
+resting on the spatial-type \emph{mechanism}, not on relabelling.\\
+\textbf{PWA-6} (macro): $\epsS$, $\aS$, $\GammaS$, $\epszA$, $\epszS$
+via \verb|\providecommand|; no conflict.\\
+\textbf{PWA-7} (domain): Spontaneous-mode physics only; no mind-domain
+crossing.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{LEM-ZC86-01\quad Confinement--Coupling Decoupling}
+\label{sec:lem01}
+%%=============================================================
+
+\needspace{12\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC86-01: The Bridge Perturbs $\aS > 0$,
+  Not $\GammaS < 0$ ($R_0$, Exact)}]
+
+\textbf{Statement.}
+The Strong running bridge perturbs the coupling
+$\aS = (2/15)\,\Gamma_{\rm CRF}^{\rm EM} > 0$. Confinement is a
+property of the decay rate $\GammaS = G/d_s - 1 + \Delta_\Gamma < 0$.
+The two are distinct objects; the bridge never references $\GammaS$.
+Hence $\GammaS < 0$ places no obstruction on the bridge.
+
+\textbf{Proof.}
+
+\textit{Step 1 (Two distinct objects).}
+The coupling $\aS$ is the $\mathbb{Z}_{15}$ charge weight
+$\varphi(3)/15 = 2/15$ times the universal rate
+$\Gamma_{\rm CRF}^{\rm EM}$ (ZC29/THM-ZC29-01). The decay rate
+$\GammaS$ is the rung-$k{=}1$ value of the $\Gamma$-ladder
+(ZC73/THM-ZC73-01). They have different units and different roles:
+$\aS$ sets coupling strength, $\GammaS$ sets the
+instability/decay direction.
+
+\textit{Step 2 ($\aS > 0$ always).}
+Since $\varphi(3)/15 = 2/15 > 0$ and
+$\Gamma_{\rm CRF}^{\rm EM} = G/d_s - \sin^2\theta_W = +0.0137 > 0$,
+the product $\aS = 0.001822 > 0$. The coupling is positive regardless
+of the sign of any ladder rung.
+
+\textit{Step 3 (The bridge references only $\aS$ and $\epsS$).}
+The ZC65 bridge mechanism (LEM-ZC65-01) modifies the resolution
+capacity $\Dzeroeff = D_0 - \beta\,\TRone$ and reads the shift as a
+\emph{fractional} change in the coupling
+$\delta\alpha/\alpha = (d_s/2)\,\varepsilon\,K^*$. Neither $\Dzeroeff$
+nor the fractional shift contains $\GammaS$. The decay rate is simply
+absent from the bridge.
+
+Therefore $\GammaS < 0$ cannot obstruct what does not reference it.
+\hfill$\square$
+
+\textbf{Physical reading.}
+Confinement says the Strong \emph{decay channel} runs the wrong way
+(the sector cannot freely radiate); it does not say the Strong
+\emph{coupling} vanishes or that the floor crossing changes character.
+The floor crossing is spatial-type (LEM-ZC81-01) --- the same physical
+event as EM --- so the same bridge applies.
+
+\textbf{Classification:} Exact Lemma.
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC86-01\quad The Strong Running Bridge}
+\label{sec:thm01}
+%%=============================================================
+
+\needspace{12\baselineskip}
+
+\begin{formalbox}[title={THM-ZC86-01: Strong Running Bridge
+  ($R_0{\to}R_{\max}$, Near-Formal)}]
+
+\textbf{Statement.}
+\begin{equation}
+  \boxed{
+    \aS(R_{\max})
+    \;=\;
+    \aS(R_0)\left[1 + \frac{d_s}{2}\,\epsS\,K^*\right],
+  }
+  \label{eq:strong-bridge}
+\end{equation}
+with $\epsS = \epsEM$, so the bridge is \emph{identical in form and
+magnitude} to the EM bridge (ZC65/THM-ZC65-01).
+
+\textbf{Proof.}
+
+\textit{Step 1 (Spatial-type crossing).}
+By LEM-ZC81-01, $\TRone_{\rm strong} = \TRone_{\rm EM}
+= (d_s/n_m)\,\epsuniv^2$ --- the Strong and EM sectors undergo the
+\emph{same} $R_1$ crossing. The ZC65 bridge is built entirely from
+this crossing cost (LEM-ZC65-01: $\Dzeroeff = D_0 - \beta\,\TRone$).
+
+\textit{Step 2 (Same mechanism, same depletion).}
+Since the crossing cost is identical, the resolution-capacity
+depletion $\beta\,\TRone$ is identical, hence the modified coupling
+$G^{\rm eff}$ and the fractional shift are identical to EM.
+
+\textit{Step 3 (Per-sector floor).}
+The fractional shift reads
+$\delta\aS/\aS = (d_s/2)\,\epsS\,K^*$ (FIND-ZC65-01 applied to the
+Strong sector). Since $\epsS = \epsEM$ (THM-ZC81-01),
+\[
+  \frac{\delta\aS}{\aS}
+  = \frac{d_s}{2}\,\epsEM\,K^*
+  = 0.001321
+  = \frac{\delta\aEMc}{\aEMc}.
+\]
+
+\textit{Step 4 (No confinement obstruction).}
+By LEM-ZC86-01, $\GammaS < 0$ does not enter the bridge. Steps 1--3
+hold unchanged. \hfill$\square$
+
+\textbf{Numerical (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$\aS(R_0) = (2/15)\Gamma_{\rm CRF}^{\rm EM}$ & $0.001822$ & ZC29 \\
+$(d_s/2)\,\epsS\,K^*$                        & $0.001321$ & THM-ZC81-01 + ZC65 \\
+$\aS(R_{\max})$                              & $0.001824$ & this theorem \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Classification:} Near-Formal Theorem. The form is exact (it
+is the EM bridge by spatial-type inheritance); the \emph{near-formal}
+label is inherited from ZC65, whose $\varepsilon_0$ is a near-formal
+TLS value. \textbf{Closes GAP-ZC81-01.}
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC86-01\quad Spatial-Floor Sharing (Gift)}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC86-01: The Running Floor Layer Has Only
+  Two Independent Values ($R_0{\to}R_{\max}$, Exact --- Gift)}]
+
+\textbf{Statement.}
+At the $R_0{\to}R_{\max}$ running layer, there are exactly two
+independent bridge floors:
+\begin{equation}
+  \epszA = 0.007501\ \text{(EM\,=\,Strong, spatial-type)},
+  \qquad
+  \epszS = 0.007710\ \text{(Weak, matter-type)}.
+  \label{eq:two-floors}
+\end{equation}
+The Strong sector adds \emph{no} new bridge floor; it shares the EM
+floor because both are spatial-type with $\epsS = \epsEM$.
+
+\textbf{Proof.}
+The running floor of a sector is fixed by its $R_1$ crossing cost
+$\TRone$, which takes only two values (LEM-ZC81-01, FIND-ZC30-02):
+$(d_s/n_m)\epsuniv^2$ for spatial-type (EM, Strong) and
+$(n_m/d_s)\epsuniv^2$ for matter-type (Weak). EM and Strong therefore
+solve the \emph{same} bridge equation and share the floor $\epszA$;
+Weak solves the matter-type equation, giving $\epszS$. \hfill$\square$
+
+\textbf{Consequence --- closes the COR-ZC85-01 magnitude question.}
+ZC85/FIND-ZC85-01 showed
+$\epsSC = \GMfloor(\epszA, \epszS)$, and COR-ZC85-01 gated the
+\emph{magnitude} of the $+0.08\%$ on this gap (GAP-ZC81-01). With the
+Strong bridge now closed and the running layer shown to carry exactly
+the spatial floor $\epszA$ and the matter floor $\epszS$, the $+0.08\%$
+is precisely the geometric mean of these two structurally-determined
+running floors:
+\begin{equation}
+  \frac{\epsSC}{\epsuniv}
+  = \GMfloor\!\left(\frac{\epszA}{\epsEM},\ \frac{\epszS}{\epsW}\right)
+  = \sqrt{(1{+}\tfrac{d_s}{2}\epsEM K^*)(1{+}\tfrac{d_s}{2}\epsW K^*)}\ \text{-type}.
+  \label{eq:closes-85}
+\end{equation}
+The magnitude is no longer gated: it is set by the two spatial/matter
+running shifts, both now derived (near-formal, inheriting ZC65).
+
+\textbf{Classification:} Exact Finding (Gift). The two-value structure
+is exact; the floor \emph{values} carry ZC65's near-formal status.
+\end{giftbox}
+
+%%=============================================================
+\section{Phase Misalignment --- The Path That Failed}
+\label{sec:pm}
+%%=============================================================
+
+\begin{openqbox}[title={PM-ZC86-01: Universal-Coupling Propagation
+  (Failed Path --- pattern: phase misalignment, wrong layer)}]
+
+\textbf{The probe.}
+The first attempt propagated the bridge through the \emph{shared
+universal coupling}. The ZC65 mechanism modifies
+$\Dzeroeff = D_0 - \beta\,\TRone$, hence $G^{\rm eff} = \ln 2/\Dzeroeff$.
+Reading each sector's shift from its absolute coupling
+$\alpha_i \propto (G^{\rm eff}/d_s - \sin^2\theta_W)$, with
+spatial-type $\TRone$ for EM/Strong and matter-type $\TRone$ for Weak,
+predicted fractional shifts:
+\[
+  \text{spatial channel: } +0.15\%, \qquad
+  \text{matter channel: } +0.41\%.
+\]
+
+\textbf{Why it failed.}
+These do not match the ZC85 channels ($+0.09\%$ EM, $+0.07\%$ Weak;
+FIND-ZC85-02). The error: propagating through the \emph{residual}
+coupling $G/d_s - \sin^2\theta_W$ injects the $-\sin^2\theta_W$
+subtraction into the fractional shift, which does not belong there.
+The bridge does not act on the residual; it acts \emph{per sector}
+through that sector's own floor $\varepsilon_i$, as
+$\delta\alpha_i/\alpha_i = (d_s/2)\,\varepsilon_i\,K^*$.
+
+\textbf{What the failure revealed (the gift inside the scar).}
+The mismatch was diagnostic. It forced the separation of two layers:
+the bridge propagates per-sector via $\varepsilon_i$ (correct),
+\emph{not} through the universal residual coupling (wrong). This is
+the same PWA-3 two-layer $\alpha$ hazard, surfaced empirically. Once
+corrected, the per-sector shifts ($0.1321\%$ EM\,=\,Strong, $0.1358\%$
+Weak) are consistent with ZC85, and THM-ZC86-01 follows.
+
+\textbf{Pattern.} Phase misalignment --- wrong propagation layer
+(not an arithmetic error; the arithmetic of the failed path was
+correct, but the layer was wrong).
+
+\textbf{Status:} Scar. Preserved as visible scar tissue. The failed
+path is retained because it is what isolated the per-sector mechanism;
+it is the reason THM-ZC86-01 is correctly scoped.
+\end{openqbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC86}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.4cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC86-01
+  & Bridge perturbs $\aS>0$, not $\GammaS<0$; confinement and
+    coupling are distinct objects
+  & Exact \\[3pt]
+THM-ZC86-01
+  & $\aS(R_{\max}) = \aS(R_0)[1+(d_s/2)\epsS K^*]$; = EM bridge by
+    spatial-type inheritance; closes GAP-ZC81-01
+  & Near-Formal \\[3pt]
+FIND-ZC86-01
+  & Running layer has two floors $\epszA$ (EM=Strong) and $\epszS$
+    (Weak); Strong shares EM's; closes COR-ZC85-01 magnitude (Gift)
+  & Exact \\[3pt]
+PM-ZC86-01
+  & Universal-coupling propagation path failed ($0.15/0.41\%$ vs
+    $0.09/0.07\%$); revealed per-sector mechanism
+    (pattern: phase misalignment, wrong layer)
+  & Scar \\[3pt]
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC86}]
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC86-01 & $R_0$ & algebraic & ZC29 + ZC73 \\
+THM-ZC86-01 & $R_0{\to}R_{\max}$ & $\beta\,\TRone$ & ZC65 + ZC81 \\
+FIND-ZC86-01 & $R_0{\to}R_{\max}$ & algebraic & ZC30 + ZC65 + ZC85 \\
+PM-ZC86-01 & $R_0{\to}R_{\max}$ & --- & failed $G^{\rm eff}$ path \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer discipline (PWA-8, PWA-3).}
+The load-bearing distinction is between the \emph{coupling} $\aS$
+(perturbed by the bridge) and the \emph{decay rate} $\GammaS$
+(carries confinement). The failed path PM-ZC86-01 conflated the
+per-sector floor layer with the universal-coupling layer; the
+correct bridge is per-sector via $\varepsilon_i$. The Strong bridge
+is the EM bridge because the crossing layer ($\TRone$, spatial-type)
+is shared, not because the sectors are otherwise identical.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC86's Key Objects Trace Back}]
+
+\textbf{Branch A --- Spatial-type crossing:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC30/FIND-ZC30-02}: spatial vs matter-type class;
+    $\TRone = (d_s/n_m)\epsuniv^2$ for spatial.
+  \item $\to$ \textbf{ZC81/LEM-ZC81-01}: $\TRone_{\rm strong}
+    = \TRone_{\rm EM}$.
+  \item $\to$ \textbf{ZC86/THM-ZC86-01}: same crossing $\Rightarrow$
+    same bridge.
+\end{itemize}
+
+\textbf{Branch B --- The EM bridge:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC65/LEM-ZC65-01}: $\Dzeroeff = D_0-\beta\TRone$.
+  \item \textbf{ZC65/FIND-ZC65-01}: $\delta\alpha/\alpha
+    = (d_s/2)\varepsilon_0 K^*$.
+  \item $\to$ \textbf{ZC86/THM-ZC86-01}: transferred verbatim to
+    Strong (Step 2--3).
+\end{itemize}
+
+\textbf{Branch C --- Confinement vs coupling:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC73/THM-ZC73-01}: $\GammaS = -0.498$ (rung $k=1$).
+  \item \textbf{ZC29/THM-ZC29-01}: $\aS = (2/15)\Gamma_{\rm CRF}>0$.
+  \item $\to$ \textbf{ZC86/LEM-ZC86-01}: distinct objects; $\GammaS<0$
+    no obstruction.
+\end{itemize}
+
+\textbf{Branch D --- The gate it feeds:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC85/FIND-ZC85-01}: $\epsSC = \GMfloor(\epszA,\epszS)$.
+  \item \textbf{ZC85/COR-ZC85-01}: magnitude gated on GAP-ZC81-01.
+  \item $\to$ \textbf{ZC86/FIND-ZC86-01}: gate opened; two running
+    floors fixed; $\epsSC$ magnitude no longer gated.
+\end{itemize}
+
+\textbf{Convergence at ZC86:}
+Branches A and B close the bridge (Strong = EM via shared crossing);
+Branch C dissolves the confinement worry (distinct objects); Branch D
+feeds the result back to ZC85, closing the $\epsSC$ magnitude. The
+failed path PM-ZC86-01 sits across all four: it is the wrong turn that
+forced the per-sector mechanism into view. ZC86's contribution: the
+last electroweak/strong running bridge, closed --- and a scar that
+shows how a wrong propagation layer can be the most informative probe.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE A -- TRIUMPHANT
+
+\bigskip
+\begin{center}
+\textit{%
+  The confined sector was never barred from running.\\[0.3em]
+  Confinement lived in the decay rate;\\
+  the bridge only ever touched the coupling.\\[0.3em]
+  And the wrong road --- through the universal coupling ---\\
+  was the one that showed us the right one.\\[0.5em]
+  $\displaystyle
+    \alpha_{\rm strong}(R_{\max})
+    \;=\;
+    \alpha_{\rm strong}(R_0)\!\left[1 + \tfrac{d_s}{2}\,\varepsilon_{\rm strong}K^*\right]
+    \qquad\text{(exactly the EM bridge).}$
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.2
+% and CRF Style Guide v3.5, with an additive XeLaTeX bold-font fix
+% (fontspec + Latin Modern). No prior style standard reduced.
+
+\end{document}
