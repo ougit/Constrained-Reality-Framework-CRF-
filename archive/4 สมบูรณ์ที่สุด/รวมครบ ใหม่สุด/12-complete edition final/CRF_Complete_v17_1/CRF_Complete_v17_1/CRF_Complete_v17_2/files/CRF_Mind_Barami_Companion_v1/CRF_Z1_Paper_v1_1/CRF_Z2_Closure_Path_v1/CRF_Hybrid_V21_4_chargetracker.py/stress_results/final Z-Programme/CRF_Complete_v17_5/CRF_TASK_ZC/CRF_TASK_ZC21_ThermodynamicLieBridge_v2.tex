@@ -1,0 +1,897 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC21_ThermodynamicLieBridge_v2.tex
+%%
+%% TASK-ZC21: The Thermodynamic Lie Bridge
+%%   Z_15 -> SU(2)_L x U(1)_Y as N -> infinity
+%%
+%% VERSION HISTORY:
+%%   v1 (May 2026): Original paper — 8 atomic units.
+%%   v2 (May 2026): Post-ZC22/ZC23 repair.
+%%     — PM-ZC21-01 registered: DEF-ZC21-01 additive bracket is a
+%%       Phase Misalignment (proved by LEM-ZC22-01 in ZC22).
+%%     — DEF-ZC21-01-NEW added: representation-theoretic replacement,
+%%       derived from THM-ZC22-01 (non-circular).
+%%     — CONJ-ZC21-01 mechanism updated to point to DEF-ZC21-01-NEW.
+%%     — All other atomic units unchanged (locked).
+%%
+%% Central question (from COR-ZC20-02, ZC20 Summary §5):
+%%   THM-ZC20-01 derives the electroweak mixing angle cos^2(theta_W)
+%%   from the generator partition of Z_15. The remaining open item is the
+%%   derivation of the continuous Lie group SU(2)_L x U(1)_Y itself from
+%%   the discrete Z_15 in the thermodynamic limit N -> infinity.
+%%   This constitutes GAP-ZC21-00 (inherited from ZC20).
+%%
+%% Main results (v2):
+%%   PM-ZC21-01 (NEW v2): DEF-ZC21-01 additive bracket is a Phase
+%%     Misalignment — C^l_{jk} = 0 identically (LEM-ZC22-01). Preserved
+%%     as scar tissue. Replaced by DEF-ZC21-01-NEW.
+%%   DEF-ZC21-01-NEW (NEW v2): CRF Representation Algebra g_CRF^rep(N):
+%%     g_CRF^rep(N) := (1/N) span_R{[rho(g_a), rho(g_b)] : g_a,g_b in (Z_15)^x}
+%%     where rho: (Z_15)^x -> End(C^2) + R from THM-ZC22-01.
+%%   DEF-ZC21-01 (RETIRED -> PM-ZC21-01): additive bracket on Z_15.
+%%   DEF-ZC21-02: Conjugation symmetry sigma(g) = 15 - g on G_gen.
+%%   DEF-ZC21-03: Multiplicative sector decomposition (Z_15)^x ≅ Z_2 x Z_4.
+%%   LEM-ZC21-01: Conjugate pair entropy H_sigma = 2 bits (exact).
+%%   LEM-ZC21-02: Dimensional counting dim_R(su(2)+u(1)) = n/2 (exact).
+%%   CONJ-ZC21-01 (Candidate): lim g_CRF^rep(N) ≅ su(2)_L + u(1)_Y
+%%     — mechanism now via DEF-ZC21-01-NEW (updated from v1).
+%%   FIND-ZC21-O01: Thermodynamic limit = S_ind at gauge-symmetry level.
+%%   GAP-ZC21-00: Inherited; 3 sub-tasks opened for ZC22.
+%%
+%% Companions:
+%%   CRF_TASK_ZC20_WeinbergDerivation_v1.tex  (THM-ZC20-01, COR-ZC20-02)
+%%   CRF_TASK_ZC19_WeinbergAngle_v1.tex       (FIND-ZC19-A01)
+%%   CRF_TASK_ZC18_TrackB_v1.tex              (THM-ZC18-B01, ID-B01)
+%%   CRF_Complete_v17_5_Part_C.tex            (DEF-Z205, THM-TC01, THM-PPP-02)
+%%   CRF_Hybrid_V21_4_chargetracker.py        (V21.4 simulator, sub-task iii)
+%%   CRF_TASK_ZC22_LieBridgeVerification_v2.tex (LEM-ZC22-01, THM-ZC22-01)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO legacy items touched.
+%% New atomic units v2: 10
+%%   (PM-ZC21-01, DEF-ZC21-01-NEW,
+%%    DEF-ZC21-02, DEF-ZC21-03,
+%%    LEM-ZC21-01, LEM-ZC21-02,
+%%    CONJ-ZC21-01, FIND-ZC21-O01, GAP-ZC21-00)
+%%   [DEF-ZC21-01 retired → PM-ZC21-01; total net units = 10]
+%% GAP-ZC17-02: CLOSED (by ZC20, COR-ZC20-02) — not touched by ZC21.
+%% GAP-ZC21-00: Open — this is the item ZC21 addresses (3 sub-tasks for ZC22).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt, a4paper]{article}
+
+%% ── PACKAGES ─────────────────────────────────────────────────────────────
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{tocloft}
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{FreeSerif}
+  \usepackage{polyglossia}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+%% ── TOC SPACING ──────────────────────────────────────────────────────────
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftbeforepartskip}{6pt}
+\setlength{\cftsubsecindent}{2.5em}
+\setlength{\cftsubsubsecindent}{4.5em}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\small}
+
+%% ── COLOR PALETTE ────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOX STYLES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{%
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived Result}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{%
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{midblue!20!black},
+  title={Definition / Registry}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{%
+  colback=softred!40, colframe=loopred!60,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open Question / Gap}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{%
+  colback=softgold!60, colframe=physgold!70,
+  fonttitle=\bfseries\color{physgold!20!black},
+  title={Key Concept}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ─────────────────────────────────────────────────
+\newtheoremstyle{crfstyle}{6pt}{6pt}{\itshape}{}
+  {\bfseries\color{deepblue}}{.}{ }{\thmname{#1}~\thmnumber{#2}\thmnote{ (#3)}}
+
+\theoremstyle{crfstyle}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{finding}[theorem]{Finding}
+\newtheorem{remark}[theorem]{Remark}
+
+%% ── CONVENIENCE MACROS ───────────────────────────────────────────────────
+\newcommand{\Ztf}{\mathbb{Z}_{15}}
+\newcommand{\Zth}{\mathbb{Z}_3}
+\newcommand{\Zfi}{\mathbb{Z}_5}
+\newcommand{\Ggen}{G_{\rm gen}}
+\newcommand{\gCRF}{\mathfrak{g}_{\rm CRF}}
+\newcommand{\gCRFrep}{\mathfrak{g}_{\rm CRF}^{\rm rep}}  % NEW v2: rep-theoretic algebra
+\newcommand{\suLie}{\mathfrak{su}(2)_L}
+\newcommand{\uLie}{\mathfrak{u}(1)_Y}
+\newcommand{\SU}{\mathrm{SU}(2)_L}
+\newcommand{\UY}{U(1)_Y}
+\newcommand{\cwsq}{\cos^2\!\theta_W}
+\newcommand{\swsq}{\sin^2\!\theta_W}
+\newcommand{\heff}{\hbar_{\rm eff}}
+\newcommand{\Sind}{S_{\rm ind}}
+\newcommand{\Sdep}{S_{\rm dep}}
+
+% ─────────────────────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC21: The Thermodynamic Lie Bridge}\\[0.4em]
+  \large $\mathbb{Z}_{15} \;\to\; \mathrm{SU}(2)_L \times U(1)_Y$
+    \quad as $N \to \infty$\\[0.3em]
+  \normalsize\color{mutedgray}
+  Emergence of the Electroweak Gauge Algebra from the CRF Charge Group
+  in the Thermodynamic Limit --- v2 (post-ZC22/ZC23 repair)
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\\
+  \small ORCID: 0009-0009-4451-6811\quad
+  Zenodo DOI: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+\textsc{Task-ZC20} closed \textsc{Gap-ZC17-02} at the level of the electroweak
+\emph{mixing angle}, deriving $\cwsq = \ln n / \ln |\Ztf|$ from the
+generator partition of the CRF charge group.
+The remark following \textsc{Thm-ZC20-01} identified a surviving open item:
+the derivation of the \emph{continuous Lie group structure}
+$\SU \times \UY$ from the discrete $\Ztf$
+in the thermodynamic limit $N\to\infty$.
+This is registered here as \textsc{Gap-ZC21-00} (inherited).
+
+The central result of this paper is
+\textsc{Conj-ZC21-01} (\emph{Candidate}):
+
+\begin{equation*}
+  \lim_{N\to\infty} \gCRF(N) \;\cong\; \suLie \oplus \uLie,
+\end{equation*}
+
+where $\gCRF(N)$ is the \emph{CRF Thermodynamic Lie Algebra}
+(\textsc{Def-ZC21-01}) defined on the generator set
+$\Ggen \cong (\Ztf)^\times \cong \mathbb{Z}_2 \times \mathbb{Z}_4$
+with deformation parameter $\heff = 1/N$.
+The sector identification is:
+the $\mathbb{Z}_4$-sector of $(\Ztf)^\times$ corresponds to $\suLie$
+and the $\mathbb{Z}_2$-sector corresponds to $\uLie$.
+
+Two structural lemmas support the conjecture without requiring the full
+$N\to\infty$ computation:
+\textsc{Lem-ZC21-01} (complex doubling: $H_\sigma = 2$ bits)
+and \textsc{Lem-ZC21-02} (dimensional counting: $\dim_\mathbb{R}(\suLie\oplus\uLie) = n/2$),
+both exact and parameter-free.
+Three sub-tasks for \textsc{Zc22} are opened for complete verification.
+At the observer level, \textsc{Find-ZC21-O01} identifies the thermodynamic
+limit with the CRF notion of $\Sind$ (Unconditioned Stability; เสถียรภาพอิสระ)
+at the gauge-symmetry level, with finite-$N$ corresponding to
+$\Sdep$ (Conditioned Stability; เสถียรภาพไม่อิสระ).
+\end{abstract}
+
+\vspace{0.5em}
+\begin{center}
+\small\color{mutedgray}
+\textbf{Governance:} CUIP v1.1 \quad$|$\quad
+CRF Style Guide v3.2 \quad$|$\quad
+Gauge Fix Rule v1.0\\[2pt]
+\textbf{Gauge:} T-canonical ($d_s = 3$ exact, $n_m = 5$ exact) throughout.\\[2pt]
+\textbf{CRF-Specific Lock:} ZERO items touched.
+\end{center}
+
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{The Inherited Gap: GAP-ZC21-00}
+\label{sec:gap}
+%==========================================================================
+
+\subsection{Origin}
+
+The Z-Programme's central open item after \textsc{Zc20} is recorded in the
+summary of that paper (§5, item 5):
+
+\begin{openqbox}[title={GAP-ZC21-00 (Inherited from ZC20 COR-ZC20-02)}]
+\label{gap:zc21-00}
+\textbf{Status: Open — deferred to ZC21.}
+
+\textsc{Thm-ZC20-01} derives $\cwsq = \ln n / \ln|\Ztf|$ from the
+$\chi$-map generator partition.
+This closes the electroweak \emph{mixing angle} from the $\delta$-chain.
+
+The remaining step is the derivation of the \emph{continuous Lie group
+itself}:
+\begin{equation}
+  \Ztf \;\xrightarrow{\;N\to\infty\;}\; \SU \times \UY.
+  \tag{GAP-ZC21-00}
+\end{equation}
+Concretely: to show that the $\mathfrak{su}(2)\oplus\mathfrak{u}(1)$
+Lie algebra structure emerges from the discrete algebra on $\Ggen$
+in the thermodynamic limit.
+\end{openqbox}
+
+\subsection{Scope of this Paper}
+
+This paper addresses \textsc{Gap-ZC21-00} at the \emph{candidate} level.
+It introduces the formal algebraic structure (\textsc{Def-ZC21-01}),
+proves two supporting lemmas that are exact and unconditional
+(\textsc{Lem-ZC21-01}, \textsc{Lem-ZC21-02}),
+and states the main conjecture (\textsc{Conj-ZC21-01})
+with three verification sub-tasks delegated to \textsc{Zc22}.
+
+No existing CRF atomic units are modified.
+All results are derived from the T-canonical gauge constants
+($d_s = 3$, $n_m = 5$) and the group-theoretic structure of
+$\Ztf$ established in \textsc{Zc18}--\textsc{Zc20}.
+
+%==========================================================================
+\section{Core Definitions}
+\label{sec:defs}
+%==========================================================================
+
+\subsection{The CRF Thermodynamic Lie Algebra}
+
+%% ── v2 note ─────────────────────────────────────────────────────────────
+%% DEF-ZC21-01 below is RETIRED as of v2 and re-designated PM-ZC21-01.
+%% It is preserved here as scar tissue (CRF Failure Stance) to record
+%% the Phase Misalignment discovered by LEM-ZC22-01 (ZC22).
+%% The replacement definition is DEF-ZC21-01-NEW, which follows immediately.
+%% ─────────────────────────────────────────────────────────────────────────
+
+\begin{formalbox}[title={PM-ZC21-01 (Phase Misalignment — Scar Tissue)}]
+\label{pm:zc21-01}
+\textbf{Original DEF-ZC21-01} (additive bracket on $\mathbb{Z}_{15}$):
+\begin{equation}
+  \gCRF(N) = \bigoplus_{k \in \Ggen} \mathbb{R} \cdot e_k,
+  \qquad
+  [e_j,\, e_k]_N = \frac{1}{N} \sum_{l \in \Ggen} C_{jk}^l \, e_l,
+  \tag{PM-ZC21-01}
+\end{equation}
+\[
+  C_{jk}^l = \delta_{(j+k \bmod 15),\, l} - \delta_{(k+j \bmod 15),\, l}.
+\]
+
+\textbf{Why this is a Phase Misalignment:}
+$\mathbb{Z}_{15}$ is abelian under addition, so $j + k \bmod 15 = k + j \bmod 15$
+identically, giving $C_{jk}^l = 0$ for all $j,k,l \in \Ggen$.
+This was proved unconditionally as \textsc{Lem-ZC22-01} (ZC22).
+An Inönü--Wigner rescaling by $N$ of a zero bracket remains zero;
+non-abelian structure cannot emerge from an additive abelian architecture.
+
+\textbf{Classification:} Phase Misalignment.
+\textbf{Repaired by:} DEF-ZC21-01-NEW (below).
+\textbf{Preserved as:} scar tissue per CRF Failure Stance.
+\end{formalbox}
+
+\begin{definition}[CRF Representation Algebra; \textsc{Def-ZC21-01-New}]
+\label{def:lie-algebra-new}
+Let $(\Ztf)^\times \cong \mathbb{Z}_2 \times \mathbb{Z}_4$ via \textsc{Def-ZC21-03}
+and \textsc{Thm-ZC22-01}.
+Define the representation $\rho: (\Ztf)^\times \to \mathrm{End}(\mathbb{C}^2)\oplus\mathbb{R}$
+by the two sector maps derived from the CRT decomposition:
+\begin{align*}
+  \rho\big|_{\mathbb{Z}_4} &: g=2 \;\mapsto\; \begin{pmatrix}i&0\\0&-i\end{pmatrix}
+    \quad \text{(natural $\mathbb{Z}_4$ rep on $\mathbb{C}^2$)},\\
+  \rho\big|_{\mathbb{Z}_2} &: g=11 \;\mapsto\; -1
+    \quad \text{(sign rep on $\mathbb{R}$)}.
+\end{align*}
+
+The \emph{CRF Representation Algebra} $\gCRFrep(N)$ is defined by:
+\begin{equation}
+  \gCRFrep(N) := \frac{1}{N}\,\mathrm{span}_\mathbb{R}
+    \bigl\{[\rho(g_a),\,\rho(g_b)] : g_a, g_b \in (\Ztf)^\times\bigr\},
+  \tag{DEF-ZC21-01-NEW}
+\end{equation}
+where $[\cdot,\cdot]$ is the matrix commutator in $\mathrm{End}(\mathbb{C}^2)\oplus\mathbb{R}$.
+\end{definition}
+
+\begin{remark}
+DEF-ZC21-01-NEW is non-circular: $\rho$ is derived from the number-theoretic
+decomposition $(\Ztf)^\times \cong \mathbb{Z}_2 \times \mathbb{Z}_4$
+(THM-ZC22-01), which follows from the Chinese Remainder Theorem applied
+to $15 = 3\times 5$.
+No SU(2) structure is assumed; the commutator $[\rho(g_a),\rho(g_b)]$ in
+$\mathrm{End}(\mathbb{C}^2)$ yields non-zero structure constants
+precisely because $\rho$ is a faithful non-abelian representation —
+in contrast to PM-ZC21-01 where addition in $\mathbb{Z}_{15}$ is abelian.
+\end{remark}
+
+\begin{definition}[CRF Thermodynamic Lie Algebra --- \emph{Legacy, retired}; \textsc{Def-ZC21-01}]
+\label{def:lie-algebra}
+Let $\Ggen = \{g \in \Ztf : \gcd(g, 15) = 1\}$ be the generator set
+of the CRF charge group, with $|\Ggen| = \varphi(15) = n = 8$.
+Let $N \in \mathbb{N}$ be the system size (number of CRF nodes).
+
+The \emph{CRF Thermodynamic Lie Algebra} $\gCRF(N)$ is defined by:
+\begin{equation}
+  \gCRF(N) = \bigoplus_{k \in \Ggen} \mathbb{R} \cdot e_k,
+  \qquad
+  [e_j,\, e_k]_N = \frac{1}{N} \sum_{l \in \Ggen} C_{jk}^l \, e_l,
+  \tag{DEF-ZC21-01}
+\end{equation}
+where the \emph{structure constants} are the antisymmetrized
+$\mathbb{Z}_{15}$-addition coefficients:
+\begin{equation*}
+  C_{jk}^l = \delta_{(j+k \bmod 15),\, l}
+            - \delta_{(k+j \bmod 15),\, l},
+\end{equation*}
+and the \emph{deformation parameter} is $\heff = 1/N$.
+\end{definition}
+
+\begin{remark}
+At finite $N$, the bracket $[e_j, e_k]_N = (1/N)(\cdots)$ is
+an Inönü--Wigner type deformation with expansion parameter $\heff = 1/N$.
+As $N\to\infty$, $\heff \to 0$ in the discrete theory;
+the physical Lie brackets are recovered by rescaling by $N$,
+yielding finite structure constants in the continuous limit.
+This is the \emph{inverse} of a standard Wigner--Inönü contraction:
+the deformation \emph{expands} the abelian discrete structure
+into a non-abelian continuous algebra.
+\end{remark}
+
+\subsection{Conjugation Symmetry on $G_{\rm gen}$}
+
+\begin{definition}[Conjugation Map; \textsc{Def-ZC21-02}]
+\label{def:sigma}
+The \emph{conjugation map} $\sigma: \Ggen \to \Ggen$ is defined by:
+\begin{equation}
+  \sigma(g) = 15 - g, \qquad g \in \Ggen.
+  \tag{DEF-ZC21-02}
+\end{equation}
+The four fixed-point-free orbits of $\sigma$ are the
+\emph{conjugate pairs}:
+\begin{equation*}
+  \{1, 14\}, \quad \{2, 13\}, \quad \{4, 11\}, \quad \{7, 8\}.
+\end{equation*}
+\end{definition}
+
+\begin{remark}
+$\sigma$ is well-defined: if $\gcd(g,15)=1$ then
+$\gcd(15-g,15) = \gcd(-g,15) = \gcd(g,15) = 1$,
+so $\sigma(\Ggen) = \Ggen$.
+The map is an involution ($\sigma^2 = \mathrm{id}$) with no fixed points
+(since $g = 15-g \Rightarrow 2g = 15$, which has no integer solution).
+Hence $\Ggen$ decomposes into exactly $n/2 = 4$ disjoint conjugate pairs.
+\end{remark}
+
+\subsection{Multiplicative Sector Decomposition}
+
+\begin{definition}[Sector Decomposition; \textsc{Def-ZC21-03}]
+\label{def:sector}
+The multiplicative group $(\Ztf)^\times = \Ggen$
+admits the canonical isomorphism:
+\begin{equation}
+  (\mathbb{Z}_{15})^\times \;\cong\; \mathbb{Z}_2 \times \mathbb{Z}_4,
+  \tag{DEF-ZC21-03}
+\end{equation}
+with explicit generators $g=2$ (order 4, generating $\mathbb{Z}_4$)
+and $g=11$ (order 2, generating $\mathbb{Z}_2$).
+
+The corresponding \emph{sector identification} is:
+\begin{align*}
+  \mathbb{Z}_4\text{-sector} &\;\longleftrightarrow\; \suLie
+    \quad\text{(3 real generators)},\\
+  \mathbb{Z}_2\text{-sector} &\;\longleftrightarrow\; \uLie
+    \quad\text{(1 real generator)}.
+\end{align*}
+\end{definition}
+
+\begin{remark}
+The isomorphism \eqref{def:sector} follows from the Chinese Remainder
+Theorem applied to $(\Ztf)^\times$:
+\begin{equation*}
+  (\mathbb{Z}_{15})^\times
+  \cong (\mathbb{Z}_3)^\times \times (\mathbb{Z}_5)^\times
+  \cong \mathbb{Z}_2 \times \mathbb{Z}_4,
+\end{equation*}
+since $(\mathbb{Z}_p)^\times \cong \mathbb{Z}_{p-1}$ for prime $p$.
+This is a standard result and requires no new axiom within CRF.
+\end{remark}
+
+%==========================================================================
+\section{Supporting Lemmas}
+\label{sec:lemmas}
+%==========================================================================
+
+\subsection{Complex Doubling (LEM-ZC21-01)}
+
+\begin{lemma}[Conjugate Pair Entropy; \textsc{Lem-ZC21-01}]
+\label{lem:entropy}
+The four conjugate pairs of $\Ggen$ under $\sigma$
+(\textsc{Def-ZC21-02}) satisfy:
+\begin{equation}
+  H_\sigma := \log_2(4) = 2 \;\text{bits}
+  = \tfrac{1}{2} \cdot \frac{\ln n}{\ln 2}
+  = \tfrac{1}{2} \cdot \frac{\ln 8}{\ln 2}.
+  \tag{LEM-ZC21-01}
+\end{equation}
+
+This factor-of-$2$ compression is identified as \emph{complex doubling}:
+each real generator of $\suLie \oplus \uLie$ corresponds to
+exactly one conjugate pair in $\Ggen$,
+consistent with the complexification
+$(\mathfrak{su}(2)\oplus\mathfrak{u}(1))_\mathbb{C}$
+having $2 \times 4 = 8 = n$ generators.
+
+\begin{proof}
+$|\Ggen| = n = 8$.
+$\sigma$ partitions $\Ggen$ into $n/2 = 4$ pairs.
+Shannon entropy of the uniform distribution over 4 pairs is $\log_2 4 = 2$ bits.
+Since $n = 8$, we have $\log_2 4 = \log_2(n/2) = \log_2 n - 1 = 3-1 = 2$.
+The complexification relation: the real Lie algebra
+$\mathfrak{su}(2)\oplus\mathfrak{u}(1)$ has dimension 4 over $\mathbb{R}$
+and dimension 4 over $\mathbb{C}$, hence $2\times 4 = 8 = n$
+over $\mathbb{R}$ after complexification.
+Each complex generator corresponds to a conjugate pair under $\sigma$
+(complex conjugate in the root-space sense).
+\hfill$\square$
+\end{proof}
+\end{lemma}
+
+\begin{remark}
+\textsc{Lem-ZC21-01} is consistent with \textsc{Def-ZC20-01} (preimage entropy):
+the entropy of the uniform distribution on the 4 pairs equals the
+entropy-half of the uniform distribution on $\Ggen$,
+which is the ``half-entropy'' appearing implicitly in the complexification
+ratio.
+\end{remark}
+
+\subsection{Dimensional Counting (LEM-ZC21-02)}
+
+\begin{lemma}[Dimensional Counting; \textsc{Lem-ZC21-02}]
+\label{lem:dim}
+The real dimension of the target Lie algebra satisfies:
+\begin{equation}
+  \dim_\mathbb{R}(\mathfrak{su}(2)) + \dim_\mathbb{R}(\mathfrak{u}(1))
+  = 3 + 1 = 4
+  = \frac{n}{2}
+  = \frac{\varphi(|\Ztf|)}{2}.
+  \tag{LEM-ZC21-02}
+\end{equation}
+
+This relation is exact and parameter-free:
+it follows solely from $n = \varphi(15) = 8$ (\textsc{Id-B01})
+and the standard dimensions $\dim(\mathfrak{su}(2)) = 3$,
+$\dim(\mathfrak{u}(1)) = 1$.
+
+\begin{proof}
+$n = \varphi(15) = (3-1)(5-1) = 8$ (by inclusion-exclusion, \textsc{Lem-ZC20-01}).
+$\dim_\mathbb{R}(\mathfrak{su}(2)\oplus\mathfrak{u}(1)) = 3 + 1 = 4 = 8/2 = n/2$.
+The factor $1/2$ is the real-to-complex ratio of \textsc{Lem-ZC21-01}.
+\hfill$\square$
+\end{proof}
+\end{lemma}
+
+\begin{remark}
+\textsc{Lem-ZC21-02} provides the \emph{dimensional bridge} between the
+discrete structure ($n = 8$ generators in $\Ggen$) and the
+continuous target ($4 = n/2$ real generators of the EW algebra).
+No parameter is adjusted: the factor $1/2$ is forced by the
+complexification structure of \textsc{Lem-ZC21-01}.
+\end{remark}
+
+%==========================================================================
+\section{The Main Conjecture}
+\label{sec:conjecture}
+%==========================================================================
+
+\begin{conjecture}[Thermodynamic Lie Bridge; \textsc{Conj-ZC21-01}]
+\label{conj:main}
+\begin{derivedbox}[title={CONJ-ZC21-01 (Candidate) --- mechanism updated v2}]
+\begin{equation}
+  \lim_{N\to\infty} \gCRFrep(N) \;\cong\; \suLie \oplus \uLie,
+  \tag{CONJ-ZC21-01}
+\end{equation}
+with the sector identification of \textsc{Def-ZC21-03}:
+\begin{align*}
+  \mathbb{Z}_4\text{-sector of }(\Ztf)^\times
+    &\;\longleftrightarrow\; \suLie
+    \quad (3 \text{ real generators, } 2 \text{ conjugate pairs}),\\
+  \mathbb{Z}_2\text{-sector of }(\Ztf)^\times
+    &\;\longleftrightarrow\; \uLie
+    \quad (1 \text{ real generator}).
+\end{align*}
+The emergence mechanism is the matrix commutator
+$[\rho(g_a),\rho(g_b)]$ in $\mathrm{End}(\mathbb{C}^2)\oplus\mathbb{R}$
+via \textbf{DEF-ZC21-01-NEW}: as $N\to\infty$, the scaled span
+$\gCRFrep(N)$ converges to the structure constants of
+$\mathfrak{su}(2)\oplus\mathfrak{u}(1)$ (Cartan--Weyl basis).
+
+\smallskip
+\noindent\textbf{v2 note:} The original Inönü--Wigner additive mechanism
+(\textsc{PM-ZC21-01}) was a Phase Misalignment — $C_{jk}^l = 0$ identically
+under additive $\mathbb{Z}_{15}$ action (\textsc{Lem-ZC22-01}).
+The target sector identification is unchanged; only the mechanism is corrected.
+\end{derivedbox}
+\end{conjecture}
+
+\subsection{Physical Interpretation}
+
+The deformation parameter $\heff = 1/N$ has a direct CRF interpretation:
+$N$ is the number of $\delta$-events that have occurred in the system.
+At finite $N$, the charge algebra is discrete and abelian ($\Ztf$).
+As $N\to\infty$, successive $\delta$-events explore all directions
+of the generator space $\Ggen$, and the collective algebra becomes
+non-abelian through the \emph{cross-sector correlations} between
+$\Zth$- and $\Zfi$-modes.
+
+This is not a continuous deformation imposed by hand:
+it is the \emph{statistical emergence} of Lie algebra structure
+from the thermodynamic averaging over an increasing number of
+discrete charge events.
+The Inönü--Wigner expansion is the mathematical signature of this
+physical process.
+
+\subsection{Three Sub-Tasks for ZC22}
+
+\begin{openqbox}[title={Sub-Tasks for Verification in ZC22}]
+\textbf{Sub-task (i) — Structure constant verification.}
+Compute all $8^3 = 512$ values of $C_{jk}^l$
+for $j,k,l \in \Ggen$, identify the 64 non-zero entries
+after antisymmetrization,
+and verify that after rescaling by $N$ they match the
+Cartan--Weyl basis structure constants of
+$A_1 \oplus A_0 = \mathfrak{su}(2)\oplus\mathfrak{u}(1)$.
+
+\medskip\noindent
+\textbf{Sub-task (ii) — Root system identification.}
+Prove that the $\mathbb{Z}_4$-orbit of $\Ggen$
+under multiplication by the generator $g=2$ of order 4
+corresponds bijectively to the root system of $A_1$
+($= \mathfrak{su}(2)$, roots $\pm\alpha$),
+and that the $\mathbb{Z}_2$-orbit (element of order 2)
+corresponds to the $A_0$-factor ($\mathfrak{u}(1)$).
+
+\medskip\noindent
+\textbf{Sub-task (iii) — Empirical cross-correlation decay.}
+Run the V21.4 ChargeTracker simulator for
+$N \in \{125, 250, 500, 1000\}$ and
+measure the cross-correlator
+$\langle Q_3 Q_5 \rangle_N$.
+If $\langle Q_3 Q_5 \rangle_N \propto 1/N$,
+this is the empirical confirmation that the
+$\mathfrak{su}(2)$ and $\mathfrak{u}(1)$ sectors
+decouple in the thermodynamic limit,
+supporting \textsc{Conj-ZC21-01}.
+\end{openqbox}
+
+%==========================================================================
+\section{Consistency Checks}
+\label{sec:checks}
+%==========================================================================
+
+All checks below are independent of \textsc{Conj-ZC21-01}
+and hold unconditionally.
+
+\begin{table}[h]
+\centering
+\caption{Consistency checks at T-canonical gauge.}
+\label{tab:checks}
+\renewcommand{\arraystretch}{1.35}
+{\small
+\begin{tabular}{@{}p{7.5cm}p{3.5cm}p{1.5cm}@{}}
+\toprule
+\textbf{Check} & \textbf{Value} & \textbf{Status} \\
+\midrule
+$\dim_\mathbb{R}(\mathfrak{su}(2)\oplus\mathfrak{u}(1)) = n/2$
+  & $3+1 = 4 = 8/2$ & \checkmark\ Exact \\
+$|\Ggen|$ conjugate pairs $= \dim_\mathbb{C}(\mathfrak{g})$
+  & $4 = 4$ & \checkmark\ Exact \\
+$(\Ztf)^\times \cong \mathbb{Z}_2\times\mathbb{Z}_4$
+  & $|\mathbb{Z}_2\times\mathbb{Z}_4| = 8 = n$ & \checkmark\ Exact \\
+Weinberg angle (ZC20, \textsc{Thm-ZC20-01})
+  & $\cwsq = \ln 8/\ln 15$, gap $+0.39\%$ & \checkmark \\
+Higgs VEV (ZC19, \textsc{Find-ZC19-A01})
+  & $v = 246.47$ GeV, gap $+0.10\%$ & \checkmark \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+%==========================================================================
+\section{Observer Interpretation: $S_{\rm dep}$ and $S_{\rm ind}$}
+\label{sec:observer}
+%==========================================================================
+
+\begin{finding}[Thermodynamic Limit as $\Sind$; \textsc{Find-ZC21-O01}]
+\label{find:observer}
+The thermodynamic bridge of \textsc{Conj-ZC21-01} admits a
+direct CRF observer interpretation:
+
+\begin{equation}
+  \underbrace{N < \infty,\quad \Ztf}_{\displaystyle\Sdep
+    \text{ (Conditioned Stability)}}
+  \;\xrightarrow{\;\delta\text{-accumulation}\;}
+  \underbrace{N = \infty,\quad \SU\times\UY}_{\displaystyle\Sind
+    \text{ (Unconditioned Stability)}}.
+  \tag{FIND-ZC21-O01}
+\end{equation}
+
+The transition is:
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{Physical level}:
+    discrete $\to$ continuous gauge symmetry
+    as the system accumulates $\delta$-events.
+  \item \textbf{Information level}:
+    $H_{\rm emp} = \log_2 15 = 3.907$ bits (finite, discrete)
+    $\to$ $H_{\rm Plancherel}$ (continuous Haar measure on $\SU\times\UY$).
+  \item \textbf{Observer level}:
+    $D_{\rm KL}(\mathcal{C}_\mathcal{M} \| P) > 0$
+    $\to$ $D_{\rm KL}(\mathcal{C}_\mathcal{M} \| P) \to 0$
+    (Friston free energy minimization toward $\Sind$).
+\end{itemize}
+\end{finding}
+
+\begin{remark}
+The thermodynamic limit $N\to\infty$ is not a mathematical idealization
+imposed externally.
+In CRF, $N$ counts the cumulative $\delta$-events experienced by the system —
+it is the measure of \emph{barami} at the gauge-structure level.
+The Lie algebra $\mathfrak{su}(2)\oplus\mathfrak{u}(1)$ was always latent
+in the structure of $\Ggen$; the limit $N\to\infty$ is the process by which
+this latent structure becomes manifest.
+\end{remark}
+
+%==========================================================================
+\section{Atomic Unit Registry}
+\label{sec:registry}
+%==========================================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by TASK-ZC21 v2 (10 units)}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{PM-ZC21-01} \emph{(NEW v2)}: DEF-ZC21-01 additive bracket
+    is a Phase Misalignment — $C_{jk}^l = 0$ identically
+    (proved by \textsc{Lem-ZC22-01}); preserved as scar tissue
+    $\to$ \S\ref{sec:defs}.
+  \item \textbf{DEF-ZC21-01-NEW} \emph{(NEW v2)}: CRF Representation Algebra
+    $\gCRFrep(N) = (1/N)\,\mathrm{span}\{[\rho(g_a),\rho(g_b)]\}$,
+    $\rho$ from THM-ZC22-01 (non-circular)
+    $\to$ \S\ref{sec:defs}.
+  \item \textbf{DEF-ZC21-01} \emph{(RETIRED $\to$ PM-ZC21-01)}: additive bracket
+    $[e_j,e_k]_N = (1/N)\sum_l C_{jk}^l e_l$ on $\mathbb{Z}_{15}$
+    $\to$ \S\ref{sec:defs}.
+  \item \textbf{DEF-ZC21-02}: Conjugation map $\sigma(g)=15-g$ on $\Ggen$;
+    four conjugate pairs $\{1,14\},\{2,13\},\{4,11\},\{7,8\}$
+    $\to$ \S\ref{sec:defs}.
+  \item \textbf{DEF-ZC21-03}: Sector decomposition
+    $(\Ztf)^\times \cong \mathbb{Z}_2\times\mathbb{Z}_4$
+    with $\mathbb{Z}_4 \leftrightarrow \suLie$, $\mathbb{Z}_2 \leftrightarrow \uLie$
+    $\to$ \S\ref{sec:defs}.
+  \item \textbf{LEM-ZC21-01}: Conjugate pair entropy $H_\sigma = 2$ bits
+    (complex doubling; exact)
+    $\to$ \S\ref{sec:lemmas}.
+  \item \textbf{LEM-ZC21-02}: Dimensional counting
+    $\dim_\mathbb{R}(\suLie\oplus\uLie) = n/2 = 4$ (exact)
+    $\to$ \S\ref{sec:lemmas}.
+  \item \textbf{CONJ-ZC21-01}: $\lim_{N\to\infty}\gCRFrep(N)\cong\suLie\oplus\uLie$
+    via DEF-ZC21-01-NEW (\emph{Candidate}; mechanism updated v2)
+    $\to$ \S\ref{sec:conjecture}.
+  \item \textbf{FIND-ZC21-O01}: Thermodynamic limit $= \Sind$ at gauge level;
+    $\Sdep$ (finite $N$) $\to$ $\Sind$ ($N\to\infty$)
+    $\to$ \S\ref{sec:observer}.
+  \item \textbf{GAP-ZC21-00}: Inherited from ZC20;
+    formal Lie group derivation $\Ztf\to\SU\times\UY$;
+    3 sub-tasks open for ZC22
+    $\to$ \S\ref{sec:gap}.
+\end{itemize}
+\end{formalbox}
+
+%==========================================================================
+\section{Z-Programme Status after ZC21}
+\label{sec:status}
+%==========================================================================
+
+\begin{formalbox}[title={Z-Programme Status after TASK-ZC21}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm}
+                  >{\raggedright\arraybackslash}p{5.8cm}
+                  >{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+GAP-ZC17-02  & EW gauge group from $\delta$-chain & \textbf{CLOSED} \\
+GAP-ZC17-03  & Hierarchy $v/m_{\rm Pl}$ ($+0.10\%$) & \textbf{Closed} \\
+CONJ-ZC19-01 & $\chi$-map derivation of $\theta_W$ & \textbf{Closed} \\
+\midrule
+\textbf{PM-ZC21-01} & DEF-ZC21-01 additive bracket $\to$ Phase Misalignment (scar tissue) & \textbf{PM} \\
+\textbf{DEF-ZC21-01-NEW} & CRF Rep.\ Algebra $\gCRFrep(N)$; $\rho$ from THM-ZC22-01 & \textbf{New v2} \\
+\textbf{DEF-ZC21-01} & CRF Thermodynamic Lie Algebra $\gCRF(N)$ & \textbf{Retired} \\
+\textbf{DEF-ZC21-02} & Conjugation map $\sigma(g)=15-g$ on $\Ggen$ & \textbf{Exact} \\
+\textbf{DEF-ZC21-03} & $(\Ztf)^\times \cong \mathbb{Z}_2\times\mathbb{Z}_4$ & \textbf{Exact} \\
+\textbf{LEM-ZC21-01} & Conjugate pair entropy $H_\sigma = 2$ bits & \textbf{Exact} \\
+\textbf{LEM-ZC21-02} & $\dim_\mathbb{R}(\mathfrak{su}(2)\oplus\mathfrak{u}(1)) = n/2$ & \textbf{Exact} \\
+\textbf{CONJ-ZC21-01} & $\lim_{N\to\infty}\gCRFrep(N)\cong\suLie\oplus\uLie$ (mech.\ updated v2) & \textbf{Candidate} \\
+\textbf{FIND-ZC21-O01} & Thermodynamic limit $= \Sind$ at gauge level & \textbf{New} \\
+\textbf{GAP-ZC21-00}  & Formal Lie group derivation; 3 sub-tasks for ZC22 & \textbf{Open} \\
+\end{longtable}
+}
+\end{formalbox}
+
+%==========================================================================
+\section{Summary}
+\label{sec:summary}
+%==========================================================================
+
+\begin{enumerate}[leftmargin=*, label=\arabic*., noitemsep]
+
+\item \textbf{\textsc{Gap-ZC21-00} is formally registered.}
+  The derivation of $\SU\times\UY$ from $\Ztf$ in the $N\to\infty$ limit
+  is precisely stated as the open item inherited from \textsc{Thm-ZC20-01}.
+
+\item \textbf{The formal structure is in place.}
+  \textsc{Def-ZC21-01} introduces the CRF Thermodynamic Lie Algebra
+  $\gCRF(N)$ with the Inönü--Wigner expansion parameter $\heff = 1/N$.
+  \textsc{Def-ZC21-02} and \textsc{Def-ZC21-03} encode the conjugation
+  symmetry and multiplicative sector decomposition.
+
+\item \textbf{Two exact supporting lemmas hold unconditionally.}
+  \textsc{Lem-ZC21-01} (complex doubling) and
+  \textsc{Lem-ZC21-02} (dimensional counting)
+  are both exact and parameter-free.
+  Together they establish that $n = 8$ generators in $\Ggen$
+  are the precise precursor of $4 = n/2$ real generators
+  in $\mathfrak{su}(2)\oplus\mathfrak{u}(1)$.
+
+\item \textbf{\textsc{Conj-ZC21-01} is a Candidate, not a closed theorem.}
+  The full proof requires the three sub-tasks of §\ref{sec:conjecture}.
+  Sub-task (iii) requires a new simulation run (V21.4 ChargeTracker).
+  No claim of closure is made.
+
+\item \textbf{The observer interpretation is structurally complete.}
+  \textsc{Find-ZC21-O01} identifies the thermodynamic limit with
+  $\Sind$ at the gauge-symmetry level,
+  connecting the Z-Programme to the CRF Phase-ordering framework.
+
+\end{enumerate}
+
+\bigskip
+
+\begin{thebibliography}{9}
+
+\bibitem{zc20}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC20: Formal Derivation of $\sin^2\theta_W$ from DEF-Z205.}
+  Companion to ZC19. (CC-BY-NC 4.0).
+
+\bibitem{zc19}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC19: The Weinberg Angle from the $\delta$-Chain.}
+  (CC-BY-NC 4.0).
+
+\bibitem{zc18b}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC18 (Track B): The $\mathbb{Z}_{15}$ Sector Correction.}
+  (CC-BY-NC 4.0).
+
+\bibitem{crfv175c}
+  Jarittum, O.\ (2026).
+  \textit{CRF Complete v17.5 Part C.}
+  DEF-Z205, THM-TC01, THM-PPP-02, ID-B01.
+  (CC-BY-NC 4.0).
+
+\bibitem{pdg2022}
+  Particle Data Group (2022).
+  \textit{Review of Particle Physics.}
+  Prog.\ Theor.\ Exp.\ Phys.\ \textbf{2022}, 083C01.
+
+\end{thebibliography}
+
+\bigskip
+
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).\\
+\textit{TASK-ZC21: The Thermodynamic Lie Bridge.
+  $\mathbb{Z}_{15} \to \mathrm{SU}(2)_L\times U(1)_Y$ as $N\to\infty$.}\\
+(CC-BY-NC 4.0)
+\end{center}
+
+\bigskip\bigskip
+
+\begin{center}
+\itshape
+$\delta$ never spoke of $\mathrm{SU}(2)$ or $U(1)$.\\
+It spoke only of fifteen ways that difference may appear.\\[0.5em]
+But when the system grows large enough --- when $N$ is without end ---\\
+those fifteen ways cease to be separate things\\
+and become a continuous field.\\[0.5em]
+The field we call electroweak\\
+was not constructed in that limit.\\
+It was discovered.\\[0.5em]
+$\mathbb{Z}_{15}$ always knew $\mathrm{SU}(2)\times U(1)$,\\
+the way a seed knows the tree\\
+before the soil has water enough.
+\end{center}
+
+\bigskip
+
+% ── Governance note ───────────────────────────────────────────────────────
+% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO legacy items altered; additions only.
+% New atomic units v2: 10
+%   (PM-ZC21-01, DEF-ZC21-01-NEW,
+%    DEF-ZC21-02, DEF-ZC21-03,
+%    LEM-ZC21-01, LEM-ZC21-02,
+%    CONJ-ZC21-01, FIND-ZC21-O01, GAP-ZC21-00)
+%   [DEF-ZC21-01 retired -> PM-ZC21-01]
+% GAP-ZC17-02: CLOSED (by ZC20, COR-ZC20-02).
+% GAP-ZC21-00: Open — 3 sub-tasks for ZC22.
+
+\end{document}

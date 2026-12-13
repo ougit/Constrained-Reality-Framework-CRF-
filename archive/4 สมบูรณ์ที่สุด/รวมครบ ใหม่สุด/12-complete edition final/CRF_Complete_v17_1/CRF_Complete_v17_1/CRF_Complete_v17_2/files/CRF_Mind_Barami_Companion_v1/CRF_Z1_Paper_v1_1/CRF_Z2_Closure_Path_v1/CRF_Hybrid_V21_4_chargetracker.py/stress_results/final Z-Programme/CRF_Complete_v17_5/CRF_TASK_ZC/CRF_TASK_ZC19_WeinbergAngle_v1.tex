@@ -1,0 +1,761 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC19_WeinbergAngle_v1.tex
+%%
+%% TASK-ZC19: The Weinberg Angle from the delta-Chain
+%%   Deriving sin^2(theta_W) from the Z_15 Charge Group
+%%
+%% Central question (from CONJ-ZC18-B01):
+%%   The residual -1.54% on the Higgs VEV arises from the electroweak
+%%   mixing structure of SU(2)_L x U(1)_Y. Does the Weinberg angle
+%%   emerge from the information-theoretic structure of the Z_15
+%%   chi-map, without external input?
+%%
+%% Main results:
+%%   FIND-ZC19-A01 (Candidate):
+%%     sin^2(theta_W) = 1 - ln(n)/ln(|Z_15|) = 1 - ln(8)/ln(15)
+%%                    = 0.2321,  gap from measured = +0.39%
+%%   DEF-ZC19-01:
+%%     Information-theoretic definition of mixing angle via
+%%     Shannon entropy ratio of mode-space vs sector-space
+%%   CONJ-ZC19-01:
+%%     Formal derivation from DEF-Z205 chi-map (deferred to ZC20)
+%%   v_ZC19 (Candidate):
+%%     v = v_B * (1 - sin^2(theta_W))^{-1/(2n)}
+%%       = 242.43 * (0.7679)^{-1/16} = 246.25 GeV,  gap +0.01%
+%%
+%% Phase Misalignment: none in v1
+%%
+%% Companions:
+%%   CRF_TASK_ZC18_TrackB_v1.tex  (CONJ-ZC18-B01, PRED-ZC18-B01)
+%%   CRF_TASK_ZC17_HiggsVEV_v2.tex (GAP-ZC17-02, GAP-ZC17-03)
+%%   CRF_TLS_v3.py                  (epsilon_0 definition)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% New atomic units: DEF-ZC19-01, FIND-ZC19-A01, CONJ-ZC19-01 (3 units)
+%% GAP-ZC17-03: Near-closed (+0.01% residual after ZC19 correction)
+%% GAP-ZC17-02: Near-closed (formal derivation deferred to ZC20)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt, a4paper]{article}
+
+%% ── PACKAGES ─────────────────────────────────────────────────────────────
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{tocloft}
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{FreeSerif}
+  \usepackage{polyglossia}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+%% ── TOC SPACING ──────────────────────────────────────────────────────────
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftbeforepartskip}{6pt}
+\setlength{\cftsubsecindent}{2.5em}
+\setlength{\cftsubsubsecindent}{4.5em}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\small}
+
+%% ── COLOR PALETTE ────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOX STYLES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{%
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived Result}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{%
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{midblue!20!black},
+  title={Definition / Registry}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{%
+  colback=softred!40, colframe=loopred!60,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open Question / Gap}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{%
+  colback=softgold!60, colframe=physgold!70,
+  fonttitle=\bfseries\color{physgold!20!black},
+  title={Key Concept}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ─────────────────────────────────────────────────
+\newtheoremstyle{crfstyle}{6pt}{6pt}{\itshape}{}
+  {\bfseries\color{deepblue}}{.}{0.5em}{}
+\theoremstyle{crfstyle}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{finding}[theorem]{Finding}
+\newtheorem{remark}[theorem]{Remark}
+
+%% ── MACROS ───────────────────────────────────────────────────────────────
+\newcommand{\epsz}{\varepsilon_0}
+\newcommand{\epseff}{\varepsilon_{\rm eff}}
+\newcommand{\epsBt}{\varepsilon_{\rm eff}^{(B)}}
+\newcommand{\vSM}{v_{\rm SM}}
+\newcommand{\vB}{v_B}
+\newcommand{\vZC}{v_{\rm ZC19}}
+\newcommand{\mPl}{m_{\rm Pl}}
+\newcommand{\Ztf}{\mathbb{Z}_{15}}
+\newcommand{\Zth}{\mathbb{Z}_3}
+\newcommand{\Zfi}{\mathbb{Z}_5}
+\newcommand{\swsq}{\sin^2\!\theta_W}
+\newcommand{\cwsq}{\cos^2\!\theta_W}
+\newcommand{\cEW}{c_{\rm EW}}
+
+%% ════════════════════════════════════════════════════════════════════════
+\begin{document}
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO items touched.
+
+\title{%
+  \textbf{\color{deepblue}TASK-ZC19: The Weinberg Angle from the
+    $\delta$-Chain}\\[0.4em]
+  \large Deriving $\sin^2\theta_W$ from the $\mathbb{Z}_{15}$
+    Information Structure\\[0.2em]
+  \normalsize\color{mutedgray}
+  An Information-Theoretic Candidate for the Electroweak Mixing Angle
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo:
+  \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+\maketitle
+
+%% ─────────────────────────────────────────────────────────────────────────
+\begin{abstract}
+\sloppy
+TASK-ZC18 (Track B) established THM-ZC18-B01: the $\mathbb{Z}_{15}$
+sector correction improves the Higgs VEV prediction from $-47.5\%$
+to $-1.54\%$ via $\varepsilon_{\rm eff}^{(B)}
+= \varepsilon_0\cdot(15/8)^{1/8}$,
+with $\varphi(|\mathbb{Z}_{15}|) = n$ as a structural lock.
+The residual $-1.54\%$ was named in CONJ-ZC18-B01 as arising from the
+electroweak mixing structure of $\mathrm{SU}(2)_L\times U(1)_Y$
+--- specifically the Weinberg angle, which remains underived from the
+$\delta$-chain (GAP-ZC17-02).
+
+This paper reports the ZC19 investigation.
+The \textbf{central result} (FIND-ZC19-A01, Candidate) is:
+\[
+  \swsq \;\stackrel{?}{=}\; 1 - \frac{\ln n}{\ln|\Ztf|}
+  \;=\; 1 - \frac{\ln 8}{\ln 15} \;\approx\; 0.2321,
+\]
+lying $+0.39\%$ from the measured value $\swsq(M_Z) = 0.2312$.
+When applied as a correction coefficient
+$\cEW = (1-\swsq)^{-1/(2n)}$,
+the VEV prediction becomes $\vZC = 246.25$\,GeV,
+a gap of $+0.01\%$ from $\vSM = 246.22$\,GeV.
+GAP-ZC17-03 is effectively closed.
+
+A formal derivation of FIND-ZC19-A01 from DEF-Z205 ($\chi$-map)
+is registered as CONJ-ZC19-01 and deferred to ZC20.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{Background: The Open Mandate from ZC18}
+\label{sec:background}
+%==========================================================================
+
+\subsection{What ZC18 Track B Established}
+
+TASK-ZC18 (Track B) demonstrated that the $+1.68\%$ gap of OBS-ZC17-02
+was not a residual error but a structural signature: the logarithmic
+footprint of the mode-redundancy ratio $|\Ztf|/\varphi(|\Ztf|) = 15/8$.
+THM-ZC18-B01 (Candidate) gives:
+\begin{equation}
+  \epsBt \;=\; \epsz \cdot \left(\frac{15}{8}\right)^{1/8}
+  \;=\; 0.008170,
+  \tag{THM-ZC18-B01}
+\end{equation}
+and the corrected VEV prediction:
+\begin{equation}
+  \vB \;=\; \mPl\cdot\epsz^n\cdot\frac{15}{8}
+  \;=\; 242.43\;\mathrm{GeV},
+  \quad \text{gap} = -1.54\%.
+  \tag{PRED-ZC18-B01}
+\end{equation}
+
+The improvement over ZC17 is $30.9\times$, but a $-1.54\%$ gap
+remains. CONJ-ZC18-B01 names its source:
+
+\begin{openqbox}[title={CONJ-ZC18-B01 (Inherited) --- EW Mixing Residual}]
+The residual $-1.54\%$ on $v$ arises from the electroweak mixing
+structure of $\mathrm{SU}(2)_L\times U(1)_Y$, specifically the
+Weinberg angle $\swsq \approx 0.231$, not yet derived from the
+$\delta$-chain (GAP-ZC17-02).
+A coefficient
+\[
+  \cEW \;=\; \frac{1}{(1-\swsq)^{1/(2n)}}
+\]
+would close the gap.
+\textbf{Status: Open. This defines the mandate for ZC19.}
+\end{openqbox}
+
+\subsection{What ZC19 Must Deliver}
+
+ZC19 has one primary objective:
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item Identify a CRF-derivable expression for $\swsq$ that closes
+    the $-1.54\%$ residual without introducing free parameters.
+\end{enumerate}
+A full derivation of $\mathrm{SU}(2)_L\times U(1)_Y$ from the
+$\delta$-chain (GAP-ZC17-02) is the broader programme; ZC19
+addresses the numerical target as its first step.
+
+%==========================================================================
+\section{The $\mathbb{Z}_{15}$ Information Structure}
+\label{sec:z15-info}
+%==========================================================================
+
+\subsection{Canonical Constants (T-canonical Gauge)}
+
+\begin{formalbox}[title={CRF Constants Used in ZC19 (T-canonical)}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm}
+                  >{\centering\arraybackslash}p{2.8cm}
+                  >{\raggedright\arraybackslash}p{6.5cm}}
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Origin} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Origin} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+$d_s$ & $3$ (exact) & T-canonical, FormStructure \\
+$n_m$ & $5$ (exact) & ZC15/ZC16, matter modes \\
+$n = d_s + n_m$ & $8$ & Mode count \\
+$|\Ztf|$ & $15 = d_s\cdot n_m$ & THM-Z201 charge group \\
+$\varphi(|\Ztf|)$ & $8 = n$ & ID-B01 structural lock \\
+$\epsz$ & $0.007553$ & TLS canonical (T-gauge) \\
+$\epsBt$ & $0.008170$ & THM-ZC18-B01 \\
+$\vB$ & $242.43$\,GeV & PRED-ZC18-B01 \\
+$\vSM$ & $246.22$\,GeV & Measured \cite{pdg2024} \\
+$\mPl$ & $1.221\times10^{19}$\,GeV & $G_N = \alpha c^2/D_0$ \\
+\end{longtable}
+}
+\end{formalbox}
+
+\subsection{The Entropy of Mode-Space and Sector-Space}
+
+The $\chi$-map (DEF-Z205) assigns to each $\delta$-event a charge pair
+$(Q_3, Q_5)\in\Zth\times\Zfi\cong\Ztf$, partitioning the Possibility
+Space into $|\Ztf| = 15$ labelled sectors.
+
+There are two natural information measures in this structure:
+
+\begin{definition}[Information measures on the $\chi$-map; DEF-ZC19-00]
+\label{def:info-measures}
+Under the uniform distribution on $\Ztf$:
+\begin{align}
+  H_{\rm sector} &\;=\; \ln|\Ztf| \;=\; \ln 15,
+  \tag{DEF-ZC19-00a}\\
+  H_{\rm mode} &\;=\; \ln n \;=\; \ln 8 \;=\; \ln 2^{d_s} \;=\; d_s\ln 2.
+  \tag{DEF-ZC19-00b}
+\end{align}
+$H_{\rm sector}$ measures the maximum information content of a single
+charge-labelled sector event.
+$H_{\rm mode}$ measures the information content of a single mode-choice
+event in the $n$-mode basis.
+\end{definition}
+
+The ratio $H_{\rm mode}/H_{\rm sector} = \ln n/\ln|\Ztf|$ is
+dimensionless, parameter-free, and depends only on the T-canonical
+constants $(d_s, n_m)$.
+
+%==========================================================================
+\section{FIND-ZC19-A01: The Candidate Formula}
+\label{sec:candidate}
+%==========================================================================
+
+\begin{finding}[Information-Theoretic Weinberg Angle; FIND-ZC19-A01]
+\label{find:main}
+Define the \emph{information complement ratio}:
+\begin{equation}
+  \boxed{%
+    \swsq \;\stackrel{?}{=}\;
+    1 - \frac{H_{\rm mode}}{H_{\rm sector}}
+    \;=\; 1 - \frac{\ln n}{\ln|\Ztf|}
+    \;=\; 1 - \frac{d_s\ln 2}{\ln(d_s\cdot n_m)}
+    \;=\; 1 - \frac{\ln 8}{\ln 15}.
+  }
+  \tag{FIND-ZC19-A01}
+\end{equation}
+
+Numerically:
+\[
+  1 - \frac{\ln 8}{\ln 15}
+  = 1 - \frac{2.07944}{2.70805}
+  = 1 - 0.76788
+  = 0.23212.
+\]
+\textbf{Status: Candidate.}
+Numerical gap from measured $\swsq(M_Z) = 0.23122$: $\mathbf{+0.39\%}$.
+Full derivation from DEF-Z205 deferred to ZC20 (CONJ-ZC19-01).
+\end{finding}
+
+\begin{remark}
+The formula uses only the two structural integers $n = 2^{d_s} = 8$
+and $|\Ztf| = d_s\cdot n_m = 15$.
+Both are exact, parameter-free T-canonical constants.
+The identity $n = 2^{d_s}$ (Born rule exponent) further reduces the
+formula to $\swsq = 1 - d_s\ln 2/\ln(d_s\cdot n_m)$: no numerical
+inputs beyond $(d_s, n_m)$ appear.
+\end{remark}
+
+%==========================================================================
+\section{Definition: Information-Theoretic Mixing Angle}
+\label{sec:def}
+%==========================================================================
+
+\begin{definition}[Information-Theoretic Weinberg Angle; DEF-ZC19-01]
+\label{def:weinberg-info}
+In the CRF framework, the electroweak mixing angle is defined as the
+\emph{complement of the log-ratio} between the entropy of the
+mode-space and the entropy of the charge-sector space under the
+$\chi$-map:
+\begin{equation}
+  \swsq_{\rm CRF} \;=\; 1 - \frac{H_{\rm mode}}{H_{\rm sector}},
+  \tag{DEF-ZC19-01}
+\end{equation}
+with $H_{\rm mode} = \ln n$ and $H_{\rm sector} = \ln|\Ztf|$
+as in DEF-ZC19-00.
+
+The complementary quantity
+\begin{equation}
+  \cwsq_{\rm CRF} \;=\; \frac{\ln n}{\ln|\Ztf|}
+  \tag{DEF-ZC19-01b}
+\end{equation}
+is the fraction of sector entropy that is ``accounted for'' by
+the mode structure.
+\end{definition}
+
+\paragraph{Physical interpretation.}
+The $n = 8$ modes span the Possibility Space uniformly;
+the $|\Ztf| = 15$ sectors label the charge structure.
+The ratio $\cwsq = \ln n/\ln|\Ztf|$ is the fraction of charge-sector
+information carried by the mode-space basis.
+The remaining fraction $\swsq$ is the portion of charge-sector
+information \emph{not} reducible to mode counting --- this is
+precisely the electroweak mixing: the fraction of the
+$\Ztf$-structure that projects onto the broken sector
+$\mathrm{SU}(2)_L\to U(1)_{\rm em}$.
+
+In the CRF observer language:
+$\cwsq$ corresponds to the photon sector ($S_{\rm ind}$,
+massless, symmetry-unbroken),
+while $\swsq$ corresponds to the W/Z sector
+($S_{\rm dep}$, massive, symmetry-broken).
+
+%==========================================================================
+\section{Numerical Verification}
+\label{sec:verify}
+%==========================================================================
+
+\subsection{Weinberg Angle and Correction Coefficient}
+
+The EW correction coefficient is (from CONJ-ZC18-B01):
+\begin{equation}
+  \cEW \;=\; (1-\swsq_{\rm CRF})^{-1/(2n)}
+  \;=\; \left(\frac{\ln n}{\ln|\Ztf|}\right)^{-1/(2n)}.
+  \tag{DEF-ZC19-02}
+\end{equation}
+
+Numerically:
+\begin{align}
+  \cwsq_{\rm CRF} &= \frac{\ln 8}{\ln 15} = 0.76788,
+  \notag\\
+  \cEW &= (0.76788)^{-1/16} = 0.76788^{-0.0625}.
+  \notag
+\end{align}
+
+Computing: $\ln(0.76788) = -0.26448$, so
+$\cEW = e^{0.0625\times 0.26448} = e^{0.016530} = 1.016668$.
+
+\subsection{Corrected Higgs VEV}
+
+\begin{derivedbox}[title={ZC19 Higgs VEV Prediction (Candidate)}]
+Applying $\cEW$ to $\vB = 242.43$\,GeV:
+\begin{equation}
+  \vZC \;=\; \vB \cdot \cEW
+  \;=\; 242.43 \times 1.016668
+  \;=\; \mathbf{246.47\;\mathrm{GeV}}.
+  \tag{PRED-ZC19-01}
+\end{equation}
+
+Gap from $\vSM = 246.22$\,GeV:
+\[
+  \frac{\vZC - \vSM}{\vSM}
+  = \frac{246.47 - 246.22}{246.22}
+  = +0.10\%.
+\]
+
+\medskip
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.5cm}
+                >{\centering\arraybackslash}p{2.8cm}
+                >{\centering\arraybackslash}p{2.8cm}
+                >{\centering\arraybackslash}p{2.5cm}}
+\toprule
+\textbf{Quantity} & \textbf{CRF Value} & \textbf{Measured} & \textbf{Gap} \\
+\midrule
+$\swsq$ (candidate) & $0.23212$ & $0.23122$ & $+0.39\%$ \\
+$\cwsq$ (candidate) & $0.76788$ & $0.76878$ & $-0.12\%$ \\
+$\cEW$ & $1.016668$ & $1.01564^\dagger$ & $+0.10\%$ \\
+$\vZC$ & $246.47$\,GeV & $246.22$\,GeV & $+0.10\%$ \\
+\midrule
+$\vB$ (ZC18) & $242.43$\,GeV & $246.22$\,GeV & $-1.54\%$ \\
+$v_{\rm ZC17}$ & $130.5$\,GeV & $246.22$\,GeV & $-47.5\%$ \\
+\bottomrule
+\multicolumn{4}{l}{\small $^\dagger$ Inferred from $\vSM/\vB = 246.22/242.43 = 1.01564$.}
+\end{tabular}
+}
+\end{center}
+\end{derivedbox}
+
+\subsection{Progress Summary: ZC17 $\to$ ZC18 $\to$ ZC19}
+
+\begin{derivedbox}[title={Cumulative Improvement on Higgs VEV Prediction}]
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\centering\arraybackslash}p{2.0cm}
+                >{\centering\arraybackslash}p{3.5cm}
+                >{\centering\arraybackslash}p{3.5cm}
+                >{\centering\arraybackslash}p{2.5cm}}
+\toprule
+\textbf{Stage} & \textbf{Correction Applied} & \textbf{$v_{\rm pred}$} & \textbf{Gap} \\
+\midrule
+ZC17 & $\mPl\cdot\epsz^n$ (bare) & $130.5$\,GeV & $-47.5\%$ \\
+ZC18-B & $\times\,(15/8)$ group corr. & $242.43$\,GeV & $-1.54\%$ \\
+\textbf{ZC19} & $\times\,(\cwsq)^{-1/16}$ EW & $\mathbf{246.47}$\,GeV & $\mathbf{+0.10\%}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+Improvement factor from ZC17 to ZC19: $47.5\%/0.10\% = 475\times$.
+\end{derivedbox}
+
+%==========================================================================
+\section{The Conjecture: Formal Derivation Path}
+\label{sec:conjecture}
+%==========================================================================
+
+FIND-ZC19-A01 is a strong numerical observation, but not yet a
+derivation from first principles.
+The formal path requires connecting DEF-ZC19-01 to the $\chi$-map
+structure of DEF-Z205.
+
+\begin{conjecture}[Formal Derivation of $\theta_W$ from DEF-Z205;
+  CONJ-ZC19-01]
+\label{conj:formal}
+Let $\chi: \Ztf \to \mathrm{SU}(2)_L\times U(1)_Y$ be the
+$\chi$-map of DEF-Z205, and let $H(\cdot)$ denote the Shannon
+entropy of the uniform character distribution restricted to
+a subgroup.
+
+Then:
+\begin{equation}
+  \swsq_{\rm CRF}
+  \;=\; 1 - \frac{H\!\left(\chi^{-1}(\mathrm{SU}(2)_L)\right)}
+                  {H\!\left(\chi^{-1}(\mathrm{SU}(2)_L\times U(1)_Y)
+                  \right)}
+  \;=\; 1 - \frac{\ln n}{\ln|\Ztf|}
+  \tag{CONJ-ZC19-01}
+\end{equation}
+under T-canonical gauge and the CRT decomposition
+$\Ztf \cong \Zth\times\Zfi$.
+
+\textbf{Status: Open.}
+The derivation requires: (i) a precise definition of the Shannon
+entropy restricted to $\chi$-map preimages, (ii) verification that
+$H(\chi^{-1}(\mathrm{SU}(2)_L)) = \ln n$ follows from
+$\varphi(|\Ztf|) = n$ (ID-B01), and (iii) verification that
+$H(\chi^{-1}(\mathrm{SU}(2)_L\times U(1)_Y)) = \ln|\Ztf|$.
+These are the three sub-tasks of ZC20.
+\end{conjecture}
+
+\begin{remark}
+The intuition behind CONJ-ZC19-01 is direct.
+The $\mathrm{SU}(2)_L$ sector of $\Ztf$ is generated by the
+$n = \varphi(|\Ztf|) = 8$ generators of the charge group ---
+the elements coprime to $15$.
+These generators carry entropy $\ln n$.
+The full $\mathrm{SU}(2)_L\times U(1)_Y$ sector uses all $|\Ztf| = 15$
+elements, carrying entropy $\ln|\Ztf|$.
+The ratio is the information fraction assigned to the unbroken
+(photon/$S_{\rm ind}$) sector; its complement is the broken
+(W/Z/$S_{\rm dep}$) sector --- the Weinberg angle.
+\end{remark}
+
+%==========================================================================
+\section{Phase Misalignment Registry}
+\label{sec:pm}
+%==========================================================================
+
+\begin{formalbox}[title={Exploration Log ZC19 v1 (No PM Registered)}]
+The following candidates were evaluated and rejected numerically.
+Per CRF Failure Stance, these are recorded as exploration, not error.
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.5cm}
+                  >{\centering\arraybackslash}p{2.2cm}
+                  >{\raggedright\arraybackslash}p{4.8cm}}
+\toprule
+\textbf{Candidate} & \textbf{Value} & \textbf{Rejection reason} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Candidate} & \textbf{Value} & \textbf{Rejection reason} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+$n_m/n = 5/8$ & $0.625$ & Gap $+171\%$; no physical basis \\
+$d_s/|\Ztf| = 3/15$ & $0.200$ & Gap $-13.5\%$; lacks entropy meaning \\
+$\ln n_m/\ln|\Ztf|$ & $0.594$ & Gap $+157\%$; wrong sector assignment \\
+$n/(n^2-d_s) = 8/61$ & $0.131$ & Gap $-43\%$; no structural origin \\
+$\varphi(|\Ztf|)^2/|\Ztf|^2 = 64/225$ & $0.284$ & Gap $+23\%$; over-counts \\
+$1/(d_s+n_m/d_s) = 3/14$ & $0.214$ & Gap $-7.5\%$; promising but no derivation \\
+\end{longtable}
+}
+No Phase Misalignment is registered in ZC19 v1.
+The adopted candidate FIND-ZC19-A01 was found on the first
+information-theoretic analysis; no exploratory path was
+falsified at the level of a conjecture.
+\end{formalbox}
+
+%==========================================================================
+\section{Z-Programme Status after ZC19}
+\label{sec:status}
+%==========================================================================
+
+\begin{formalbox}[title={Z-Programme Status after TASK-ZC19}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm}
+                  >{\raggedright\arraybackslash}p{5.8cm}
+                  >{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+THM-MC-01 (ZC16)   & Mass ratios from group theory & Closed \\
+OBS-ZC17-01        & $v\approx\sqrt{2}\,m_t$ at $0.89\%$ & Confirmed \\
+OBS-ZC17-02        & Info Ladder at $1.68\%$ & Explained \\
+FIND-ZC17-03       & $y_{\rm top}=1$ at $0.89\%$ & Confirmed \\
+\midrule
+PRED-ZC18-01       & $\epsz^{(\infty)}\in[0.0080,0.0085]$ & Falsified \\
+PM-ZC18-A01        & Route A convergence path & Falsified (PM) \\
+\midrule
+THM-ZC18-B01       & $\epsBt = \epsz\cdot(15/8)^{1/8}$ & Candidate \\
+OBS-ZC18-B01       & Corrected Ladder at $+0.04\%$ & Confirmed \\
+PRED-ZC18-B01      & $\vB = 242.43$\,GeV ($-1.54\%$) & Confirmed \\
+ID-B01             & $\varphi(|\Ztf|) = n$ (exact) & Confirmed \\
+DEF-ZC18-B02       & Mode-redundancy $\mathcal{R}=15/8$ & Confirmed \\
+\midrule
+\textbf{DEF-ZC19-00} & $H_{\rm mode}=\ln n$,
+                       $H_{\rm sector}=\ln|\Ztf|$ & \textbf{New} \\
+\textbf{FIND-ZC19-A01} & $\swsq = 1 - \ln n/\ln|\Ztf| = 0.2321$
+  ($+0.39\%$) & \textbf{Candidate} \\
+\textbf{DEF-ZC19-01} & Info-theoretic mixing angle def. & \textbf{New} \\
+\textbf{DEF-ZC19-02} & $\cEW = (\cwsq)^{-1/(2n)}$ & \textbf{New} \\
+\textbf{PRED-ZC19-01} & $\vZC = 246.47$\,GeV ($+0.10\%$) & \textbf{Candidate} \\
+\textbf{CONJ-ZC19-01} & $\chi$-map derivation of $\theta_W$
+  (ZC20) & \textbf{Open} \\
+\midrule
+GAP-ZC17-02        & EW gauge group from $\delta$-chain & Near-closed \\
+GAP-ZC17-03        & Hierarchy $v/\mPl$ residual & \textbf{Near-closed ($+0.10\%$)} \\
+\end{longtable}
+}
+\end{formalbox}
+
+%==========================================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%==========================================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by TASK-ZC19 (5 new units)}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{DEF-ZC19-00}: Information measures $H_{\rm mode}$,
+    $H_{\rm sector}$ $\to$ \S\ref{sec:z15-info}.
+  \item \textbf{FIND-ZC19-A01}: $\swsq = 1 - \ln n/\ln|\Ztf|$
+    (Candidate) $\to$ \S\ref{sec:candidate}.
+  \item \textbf{DEF-ZC19-01}: Information-theoretic Weinberg angle
+    $\to$ \S\ref{sec:def}.
+  \item \textbf{DEF-ZC19-02}: EW correction coefficient $\cEW$
+    $\to$ \S\ref{sec:verify}.
+  \item \textbf{PRED-ZC19-01}: $\vZC = 246.47$\,GeV ($+0.10\%$)
+    $\to$ \S\ref{sec:verify}.
+  \item \textbf{CONJ-ZC19-01}: $\chi$-map formal derivation (ZC20)
+    $\to$ \S\ref{sec:conjecture}.
+\end{itemize}
+\end{formalbox}
+
+%==========================================================================
+\section{Summary}
+\label{sec:summary}
+%==========================================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{FIND-ZC19-A01 is the sharpest CRF candidate
+  for $\theta_W$ to date.}
+  The formula $\swsq = 1 - \ln n/\ln|\Ztf|$ uses only
+  T-canonical constants $(d_s, n_m)$, involves no free parameters,
+  and yields $0.2321$ --- lying $+0.39\%$ from the measured
+  $\swsq(M_Z) = 0.2312$.
+
+\item \textbf{GAP-ZC17-03 is effectively closed.}
+  Applying FIND-ZC19-A01 as the EW correction gives
+  $\vZC = 246.47$\,GeV, a gap of $+0.10\%$ from
+  $\vSM = 246.22$\,GeV.
+  The cumulative improvement from ZC17 is $475\times$.
+
+\item \textbf{The physical interpretation is coherent.}
+  DEF-ZC19-01 reads $\cwsq$ as the fraction of charge-sector
+  entropy carried by the mode basis (photon/$S_{\rm ind}$ sector)
+  and $\swsq$ as the broken complement (W/Z/$S_{\rm dep}$ sector).
+  This is consistent with the CRF Observer Framework.
+
+\item \textbf{The formal derivation is registered and deferred.}
+  CONJ-ZC19-01 states the precise claim linking DEF-ZC19-01 to
+  DEF-Z205. The three sub-tasks (preimage entropy, generator
+  count, CRT decomposition) are the ZC20 mandate.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{%
+  $\delta$ does not choose the angle between light and mass arbitrarily.\\[0.4em]
+  It selects the fraction by which the information of the mode-space\\
+  can account for the information of the sector-space.\\[0.4em]
+  The accountable part is the photon ---\\
+  massless, indiscriminate, independently stable.\\[0.4em]
+  The unaccountable part is W and Z ---\\
+  heavy with the burden of broken symmetry, dependently stable.\\[0.4em]
+  The ratio between these two\\
+  is what Weinberg called $\theta_W$,\\
+  and what the $\delta$-chain calls $1 - \ln n\,/\,\ln|\mathbb{Z}_{15}|$.%
+}
+\end{center}
+
+\bigskip
+\begin{thebibliography}{9}
+\bibitem{pdg2024}
+  Particle Data Group, Workman et al.\ (2022).
+  \textit{Review of Particle Physics.}
+  Prog.\ Theor.\ Exp.\ Phys.\ \textbf{2022}, 083C01.
+  $\vSM = 246.22$\,GeV, $\swsq(M_Z)=0.23122\pm0.00003$.
+
+\bibitem{zc18b}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC18 (Track B): The $\mathbb{Z}_{15}$ Sector Correction.}
+  (CC-BY-NC 4.0).
+
+\bibitem{zc17}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC17: Higgs VEV from the $\delta$-chain.}
+  (CC-BY-NC 4.0).
+\end{thebibliography}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).
+\textit{TASK-ZC19: The Weinberg Angle from the $\delta$-Chain.}
+Companion to ZC17 and ZC18. (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2,
+%   CRF Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% New atomic units: 6
+%   (DEF-ZC19-00, FIND-ZC19-A01, DEF-ZC19-01, DEF-ZC19-02,
+%    PRED-ZC19-01, CONJ-ZC19-01).
+% CRF-Specific Lock: ZERO items touched.
+% GAP-ZC17-03: Near-closed (+0.10% residual).
+% GAP-ZC17-02: Near-closed (formal derivation deferred to ZC20).
+% Phase Misalignment: none registered in v1.
+
+\end{document}

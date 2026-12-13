@@ -1,0 +1,994 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC30_SectorCrossing_v2.tex
+%%
+%% TASK-ZC30 v2: Sector $R_1$-Crossing Costs for Weak and Strong Forces
+%%   Extending THM-ZC27-01 to all non-vacuum sectors of $\mathbb{Z}_{15}$
+%%
+%% v2 PATCH (registry hygiene + vacuum derivation):
+%%   v1 had FIND-ZC30-03 (massless/massive signature) labelled "near-formal"
+%%   with the closing remark that "a formal proof connecting T(R1) to the
+%%   Higgs mechanism in CRF language remains open (GAP-ZC30-01)". This
+%%   conflated two distinct open problems into a single registered gap:
+%%     - GAP-ZC30-01: sector-specific epsilon_0^(i)   [registered correctly]
+%%     - The mass-connection question                 [unregistered, drifting]
+%%   v2 closes this registry hygiene gap by promoting the second question to
+%%   GAP-ZC30-02 (formal T(R1) -> m connection). FIND-ZC30-03 is rewritten
+%%   to point to GAP-ZC30-02 instead of GAP-ZC30-01.
+%%
+%%   v2 also adds CONJ-ZC30-02 (vacuum sector identity): the vacuum sector
+%%   (d_i = 1) has T(R1) = 0 not "by definition" but as a derived consequence
+%%   of the vacuum sector being the S_ind fixed point of the PPP map.
+%%   This converts a hidden definitional assumption in v1 into a tracked
+%%   conjecture with a clear physical foundation (the S_ind / vacuum
+%%   identification connects ZC30 to the matter/vacuum split of Z-Programme).
+%%
+%% Central question (GAP-ZC29-01):
+%%   ZC27 proved T(R1)_EM = (d_s/n_m)*eps0^2 for the EM sector
+%%   by deriving Sigma_inv^EM = d_s/phi(15) and dt^EM = phi(15)/n_m.
+%%   GAP-ZC29-01 asks: what are T(R1)_Weak and T(R1)_Strong?
+%%
+%% Strategy (extending ZC27):
+%%   Each sector i has subgroup Z_{d_i} with phi(d_i) generator channels.
+%%   DEF-RN02 gives T(R1) = eps0_i^2 * Sigma_inv_i * dt_i.
+%%   ZC29 LEM-ZC29-01 identifies:
+%%     G_gen (EM):    phi(15)=8  traverses full Z15  -- spatial generates
+%%     G_5 (Weak):    phi(5)=4   confined to Z5=n_m  -- matter generates
+%%     G_3 (Strong):  phi(3)=2   confined to Z3=d_s  -- spatial generates
+%%   The generator/receiver assignment per sector determines
+%%   Sigma_inv and dt; phi(d_i) always cancels (phi-universality).
+%%
+%% Key structural result:
+%%   Two sector classes emerge:
+%%     Spatial-type (EM, Strong): T(R1) = eps0^2 * d_s/n_m
+%%       Physical: spatial generates, matter receives
+%%     Matter-type (Weak):        T(R1) = eps0^2 * n_m/d_s
+%%       Physical: matter generates, spatial receives
+%%   Ratio T(R1)_Weak / T(R1)_EM = (n_m/d_s)^2 = 25/9 [exact]
+%%   T(R1)_Strong = T(R1)_EM     [exact, both spatial-type]
+%%
+%% Structural interpretation (FIND-ZC30-03):
+%%   Spatial-type sectors propagate freely (photon, gluon: massless).
+%%   Matter-type sectors carry larger crossing cost (W,Z: massive).
+%%   This is the CRF R0-layer signature of mass generation.
+%%
+%% Main atomic units (12, was 10 in v1):
+%%   DEF-ZC30-01: Sector type classification (spatial-type / matter-type)
+%%   DEF-ZC30-02: Sigma_inv^Weak = n_m/phi(5), dt^Weak = phi(5)/d_s
+%%   DEF-ZC30-03: Sigma_inv^Strong = d_s/phi(3), dt^Strong = phi(3)/n_m
+%%   FIND-ZC30-01: phi-universality -- phi(d_i) cancels in T(R1)_i
+%%                 for all sectors
+%%   FIND-ZC30-02: Two-class structure (spatial-type vs matter-type)
+%%   THM-ZC30-01: T(R1)_Weak = (n_m/d_s)*eps0^2  [matter-type]
+%%   THM-ZC30-02: T(R1)_Strong = (d_s/n_m)*eps0^2 [spatial-type = EM]
+%%   FIND-ZC30-03: Massless/massive signature at R0 layer (near-formal,
+%%                 now correctly pointing to GAP-ZC30-02)
+%%   CONJ-ZC30-01: General rule T(R1)_i = eps0_i^2*(p_i/q_i)
+%%   CONJ-ZC30-02: NEW v2 -- Vacuum sector T(R1) = 0 derives from
+%%                 p_vac = 0, equivalent to vacuum = S_ind fixed point
+%%   GAP-ZC30-01: Sector-specific eps0_i (extends GAP-ZC28-01)
+%%   GAP-ZC30-02: NEW v2 -- Formal T(R1) -> m (Higgs mechanism in CRF
+%%                language); promote FIND-ZC30-03 to THM-ZC30-03
+%%
+%% Numerical summary (eps0 = 0.00755):
+%%   T(R1)_EM     = (3/5)*eps0^2 = 3.4202e-5  (ZC27 confirmed)
+%%   T(R1)_Weak   = (5/3)*eps0^2 = 9.5004e-5
+%%   T(R1)_Strong = (3/5)*eps0^2 = 3.4202e-5  (= T_EM exactly)
+%%   Ratio T_Weak/T_EM = (n_m/d_s)^2 = 25/9 = 2.7778 [exact]
+%%
+%% Gap status:
+%%   GAP-ZC29-01: CLOSED by THM-ZC30-01 and THM-ZC30-02
+%%   GAP-ZC30-01: OPEN (sector-specific eps0_i)
+%%   GAP-ZC30-02: NEW OPEN (formal T(R1) -> m connection); promoted from
+%%                FIND-ZC30-03 "near-formal" status to a registered gap
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+
+\geometry{margin=2.5cm}
+
+%% ── COLORS ──────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── MACROS ──────────────────────────────────────────────────────────
+\newcommand{\Ztf}{\mathbb{Z}_{15}}
+\newcommand{\Zth}{\mathbb{Z}_{3}}
+\newcommand{\Zfi}{\mathbb{Z}_{5}}
+\newcommand{\Ggen}{\mathbb{G}_{\rm gen}}
+\newcommand{\Gcoup}{\mathcal{G}}
+\newcommand{\swsq}{\sin^2\!\theta_W}
+\newcommand{\eps}{\varepsilon_0}
+
+%%=========================================================================
+\title{%
+  \textbf{\color{deepblue}TASK-ZC30: Sector $R_1$-Crossing Costs}\\[0.3em]
+  \large Closing GAP-ZC29-01:\\[0.2em]
+  $T(R_1)_{\rm Weak} = \tfrac{n_m}{d_s}\,\varepsilon_0^2$\quad and\quad
+  $T(R_1)_{\rm Strong} = \tfrac{d_s}{n_m}\,\varepsilon_0^2$\\[0.4em]
+  \normalsize\color{mutedgray}
+  Phi-universality and the two-class structure of\\
+  sector crossing costs from the $\mathbb{Z}_{15}$ partition.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v2 \;(registry hygiene patch on v1)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO items touched.
+% v2 patch: registry hygiene (FIND-ZC30-03 pointer correction) +
+%           CONJ-ZC30-02 (vacuum identity) + GAP-ZC30-02 (formal mass).
+
+\maketitle
+
+%===================================================
+\begin{abstract}
+\sloppy
+TASK-ZC27 derived the EM sector $R_1$-crossing cost
+$T(R_1)_{\rm EM} = (d_s/n_m)\,\varepsilon_0^2$
+by identifying $\Sigma_{\rm inv}^{\rm EM} = d_s/\varphi(15)$
+and $dt^{\rm EM} = \varphi(15)/n_m$, with $\varphi(15)$
+cancelling exactly (FIND-ZC27-05).
+GAP-ZC29-01 asked for the analogous crossing costs of the
+Weak ($G_5$) and Strong ($G_3$) sectors identified in
+TASK-ZC29.
+
+This paper closes GAP-ZC29-01.
+Applying the same DEF-RN02 framework to each sector,
+with the generator and receiver roles assigned by the
+sector's subgroup confinement:
+the Weak sector ($G_5 \subset \Zfi$, matter-type) yields
+$T(R_1)_{\rm Weak} = (n_m/d_s)\,\varepsilon_0^2$
+(THM-ZC30-01), and the Strong sector ($G_3 \subset \Zth$,
+spatial-type) yields
+$T(R_1)_{\rm Strong} = (d_s/n_m)\,\varepsilon_0^2$
+(THM-ZC30-02).
+
+A key structural finding emerges (FIND-ZC30-01):
+$\varphi(d_i)$ cancels in $T(R_1)_i$ for \emph{every}
+sector --- a property we call \emph{phi-universality}.
+The crossing cost depends only on the ratio
+of generator modes to receiver modes, not on the
+size of the sector's channel set.
+
+The two results divide the three non-vacuum sectors into
+exactly two classes (FIND-ZC30-02):
+spatial-type sectors (EM and Strong) share
+$T(R_1) = (d_s/n_m)\,\varepsilon_0^2$,
+while the matter-type sector (Weak) has the inverse ratio
+$T(R_1) = (n_m/d_s)\,\varepsilon_0^2$.
+The ratio $T(R_1)_{\rm Weak}/T(R_1)_{\rm EM}
+= (n_m/d_s)^2 = 25/9$ is exact.
+FIND-ZC30-03 identifies this asymmetry as the
+$R_0$-layer CRF signature of mass generation:
+spatial-type gauge bosons (photon, gluon) are massless;
+the matter-type gauge boson (W/Z) is massive.
+
+\medskip
+\textbf{v2 patch.} The v1 release labelled FIND-ZC30-03
+"near-formal" with the formal $T(R_1) \to m$ connection
+listed as part of GAP-ZC30-01. v2 separates these two
+distinct open problems: GAP-ZC30-01 retains the
+sector-specific $\varepsilon_0^{(i)}$ derivation, and the
+new GAP-ZC30-02 registers the formal mass-connection
+problem (promoting FIND-ZC30-03 from a drifting
+near-formal claim to a tracked gap targeting a future
+THM-ZC30-03). v2 also introduces CONJ-ZC30-02:
+the vacuum sector identity $T(R_1)_{\rm vac} = 0$ derives
+from $p_{\rm vac} = 0$, which is equivalent to the
+identification of the vacuum sector with the $S_{\rm ind}$
+fixed point of the PPP map --- linking ZC30 to the
+matter/vacuum split of the Z-Programme.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Background: ZC27 Method and GAP-ZC29-01}
+\label{sec:background}
+%===================================================
+
+\begin{formalbox}[title={Inherited Foundations}]
+The derivation in this paper rests on three pillars:
+
+\medskip
+\textbf{DEF-RN02 (Part C):}
+The $R_1$-layer crossing cost is
+$T(R_1) = \varepsilon_0^2\,\Sigma_{\rm inv}\,dt$,
+where $\Sigma_{\rm inv}$ is the inverse stability weight
+and $dt$ is the traversal time through the sector's
+charge channels.
+
+\medskip
+\textbf{THM-ZC27-01 (ZC27):}
+For the EM sector propagating across $\varphi(15) = n$
+coprime channels of $\Ggen$:
+\begin{align}
+  \Sigma_{\rm inv}^{\rm EM} &= \frac{d_s}{\varphi(15)}
+    \tag{DEF-ZC27-01} \\
+  dt^{\rm EM} &= \frac{\varphi(15)}{n_m}
+    \tag{DEF-ZC27-02} \\
+  T(R_1)_{\rm EM}
+    &= \varepsilon_0^2 \cdot
+       \frac{d_s}{\varphi(15)} \cdot \frac{\varphi(15)}{n_m}
+     = \frac{d_s}{n_m}\,\varepsilon_0^2
+    \tag{THM-ZC27-01}
+\end{align}
+$\varphi(15)$ cancels exactly (FIND-ZC27-05).
+Numerical value: $(3/5)\,(0.00755)^2 = 3.4202 \times 10^{-5}$
+matches the ZC26 target $3.421 \times 10^{-5}$ to $0.025\%$.
+
+\medskip
+\textbf{LEM-ZC29-01 (ZC29):}
+The $\Ztf$ partition identifies three non-vacuum sectors:
+\[
+  \Ggen\;(\text{EM},\;|\Ggen|=8),\quad
+  G_5\;(\text{Weak},\;|G_5|=4),\quad
+  G_3\;(\text{Strong},\;|G_3|=2)
+\]
+with $G_5 \subset \Zfi$ (matter-mode subgroup, $n_m=5$)
+and $G_3 \subset \Zth$ (spatial-mode subgroup, $d_s=3$).
+\end{formalbox}
+
+\begin{formalbox}[title={GAP-ZC29-01 Statement}]
+GAP-ZC29-01 asks: for the Weak ($G_5$) and Strong ($G_3$)
+sectors identified in LEM-ZC29-01, derive
+$T(R_1)_{\rm Weak}$ and $T(R_1)_{\rm Strong}$
+from the DEF-RN02 framework, extending the ZC27 method.
+\textbf{Status before ZC30: Open (High Priority).}
+\end{formalbox}
+
+%===================================================
+\section{Sector Type Classification}
+\label{sec:types}
+%===================================================
+
+The ZC27 derivation assigns $d_s$ as the generator and $n_m$ as
+the receiver for the EM sector.
+This assignment is physical: the EM photon propagates by generating
+a $D_{\rm KL}$ wave across the $d_s = 3$ spatial dimensions,
+which is then absorbed by matter modes ($n_m = 5$).
+For confined sectors, the confinement determines which modes
+generate and which receive.
+
+\begin{definition}[Sector Type; DEF-ZC30-01]
+\label{def:type}
+A non-vacuum sector $S_i$ of $\Ztf$ is called
+\emph{spatial-type} if its $\mathbb{Z}_{15}$ subgroup
+$\mathbb{Z}_{d_i}$ is the spatial-mode subgroup
+(i.e.\ $d_i = d_s$ or the sector traverses the full group
+via the spatial-mode structure), and
+\emph{matter-type} if its subgroup is the matter-mode
+subgroup ($d_i = n_m$).
+
+Under LEM-ZC29-01:
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item $\Ggen$ (EM):
+    spatial-type --- full-group traversal, spatial generates.
+  \item $G_3$ (Strong):
+    spatial-type --- confined to $\Zth$, the $d_s$-dimensional
+    spatial subgroup.
+  \item $G_5$ (Weak):
+    matter-type --- confined to $\Zfi$, the $n_m$-mode
+    matter subgroup.
+\end{itemize}
+\hfill\textup{(DEF-ZC30-01)}
+\end{definition}
+
+\begin{remark}
+The physical motivation for the type assignment follows from the
+CRF matter split (DEF-Z302): $d_s = 3$ spatial modes and
+$n_m = 5$ matter modes are structurally distinct in the
+$\delta$-chain. The Weak force acts on matter chirally (left-handed
+fermions only), so the Weak $R_1$-wave originates in matter modes
+and propagates into spatial modes. The Strong force organises colour
+charges along spatial dimensions ($d_s = 3$ colours), so the Strong
+$R_1$-wave originates in spatial modes. The EM photon couples to both
+sectors and therefore shares the spatial-generation structure.
+\end{remark}
+
+%===================================================
+\section{Weak Sector Crossing Cost}
+\label{sec:weak}
+%===================================================
+
+\begin{definition}[Weak $R_1$ Parameters; DEF-ZC30-02]
+\label{def:weak-params}
+The Weak sector $G_5$ is matter-type (DEF-ZC30-01).
+Its $\Sigma_{\rm inv}$ and $dt$ are:
+\begin{align}
+  \Sigma_{\rm inv}^{\rm Weak}
+  &:= \frac{n_m}{\varphi(5)}
+   = \frac{5}{4}
+  \tag{DEF-ZC30-02a}\label{def:sigma-w}\\[4pt]
+  dt^{\rm Weak}
+  &:= \frac{\varphi(5)}{d_s}
+   = \frac{4}{3}
+  \tag{DEF-ZC30-02b}\label{def:dt-w}
+\end{align}
+
+\textbf{Physical content.}
+$\Sigma_{\rm inv}^{\rm Weak} = n_m/\varphi(5)$:
+the Weak $D_{\rm KL}$ wave is generated by $n_m = 5$ matter modes,
+distributed over the $\varphi(5) = 4$ channels of $G_5$.
+Each matter mode contributes equally across all $\varphi(5)$ channels,
+giving a generation rate of $n_m/\varphi(5)$ per channel.
+
+$dt^{\rm Weak} = \varphi(5)/d_s$:
+the $\varphi(5) = 4$ channels of $G_5$ are resolved by the
+$d_s = 3$ spatial modes that receive the Weak interaction.
+Total traversal time accumulates over all $\varphi(5)$ channels
+at $1/d_s$ units per channel.
+\hfill\textup{(DEF-ZC30-02)}
+\end{definition}
+
+\needspace{4\baselineskip}
+\begin{theorem}[Weak Sector Crossing Cost; THM-ZC30-01]
+\label{thm:weak}
+\[
+  T(R_1)_{\rm Weak}
+  \;=\;
+  \varepsilon_0^2 \cdot \frac{n_m}{d_s}
+  \;=\;
+  \frac{5}{3}\,\varepsilon_0^2
+  \tag{THM-ZC30-01}\label{thm:tr1w}
+\]
+
+\begin{proof}
+By DEF-RN02:
+$T(R_1)_{\rm Weak}
+  = \varepsilon_0^2\,\Sigma_{\rm inv}^{\rm Weak}\,dt^{\rm Weak}$.
+Substituting DEF-ZC30-02:
+\[
+  T(R_1)_{\rm Weak}
+  = \varepsilon_0^2 \cdot
+    \frac{n_m}{\varphi(5)} \cdot \frac{\varphi(5)}{d_s}
+  = \frac{n_m}{d_s}\,\varepsilon_0^2.
+\]
+$\varphi(5)$ cancels exactly.
+With $(n_m, d_s) = (5, 3)$:
+$T(R_1)_{\rm Weak} = (5/3)\,\varepsilon_0^2$.
+\hfill$\square$
+\end{proof}
+\end{theorem}
+
+%===================================================
+\section{Strong Sector Crossing Cost}
+\label{sec:strong}
+%===================================================
+
+\begin{definition}[Strong $R_1$ Parameters; DEF-ZC30-03]
+\label{def:strong-params}
+The Strong sector $G_3$ is spatial-type (DEF-ZC30-01).
+Its $\Sigma_{\rm inv}$ and $dt$ are:
+\begin{align}
+  \Sigma_{\rm inv}^{\rm Strong}
+  &:= \frac{d_s}{\varphi(3)}
+   = \frac{3}{2}
+  \tag{DEF-ZC30-03a}\label{def:sigma-s}\\[4pt]
+  dt^{\rm Strong}
+  &:= \frac{\varphi(3)}{n_m}
+   = \frac{2}{5}
+  \tag{DEF-ZC30-03b}\label{def:dt-s}
+\end{align}
+
+\textbf{Physical content.}
+$\Sigma_{\rm inv}^{\rm Strong} = d_s/\varphi(3)$:
+the Strong $D_{\rm KL}$ wave is generated by $d_s = 3$ spatial modes
+(the three colour charges), distributed over the $\varphi(3) = 2$
+channels of $G_3$.
+
+$dt^{\rm Strong} = \varphi(3)/n_m$:
+the $\varphi(3) = 2$ colour channels are resolved by the
+$n_m = 5$ matter modes (quarks carry colour charge).
+\hfill\textup{(DEF-ZC30-03)}
+\end{definition}
+
+\begin{theorem}[Strong Sector Crossing Cost; THM-ZC30-02]
+\label{thm:strong}
+\[
+  T(R_1)_{\rm Strong}
+  \;=\;
+  \varepsilon_0^2 \cdot \frac{d_s}{n_m}
+  \;=\;
+  \frac{3}{5}\,\varepsilon_0^2
+  \tag{THM-ZC30-02}\label{thm:tr1s}
+\]
+
+\begin{proof}
+By DEF-RN02:
+$T(R_1)_{\rm Strong}
+  = \varepsilon_0^2\,\Sigma_{\rm inv}^{\rm Strong}\,dt^{\rm Strong}$.
+Substituting DEF-ZC30-03:
+\[
+  T(R_1)_{\rm Strong}
+  = \varepsilon_0^2 \cdot
+    \frac{d_s}{\varphi(3)} \cdot \frac{\varphi(3)}{n_m}
+  = \frac{d_s}{n_m}\,\varepsilon_0^2.
+\]
+$\varphi(3)$ cancels exactly.
+With $(d_s, n_m) = (3, 5)$:
+$T(R_1)_{\rm Strong} = (3/5)\,\varepsilon_0^2
+= T(R_1)_{\rm EM}$.
+\hfill$\square$
+\end{proof}
+\end{theorem}
+
+%===================================================
+\section{Structural Findings}
+\label{sec:findings}
+%===================================================
+
+\begin{derivedbox}[title={FIND-ZC30-01:
+  Phi-Universality --- $\varphi(d_i)$ Always Cancels}]
+In all three non-vacuum sectors, the channel count
+$\varphi(d_i)$ appears in both $\Sigma_{\rm inv}$ (denominator)
+and $dt$ (numerator) and cancels exactly:
+\[
+  T(R_1)_i
+  = \varepsilon_0^2 \cdot
+    \frac{p_i}{\varphi(d_i)} \cdot \frac{\varphi(d_i)}{q_i}
+  = \frac{p_i}{q_i}\,\varepsilon_0^2
+  \tag{FIND-ZC30-01}
+\]
+where $p_i$ is the number of generator modes and $q_i$ is the
+number of receiver modes for sector $i$.
+
+This is the \emph{phi-universality} property:
+the crossing cost is \emph{independent of the size of the
+sector's channel set}. Only the generator/receiver mode counts matter.
+\hfill\textup{(FIND-ZC30-01)}
+\end{derivedbox}
+
+\begin{derivedbox}[title={FIND-ZC30-02:
+  Two-Class Structure of Sector Crossing Costs}]
+The three non-vacuum sectors divide into exactly two classes:
+
+\medskip
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.7cm}
+                  >{\centering\arraybackslash}p{1.5cm}
+                  >{\centering\arraybackslash}p{1.8cm}
+                  >{\centering\arraybackslash}p{1.8cm}
+                  >{\centering\arraybackslash}p{1.4cm}
+                  >{\centering\arraybackslash}p{2.5cm}}
+\toprule
+\textbf{Sector} & \textbf{Type} & $\Sigma_{\rm inv}$ & $dt$ &
+  $p_i/q_i$ & $T(R_1)_i$ \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Sector} & \textbf{Type} & $\Sigma_{\rm inv}$ & $dt$ &
+  $p_i/q_i$ & $T(R_1)_i$ \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+EM     & spatial & $d_s/\varphi(15)$ & $\varphi(15)/n_m$ &
+  $d_s/n_m$ & $(3/5)\,\varepsilon_0^2$ \\
+Weak   & matter  & $n_m/\varphi(5)$  & $\varphi(5)/d_s$  &
+  $n_m/d_s$ & $(5/3)\,\varepsilon_0^2$ \\
+Strong & spatial & $d_s/\varphi(3)$  & $\varphi(3)/n_m$  &
+  $d_s/n_m$ & $(3/5)\,\varepsilon_0^2$ \\
+\end{longtable}
+}
+\vspace{-6pt}
+
+\textbf{Class 1 (spatial-type: EM and Strong):}
+$T(R_1) = (d_s/n_m)\,\varepsilon_0^2 = (3/5)\,\varepsilon_0^2$
+
+\textbf{Class 2 (matter-type: Weak):}
+$T(R_1) = (n_m/d_s)\,\varepsilon_0^2 = (5/3)\,\varepsilon_0^2$
+
+\medskip
+The ratio between classes is:
+\[
+  \frac{T(R_1)_{\rm Weak}}{T(R_1)_{\rm EM}}
+  = \frac{n_m/d_s}{d_s/n_m}
+  = \left(\frac{n_m}{d_s}\right)^{\!2}
+  = \frac{25}{9}
+  \quad\text{(exact)}
+  \tag{FIND-ZC30-02}
+\]
+\hfill\textup{(FIND-ZC30-02)}
+\end{derivedbox}
+
+\needspace{5\baselineskip}
+\begin{derivedbox}[title={FIND-ZC30-03:
+  Massless/Massive Signature at $R_0$ Layer (Near-formal)}]
+The two-class structure carries a direct physical interpretation
+via the DEF-RN02 framework:
+
+\medskip
+$T(R_1)$ is the $D_{\rm KL}$ shift that a propagating gauge boson
+accumulates during $R_1$-layer traversal of its sector channels.
+A \emph{larger} $T(R_1)$ means the boson arrives at $R_{\max}$
+with a greater total $D_{\rm KL}$ departure from its $R_0$ baseline
+--- reflecting a higher effective mass.
+
+\medskip
+\textbf{Spatial-type sectors} (EM and Strong):
+$T(R_1) = (3/5)\,\varepsilon_0^2$ --- the smaller value.
+The photon and gluon are massless gauge bosons.
+
+\medskip
+\textbf{Matter-type sector} (Weak):
+$T(R_1) = (5/3)\,\varepsilon_0^2$ --- the larger value, by a
+factor of $(n_m/d_s)^2 = 25/9 \approx 2.78$.
+The W and Z bosons are massive gauge bosons.
+
+\medskip
+\textbf{CRF prediction:} any sector whose $R_1$ propagation is
+matter-type (generator modes $= n_m$) will carry a larger crossing
+cost and thus acquire mass.
+The asymmetry $n_m \neq d_s$ (i.e.\ $5 \neq 3$, which itself
+follows from the Key Identity $3d_s = 2^{d_s}+1$) is the
+structural origin of this mass asymmetry.
+
+\medskip
+\textit{Status: Near-formal. The identification of $T(R_1)$
+with mass generation uses the physical interpretation of
+DEF-RN02; a formal proof connecting $T(R_1)$ to the
+Higgs mechanism in CRF language is tracked as
+\textbf{GAP-ZC30-02} (v2; see \S\ref{sec:gaps}).
+The target is the promotion of FIND-ZC30-03 to THM-ZC30-03
+once the formal derivation is complete.}
+\hfill\textup{(FIND-ZC30-03)}
+\end{derivedbox}
+
+%===================================================
+\section{General Conjecture and Open Gaps}
+\label{sec:gaps}
+%===================================================
+
+\begin{conjecture}[General Sector Crossing Rule; CONJ-ZC30-01]
+\label{conj:general}
+For any non-vacuum sector $S_i$ with subgroup
+$\mathbb{Z}_{d_i}$ ($d_i \mid 15$, $d_i > 1$):
+\[
+  T(R_1)_i = \varepsilon_0^{(i)2} \cdot \frac{p_i}{q_i}
+  \tag{CONJ-ZC30-01}
+\]
+where $p_i$ (generator modes) and $q_i$ (receiver modes)
+are assigned by DEF-ZC30-01, and $\varepsilon_0^{(i)}$ is
+the sector-specific instability floor.
+
+\textbf{Evidence:} proved for $i \in \{\rm EM, Weak, Strong\}$
+by ZC27, THM-ZC30-01, and THM-ZC30-02 respectively.
+The vacuum sector ($d_i = 1$) is treated separately as
+CONJ-ZC30-02 (v2; see below), where $T(R_1)_{\rm vac} = 0$
+is derived from $p_{\rm vac} = 0$ rather than taken as a
+definitional assumption.
+\hfill\textup{(CONJ-ZC30-01)}
+\end{conjecture}
+
+\begin{conjecture}[Vacuum Sector Identity; CONJ-ZC30-02]
+\label{conj:vacuum}
+For the vacuum sector $S_{\rm vac}$ with $d_{\rm vac} = 1$
+(the trivial subgroup of $\Ztf$):
+\[
+  T(R_1)_{\rm vac} = 0
+  \quad\Longleftrightarrow\quad
+  p_{\rm vac} = 0
+  \tag{CONJ-ZC30-02}\label{conj:vac}
+\]
+That is, the vacuum sector has zero generator modes, and
+this is \emph{equivalent} to the identification of the vacuum
+sector with the $S_{\rm ind}$ fixed point of the PPP map.
+
+\textbf{Physical content.}
+At the $S_{\rm ind}$ fixed point, the system is in a state of
+criticality balance: there is no net $D_{\rm KL}$ generation
+because the inverse stability weight already saturates the
+PPP fixed-point condition. Equivalently, the trivial subgroup
+$\mathbb{Z}_1$ has no proper generator structure --- there are
+no non-trivial coprime elements to act as $R_1$-wave sources.
+Both views agree: $p_{\rm vac} = 0$.
+
+\textbf{Phi-formal check.}
+The Euler totient at $d = 1$ is $\varphi(1) = 1$, so the naive
+substitution into the phi-universality identity would give
+$T(R_1)_{\rm vac} = \varepsilon_0^2 \cdot p_{\rm vac}/q_{\rm vac}$
+with $p_{\rm vac}, q_{\rm vac}$ generator/receiver mode counts.
+The conjecture asserts $p_{\rm vac} = 0$, making $T(R_1)_{\rm vac}
+= 0$ independent of $q_{\rm vac}$ (which is also expected to be
+$0$ or undefined). This is a derived zero, not an assumed zero.
+
+\textbf{Status: Candidate.}
+The equivalence between $p_{\rm vac} = 0$ and vacuum $= S_{\rm ind}$
+is supported by the DEF-RN02 structure and the
+PPP-fixed-point characterisation of $S_{\rm ind}$, but a formal
+proof anchored in the $\delta$-chain is deferred.
+
+\textbf{Evidence:} consistent with the empirical massless
+status of the photon and the absence of a "vacuum gauge boson"
+in the Standard Model. In CRF terms, the vacuum sector does
+not propagate $R_1$-waves; only non-vacuum sectors do.
+\hfill\textup{(CONJ-ZC30-02)}
+\end{conjecture}
+
+\begin{openqbox}[title={GAP-ZC30-01: Sector-Specific
+  $\varepsilon_0^{(i)}$ (Open, High Priority)}]
+THM-ZC30-01 and THM-ZC30-02 express $T(R_1)_i$ in terms of
+a sector-specific instability floor $\varepsilon_0^{(i)}$.
+For the EM sector, ZC26--ZC28 established
+$\varepsilon_0^{\rm EM} \approx \alpha_{\rm EM}^{R_0} = 0.007288$
+(with residual GAP-ZC28-01: $3.49\%$ discrepancy from ZC26).
+For Weak and Strong sectors, the corresponding
+$\varepsilon_0^{(W)}$ and $\varepsilon_0^{(S)}$ have not
+yet been derived from the $\delta$-chain.
+
+Two candidate routes:
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item \textbf{Sector coupling route:}
+    $\varepsilon_0^{(i)} = \alpha_i^{R_0}
+    = (\varphi(d_i)/15)\,\Gamma_{\rm CRF}$
+    (extending DEF-ZC28-02 from EM to all sectors).
+  \item \textbf{Shared floor route:}
+    $\varepsilon_0^{(i)} = \varepsilon_0^{\rm can} = 0.00755$
+    for all sectors (the canonical TLS instability floor is
+    sector-independent).
+\end{enumerate}
+\textbf{Status: Open (High Priority). Target: ZC31.}
+\end{openqbox}
+
+\begin{openqbox}[title={GAP-ZC30-02: Formal $T(R_1) \to m$
+  Connection (NEW v2, High Priority)}]
+FIND-ZC30-03 identifies a near-formal correspondence between
+the $R_1$-crossing cost $T(R_1)_i$ and the effective mass of
+the gauge boson in sector $i$:
+\[
+  T(R_1)_i \;\text{smaller}\;\Longleftrightarrow\;
+  \text{boson massless (spatial-type)},
+\]
+\[
+  T(R_1)_i \;\text{larger}\;\Longleftrightarrow\;
+  \text{boson massive (matter-type)}.
+\]
+
+The empirical correspondence is exact for the Standard Model:
+photon and gluon (spatial-type, equal $T(R_1)$) are massless,
+W and Z (matter-type, larger $T(R_1)$) are massive. The CRF
+asymmetry $n_m/d_s = 5/3$ predicts the mass-ratio scale, and
+$(n_m/d_s)^2 = 25/9 \approx 2.78$ is the exact $R_0$-layer ratio.
+
+\textbf{What remains open.}
+A formal derivation connecting $T(R_1)$ to the gauge-boson mass
+in CRF language has three pieces:
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item \textbf{Mass operator construction.}
+    Define the $R_1$-layer mass operator $\hat{m}_i$ from the
+    $D_{\rm KL}$ accumulation along the sector trajectory, and
+    prove that the eigenvalues match the SM gauge-boson masses
+    at the relevant scale.
+  \item \textbf{Higgs mechanism translation.}
+    Express the Standard Model Higgs mechanism in CRF
+    $\delta$-chain language and show that the resulting mass
+    spectrum coincides with the eigenvalues of $\hat{m}_i$.
+  \item \textbf{Promotion path.}
+    Once pieces 1 and 2 are formally established, FIND-ZC30-03
+    is promoted to THM-ZC30-03 (the $R_0$-layer mass theorem).
+\end{enumerate}
+
+\textbf{Dependency on GAP-ZC30-01.}
+GAP-ZC30-02 partially depends on GAP-ZC30-01: a full mass
+prediction requires the sector-specific $\varepsilon_0^{(i)}$.
+Under the Shared-floor route they decouple; under the
+Sector-coupling route the mass spectrum acquires an additional
+factor of $(\alpha_W^{R_0}/\alpha_{\rm EM}^{R_0})^2$. Either way,
+the $T(R_1) \to m$ structural connection itself is route-independent
+--- only the absolute scale depends on the route.
+
+\textbf{Status: Open (High Priority). Target: ZC32 or later
+(downstream of ZC31 resolution of GAP-ZC30-01).}
+\end{openqbox}
+
+%===================================================
+\section{Numerical Summary}
+\label{sec:numerical}
+%===================================================
+
+\begin{derivedbox}[title={Numerical Summary: All Sector
+  Crossing Costs (canonical $\varepsilon_0 = 0.00755$)}]
+Using the canonical instability floor $\varepsilon_0 = 0.00755$
+(pending GAP-ZC30-01 for sector-specific values):
+
+\medskip
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.8cm}
+                >{\centering\arraybackslash}p{1.8cm}
+                >{\centering\arraybackslash}p{1.8cm}
+                >{\centering\arraybackslash}p{2.4cm}
+                >{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Sector} & $p_i/q_i$ & \textbf{Exact} &
+  $T(R_1)_i$ & \textbf{Ratio to EM} \\
+\midrule
+EM     & $d_s/n_m$ & $3/5$ & $3.4202\times10^{-5}$ & $1$ (exact) \\
+Weak   & $n_m/d_s$ & $5/3$ & $9.5004\times10^{-5}$ & $25/9$ (exact) \\
+Strong & $d_s/n_m$ & $3/5$ & $3.4202\times10^{-5}$ & $1$ (exact) \\
+\midrule
+\multicolumn{4}{l}{\textit{EM target (ZC26): $3.421\times10^{-5}$;
+  gap $0.025\%$ (rounding)}} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+}
+
+\medskip
+\textbf{Key equalities (exact):}
+\[
+  T(R_1)_{\rm Strong} = T(R_1)_{\rm EM}
+  \quad\text{(both spatial-type)}
+  \tag{ZC30-EQ1}
+\]
+\[
+  \frac{T(R_1)_{\rm Weak}}{T(R_1)_{\rm EM}}
+  = \left(\frac{n_m}{d_s}\right)^{\!2}
+  = \frac{25}{9}
+  \tag{ZC30-EQ2}
+\]
+\end{derivedbox}
+
+%===================================================
+\section{Z-Programme Status after TASK-ZC30}
+\label{sec:status}
+%===================================================
+
+{\small\color{crfgreen!20!black}\bfseries
+  Z-Programme Status after TASK-ZC30}
+\vspace{2pt}
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm}
+                  >{\raggedright\arraybackslash}p{7.6cm}
+                  >{\centering\arraybackslash}p{1.6cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+THM-ZC27-01   & $T(R_1)_{\rm EM}=(d_s/n_m)\varepsilon_0^2$
+  & Confirmed \\
+\midrule
+DEF-ZC30-01   & Sector type (spatial / matter)
+  & Defined \\
+DEF-ZC30-02   & Weak $R_1$ parameters
+  & Defined \\
+DEF-ZC30-03   & Strong $R_1$ parameters
+  & Defined \\
+FIND-ZC30-01  & Phi-universality (cancellation)
+  & Proved \\
+THM-ZC30-01   & $T(R_1)_W=(n_m/d_s)\varepsilon_0^2$
+  & \textbf{Proved} \\
+THM-ZC30-02   & $T(R_1)_S=(d_s/n_m)\varepsilon_0^2$
+  & \textbf{Proved} \\
+FIND-ZC30-02  & Two-class structure; ratio $= (n_m/d_s)^2$
+  & Confirmed \\
+FIND-ZC30-03  & Massless/massive signature
+  & Near-formal \\
+CONJ-ZC30-01  & General rule $T(R_1)_i=\varepsilon_0^{(i)2}p_i/q_i$
+  & Candidate \\
+CONJ-ZC30-02  & Vacuum: $T(R_1)_{\rm vac}=0 \Leftrightarrow p_{\rm vac}=0$
+                (vacuum = $S_{\rm ind}$ fixed point)
+  & Candidate \\
+\midrule
+GAP-ZC29-01   & Sector crossing costs
+  & \textbf{Closed} \\
+GAP-ZC30-01   & Sector-specific $\varepsilon_0^{(i)}$
+  & Open \\
+GAP-ZC30-02   & Formal $T(R_1) \to m$ (NEW v2)
+  & \textbf{Open} \\
+GAP-ZC28-01   & $\varepsilon_0^{\rm EM}$ reconciliation
+  & Unchanged \\
+\end{longtable}
+}
+\vspace{-6pt}
+
+%===================================================
+\section{Summary}
+\label{sec:summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*, label=\arabic*., noitemsep]
+
+\item \textbf{Phi-universality proved (FIND-ZC30-01).}
+$\varphi(d_i)$ cancels in $T(R_1)_i$ for every non-vacuum sector,
+just as it did in the EM sector (FIND-ZC27-05).
+The crossing cost depends only on the generator/receiver mode
+ratio, not on the size of the sector's channel set.
+
+\item \textbf{Weak crossing cost derived (THM-ZC30-01).}
+$T(R_1)_{\rm Weak} = (n_m/d_s)\,\varepsilon_0^2 = (5/3)\,\varepsilon_0^2$.
+The Weak sector is matter-type:
+matter modes generate, spatial modes receive.
+
+\item \textbf{Strong crossing cost derived (THM-ZC30-02).}
+$T(R_1)_{\rm Strong} = (d_s/n_m)\,\varepsilon_0^2 = (3/5)\,\varepsilon_0^2
+= T(R_1)_{\rm EM}$. The Strong sector is spatial-type:
+spatial modes generate, matter modes receive,
+exactly as in the EM sector.
+
+\item \textbf{Two-class structure established (FIND-ZC30-02).}
+The exact ratio
+$T(R_1)_{\rm Weak}/T(R_1)_{\rm EM} = (n_m/d_s)^2 = 25/9$
+follows from phi-universality and the sector type assignment.
+
+\item \textbf{Massless/massive signature identified (FIND-ZC30-03).}
+Spatial-type sectors carry the smaller crossing cost and correspond
+to massless gauge bosons (photon, gluon).
+The matter-type Weak sector carries the larger crossing cost and
+corresponds to massive bosons (W, Z).
+
+\item \textbf{GAP-ZC29-01 closed. GAP-ZC30-01 opened.}
+The new open problem is the derivation of sector-specific
+instability floors $\varepsilon_0^{(i)}$ for Weak and Strong.
+
+\item \textbf{v2 patch: registry hygiene + vacuum derivation.}
+GAP-ZC30-02 registers the formal $T(R_1) \to m$ connection
+as a distinct open problem (previously conflated with
+GAP-ZC30-01). CONJ-ZC30-02 derives the vacuum-sector identity
+$T(R_1)_{\rm vac} = 0$ from $p_{\rm vac} = 0$, equivalent to
+identifying the vacuum sector with the $S_{\rm ind}$ fixed
+point of the PPP map. v1 had marked the vacuum result as
+"by definition"; v2 replaces this with a derived statement
+linked to the Z-Programme matter/vacuum split.
+
+\end{enumerate}
+
+%===================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%===================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by TASK-ZC30 v2 (12 units)}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{DEF-ZC30-01}: Sector type classification
+    $\to$ \S\ref{sec:types}.
+  \item \textbf{DEF-ZC30-02}: Weak $R_1$ parameters
+    ($\Sigma_{\rm inv}^W$, $dt^W$)
+    $\to$ \S\ref{sec:weak}.
+  \item \textbf{DEF-ZC30-03}: Strong $R_1$ parameters
+    ($\Sigma_{\rm inv}^S$, $dt^S$)
+    $\to$ \S\ref{sec:strong}.
+  \item \textbf{FIND-ZC30-01}: Phi-universality
+    $\to$ \S\ref{sec:findings}.
+  \item \textbf{THM-ZC30-01}: $T(R_1)_{\rm Weak} = (n_m/d_s)\,\varepsilon_0^2$
+    $\to$ \S\ref{sec:weak}.
+  \item \textbf{THM-ZC30-02}: $T(R_1)_{\rm Strong} = (d_s/n_m)\,\varepsilon_0^2$
+    $\to$ \S\ref{sec:strong}.
+  \item \textbf{FIND-ZC30-02}: Two-class structure; ratio exact
+    $\to$ \S\ref{sec:findings}.
+  \item \textbf{FIND-ZC30-03}: Massless/massive signature (near-formal;
+    tracked under GAP-ZC30-02)
+    $\to$ \S\ref{sec:findings}.
+  \item \textbf{CONJ-ZC30-01}: General crossing rule (candidate)
+    $\to$ \S\ref{sec:gaps}.
+  \item \textbf{CONJ-ZC30-02}: Vacuum sector identity (NEW v2)
+    $\to$ \S\ref{sec:gaps}.
+  \item \textbf{GAP-ZC30-01}: Sector-specific $\varepsilon_0^{(i)}$
+    $\to$ \S\ref{sec:gaps}.
+  \item \textbf{GAP-ZC30-02}: Formal $T(R_1) \to m$ connection (NEW v2)
+    $\to$ \S\ref{sec:gaps}.
+\end{itemize}
+\textbf{Total: 12 atomic units (3 DEF + 2 THM + 3 FIND +
+  2 CONJ + 2 GAP).}\\
+\textit{v2 delta from v1: +1 CONJ (CONJ-ZC30-02) and +1 GAP
+(GAP-ZC30-02). No existing atomic units modified except for
+the status pointer in FIND-ZC30-03 (GAP-ZC30-01 $\to$ GAP-ZC30-02)
+and the vacuum clause in CONJ-ZC30-01.}
+\end{formalbox}
+
+\bigskip
+\begin{center}
+\textit{%
+  When the spatial and matter modes are counted,\\
+  the channel set cancels from every sector.\\
+  What remains is direction alone ---\\
+  and direction is what separates the massive from the free.}
+\end{center}
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% GAP-ZC29-01: CLOSED by THM-ZC30-01 and THM-ZC30-02.
+% GAP-ZC30-01: OPEN (sector-specific eps0_i). Target: ZC31.
+% GAP-ZC30-02: OPEN (formal T(R1) -> m). Target: ZC32 or later.
+%              NEW v2 -- promoted from "near-formal" status of FIND-ZC30-03.
+% CONJ-ZC30-02: NEW v2 -- vacuum sector = S_ind fixed point identity.
+% GAP-ZC28-01: Unchanged.
+% CRF-Specific Lock: ZERO items touched.
+% v2 patch type: registry hygiene + vacuum derivation.
+%                No proofs altered; no atomic units removed.
+
+\end{document}

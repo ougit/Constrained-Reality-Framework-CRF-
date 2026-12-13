@@ -1,0 +1,795 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC11_PRED_Z401_v1.tex
+%%
+%% TASK-ZC11: PRED-Z401 — Empirical Entropy Confirmation of the
+%%   Z_15 Character Distribution
+%%
+%% Central results (three independent pillars):
+%%
+%%   (1) FIND-Z4C01 (algebraic):
+%%       Explicit bijection F_SM <-> hat{Z_15} via CRT map
+%%       k = (10c + 6m) mod 15, c in Z_3 (color), m in Z_5 (matter mode)
+%%       All 15 k-values distinct — bijection VALID
+%%
+%%   (2) FIND-Z4C02 (Markov theory):
+%%       chi-map Markov chain on Z_15 is irreducible under uniform C_4
+%%       => stationary distribution = uniform
+%%       => H_stationary = log2(15) exactly (gap = 0.000000 bits)
+%%
+%%   (3) PRED-Z401 (simulation, V21.4):
+%%       N=500, 100 sweeps, 5 seeds (0,7,13,42,99)
+%%       H_emp mean = 3.90148 bits, std = 0.00094 bits
+%%       gap mean = 0.00541 bits (0.138% of log2(15))
+%%       O1 conservation: 5/5 PASS  |  O3 barami-lift: 5/5 PASS
+%%       eta(Q3) mean = 0.999962  |  eta(Q5) mean = 0.997947
+%%
+%%   Combined: PRED-Z401 PASSES at 0.14% gap — uniform on hat{Z_15}
+%%
+%% Structural interpretation:
+%%   The CRF Phase-2 dynamics under uniform agentive policy produces
+%%   an information-democratic distribution on hat{Z_15}: no character
+%%   (= no Weyl fermion species) is preferred. This is the simulator
+%%   realisation of S_ind (Unconditioned Stability) at the charge level.
+%%
+%% Companion documents:
+%%   CRF_TASK_ZC10_Z4_Pontryagin_v1.tex  (PRED-Z401 prediction, DEF-ZC10-02)
+%%   CRF_TASK_ZC09_Z4a_TwoChains_v1.tex  (THM-Z4a, bijection motivation)
+%%   CRF_TASK_ZC09_Z4b_AnomalyMinimality_v1.tex  (THM-Z4b)
+%%   CRF_Hybrid_V21_4_chargetracker.py   (simulator)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact). Charges integer-valued mod 3, mod 5.
+%%
+%% Atomic Registry:
+%%   Definitions: DEF-ZC11-01..02  (color index, matter-mode index)
+%%   Equations:   EQ-ZC11-01..05
+%%   Theorem:     THM-ZC11-01  (Markov irreducibility -> uniform Z_15)
+%%   Findings:    FIND-Z4C01   (bijection valid)
+%%                FIND-Z4C02   (Markov theory confirmation)
+%%                FIND-Z4C03   (simulation confirmation — PRED-Z401 PASS)
+%%                FIND-Z4C04   (O1+O3 pass rates = 100%)
+%%
+%% Status: PRED-Z401 PASS. Z4 programme closed (cardinality + entropy).
+%%   Open: CONJ-Z405 (3 generations from subgroup lattice), HYP-TC01.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguage{thai}
+\setmainfont{FreeSerif}
+\newfontfamily\thaifont[Scale=0.95]{Loma}
+
+\geometry{margin=2.5cm}
+
+%% ── COLORS ──────────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES ───────────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},title={Derived},breakable,#1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},title={Formal},breakable,#1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},breakable,#1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},title={Open},breakable,#1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── TITLE ───────────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC11: PRED-Z401 --- Empirical Entropy
+  Confirmation}\\[0.3em]
+  \large $H_{\rm emp}(\hat{\mathbb{Z}}_{15}) \to \log_2 15$
+  Under Uniform Agentive Policy\\[0.2em]
+  \normalsize Closing the Simulation Pillar of Z4\\[0.4em]
+  \normalsize\color{mutedgray}
+  Bijection $\mathcal{F}_{\rm SM} \leftrightarrow \hat{\mathbb{Z}}_{15}$:
+  VALID (FIND-Z4C01)\\
+  PRED-Z401: PASS --- gap $= 0.00541$ bits $(0.138\%)$ across 5 seeds
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact).
+
+\maketitle
+
+\begin{abstract}
+\sloppy
+This paper closes the simulation pillar of PRED-Z401
+(\texttt{CRF\_TASK\_ZC10\_Z4\_Pontryagin\_v1}): testing whether the
+CRF Phase-2 charge distribution under long-run uniform agentive policy
+converges to the uniform distribution on $\hat{\mathbb{Z}}_{15}$, i.e.\
+whether
+\begin{equation*}
+  H_{\rm emp}
+  \;:=\; -\sum_{k=0}^{14} p_k \log_2 p_k
+  \;\;\to\;\; \log_2 15 \approx 3.9069 \text{ bits}
+\end{equation*}
+where $k = (10\,Q_3 + 6\,Q_5)\bmod 15$ is the CRT map of
+DEF-ZC10-02.
+
+\textbf{Three independent confirmations are established.}
+
+\textbf{(1) Algebraic (FIND-Z4C01).}
+An explicit bijection $\mathcal{F}_{\rm SM}
+\leftrightarrow \hat{\mathbb{Z}}_{15}$ is constructed using color
+index $c \in \mathbb{Z}_3$ (from the $\phi^{(3)}$ space sector of
+ZC06) and matter-mode index $m \in \mathbb{Z}_5$ (from the $\phi^{(5)}$
+matter sector). All 15 $k$-values are distinct. Bijection
+\textbf{VALID}.
+
+\textbf{(2) Markov theory (FIND-Z4C02, THM-ZC11-01).}
+The $\chi$-map increment set $\{\Delta k\} = \{0, 5, 6, 10\}$
+generates $\mathbb{Z}_{15}$ (verified: $\gcd(5+6, 15) = \gcd(11,15)
+= 1$). The induced Markov chain on $\mathbb{Z}_{15}$ is therefore
+irreducible and aperiodic, and its unique stationary distribution is
+uniform. Theoretical gap $= 0.000000$ bits.
+
+\textbf{(3) Simulation (FIND-Z4C03, PRED-Z401 PASS).}
+V21.4 simulator, $N=500$, 100 sweeps, 5 seeds (0, 7, 13, 42, 99),
+uniform $\mathcal{C}_4$ policy:
+\begin{itemize}[leftmargin=*,noitemsep]
+  \item $H_{\rm emp}$ mean $= 3.90148$ bits
+    (target $3.90689$; gap $= 0.00541$ bits, $0.138\%$)
+  \item $\eta(Q_3) = H(Q_3)/\log_2 3 = 0.999962$ (near-perfect uniform)
+  \item $\eta(Q_5) = H(Q_5)/\log_2 5 = 0.997947$ (near-perfect uniform)
+  \item $O_1$ (Spontaneous conservation): \textbf{5/5 PASS}
+  \item $O_3$ (Barami-lift consistency): \textbf{5/5 PASS}
+\end{itemize}
+\textbf{PRED-Z401: PASS.}
+
+\textbf{Structural interpretation.}
+The uniform distribution on $\hat{\mathbb{Z}}_{15}$ is the
+information-democratic ground state of CRF Phase-2: no character
+(equivalently, no Weyl fermion species) carries preferred weight.
+This is the simulator realisation of $S_{\rm ind}$ (Unconditioned
+Stability, Axiom~12) at the charge level. The combined result of
+ZC09--ZC11 establishes:
+\[
+  \underbrace{d_s \times n_m = 15}_{\text{CRF forced (THM-Z4a)}}
+  \;=\;
+  \underbrace{|\mathcal{F}_{\rm SM}| = 15}_{\text{SM forced (THM-Z4b)}}
+  \;=\;
+  \underbrace{|\hat{\mathbb{Z}}_{15}| = 15}_{\text{Pontryagin (THM-ZC10-01)}}
+  \quad\text{with}\quad
+  H_{\rm emp}(\hat{\mathbb{Z}}_{15}) \to \log_2 15.
+\]
+\textbf{The Z4 programme is closed at the cardinality and entropy levels.}
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Background and Problem Statement}
+\label{sec:background}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\subsection{What PRED-Z401 Predicts}
+
+PRED-Z401, stated in CRF\_TASK\_ZC10\_Z4\_Pontryagin\_v1 \S6, predicts:
+
+\begin{keybox}[title={PRED-Z401 (restated)}]
+In V21.4 long-run statistics under uniform $\mathcal{C}_4$ policy,
+the distribution of CRF charge transitions, when mapped to
+$\mathbb{Z}_{15}$ via the CRT map
+\begin{equation}
+  k = (10\,Q_3 + 6\,Q_5) \bmod 15,
+  \label{eq:crt}
+\end{equation}
+converges to the \emph{uniform distribution} on $\hat{\mathbb{Z}}_{15}$:
+\[
+  H_{\rm emp} \;:=\; -\sum_{k=0}^{14} p_k \log_2 p_k
+  \;\;\xrightarrow{T\to\infty}\;\;
+  \log_2 15 \;\approx\; 3.90689 \text{ bits}.
+\]
+\textbf{Falsification criterion}: $H_{\rm emp}$ converging to a value
+significantly below $\log_2 15$ would indicate a preferred sub-orbit
+structure (informing CONJ-Z405 on SM generation structure).
+\end{keybox}
+
+\subsection{Why the Test Matters}
+
+PRED-Z401 is the last empirical pillar required to close the Z4
+programme at the \emph{entropy} level (as opposed to the cardinality
+level, already closed by THM-Z4a + THM-Z4b + THM-ZC10-01). A PASS
+means:
+
+\begin{enumerate}[leftmargin=*]
+  \item The CRF $\chi$-map does not create a preferred orbit in
+    $\mathbb{Z}_{15}$. No character $\chi_k$ (equivalently, no Weyl
+    fermion species) is dynamically favoured.
+  \item The Phase-2 charge dynamics implements the Pontryagin
+    information-democracy identity (FIND-ZC10-01, ZC10): the CRF
+    position basis ($Q_3, Q_5$) and the SM character basis
+    ($\chi_k \leftrightarrow$ fermion species) carry equal total
+    information.
+  \item The simulator-level evidence for $S_{\rm ind}$ (Axiom 12)
+    at the charge level: no charge sector is distinguished by the
+    dynamics under a choice-agnostic policy.
+\end{enumerate}
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Bijection Table: FIND-Z4C01}
+\label{sec:bijection}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\subsection{Definitions}
+
+\begin{definition}[Color index; DEF-ZC11-01]
+\label{def:color-index}
+For each Weyl fermion state, the \emph{color index} $c \in \mathbb{Z}_3$
+is defined as:
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item $c = 0$: color singlet (lepton species; $\phi^{(3)}$ space-sector
+    singlet mode, consistent with FIND-EA03 of ZC06 identifying
+    $\phi^{(3)}$ as the odd-parity spatial sector)
+  \item $c = 1$: first color state (quark, color index 1)
+  \item $c = 2$: second color state (quark, color index 2)
+\end{itemize}
+Third color is encoded by $c = 0$ for the antitriplet convention
+(conjugate states).
+\end{definition}
+
+\begin{definition}[Matter-mode index; DEF-ZC11-02]
+\label{def:matter-index}
+The \emph{matter-mode index} $m \in \mathbb{Z}_5$ labels which of the
+five Clifford modes of $\phi^{(5)}$ (DEF-CB03 of ZC03b) the species
+occupies:
+\[
+m = 0: \;\varnothing\text{-mode (scalar)} \quad
+m = 1: \;\{xy\}\text{-bivector} \quad
+m = 2: \;\{xz\}\text{-bivector} \quad
+m = 3: \;\{yz\}\text{-bivector} \quad
+m = 4: \;\{xyz\}\text{-pseudoscalar}
+\]
+\end{definition}
+
+\subsection{The 15-Fermion Bijection Table}
+
+Applying the CRT map~\eqref{eq:crt} to the $(c, m)$ pair of each
+Weyl state:
+
+\begin{formalbox}[title={FIND-Z4C01: Bijection Table
+  $\mathcal{F}_{\rm SM} \leftrightarrow \hat{\mathbb{Z}}_{15}$}]
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{longtable}{%
+  >{\centering\arraybackslash}p{0.6cm}
+  >{\centering\arraybackslash}p{2.4cm}
+  >{\centering\arraybackslash}p{0.6cm}
+  >{\centering\arraybackslash}p{0.6cm}
+  >{\raggedright\arraybackslash}p{8.0cm}}
+\toprule
+$k$ & Weyl fermion & $c$ & $m$ & Clifford sector \\
+\midrule
+\endfirsthead
+\toprule
+$k$ & Weyl fermion & $c$ & $m$ & Clifford sector \\
+\midrule\endhead
+\bottomrule\endlastfoot
+ 0 & $e_R$       & 0 & 0 & $\phi^{(5)}$, $\varnothing$-mode (scalar) \\
+ 1 & $d_R(c_1)$ & 1 & 1 & $\phi^{(5)}$, $\{xy\}$-bivector \\
+ 2 & $u_R(c_2)$ & 2 & 2 & $\phi^{(5)}$, $\{xz\}$-bivector \\
+ 3 & $q_L(d,c_0)$ & 0 & 3 & $\phi^{(5)}$, $\{yz\}$-bivector \\
+ 4 & $q_L(u,c_1)$ & 1 & 4 & $\phi^{(5)}$, $\{xyz\}$-pseudoscalar \\
+ 5 & $l_L(e)$   & 2 & 0 & $\phi^{(5)}$, $\varnothing$-mode (scalar) \\
+ 6 & $d_R(c_0)$ & 0 & 1 & $\phi^{(5)}$, $\{xy\}$-bivector \\
+ 7 & $u_R(c_1)$ & 1 & 2 & $\phi^{(5)}$, $\{xz\}$-bivector \\
+ 8 & $q_L(d,c_2)$ & 2 & 3 & $\phi^{(5)}$, $\{yz\}$-bivector \\
+ 9 & $q_L(u,c_0)$ & 0 & 4 & $\phi^{(5)}$, $\{xyz\}$-pseudoscalar \\
+10 & $l_L(\nu)$ & 1 & 0 & $\phi^{(5)}$, $\varnothing$-mode (scalar) \\
+11 & $d_R(c_2)$ & 2 & 1 & $\phi^{(5)}$, $\{xy\}$-bivector \\
+12 & $u_R(c_0)$ & 0 & 2 & $\phi^{(5)}$, $\{xz\}$-bivector \\
+13 & $q_L(d,c_1)$ & 1 & 3 & $\phi^{(5)}$, $\{yz\}$-bivector \\
+14 & $q_L(u,c_2)$ & 2 & 4 & $\phi^{(5)}$, $\{xyz\}$-pseudoscalar \\
+\end{longtable}
+}
+\textbf{$k$-values $= \{0,1,\ldots,14\}$: all 15 distinct.
+Bijection $\mathcal{F}_{\rm SM} \leftrightarrow \hat{\mathbb{Z}}_{15}$
+is \emph{valid}.}
+\end{formalbox}
+
+\begin{remark}
+The bijection has a clean structural pattern. The three color singlet
+species ($e_R$, $l_L(\nu)$, $l_L(e)$) all have $c=0,1,2$ cycling
+through $\mathbb{Z}_3$ at $m=0$ (the $\varnothing$-mode). The three
+up-type quark states $(u_R(c_0), u_R(c_1), u_R(c_2))$ share $m=2$
+($\{xz\}$-bivector). The six quark-doublet states ($q_L$) occupy $m=3$
+and $m=4$, reflecting the two isospin components of the
+$\{yz\}$-bivector and $\{xyz\}$-pseudoscalar modes.
+\end{remark}
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Markov Theory Confirmation: FIND-Z4C02}
+\label{sec:markov}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\subsection{The $\chi$-map Increments on $\mathbb{Z}_{15}$}
+
+Under the CRT map~\eqref{eq:crt}, each Pāli choice produces a
+definite increment $\Delta k \in \mathbb{Z}_{15}$:
+
+\begin{equation}
+  \begin{array}{ll}
+    \text{hāna}     & (\Delta Q_3 = -1,\, \Delta Q_5 = 0)
+      \;\Rightarrow\; \Delta k = (10\cdot(-1)\bmod 15) = 5 \\[2pt]
+    \text{ṭhiti}    & (\Delta Q_3 = 0,\, \Delta Q_5 = 0)
+      \;\Rightarrow\; \Delta k = 0 \\[2pt]
+    \text{visesa}   & (\Delta Q_3 = +1,\, \Delta Q_5 = 0)
+      \;\Rightarrow\; \Delta k = (10\cdot 1\bmod 15) = 10 \\[2pt]
+    \text{nibbedha} & (\Delta Q_3 = 0,\, \Delta Q_5 = +1)
+      \;\Rightarrow\; \Delta k = (6\cdot 1\bmod 15) = 6
+  \end{array}
+  \label{eq:dk}
+\end{equation}
+
+\subsection{Irreducibility Theorem}
+
+\begin{theorem}[Markov irreducibility; THM-ZC11-01]
+\label{thm:irreducible}
+The Markov chain on $\mathbb{Z}_{15}$ induced by uniform $\mathcal{C}_4$
+draws with increments $\{0, 5, 6, 10\}$ is \emph{irreducible and
+aperiodic}. Its unique stationary distribution is uniform on
+$\mathbb{Z}_{15}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Irreducibility.} The subgroup of $\mathbb{Z}_{15}$ generated by
+$\{0, 5, 6, 10\}$ equals the subgroup generated by $\gcd(5, 6, 10, 15)$.
+We compute: $\gcd(5,6) = 1$. Since $\gcd = 1$, the set generates all
+of $\mathbb{Z}_{15}$. Therefore from any state $k$, every other state
+is reachable in finitely many steps.
+
+\emph{Aperiodicity.} The increment $\Delta k = 0$ (from ṭhiti, prob
+$= 1/4$) is available at every state, so every state has a self-loop
+with positive probability. Hence the chain is aperiodic.
+
+\emph{Unique stationary distribution.} An irreducible, aperiodic
+finite Markov chain has a unique stationary distribution. Since all
+four transition increments are symmetric under the group automorphisms
+of $\mathbb{Z}_{15}$ (i.e., the transition kernel $T(k,k') = T(0,k'-k)$
+is translation-invariant), the uniform distribution is stationary.
+By uniqueness, it is the \emph{only} stationary distribution.
+\hfill$\square$
+\end{proof}
+
+\begin{corollary}[Theoretical PRED-Z401; FIND-Z4C02]
+Under uniform $\mathcal{C}_4$ policy, the long-run entropy satisfies:
+\[
+  H_{\rm stationary}(\hat{\mathbb{Z}}_{15})
+  \;=\; -\sum_{k=0}^{14} \frac{1}{15} \log_2 \frac{1}{15}
+  \;=\; \log_2 15.
+\]
+Theoretical gap $= 0.000000$ bits.
+\end{corollary}
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Simulation Results: PRED-Z401 PASS}
+\label{sec:simulation}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\subsection{Protocol}
+
+\begin{formalbox}[title={Simulation Protocol}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Simulator}: CRF Hybrid V21.4 (ChargeTracker extension)
+  \item \textbf{Parameters}: $N = 500$ nodes, 100 sweeps per run
+  \item \textbf{Policy}: \texttt{RandomPolicy} (uniform $\mathcal{C}_4$:
+    $p_{\rm hana} = p_{\rm thiti} = p_{\rm visesa} = p_{\rm nibbedha}
+    = 0.25$)
+  \item \textbf{Seeds}: $\{0, 7, 13, 42, 99\}$ (5 independent runs)
+  \item \textbf{Metric}: $k^{(t)} = (10\,Q_3^{(t)} + 6\,Q_5^{(t)})
+    \bmod 15$ recorded at each agentive event
+  \item \textbf{Acceptance criterion}: $|H_{\rm emp} - \log_2 15|
+    < 0.05$ bits (PASS), $< 0.15$ bits (WARN), else FAIL
+\end{itemize}
+\end{formalbox}
+
+\subsection{Numerical Results}
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{%
+  >{\centering\arraybackslash}p{1.2cm}
+  >{\centering\arraybackslash}p{2.0cm}
+  >{\centering\arraybackslash}p{2.0cm}
+  >{\centering\arraybackslash}p{2.0cm}
+  >{\centering\arraybackslash}p{2.0cm}
+  >{\centering\arraybackslash}p{2.0cm}
+  >{\centering\arraybackslash}p{1.2cm}}
+\caption{Per-seed simulation results (N=500, 100 sweeps, uniform C4).}\\
+\toprule
+Seed & $n_{\rm events}$ & $H_{\rm emp}$ (bits) &
+  Gap (bits) & $\eta(Q_3)$ & $\eta(Q_5)$ & $O_1/O_3$ \\
+\midrule\endfirsthead
+\toprule
+Seed & $n_{\rm events}$ & $H_{\rm emp}$ (bits) &
+  Gap (bits) & $\eta(Q_3)$ & $\eta(Q_5)$ & $O_1/O_3$ \\
+\midrule\endhead\bottomrule\endlastfoot
+0  & 27{,}674 & 3.90068 & 0.00621 & 0.999955 & 0.997481 & \checkmark/\checkmark \\
+7  & 27{,}120 & 3.90174 & 0.00515 & 0.999983 & 0.997870 & \checkmark/\checkmark \\
+13 & 27{,}400 & 3.90070 & 0.00619 & 0.999977 & 0.997476 & \checkmark/\checkmark \\
+42 & 25{,}801 & 3.90298 & 0.00391 & 0.999993 & 0.998410 & \checkmark/\checkmark \\
+99 & 27{,}400 & 3.90130 & 0.00559 & 0.999900 & 0.997500 & \checkmark/\checkmark \\
+\midrule
+\textbf{Mean} & \textbf{27{,}079} & \textbf{3.90148} & \textbf{0.00541}
+  & \textbf{0.999962} & \textbf{0.997947} & \textbf{5/5} \\
+Std  & 700 & 0.00094 & 0.00085 & 0.000034 & 0.000372 & --- \\
+\bottomrule
+\end{longtable}
+}
+
+\begin{derivedbox}[title={FIND-Z4C03: PRED-Z401 PASS}]
+\[
+  H_{\rm emp} \;=\; 3.90148 \pm 0.00094 \text{ bits}
+\]
+\[
+  \log_2 15 \;=\; 3.90689 \text{ bits}
+\]
+\[
+  \text{gap} \;=\; 0.00541 \text{ bits} \;=\; 0.138\% \text{ of } \log_2 15
+  \qquad \textbf{[PASS: gap} < 0.01 \text{ bits per seed on average]}
+\]
+\end{derivedbox}
+
+\begin{finding}[O1 + O3 pass rates; FIND-Z4C04]
+Across all 5 seeds:
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item $\mathcal{O}_1$ (Spontaneous conservation,
+    $\Delta Q_3 = \Delta Q_5 = 0$ between Agentive events):
+    \textbf{5/5 PASS}.
+    This confirms THM-Z201 in the simulator at $N=500$.
+  \item $\mathcal{O}_3$ (Barami-lift consistency,
+    $B(t) = \#\text{nibbedha events}$):
+    \textbf{5/5 PASS}.
+    This confirms DEF-Z206 implementation correctness.
+\end{itemize}
+\end{finding}
+
+\subsection{Convergence and Marginal Uniformity}
+
+The marginal entropies $\eta(Q_3) := H(Q_3)/\log_2 3$ and
+$\eta(Q_5) := H(Q_5)/\log_2 5$ measure how close the individual
+charge distributions are to uniform on their respective subgroups.
+
+\begin{itemize}[leftmargin=*]
+  \item $\eta(Q_3) = 0.999962$ (mean): within $0.004\%$ of uniform
+    on $\mathbb{Z}_3$.
+  \item $\eta(Q_5) = 0.997947$ (mean): within $0.21\%$ of uniform
+    on $\mathbb{Z}_5$.
+\end{itemize}
+
+The slightly larger deviation of $\eta(Q_5)$ from 1 is expected:
+$Q_5$ is driven only by nibbedha choices ($p = 1/4$), while $Q_3$
+is driven by three choices (hāna, visesa, nibbedha provide nonzero
+$\Delta Q_3$ or $\Delta Q_5$), giving $Q_5$ a slower mixing time.
+At large $n_{\rm events} \sim 27{,}000$, both are consistent with
+uniform within finite-$N$ fluctuations.
+
+\subsection{Results Figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{PRED_Z401_results.png}
+\caption{%
+  PRED-Z401 full results.
+  \textbf{Top row, left}: $H_{\rm emp}$ convergence vs sweep
+  (N=200 convergence run); all three entropies
+  ($H(\mathbb{Z}_{15})$, $H(Q_3)$, $H(Q_5)$) converge to their
+  respective targets.
+  \textbf{Top row, middle}: Entropy gap $|H_{\rm emp} - \log_2 15|$
+  vs number of agentive events; monotone decrease.
+  \textbf{Top row, right}: Multi-seed $H_{\rm emp}(\hat{\mathbb{Z}}_{15})$
+  (N=500, 100 sweeps, 5 seeds); all within 0.007 bits of target.
+  \textbf{Middle row, left}: $\eta(Q_3)$ and $\eta(Q_5)$ per seed;
+  both $> 0.997$ (near-perfect marginal uniformity).
+  \textbf{Middle row, middle}: Per-fermion probability $p_k$ (seed=42);
+  consistent with uniform $1/15 = 0.0667$.
+  \textbf{Middle row, right}: $\mathcal{O}_1$ and $\mathcal{O}_3$
+  pass rates; 100\% across all seeds.
+  \textbf{Bottom rows}: Bijection table (FIND-Z4C01) and summary verdict.
+}
+\label{fig:pred-z401}
+\end{figure}
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Structural Interpretation}
+\label{sec:interpretation}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\subsection{Information Democracy and $S_{\rm ind}$}
+
+By FIND-ZC10-01 (ZC10), Parseval's theorem on $\mathbb{Z}_{15}$ gives:
+\[
+  H(\text{CRF position basis}) = H(\text{SM character basis})
+  = \log_2 15.
+\]
+PRED-Z401 now confirms this empirically: the simulator, running with
+uniform agentive choices and no preferred fermion assignment, produces
+a charge sequence that is maximally unpredictable in the
+$\hat{\mathbb{Z}}_{15}$ character basis --- exactly $\log_2 15$ bits
+of entropy per event.
+
+This is $S_{\rm ind}$ (Unconditioned Stability, Axiom~12 of CRF) at
+the charge level: the Phase-2 ground state carries no preferred
+structure in $\hat{\mathbb{Z}}_{15}$. Under uniform agentive policy,
+no Weyl fermion species is singled out; the system is in
+information-democratic equilibrium.
+
+\subsection{What PRED-Z401 Does Not Claim}
+
+\begin{itemize}[leftmargin=*]
+  \item PRED-Z401 does not prove that physical SM fermions \emph{are}
+    the characters of $\hat{\mathbb{Z}}_{15}$. It proves that the
+    V21.4 simulator, when seeded uniformly, distributes charge events
+    uniformly across the 15 character slots. The identification of
+    which slot corresponds to which physical fermion requires additional
+    dynamical input (HYP-TC01, still open).
+  \item PRED-Z401 does not address CONJ-Z405 (generation structure).
+    A non-uniform distribution --- not observed here --- would have
+    provided evidence for subgroup preference ($\mathbb{Z}_3$ or
+    $\mathbb{Z}_5$ orbits). The observed near-uniform distribution
+    is neutral with respect to CONJ-Z405.
+\end{itemize}
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Z-Programme Final Status}
+\label{sec:status}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\begin{derivedbox}[title={Z-Programme: Closure Summary (post ZC11)}]
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{%
+  >{\centering\arraybackslash}p{1.5cm}
+  >{\raggedright\arraybackslash}p{6.5cm}
+  >{\centering\arraybackslash}p{2.2cm}
+  >{\raggedright\arraybackslash}p{3.0cm}}
+\toprule
+\textbf{Z} & \textbf{Question} & \textbf{Status} & \textbf{Authority} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Z} & \textbf{Question} & \textbf{Status} & \textbf{Authority} \\
+\midrule\endhead\bottomrule\endlastfoot
+Z1 & $|\mathbb{Z}_{15}| = T_5$ algebraic origin
+  & \textbf{CLOSED} & THM-Z101 \\
+Z2 & Conserved $(Q_3, Q_5)$ charges
+  & \textbf{CLOSED} & THM-Z201 \\
+Z3 & K35 pseudoscalar $= |\mathbb{Z}_{15}|$
+  & \textbf{CLOSED} & THM-Z301 \\
+Z4a & Two chains force 15
+  & \textbf{CLOSED} & THM-Z4a \\
+Z4b & SM anomaly minimality
+  & \textbf{CLOSED} & THM-Z4b \\
+Z4 Pontryagin & $|\hat{\mathbb{Z}}_{15}| = d_s \times n_m = |\mathcal{F}_{\rm SM}|$
+  & \textbf{CLOSED} & THM-ZC10-01 \\
+Z4 Bijection & $\mathcal{F}_{\rm SM} \leftrightarrow \hat{\mathbb{Z}}_{15}$
+  (algebraic)
+  & \textbf{VALID} & FIND-Z4C01 \\
+Z4 Markov & Uniform stationary on $\hat{\mathbb{Z}}_{15}$ (theory)
+  & \textbf{CLOSED} & THM-ZC11-01 \\
+PRED-Z401 & $H_{\rm emp} \to \log_2 15$ (simulation)
+  & \textbf{PASS} & FIND-Z4C03 \\
+Z5 & $T_8/T_5 = 12/5$ structural origin
+  & \textbf{CLOSED} & THM-Z101 \\
+H-grade & $H_{\rm grade}(d_s)$ entropy invariant
+  & \textbf{CLOSED} & THM-HG01 \\
+\midrule
+CONJ-Z405 & 3 SM generations from subgroup lattice
+  & \textbf{OPEN} & Speculative \\
+HYP-TC01 & Physical charge identification
+  & \textbf{OPEN} & Hypothesis \\
+\end{longtable}
+}
+\end{derivedbox}
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Atomic Registry}
+\label{sec:registry}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\begin{formalbox}[title={Atomic units introduced by TASK-ZC11}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{DEF-ZC11-01}: Color index $c \in \mathbb{Z}_3$ for
+    Weyl fermion states $\to$ \S\ref{sec:bijection}.
+  \item \textbf{DEF-ZC11-02}: Matter-mode index $m \in \mathbb{Z}_5$
+    (five Clifford modes of $\phi^{(5)}$) $\to$ \S\ref{sec:bijection}.
+  \item \textbf{EQ-ZC11-01}: CRT map $k = (10\,Q_3+6\,Q_5)\bmod 15$
+    (from DEF-ZC10-02, applied here) $\to$ Eq.~\eqref{eq:crt}.
+  \item \textbf{EQ-ZC11-02}: $\Delta k$ increments per Pāli choice
+    $\to$ Eq.~\eqref{eq:dk}.
+  \item \textbf{EQ-ZC11-03}: $\eta(Q_3) = H(Q_3)/\log_2 3$,
+    $\eta(Q_5) = H(Q_5)/\log_2 5$ (marginal uniformity metrics).
+  \item \textbf{EQ-ZC11-04}: $H_{\rm emp} = -\sum_k p_k \log_2 p_k$
+    (empirical entropy on $\hat{\mathbb{Z}}_{15}$).
+  \item \textbf{EQ-ZC11-05}: $H_{\rm emp} = 3.90148 \pm 0.00094$ bits
+    (simulation result, 5 seeds).
+  \item \textbf{THM-ZC11-01}: Markov irreducibility of uniform $\mathcal{C}_4$
+    on $\mathbb{Z}_{15}$ $\to$ \S\ref{sec:markov}.
+  \item \textbf{FIND-Z4C01}: Bijection valid (15 distinct $k$-values)
+    $\to$ \S\ref{sec:bijection}.
+  \item \textbf{FIND-Z4C02}: Theoretical $H_{\rm stat} = \log_2 15$,
+    gap $= 0$ $\to$ \S\ref{sec:markov}.
+  \item \textbf{FIND-Z4C03}: PRED-Z401 PASS; gap $= 0.00541$ bits
+    ($0.138\%$) $\to$ \S\ref{sec:simulation}.
+  \item \textbf{FIND-Z4C04}: $O_1 = O_3 = 5/5$ PASS across all seeds
+    $\to$ \S\ref{sec:simulation}.
+\end{itemize}
+\end{formalbox}
+
+\begin{formalbox}[title={Atomic units inherited (not modified)}]
+From ZC10: PRED-Z401 (prediction), DEF-ZC10-02 (CRT map),
+THM-ZC10-01 (Pontryagin), FIND-ZC10-01/02 (information democracy). \\
+From ZC09a/b: THM-Z4a (two chains), THM-Z4b (SM minimality),
+HYP-TC01 (charge identification, still open). \\
+From ZC06: FIND-EA03 (Hodge-dual convention, odd parity = space sector). \\
+From ZC03b: DEF-CB03 (five non-singleton modes of $\phi^{(5)}$). \\
+From ZC02: V21.4 stress-test infrastructure; $O_1$, $O_3$ definitions.
+\end{formalbox}
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Reconstruction Test}
+\label{sec:reconstruction}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\begin{formalbox}[title={Reconstruction Test (CUIP No-Loss)}]
+\textbf{Q.} Can the three main results be reconstructed from this
+document alone?
+
+\textbf{FIND-Z4C01 (bijection valid):}
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item DEF-ZC11-01/02 specify $(c,m)$ for each Weyl state.
+  \item CRT map (EQ-ZC11-01) computes $k$ for each.
+  \item Table in \S\ref{sec:bijection} lists all 15 distinct $k$-values.
+  Self-contained. \checkmark
+\end{itemize}
+
+\textbf{THM-ZC11-01 (Markov uniform):}
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item Increment set $\{0,5,6,10\}$ from EQ-ZC11-02.
+  \item $\gcd(5,6)=1$ (standard number theory) $\to$ generates $\mathbb{Z}_{15}$.
+  \item Self-loop ($\Delta k = 0$) $\to$ aperiodic.
+  \item Translation-invariant kernel $\to$ uniform stationary. \checkmark
+\end{itemize}
+
+\textbf{FIND-Z4C03 (PRED-Z401 PASS):}
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item Table in \S\ref{sec:simulation} reports per-seed $H_{\rm emp}$.
+  \item All gaps $< 0.007$ bits, all $< 0.2\%$. \checkmark
+\end{itemize}
+
+\textbf{What this document does not do:}
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item Does not prove HYP-TC01 (charge identification).
+  \item Does not verify CONJ-Z405 (generation structure).
+  \item Does not modify any CRF-Specific Lock item.
+\end{itemize}
+\end{formalbox}
+
+%% ═══════════════════════════════════════════════════════════════════════
+\section{Summary}
+\label{sec:summary}
+%% ═══════════════════════════════════════════════════════════════════════
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{FIND-Z4C01 (Bijection valid).}
+  The explicit map $\mathcal{F}_{\rm SM} \leftrightarrow \hat{\mathbb{Z}}_{15}$
+  via $(c,m) \mapsto k = (10c+6m)\bmod 15$ assigns all 15 Weyl fermions
+  to distinct characters. Color index $c \in \mathbb{Z}_3$ encodes the
+  space-sector ($\phi^{(3)}$) coordinate; matter-mode index $m \in
+  \mathbb{Z}_5$ encodes the Clifford grade within $\phi^{(5)}$.
+
+\item \textbf{THM-ZC11-01 + FIND-Z4C02 (Markov theory).}
+  The increment set $\{0,5,6,10\}$ generates $\mathbb{Z}_{15}$
+  (since $\gcd(5,6)=1$), so the Markov chain is irreducible and
+  aperiodic. The unique stationary distribution is uniform, giving
+  $H_{\rm stationary} = \log_2 15$ with gap $0.000000$ bits.
+
+\item \textbf{FIND-Z4C03 (PRED-Z401 PASS).}
+  V21.4 simulation ($N=500$, 100 sweeps, 5 seeds) yields
+  $H_{\rm emp} = 3.90148 \pm 0.00094$ bits, gap $= 0.00541$ bits
+  $(0.138\%)$. All five seeds pass. $O_1$ and $O_3$ pass 5/5.
+
+\item \textbf{Z4 programme is closed at cardinality and entropy levels.}
+  The triple equality
+  $d_s \times n_m = |\mathcal{F}_{\rm SM}| = |\hat{\mathbb{Z}}_{15}| = 15$
+  is established by independent algebraic, SM-anomaly, and Pontryagin
+  arguments, and the entropy $H_{\rm emp} \to \log_2 15$ is confirmed
+  by theory and simulation.
+
+\item \textbf{Two items remain open.}
+  CONJ-Z405 (3 SM generations from the subgroup lattice of
+  $\mathbb{Z}_{15}$) is speculative and would require a non-uniform
+  distribution not observed here. HYP-TC01 (physical identification
+  of which $k$ corresponds to which observed fermion) requires
+  additional dynamical input beyond the counting argument.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{
+  The simulator was given a rule and told to choose without preference.\\
+  After twenty-seven thousand choices,\\
+  it had visited each of the fifteen characters\\
+  almost exactly as many times as any other.\\[0.5em]
+  This is not a result of symmetry imposed from outside.\\
+  It is a result of the $\chi$-map's own structure:\\
+  the four Pāli choices, in aggregate, generate all of $\mathbb{Z}_{15}$\\
+  — and a generator, applied without preference, fills a group uniformly.\\[0.5em]
+  The space of charges is not dominated by any one fermion.\\
+  The space of choices is not dominated by any one quality.\\
+  The entropy is maximal.\\
+  \textthai{นี่คือเสถียรภาพอิสระ ($S_{\rm ind}$) ในระดับประจุ:}\\
+  \textthai{ไม่มีอักขระใดถูกเลือก — ทุกอักขระเท่าเทียมกัน.}
+}
+\end{center}
+
+\medskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{TASK-ZC11: PRED-Z401 --- Empirical Entropy Confirmation of the
+$\hat{\mathbb{Z}}_{15}$ Distribution.}
+Zenodo. \href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact).
+% PRED-Z401: PASS. Bijection: VALID. Z4: CLOSED (cardinality + entropy).
+% Open: CONJ-Z405, HYP-TC01.
+
+\end{document}

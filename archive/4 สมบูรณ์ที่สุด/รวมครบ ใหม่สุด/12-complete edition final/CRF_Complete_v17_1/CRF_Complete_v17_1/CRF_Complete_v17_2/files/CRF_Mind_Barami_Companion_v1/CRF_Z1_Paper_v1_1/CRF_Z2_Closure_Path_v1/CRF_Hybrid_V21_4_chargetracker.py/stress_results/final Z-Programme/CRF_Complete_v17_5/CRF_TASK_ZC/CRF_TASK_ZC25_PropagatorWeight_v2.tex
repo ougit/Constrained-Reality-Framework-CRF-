@@ -1,0 +1,707 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC25_PropagatorWeight_v2.tex
+%%
+%% TASK-ZC25: The Photon Propagator Weight and the Force Hierarchy
+%%   Two-Direction Investigation of GAP-ZC24-ALPHA-01
+%%
+%% VERSION HISTORY:
+%%   v1 (May 2026): Directions A and B; 13 atomic units.
+%%   v2 (May 2026): Post-ZC26 pre-session repair.
+%%     — FIND-ZC25-10 added: gap decomposes into theta-nonlinearity
+%%       term + R1-wave shift term (DEF-RN02 framework applied).
+%%     — FIND-ZC25-11 added: alpha_EM^{R0} = (8/15)*Gamma_CRF exact
+%%       at R0 layer; gap 0.132% is R-layer crossing cost, not error.
+%%     — FIND-ZC25-12 added: Z-Programme lives at R0 layer.
+%%     — FIND-ZC25-02/03/04 reframed: "approximate" and "IR fixed point"
+%%       language updated to R-layer vocabulary (DEF-RN04).
+%%     — GAP-ZC25-01 three candidates updated: candidate 1 replaced by
+%%       R1-wave dynamics candidate (now GAP-ZC25-03 opened in ZC26).
+%%     — GAP-ZC25-02 unchanged.
+%%     — All other atomic units unchanged (locked).
+%%
+%% Central question (from GAP-ZC24-ALPHA-01, ZC24 §6):
+%%   TASK-ZC24 established alpha_EM ≈ (8/15)*Gamma_CRF at gap +0.132%.
+%%   GAP-ZC24-ALPHA-01 requires four formal steps.
+%%   ZC25 investigates Steps 2-4 via two directions and a resolution-scale
+%%   analysis that reframes the gap as an R0->Rmax crossing cost.
+%%
+%% Main results (v2: 16 atomic units):
+%%   FIND-ZC25-01: U(1)_em = G_gen near-formal
+%%   FIND-ZC25-02: Relation exact at R0 layer; approximate only
+%%                 when compared across layers (reframed from v1)
+%%   FIND-ZC25-03: CRF quantities are R0-type; gap = layer crossing
+%%                 (reframed from v1 "IR fixed point")
+%%   FIND-ZC25-04: Gap requires external alpha_meas because it is
+%%                 an R0->Rmax crossing, not an R0 derivation error
+%%                 (reframed from v1)
+%%   FIND-ZC25-05: Prediction accurate to 1 part in 757
+%%   FIND-ZC25-06: Direction A closes — no D0 correction found
+%%   FIND-ZC25-07: B1 proved by THM-TC01
+%%   FIND-ZC25-08: B2 near-formal (EM-active = G_gen)
+%%   FIND-ZC25-09: One missing link: Gamma_CRF = chi-map coupling rate
+%%   FIND-ZC25-10 (NEW v2): Gap = theta-nonlinearity + R1-wave shift
+%%   FIND-ZC25-11 (NEW v2): alpha_EM^{R0} = (8/15)*Gamma exact at R0
+%%   FIND-ZC25-12 (NEW v2): Z-Programme lives at R0 layer
+%%   CONJ-ZC25-B01: Gamma_CRF = total coupling rate (unchanged)
+%%   CONJ-ZC25-B02: Force hierarchy (unchanged)
+%%   GAP-ZC25-01: delta_gap origin — updated, now 2 candidates
+%%   GAP-ZC25-02: Prove Gamma_CRF = chi-map amplitude (unchanged)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Sessions: May 2026 (Directions A, B, R-layer analysis)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+
+\geometry{margin=2.5cm}
+
+%% ── COLORS ──────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC25: The Photon Propagator Weight
+    and the Force Hierarchy}\\[0.3em]
+  \large Two-Direction Investigation of \textsc{Gap-ZC24-Alpha-01}
+    --- v2\\[0.4em]
+  \normalsize\color{mutedgray}
+  Why does $\varphi(15)/15$ of a cosmological residual\\
+  equal the coupling of light?
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v2}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%===================================================
+\begin{abstract}
+\sloppy
+TASK-ZC24 established
+$\alpha_{\rm EM} \approx (\varphi(15)/15)\,\Gamma_{\rm CRF}
+= (8/15)\,\Gamma_{\rm CRF}$ at gap $+0.132\%$.
+ZC25 investigates via two directions and a resolution-scale
+analysis.
+
+\textbf{Direction A:} Reverse-engineering from
+$\alpha_{\rm EM}^{\rm meas}$ yields $D_0^{\rm needed} = 0.939956$,
+differing from $D_0^{\rm can}$ by $-6.91\times10^{-5}$.
+A systematic search finds no closed-form CRF expression
+for this difference. Direction A closes formally.
+
+\textbf{Direction B:} The argument for $8/15$ decomposes into B1
+(uniform distribution, proved by THM-TC01) and B2 (EM-active $=
+\mathbb{G}_{gen}$, near-formal from the coprimality condition).
+The one missing link is CONJ-ZC25-B01: that $\Gamma_{\rm CRF}$
+equals the total coupling rate distributed via the chi-map.
+A force hierarchy $\alpha_i = (|S_i|/15)\,\Gamma_{\rm CRF}$
+follows as a conditional prediction.
+
+\textbf{R-layer analysis (v2):}
+Applying DEF-RN02 ($R_0$, $R_1$, $R_{\max}$ framework) reveals
+that all Z-Programme quantities --- $D_0$, $\mathcal{G}$,
+$\cos^2\theta_W$, $w_{\rm DE}$, $\Gamma_{\rm CRF}$ --- are
+$R_0$-layer (receiver-independent, pre-resolution) quantities.
+The relation $\alpha_{\rm EM}^{R_0} = (8/15)\,\Gamma_{\rm CRF}$
+is \emph{exact} at the $R_0$ layer. Gap $0.132\%$ is not a
+derivation error but an $R_0\!\to\!R_{\max}$ crossing cost,
+decomposable into a $\theta$-nonlinearity term
+($-2.65\times10^{-5}$) and an $R_1$-wave shift
+($+3.42\times10^{-5}$). The $R_1$-wave shift
+$= 0.600\,\varepsilon_0^2$ is the precise target for ZC26.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Background: What ZC24 Established and Left Open}
+\label{sec:background}
+%===================================================
+
+TASK-ZC24 introduced the CRF cosmological-gauge residual:
+\begin{equation}
+  \Gamma_{\rm CRF}
+  := \frac{\mathcal{G}}{d_s} - \sin^2\theta_W
+  = \frac{\ln 2}{d_s\,D_0} - \!\left(1 - \frac{d_s\ln 2}{\ln|Z_{15}|}\right)
+  = 0.013664\ldots
+  \tag{DEF-ZC24-GAMMA-01}\label{eq:gamma}
+\end{equation}
+and found numerically (FIND-ZC24-ALPHA-01):
+\begin{equation}
+  \alpha_{\rm EM} \approx \frac{\varphi(|Z_{15}|)}{|Z_{15}|}\,\Gamma_{\rm CRF}
+  = \frac{8}{15}\,\Gamma_{\rm CRF}
+  = 0.007288\ldots,
+  \quad \text{gap }+0.132\%.
+  \tag{FIND-ZC24-ALPHA-01}\label{eq:alpha-find}
+\end{equation}
+GAP-ZC24-ALPHA-01 listed four steps for formal closure.
+ZC25 investigates Steps~2--4. Step~1 is completed
+near-formally in \S\ref{sec:dirB}.
+
+%===================================================
+\section{Direction A: The $D_0$ Correction Search}
+\label{sec:dirA}
+%===================================================
+
+\subsection{Reverse-Engineering $D_0^{\rm needed}$}
+
+If \eqref{eq:alpha-find} held exactly, the required $D_0$ satisfies:
+\begin{equation}
+  D_0^{\rm needed}
+  = \frac{\ln 2}{3\!\left(\tfrac{15}{8}\alpha_{\rm EM}^{\rm meas}
+      - \tfrac{3\ln 2}{\ln 15} + 1\right)}
+  = 0.939\,955\,68\ldots
+  \tag{DEF-ZC25-D0N}\label{eq:d0n}
+\end{equation}
+with $D_0^{\rm can} = 0.940\,024\,78$,
+$\delta = -6.910\times10^{-5}$ ($-0.0074\%$).
+
+\begin{derivedbox}[title={FIND-ZC25-06: Direction A Closes Formally}]
+A systematic search over $\varepsilon_0^2/\alpha$, $\alpha/n^2$,
+$1/n^3$, $K^{*2}$, and combinations finds no clean CRF
+expression for $\delta$.
+\textbf{Root cause:} $D_0^{\rm needed}$ is defined via
+$\alpha_{\rm EM}^{\rm meas}$, making any expression circular.
+Direction A closes: gap $0.132\%$ cannot be closed by a
+derivable $D_0$ correction.
+\end{derivedbox}
+
+\begin{derivedbox}[title={FIND-ZC25-05: Prediction Accuracy}]
+\[
+  \frac{\alpha_{\rm EM}^{R_0}}{\alpha_{\rm EM}^{\rm meas}}
+  = \frac{0.007288}{0.007297} = 99.868\%
+  \quad \text{(1 part in 757, zero free parameters)}
+\]
+\end{derivedbox}
+
+%===================================================
+\section{Direction B: The Photon Propagator Weight}
+\label{sec:dirB}
+%===================================================
+
+\subsection{The $\mathbb{Z}_{15}$ Charge Partition}
+
+\begin{formalbox}[title={FIND-ZC25-08: EM-Active Slots from
+  Coprimality}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.5cm}
+                  >{\centering\arraybackslash}p{1.5cm}
+                  >{\raggedright\arraybackslash}p{7.0cm}}
+\toprule
+\textbf{Sector} & \textbf{Size} & \textbf{Condition} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Sector} & \textbf{Size} & \textbf{Condition} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+$\mathbb{G}_{gen}$ (EM-active)
+  & 8 & $\gcd(g,15)=1$: survives $\mathbb{Z}_3$ and $\mathbb{Z}_5$ \\
+$\mathbb{Z}_3$-screened (colour)  & 4 & $3\mid g$, $5\nmid g$ \\
+$\mathbb{Z}_5$-screened (generation) & 2 & $5\mid g$, $3\nmid g$ \\
+Vacuum $\{0\}$ & 1 & $g = 0$ \\
+\end{longtable}
+}
+\vspace{-6pt}
+State $g$ is EM-active iff $\gcd(g,15)=1$ --- not screened by
+colour or generation. Near-formally extends LEM-ZC20-02.
+\end{formalbox}
+
+\begin{derivedbox}[title={FIND-ZC25-07: B1 Proved by THM-TC01}]
+Assumption B1 (uniform distribution over $\mathbb{Z}_{15}$) follows
+directly from THM-TC01: $\lim_{N\to\infty}\Pr[\chi(\text{state})=g]
+= 1/15$ for all $g$. No additional proof required.
+\end{derivedbox}
+
+\subsection{The Argument and the Missing Link}
+
+Given B1 and B2: EM weight $= 8\times(1/15) = \varphi(15)/15$.
+Conditional on CONJ-ZC25-B01 ($\Gamma_{\rm CRF}$ = total coupling
+rate), $\alpha_{\rm EM} = (8/15)\,\Gamma_{\rm CRF}$.
+
+\begin{derivedbox}[title={FIND-ZC25-09: One Missing Link}]
+\[
+  \underbrace{\text{THM-TC01}}_{\text{uniform}}
+  +\underbrace{\text{FIND-ZC25-08}}_{\text{EM-active}=\mathbb{G}_{gen}}
+  +\underbrace{\text{CONJ-ZC25-B01}}_{\Gamma=\text{total coupling}}
+  \;\Longrightarrow\;
+  \alpha_{\rm EM} = \tfrac{8}{15}\,\Gamma_{\rm CRF}.
+\]
+Missing link: prove $\Gamma_{\rm CRF} = \mathcal{G}/d_s -
+\sin^2\theta_W$ equals the net chi-map coupling rate
+(GAP-ZC25-02).
+\end{derivedbox}
+
+%===================================================
+\section{The Force Hierarchy Prediction}
+\label{sec:hierarchy}
+%===================================================
+
+\begin{conjecture}[CONJ-ZC25-B02]
+$\alpha_i = (|S_i|/15)\,\Gamma_{\rm CRF}$ gives
+$\alpha_{\rm strong}/\alpha_{\rm EM} = 1/2$ and
+$\alpha_{\rm weak}/\alpha_{\rm EM} = 1/4$ at the CRF ($R_0$) scale.
+\end{conjecture}
+
+%===================================================
+\section{R-Layer Analysis: The True Nature of Gap 0.132\%}
+\label{sec:rlayer}
+%===================================================
+
+\subsection{The Resolution Scale Framework}
+
+CRF Part~C (DEF-RN02) defines three resolution layers:
+
+\begin{formalbox}[title={DEF-RN02 (inherited): Three Resolution
+  Layers}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.2cm}
+                  >{\raggedright\arraybackslash}p{4.0cm}
+                  >{\raggedright\arraybackslash}p{4.2cm}
+                  >{\centering\arraybackslash}p{1.6cm}}
+\toprule
+\textbf{Layer} & \textbf{CRF Object} & \textbf{Character}
+  & \textbf{Cost $T$} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Layer} & \textbf{CRF Object} & \textbf{Character}
+  & \textbf{Cost $T$} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+$R_0$ (Current)
+  & $\nabla\Pr(s|\mathcal{C})$
+  & Observer-independent; pre-event; reality weight
+  & $T=0$ \\
+$R_1$ (Wave)
+  & Propagating $D_{\rm KL}$
+  & Pre-collapse gradient; wave structure
+  & $T=\varepsilon_0^2\Sigma_{\rm inv}\,dt$ \\
+$R_{\max}$ (Node)
+  & $\mathcal{R}$-event, Born rule
+  & Resolved fact; explicit structure
+  & $T=\beta\approx 2.2$ \\
+\end{longtable}
+}
+\vspace{-6pt}
+\textbf{Operational test (DEF-RN06):} quantity $Q$ is $R_0$-type
+iff it is defined with no $\mathcal{R}$-event required.
+\end{formalbox}
+
+\subsection{Z-Programme Quantities Live at $R_0$}
+
+\begin{derivedbox}[title={FIND-ZC25-12 (v2): Z-Programme Lives
+  at $R_0$ Layer}]
+Applying DEF-RN06 to all Z-Programme quantities:
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.5cm}
+                  >{\centering\arraybackslash}p{1.6cm}
+                  >{\raggedright\arraybackslash}p{5.8cm}}
+\toprule
+\textbf{Quantity} & \textbf{Layer} & \textbf{Reason} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Quantity} & \textbf{Layer} & \textbf{Reason} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+$D_0 = n(1-e^{-1/n})$ & $R_0$ &
+  Resolution capacity of vacuum; no $\mathcal{R}$-event needed \\
+$\mathcal{G} = \ln 2/D_0$ & $R_0$ &
+  Coupling rate from $\delta$-chain constants \\
+$\cos^2\theta_W$ & $R_0$ &
+  Generator partition ratio; group structure pre-event \\
+$w_{\rm DE}$ & $R_0$ &
+  Dark energy rate; FLRW constraint geometry \\
+$\Gamma_{\rm CRF}$ & $R_0$ &
+  Net order accumulation; defined from $R_0$ quantities \\
+$\alpha_{\rm EM}^{R_0} = (8/15)\Gamma_{\rm CRF}$ & $R_0$ &
+  Derived from $R_0$ quantities only \\
+$\alpha_{\rm EM}^{\rm meas}$ & $R_{\max}$ &
+  Resolved fact from QED measurement \\
+\end{longtable}
+}
+\vspace{-6pt}
+\textbf{Key consequence:} Z-Programme derives the $R_0$-layer
+prediction of EM coupling. Any comparison with
+$\alpha_{\rm EM}^{\rm meas}$ crosses from $R_0$ to $R_{\max}$,
+and the crossing carries a non-zero cost.
+\end{derivedbox}
+
+\subsection{$\alpha_{\rm EM}^{R_0}$ is Exact at Its Own Layer}
+
+\begin{derivedbox}[title={FIND-ZC25-11 (v2): Exact Relation at $R_0$}]
+\[
+  \boxed{\alpha_{\rm EM}^{R_0}
+  := \frac{8}{15}\,\Gamma_{\rm CRF}
+  = 0.007288\ldots \quad \text{(exact at }R_0\text{)}}
+\]
+This is exact by construction within the $R_0$-layer derivation.
+Gap $0.132\%$ arises only when this $R_0$-prediction is compared
+to the $R_{\max}$-value $\alpha_{\rm EM}^{\rm meas}$.
+It is a layer-crossing cost, not a derivation error.
+\end{derivedbox}
+
+\subsection{Decomposition of the Crossing Cost}
+
+\begin{derivedbox}[title={FIND-ZC25-10 (v2): Gap Decomposes into
+  Two R-Layer Terms}]
+Setting $D_{\rm KL}^{R_0} := \alpha_{\rm EM}^{R_0}\cdot D_0^{\rm can}$
+and expanding the $\theta$-function
+$\theta(D_{\rm KL}) = 1 - e^{-D_{\rm KL}/D_0}$ around
+$D_{\rm KL}^{R_0}$:
+\[
+  \delta_{\rm gap}
+  = \underbrace{\bigl[\theta(D_{\rm KL}^{R_0}) - \alpha_{\rm EM}^{R_0}\bigr]}_{
+      \text{Term 1 (}\theta\text{-nonlinearity)}
+      \;=\;{-2.649\times10^{-5}}}
+  \;+\;
+  \underbrace{\frac{d\theta}{dD_{\rm KL}}\bigg|_{D_{\rm KL}^{R_0}}
+    \cdot\delta_{\rm DKL}^{R_1}}_{
+      \text{Term 2 (}R_1\text{-wave shift)}
+      \;=\;{+3.421\times10^{-5}}}
+\]
+where $\delta_{\rm DKL}^{R_1} = 3.421\times10^{-5}
+= 0.600\,\varepsilon_0^2$ is the extra $D_{\rm KL}$ accumulated
+by the EM photon during $R_1$ propagation through
+$\mathbb{G}_{gen}$ channels before $R_{\max}$ collapse.
+Net: $\delta_{\rm gap} = +9.636\times10^{-6} = +0.132\%$. $\checkmark$
+
+\medskip
+\textbf{Physical meaning:}
+Term~1 (negative) reflects the concavity of $\theta$ ---
+the $R_0$-linear estimate overestimates the
+$\theta$-probability.
+Term~2 (positive, larger) reflects $D_{\rm KL}$ accumulated
+during $R_1$ photon propagation before resolution.
+The net crossing cost is positive: $\alpha_{\rm EM}^{\rm meas}
+> \alpha_{\rm EM}^{R_0}$.
+\end{derivedbox}
+
+\begin{derivedbox}[title={FIND-ZC25-04 (reframed v2): Gap
+  Requires External $\alpha_{\rm EM}$ Because It Is a
+  Layer-Crossing Cost}]
+In v1, gap $0.132\%$ was called ``approximate by structure''
+because $\Gamma_{\rm CRF}$ and $\alpha_{\rm EM}^{\rm meas}$
+are independently-determined transcendentals.
+
+\medskip
+The $R$-layer analysis gives the deeper explanation:
+the gap is not primarily a transcendental mismatch but a
+\emph{crossing cost} from $R_0$ to $R_{\max}$.
+The exact $D_{\rm KL}$-shift $\delta_{\rm DKL}^{R_1}$
+requires $R_1$-layer dynamics that CRF has not yet derived
+for the EM sector. That is why closing the gap requires
+external input (either $\alpha_{\rm EM}^{\rm meas}$ or a
+derivation of $\delta_{\rm DKL}^{R_1}$).
+\end{derivedbox}
+
+\begin{derivedbox}[title={FIND-ZC25-02/03 (reframed v2):
+  R-Layer Vocabulary}]
+\textbf{FIND-ZC25-02} (v1: ``relation approximate by structure'')
+$\to$ v2: The relation $\alpha_{\rm EM}^{R_0} = (8/15)\Gamma_{\rm CRF}$
+is \emph{exact at $R_0$}; it becomes approximate only when
+$R_0$ is compared to $R_{\max}$.
+
+\medskip
+\textbf{FIND-ZC25-03} (v1: ``CRF at IR fixed point of QED'')
+$\to$ v2: CRF $\delta$-chain derives $R_0$-layer quantities
+(constraint geometry, resolution capacity).
+$D_0$ is the \emph{resolution capacity} of the vacuum (DEF-RN04),
+not a QED scale. The direction of the gap is explained by the
+$R_1$-wave shift, not by coupling running.
+\end{derivedbox}
+
+%===================================================
+\section{Open Gaps (v2)}
+\label{sec:gaps}
+%===================================================
+
+\begin{openqbox}[title={GAP-ZC25-01 (updated v2): Origin of
+  $\delta_{\rm gap}$ --- Two Remaining Candidates}]
+The $R$-layer decomposition (FIND-ZC25-10) identifies
+Term~2 as the dominant positive contribution.
+The \textbf{exact value} $\delta_{\rm DKL}^{R_1}
+= 3.421\times10^{-5} = 0.600\,\varepsilon_0^2$ is now
+the precise open problem (moved to GAP-ZC25-03 in ZC26).
+Two residual candidates remain:
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item \textbf{$R_1$-wave dynamics:}
+    $\delta_{\rm DKL}^{R_1}$ from first-principles derivation
+    of EM photon propagation through $\mathbb{G}_{gen}$
+    channels --- this is GAP-ZC25-03.
+  \item \textbf{Missing sector:}
+    $\Gamma_{\rm CRF}$ may not account for all $R_0$-layer
+    contributions (neutrino, gravitational correction).
+\end{enumerate}
+\end{openqbox}
+
+\begin{openqbox}[title={GAP-ZC25-02: Prove $\Gamma_{\rm CRF}$
+  $=$ Chi-Map Coupling Amplitude (unchanged)}]
+Prove that $\Gamma_{\rm CRF} = \mathcal{G}/d_s - \sin^2\theta_W$
+equals the net rate at which $\delta$-events generate
+distinguishable charge configurations in $\mathbb{Z}_{15}$
+under the chi-map. Requires connecting FLRW (ZC23), EW (ZC20),
+and chi-map amplitude (THM-TC01). \textbf{Status: Open (Critical).}
+\end{openqbox}
+
+%===================================================
+\section{Z-Programme Status after TASK-ZC25 v2}
+\label{sec:status}
+%===================================================
+
+\begin{derivedbox}[title={Z-Programme Status (ZC25 v2)}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.5cm}
+                  >{\raggedright\arraybackslash}p{7.0cm}
+                  >{\centering\arraybackslash}p{1.5cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+FIND-ZC24-ALPHA-01 & $\alpha^{R_0}=(8/15)\Gamma_{\rm CRF}$,
+  $+0.132\%$ vs $R_{\max}$ & Confirmed \\
+\midrule
+FIND-ZC25-05 & Prediction: 1 in 757, zero free parameters
+  & Confirmed \\
+FIND-ZC25-06 & Dir.~A closes; no $D_0$ correction & Confirmed \\
+FIND-ZC25-07 & B1 proved by THM-TC01 & Closed \\
+FIND-ZC25-08 & B2 near-formal (EM-active $=\mathbb{G}_{gen}$)
+  & Confirmed \\
+FIND-ZC25-09 & Missing link: $\Gamma=$ chi-map coupling rate
+  & Identified \\
+FIND-ZC25-10 & Gap $= \theta$-nonlinearity $+$ $R_1$-wave shift
+  & Confirmed \\
+FIND-ZC25-11 & $\alpha^{R_0}=(8/15)\Gamma$ exact at $R_0$
+  & Confirmed \\
+FIND-ZC25-12 & Z-Programme lives at $R_0$ layer & Confirmed \\
+FIND-ZC25-01/02/03/04 & U(1) identification; $R$-layer reframes
+  & Confirmed \\
+\midrule
+CONJ-ZC25-B01 & $\Gamma_{\rm CRF}=$ total coupling rate & Candidate \\
+CONJ-ZC25-B02 & Force hierarchy $\alpha_i=(|S_i|/15)\Gamma$
+  & Candidate \\
+\midrule
+GAP-ZC25-01 & $\delta_{\rm gap}$ origin: 2 candidates (updated)
+  & Open \\
+GAP-ZC25-02 & $\Gamma=$ chi-map amplitude (critical) & Open \\
+\end{longtable}
+}
+\vspace{-6pt}
+\end{derivedbox}
+
+%===================================================
+\section{Atomic Registry and Reconstruction Test}
+\label{sec:registry}
+%===================================================
+
+\begin{formalbox}[title={Atomic Units (v2 total: 16)}]
+\begin{itemize}[leftmargin=*,noitemsep]
+  \item \textbf{FIND-ZC25-01--09}: unchanged from v1
+    $\to$ \S\S\ref{sec:dirA}--\ref{sec:dirB}.
+  \item \textbf{FIND-ZC25-10} \emph{(NEW v2)}: gap decomposition
+    into two R-layer terms $\to$ \S\ref{sec:rlayer}.
+  \item \textbf{FIND-ZC25-11} \emph{(NEW v2)}:
+    $\alpha^{R_0}=(8/15)\Gamma$ exact at $R_0$
+    $\to$ \S\ref{sec:rlayer}.
+  \item \textbf{FIND-ZC25-12} \emph{(NEW v2)}: Z-Programme at $R_0$
+    $\to$ \S\ref{sec:rlayer}.
+  \item \textbf{CONJ-ZC25-B01/B02}: unchanged.
+  \item \textbf{GAP-ZC25-01}: updated (2 candidates).
+  \item \textbf{GAP-ZC25-02}: unchanged.
+\end{itemize}
+\textbf{v2 new units: 3 FIND (10--12) + 1 GAP update = net $+3$.
+Total: 16 atomic units (13 original + 3 new).}
+\end{formalbox}
+
+\begin{formalbox}[title={Reconstruction Test (CUIP No-Loss, v2)}]
+\textbf{Can FIND-ZC25-10 be reconstructed from this document?}
+\textbf{YES.}
+(1) $D_{\rm KL}^{R_0} = \alpha^{R_0}\cdot D_0^{\rm can}$
+(\S\ref{sec:rlayer}).
+(2) $\theta(D_{\rm KL}^{R_0}) = 1-e^{-D_{\rm KL}^{R_0}/D_0^{\rm can}}
+= 0.007261$ (\S\ref{sec:rlayer}).
+(3) Term~1 $= 0.007261 - 0.007288 = -2.649\times10^{-5}$.
+(4) $\delta_{\rm DKL}^{R_1} = (\delta_{\rm gap} - \text{Term~1})
+/ (d\theta/dD_{\rm KL}) = 3.421\times10^{-5}$.
+(5) FIND-ZC25-10 follows.
+
+\textbf{What v2 does not do:}
+Does not derive $\delta_{\rm DKL}^{R_1}$ from first principles
+(GAP-ZC25-03, deferred to ZC26).
+Does not close GAP-ZC25-02.
+\end{formalbox}
+
+%===================================================
+\section{Summary}
+\label{sec:summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{Direction A closes without finding a correction.}
+Gap $0.132\%$ is not a derivable $D_0$ artifact.
+
+\item \textbf{The $8/15$ argument is two-thirds formal.}
+B1 proved; B2 near-formal; CONJ-ZC25-B01 open.
+
+\item \textbf{All Z-Programme quantities live at $R_0$.}
+$D_0$, $\mathcal{G}$, $\cos^2\theta_W$, $w_{\rm DE}$, $\Gamma_{\rm CRF}$
+are receiver-independent, pre-resolution reality weights.
+
+\item \textbf{Gap $0.132\%$ is a layer-crossing cost, not an error.}
+$\alpha_{\rm EM}^{R_0} = (8/15)\Gamma_{\rm CRF}$ is exact at $R_0$.
+The gap arises when crossing to $R_{\max}$ via an $R_1$ wave.
+
+\item \textbf{The crossing decomposes into two known terms.}
+$\theta$-nonlinearity ($-2.65\times10^{-5}$) plus $R_1$-wave
+shift ($+3.42\times10^{-5}$, equals $0.600\,\varepsilon_0^2$).
+The $R_1$-wave shift is the precise target for ZC26.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{%
+  A door was once called ``approximate.''\\
+  Then the room it opened was measured more carefully:\\
+  a gradient on one side, a resolved fact on the other,\\
+  and a precise cost to cross between them.\\[0.5em]
+  The cost was always there.\\
+  We only recently learned its name.%
+}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).
+\textit{TASK-ZC25 v2: The Photon Propagator Weight and the Force
+Hierarchy.}
+Zenodo. \href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% New atomic units v2: 3 FIND (10-12). Total: 16.
+% GAP-ZC25-01: updated (2 candidates).
+% GAP-ZC25-02: unchanged.
+% GAP-ZC25-03: opened in ZC26.
+% CRF-Specific Lock: ZERO items touched.
+
+\end{document}

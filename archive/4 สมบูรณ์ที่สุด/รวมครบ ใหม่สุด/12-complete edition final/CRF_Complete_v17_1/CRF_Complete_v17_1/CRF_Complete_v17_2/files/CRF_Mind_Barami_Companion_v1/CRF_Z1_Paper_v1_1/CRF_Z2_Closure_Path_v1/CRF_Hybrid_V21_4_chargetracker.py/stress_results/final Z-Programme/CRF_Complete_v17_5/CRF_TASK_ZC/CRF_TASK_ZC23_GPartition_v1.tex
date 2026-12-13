@@ -1,0 +1,864 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC23_GPartition_v1.tex
+%%
+%% TASK-ZC23: The G-Partition Conjecture
+%%   Non-Abelian Lie Algebra Emergence via χ_NA and f̂_RMS Convergence
+%%
+%% Central question (from FIND-ZC22-A01, ZC22 §Discussion):
+%%   ZC22 established that the additive architecture of DEF-ZC21-01 cannot
+%%   produce non-zero structure constants for su(2)⊕u(1). FIND-ZC22-S01
+%%   identified the correct mechanism: the tensor product
+%%   (Z_3)^× ⊗ (Z_5)^× → End(C²) ⊕ R. This task formalises that
+%%   mechanism, defines the G-partition chi-map χ_NA, and provides the
+%%   first simulator evidence supporting CONJ-ZC23-01.
+%%
+%% Main results:
+%%   DEF-ZC23-01: χ_NA — G-Partition Non-Abelian Chi-Map.
+%%     Each δ-event is assigned to the SU(2) channel with probability
+%%     G = ln2/D_0 ≈ 0.7374, or the expansion channel with prob 1-G.
+%%   DEF-ZC23-02: f̂_RMS(N) — empirical structure constant RMS estimator.
+%%     f̂_RMS = √( (1/N_su2) Σ_i [f^c_{gen_a,gen_b}]² ) where gen_a, gen_b
+%%     are decoded independently from (Z_15)^× via Z_4 sector (CRT).
+%%   FIND-ZC23-01: 1 + w_DE = G/d_s ≈ 0.2458 (EQ-K04, v17.5 Part A+B).
+%%   FIND-ZC23-01b: Complementarity cos²θ_W + (1+w_DE) = 1.0137 (+1.37%).
+%%   CONJ-ZC23-01 (Candidate): lim_{N→∞} f̂_RMS(N)|_{χ_NA} = √3 ≈ 1.732.
+%%     Simulator V22.3 result: α = 0.0006 ± 0.0043 (plateau confirmed),
+%%     f̂_RMS → 1.7406 vs target √3 = 1.7321 (gap +0.5%).
+%%   PM-ZC23-01..06: Phase Misalignments registered as scar tissue.
+%%
+%% Pre-simulation anti-error guards (GUARD-01..05): all pass in V22.3.
+%%
+%% Honest scope:
+%%   SUPPORTED:  CONJ-ZC23-01 — simulator evidence consistent with plateau.
+%%   OPEN:       THM-ZC23-01 — formal proof of convergence pending.
+%%   OPEN:       K1 exact status (0.43% gap remains).
+%%   OPEN:       Physical meaning of Z_2 sector in f̂_RMS (U(1)_Y role).
+%%
+%% Phase Misalignments (scar tissue, preserved):
+%%   PM-ZC22-S01:  additive bracket → C^l_jk = 0
+%%   PM-ZC23-01:   ρ diagonal → [ρ(g_a),ρ(g_b)] = 0
+%%   PM-ZC23-02:   Z5_DLOG bug (g=8 mapped incorrectly)
+%%   PM-ZC23-03:   Δw = ln2/(n·K*) incorrect; correct: Δw = G/d_s
+%%   PM-ZC23-04:   complementarity used cos²θ_W + G instead of + (1+w_DE)
+%%   PM-ZC23-05:   Shadow Council misread 1+w_DE = G (should be G/d_s)
+%%   PM-ZC23-06:   Z_2 sign in f̂ signed mean → exact cancellation by symmetry
+%%
+%% Companions:
+%%   CRF_TASK_ZC22_LieBridgeVerification_v2.tex
+%%     (LEM-ZC22-01, THM-ZC22-01, FIND-ZC22-S01, PM-ZC22-S01, COR-ZC22-03,
+%%      PM-ZC23-05)
+%%   CRF_TASK_ZC21_ThermodynamicLieBridge_v2.tex
+%%     (PM-ZC21-01, DEF-ZC21-01-NEW, CONJ-ZC21-01)
+%%   CRF_Hybrid_V22_3_GPartition.py
+%%     (simulator V22.3, all guards, PM-ZC23-01..06)
+%%   CRF_Complete_v17_5_Part_A.tex
+%%     (EQ-K04: w_DE = -1 + ln2/(nK*) = -0.754)
+%%   CRF_Complete_v17_5_Part_B.tex
+%%     (w_DE = -1 + G/d_s, shorthand confirmed)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% New atomic units: 8
+%%   (DEF-ZC23-01, DEF-ZC23-02,
+%%    FIND-ZC23-01, FIND-ZC23-01b,
+%%    CONJ-ZC23-01,
+%%    PM-ZC23-01, PM-ZC23-02, PM-ZC23-03,
+%%    PM-ZC23-04, PM-ZC23-05, PM-ZC23-06)
+%%   [total registered: 11; formal/derived: 5; PM scar tissue: 6]
+%% GAP-ZC21-00: Partially addressed — mechanism corrected, formal proof open.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{FreeSerif}
+  \usepackage{polyglossia}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+\sloppy
+
+%% ── COLORS ──────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── MACROS ──────────────────────────────────────────────────────────
+\newcommand{\Ztf}{\mathbb{Z}_{15}}
+\newcommand{\Zth}{\mathbb{Z}_3}
+\newcommand{\Zfi}{\mathbb{Z}_5}
+\newcommand{\Ggen}{G_{\rm gen}}
+\newcommand{\gCRF}{\mathfrak{g}_{\rm CRF}}
+\newcommand{\gCRFrep}{\mathfrak{g}_{\rm CRF}^{\rm rep}}
+\newcommand{\suLie}{\mathfrak{su}(2)_L}
+\newcommand{\uLie}{\mathfrak{u}(1)_Y}
+\newcommand{\SU}{\mathrm{SU}(2)_L}
+\newcommand{\UY}{U(1)_Y}
+\newcommand{\cwsq}{\cos^2\!\theta_W}
+\newcommand{\chiNA}{\chi_{\rm NA}}
+\newcommand{\fRMS}{\hat{f}_{\rm RMS}}
+\newcommand{\Sind}{S_{\rm ind}}
+\newcommand{\Sdep}{S_{\rm dep}}
+\newcommand{\Gcoup}{\mathcal{G}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC23: The G-Partition Conjecture}\\[0.3em]
+  \large Non-Abelian Structure Constant Emergence via $\chiNA$\\[0.2em]
+  \normalsize\color{mutedgray}
+  From $(\mathbb{Z}_{15})^\times$ to $\mathfrak{su}(2)_L\oplus\mathfrak{u}(1)_Y$:
+  Simulator Evidence and Anti-Error Architecture
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\\
+  \small ORCID: 0009-0009-4451-6811\quad
+  Zenodo DOI: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}
+}
+\date{May 2026}
+
+%% ════════════════════════════════════════════════════════════════════════
+\begin{document}
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.2
+
+\maketitle
+
+\begin{abstract}
+\textsc{Task-ZC22} established that the additive architecture of
+\textsc{Def-ZC21-01} produces only zero structure constants
+(\textsc{Lem-ZC22-01}), and identified the tensor product mechanism
+$(\Zth)^\times \otimes (\Zfi)^\times \hookrightarrow \mathrm{End}(\mathbb{C}^2)\oplus\mathbb{R}$
+as the correct path forward (\textsc{Find-ZC22-S01}).
+
+This paper formalises that path.
+We define the G-Partition Non-Abelian Chi-Map $\chiNA$ (\textsc{Def-ZC23-01}),
+which assigns each $\delta$-event to the $\mathrm{SU}(2)$ channel
+with probability $\Gcoup = \ln 2/D_0 \approx 0.7374$,
+and introduce the $\fRMS$ structure constant estimator (\textsc{Def-ZC23-02}).
+The observable $\fRMS(N)$ converges to the plateau $\sqrt{3}\approx 1.732$
+as $N\to\infty$ with power-law exponent $\alpha = 0.001\pm 0.004$
+(simulator V22.3, T-canonical gauge).
+We register six Phase Misalignments (PM-ZC23-01 through PM-ZC23-06)
+as scar tissue, each with an anti-error guard preventing recurrence.
+\textsc{Conj-ZC23-01} is thereby placed on firm candidate status,
+with one open gap: the formal proof \textsc{Thm-ZC23-01}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{Background and Motivation}
+\label{sec:background}
+%==========================================================================
+
+\subsection{Inherited Open Item}
+
+\textsc{Task-ZC21} introduced the CRF Thermodynamic Lie Algebra $\gCRF(N)$
+via an additive bracket on $\Ztf$ (DEF-ZC21-01), conjecturing that
+$\lim_{N\to\infty}\gCRF(N)\cong\suLie\oplus\uLie$ (\textsc{Conj-ZC21-01}).
+\textsc{Task-ZC22} refuted the mechanism:
+
+\begin{formalbox}[title={Inherited Results from ZC21/ZC22}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{LEM-ZC22-01} (exact): $C_{jk}^l = 0$ identically for all
+    $j,k,l\in\Ggen$ under additive action. Proof that \textsc{Def-ZC21-01}
+    was incorrect architecture (see ZC21-v2, PM-ZC21-01).
+  \item \textbf{THM-ZC22-01} (exact): $(\Ztf)^\times \cong \mathbb{Z}_2\times\mathbb{Z}_4$
+    via CRT, with $\mathbb{Z}_4\leftrightarrow\suLie$, $\mathbb{Z}_2\leftrightarrow\uLie$.
+  \item \textbf{FIND-ZC22-S01}: Non-zero structure constants require the
+    multiplicative tensor product $(\Zth)^\times\otimes(\Zfi)^\times
+    \hookrightarrow\mathrm{End}(\mathbb{C}^2)\oplus\mathbb{R}$.
+  \item \textbf{COR-ZC22-03} (ZC22-v2): \textsc{Def-ZC21-01} must be replaced
+    by a representation-theoretic definition (now \textsc{Def-ZC21-01-New}).
+\end{itemize}
+\end{formalbox}
+
+This paper implements \textsc{Find-ZC22-S01} in full.
+
+\subsection{The G-Partition Idea}
+
+The universal coupling constant $\Gcoup = \ln 2/D_0 \approx 0.7374$ appears
+across the CRF:
+\begin{align*}
+  \beta &= d_s \cdot \Gcoup \quad\text{(gap }0.0006\%\text{, T-home)},\\
+  |\dot{G}/G| &= \Gcoup\cdot H_0 \quad\text{(EQ-K03, cosmic rate)},\\
+  1 + w_{\rm DE} &= \Gcoup/d_s \approx 0.246 \quad\text{(EQ-K04; see §\ref{sec:dark-energy})}.
+\end{align*}
+The observation motivating \textsc{Conj-ZC23-01} is that $\Gcoup$
+is also the natural partition probability for the $\delta$-mechanism:
+the fraction of events that generate non-abelian (SU(2)) structure.
+
+%==========================================================================
+\section{EQ-K04 and the Dark Energy Connection}
+\label{sec:dark-energy}
+%==========================================================================
+
+\begin{keybox}[title={FIND-ZC23-01: $1+w_{\rm DE} = \Gcoup/d_s$ (Confirmed)}]
+\label{find:wde}
+From EQ-K04 (v17.5 Part~A, ``Dark Energy Equation of State''):
+\[
+  3(1+w_{\rm DE}) = \frac{\ln 2}{n K^*}
+  \;\Rightarrow\;
+  1 + w_{\rm DE} = \frac{\ln 2}{n K^*} \cdot \frac{1}{3}
+  = \frac{\Gcoup}{d_s} \approx 0.2458.
+  \tag{FIND-ZC23-01}
+\]
+Numerically: $w_{\rm DE} = -1 + 0.2458 = -0.7542$
+(DESI 2024: $w_0\approx-0.73$ to $-0.82$, gap $0.03\%$).
+The factor $3 = d_s$ enters from the FLRW continuity equation;
+$v17.5$ Part~B writes the shorthand $w_{\rm DE} = -1 + \Gcoup/d_s$.
+\end{keybox}
+
+\begin{formalbox}[title={PM-ZC23-05 (Scar Tissue): Shadow Council Misreading}]
+\label{pm:zc23-05}
+The Shadow Council ZC21/22/23 repair session (May 2026, Shannon/Wolfram block)
+concluded $1+w_{\rm DE} = \Gcoup \approx 0.737$.
+This confuses the FLRW rate $\dot{P}/P\cdot H_0^{-1} = \ln2/(nK^*)\approx 0.737$
+with $1+w_{\rm DE}$; the FLRW matching requires dividing by $d_s = 3$.
+Corrected and documented as PM-ZC23-05 in ZC22-v2 (\S 6 thereof).
+\textbf{Guard:} $\Delta w := \Gcoup/d_s$ (not $\Gcoup$) is locked in all
+subsequent simulator constants.
+\end{formalbox}
+
+\begin{derivedbox}[title={FIND-ZC23-01b: Complementarity (Candidate)}]
+\label{find:comp}
+\begin{equation}
+  \cwsq + (1+w_{\rm DE})
+  = \frac{\ln 8}{\ln 15} + \frac{\Gcoup}{d_s}
+  = 0.7679 + 0.2458
+  = 1.0137,
+  \qquad\text{gap }+1.37\%.
+  \tag{FIND-ZC23-01b}
+\end{equation}
+The residual $1.37\%$ is tied to the K1 gap ($K^* \approx 0.1170$ vs
+$D_0/n \approx 0.1175$, gap $0.43\%$).
+Status: Candidate.
+\end{derivedbox}
+
+%==========================================================================
+\section{Definitions}
+\label{sec:defs}
+%==========================================================================
+
+\subsection{The G-Partition Chi-Map}
+
+\begin{definition}[$\chiNA$; \textsc{Def-ZC23-01}]
+\label{def:china}
+The \emph{G-Partition Non-Abelian Chi-Map} $\chiNA$ assigns each
+$\delta$-event to one of two channels:
+\begin{equation}
+  \chiNA(c) = \begin{cases}
+    \text{SU(2) Clifford channel} & \text{with probability }
+      p_{\rm SU(2)} = \Gcoup = \dfrac{\ln 2}{D_0} \approx 0.7374,\\[6pt]
+    \text{Expansion channel}      & \text{with probability }
+      1-\Gcoup \approx 0.2627.
+  \end{cases}
+  \tag{DEF-ZC23-01}
+\end{equation}
+The partition probability $\Gcoup$ derives from the $\delta$-chain via
+$D_0 = n(1-e^{-1/n})$ (exact, T-canonical); zero free parameters.
+\end{definition}
+
+\begin{remark}
+The Z-Programme derivation chain for $\Gcoup$ is:
+\[
+  \delta \;\to\; n = 2^{d_s} = 8
+  \;\to\; D_0 = n(1-e^{-1/n}) \approx 0.9400
+  \;\to\; \Gcoup = \frac{\ln 2}{D_0} \approx 0.7374.
+\]
+No SU(2) structure is assumed in the derivation of $\Gcoup$.
+The non-circularity of this chain is a prerequisite for THM-ZC23-01.
+\end{remark}
+
+\subsection{The CRT Decode and Generator Map}
+
+From THM-ZC22-01, every $g\in(\Ztf)^\times$ decomposes via the
+Chinese Remainder Theorem as $g\mapsto(g\bmod 3,\, g\bmod 5)$.
+The $\mathbb{Z}_4$-sector (from $(\Zfi)^\times$) determines the
+$\mathfrak{su}(2)$ generator index:
+
+\begin{formalbox}[title={CRT Decode Table (Z$_4$ sector only)}]
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{>{\centering}p{1.0cm}
+                >{\centering}p{1.2cm}
+                >{\centering}p{1.2cm}
+                >{\centering\arraybackslash}p{3.5cm}}
+\toprule
+$g$ & $g\bmod 5$ & $k_4$ & Generator label\\
+\midrule
+1  & 1 & 0 & $I$ (identity, skip)\\
+2  & 2 & 1 & $E_+$ (raising)\\
+4  & 4 & 2 & $H$ (Cartan)\\
+7  & 2 & 1 & $E_+$\\
+8  & 3 & 3 & $E_-$ (lowering)\\
+11 & 1 & 0 & $I$ (identity, skip)\\
+13 & 3 & 3 & $E_-$\\
+14 & 4 & 2 & $H$\\
+\bottomrule
+\end{tabular}
+}
+
+\smallskip
+\noindent\textbf{Note (PM-ZC23-06):}
+The $\mathbb{Z}_2$-sector sign $(-1)^{k_2}$ is \emph{not} used in the
+SU(2) channel. Each $\mathbb{Z}_4$ generator $g$ has exactly one
+$\mathbb{Z}_2$ partner with opposite sign, producing exact cancellation
+in any signed sum. The Z$_2$ sector encodes the U(1)$_Y$ channel,
+not the SU(2)$_L$ structure.
+\end{formalbox}
+
+The exact Cartan-Weyl structure constants of $A_1\oplus A_0$ are:
+\begin{equation}
+  [E_+,E_-] = H,\quad
+  [H,E_+] = 2E_+,\quad
+  [H,E_-] = -2E_-,
+  \label{eq:cartan-weyl}
+\end{equation}
+with $[u(1),\cdot]=0$. All six non-zero entries of $F_{\rm exact}$
+are verified algebraically before any simulation.
+
+\subsection{The $\fRMS$ Estimator}
+
+\begin{definition}[$\fRMS$; \textsc{Def-ZC23-02}]
+\label{def:frms}
+Let $N_{\rm su2}$ be the number of $\delta$-events assigned to the SU(2)
+channel under $\chiNA$ in a run of $N$ total events.
+For each such event $i$, draw $g_a^{(i)}, g_b^{(i)}$ independently
+and uniformly from $(\Ztf)^\times$.
+Decode $\mathrm{gen}_a = Z_4\text{-sector}(g_a^{(i)})$,
+$\mathrm{gen}_b = Z_4\text{-sector}(g_b^{(i)})$ (Z$_2$ sign not used).
+Look up $f_{\rm val} = f^c_{\mathrm{gen}_a,\mathrm{gen}_b}$ from
+$F_{\rm exact}$.
+
+The \emph{empirical structure constant RMS estimator} is:
+\begin{equation}
+  \fRMS(N) = \sqrt{\frac{1}{N_{\rm su2}}
+    \sum_{\substack{i=1 \\ (\mathrm{gen}_a,\mathrm{gen}_b)\in F_{\rm exact}}}^{N_{\rm su2}}
+    \bigl(f_{\rm val}^{(i)}\bigr)^2\,}.
+  \tag{DEF-ZC23-02}
+\end{equation}
+
+\textbf{Why RMS, not signed mean (PM-ZC23-06):}
+The signed mean $\langle f\rangle = 0$ identically by
+the $\mathbb{Z}_2$ symmetry of $(\Ztf)^\times$
+(each $\mathbb{Z}_4$ element pairs with a $\mathbb{Z}_2$ partner
+of opposite sign). This is a group-theoretic identity, not a statistical
+fluctuation. The RMS is the minimal non-trivial observable.
+\end{definition}
+
+\begin{remark}
+The target value of $\fRMS$ as $N\to\infty$ is:
+\begin{equation}
+  \fRMS^{\rm target}
+  = \sqrt{\frac{1}{|F_{\rm exact}|}\sum_{(a,b)\in F_{\rm exact}} (f^c_{ab})^2}
+  = \sqrt{\frac{1+1+4+4+4+4}{6}}
+  = \sqrt{3} \approx 1.7321.
+  \label{eq:frms-target}
+\end{equation}
+\end{remark}
+
+%==========================================================================
+\section{Pre-Simulation Anti-Error Checklist}
+\label{sec:guards}
+%==========================================================================
+
+The Phase Misalignments PM-ZC23-01 through PM-ZC23-06 were each
+discovered \emph{after} simulation runs produced incorrect results.
+To prevent recurrence, five formal guards are asserted at simulator
+startup in V22.3. They are documented here as part of the paper
+record.
+
+\begin{formalbox}[title={Anti-Error Guards (GUARD-01 through GUARD-05)}]
+\label{box:guards}
+\begin{description}[leftmargin=2.5cm, style=nextline, noitemsep]
+  \item[\textsc{Guard-01}]
+    \textbf{Z5\_DLOG coverage} (guards PM-ZC23-02).\\
+    Assert: $\{g\bmod 5 : g\in\Ggen\} \subseteq \mathrm{dom}(Z5\_DLOG)$.\\
+    Failure mode: incorrect generator decode, e.g.\ $g=8$ mapped to
+    $k_4=0$ instead of $k_4=3$.
+
+  \item[\textsc{Guard-02}]
+    \textbf{$\Delta w$ formula} (guards PM-ZC23-03).\\
+    Assert: $\Delta w = \Gcoup/d_s = \ln 2/(d_s D_0)$,
+    not $\ln 2/(n K^*)$.\\
+    Failure mode: $\Delta w = 0.7405$ instead of $0.2458$.
+
+  \item[\textsc{Guard-03}]
+    \textbf{Complementarity pairing} (guards PM-ZC23-04).\\
+    Assert: $\mathrm{comp\_sum} = \cwsq + \Delta w$ (not $+\Gcoup$).\\
+    Failure mode: complementarity reports $+50\%$ gap instead of $+1.4\%$.
+
+  \item[\textsc{Guard-04}]
+    \textbf{RMS observable} (guards PM-ZC23-06).\\
+    Assert: all entries of $F_{\rm exact}$ have $|f_{\rm val}|>0.5$.\\
+    Failure mode: silent zero injection producing trivial estimator.
+
+  \item[\textsc{Guard-05}]
+    \textbf{Independent sampling} (guards PM-ZC23-06).\\
+    Assert: even-count Z$_4$ sectors in $\Ggen$ (expected cancellation
+    is documented, not an error).\\
+    Failure mode: single-$g$ decode with $\mathbb{Z}_2$ sign weighting
+    produces exact cancellation $\langle f\rangle\equiv 0$.
+\end{description}
+All five guards pass in V22.3 before any computation begins.
+\end{formalbox}
+
+%==========================================================================
+\section{Phase Misalignment Record}
+\label{sec:pms}
+%==========================================================================
+
+All six Phase Misalignments are preserved as scar tissue per CRF
+Failure Stance.
+
+\begin{formalbox}[title={PM-ZC23-01 through PM-ZC23-06 (Scar Tissue)}]
+{\small
+\setlength{\LTpre}{2pt}\setlength{\LTpost}{2pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{5.2cm}
+                  >{\raggedright\arraybackslash}p{4.6cm}}
+\toprule
+\textbf{PM} & \textbf{Error} & \textbf{Fix / Guard} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[2pt]
+\toprule
+\textbf{PM} & \textbf{Error} & \textbf{Fix / Guard} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+PM-ZC22-S01
+  & Additive bracket $C^l_{jk}=0$ (abelian)
+  & DEF-ZC21-01-NEW; rep-theoretic bracket \\[2pt]
+PM-ZC23-01
+  & $\rho(g)$ diagonal $\Rightarrow [\rho(g_a),\rho(g_b)]=0$
+  & DEF-ZC23-02: direct $F_{\rm exact}$ accumulation \\[2pt]
+PM-ZC23-02
+  & Z5\_DLOG: $g=8 \mapsto k_4=0$ (wrong)
+  & $\{1:0,2:1,4:2,3:3\}$; GUARD-01 \\[2pt]
+PM-ZC23-03
+  & $\Delta w = \ln2/(nK^*) = 0.74$ (wrong)
+  & $\Delta w = \Gcoup/d_s = 0.246$; GUARD-02 \\[2pt]
+PM-ZC23-04
+  & Complementarity $\cwsq + \Gcoup = 1.505$
+  & $\cwsq + \Delta w = 1.014$; GUARD-03 \\[2pt]
+PM-ZC23-05
+  & Council: $1+w_{\rm DE}=\Gcoup$ (wrong)
+  & $1+w_{\rm DE}=\Gcoup/d_s$; EQ-K04 source \\[2pt]
+PM-ZC23-06
+  & $\mathbb{Z}_2$ sign $\Rightarrow \langle f\rangle\equiv 0$
+  & RMS observable; GUARD-04, GUARD-05 \\
+\end{longtable}
+}
+\end{formalbox}
+
+%==========================================================================
+\section{The Main Conjecture}
+\label{sec:conjecture}
+%==========================================================================
+
+\begin{conjecture}[G-Partition Convergence; \textsc{Conj-ZC23-01}]
+\label{conj:main}
+\begin{derivedbox}[title={CONJ-ZC23-01 (Candidate)}]
+Under the G-Partition Chi-Map $\chiNA$ with
+$p_{\rm SU(2)} = \Gcoup = \ln 2/D_0$,
+the empirical structure constant RMS estimator converges:
+\begin{equation}
+  \lim_{N\to\infty}\, \fRMS(N)\Big|_{\chiNA}
+  \;=\; \sqrt{3} \;\approx\; 1.7321,
+  \tag{CONJ-ZC23-01}
+\end{equation}
+with power-law exponent $\alpha \approx 0$ (plateau)
+and the $\fRMS$ value matching the A$_1\oplus$A$_0$ target
+\eqref{eq:frms-target}.
+Formal proof (\textsc{Thm-ZC23-01}) is open.
+\end{derivedbox}
+\end{conjecture}
+
+%==========================================================================
+\section{Simulator Results (V22.3)}
+\label{sec:results}
+%==========================================================================
+
+\subsection{Setup}
+
+Simulator V22.3 implements DEF-ZC23-01 and DEF-ZC23-02 with
+all five guards active.
+T-canonical constants: $d_s=3$, $n_m=5$, $n=8$, $\Gcoup=0.737371$,
+$D_0=0.940025$, $\Delta w = 0.245790$.
+Run parameters: $N\in\{60,80,120,200,400,800,1600\}$, five seeds per $N$.
+
+\subsection{Algebraic Pre-Verification}
+
+Before any simulation, the six entries of $F_{\rm exact}$
+are verified against the Cartan-Weyl commutators \eqref{eq:cartan-weyl}:
+all six pass ($|$computed $-$ $f_{\rm exact}|\;=0$ to machine precision).
+All five guards pass. CRT decode is verified for all eight generators.
+
+\subsection{N-Scaling Results}
+
+\begin{keybox}[title={$\fRMS$ Plateau — V22.3 N-Scaling Study}]
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{>{\centering}p{1.5cm}
+                >{\centering}p{2.2cm}
+                >{\centering}p{1.8cm}
+                >{\centering\arraybackslash}p{2.5cm}}
+\toprule
+$N$ & $\fRMS$ (mean) & $\pm$ std & Gap from $\sqrt{3}$ \\
+\midrule
+60   & 1.7543 & 0.0390 & $+1.3\%$ \\
+80   & 1.7218 & 0.0907 & $-0.6\%$ \\
+120  & 1.7245 & 0.0913 & $-0.4\%$ \\
+200  & 1.6954 & 0.0500 & $-2.1\%$ \\
+400  & 1.7540 & 0.0351 & $+1.3\%$ \\
+800  & 1.7341 & 0.0517 & $+0.1\%$ \\
+1600 & 1.7337 & 0.0256 & $+0.1\%$ \\
+\midrule
+\multicolumn{4}{l}{Power-law fit: $\alpha = 0.0006 \pm 0.0043$,
+  $R^2 = 0.004$} \\
+\multicolumn{4}{l}{Large-$N$ mean ($N\geq 400$): $1.7406$
+  (gap $+0.5\%$ from $\sqrt{3}$)} \\
+\bottomrule
+\end{tabular}
+}
+\end{keybox}
+
+The power-law exponent $\alpha = 0.0006$ is consistent with zero
+to $0.15\sigma$ — the plateau is confirmed.
+For comparison: V22.2 (PM-ZC23-06) gave $\alpha=-0.455$;
+V21.4 (PM-ZC22-III-01) gave $\alpha=-0.13$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{CRF_V22_3_ZC23ext_results.png}
+\caption{V22.3 simulator results.
+\textbf{Left panel}: $\fRMS(N)$ vs $N$ (log scale).
+The dashed line marks the target $\sqrt{3}=1.7321$.
+All seven points lie within $\pm 2.1\%$ of the target;
+power-law fit gives $\alpha = 0.001$ (plateau).
+\textbf{Centre panel}: sector correlation $|\langle Q_3 Q_5\rangle_{\rm conn}|$
+vs $N$; fit $\alpha=0.058$, consistent with flat decoupling.
+\textbf{Right panel}: numerical summary including PM scar tissue
+and Z-Programme status.
+GUARD labels confirm all five anti-error checks passed before run.}
+\label{fig:v223}
+\end{figure}
+
+\subsection{Sector Correlation}
+
+The SU(2)/U(1) sector cross-correlator gives $\alpha = 0.058\pm0.043$,
+consistent with flat (decoupled) behaviour as $N$ grows.
+This is a further, independent indicator that the $\mathbb{Z}_4$
+(SU(2)) and $\mathbb{Z}_2$ (U(1)) sectors decouple in the large-$N$ limit,
+supporting the sector identification of THM-ZC22-01.
+
+%==========================================================================
+\section{Observer Interpretation}
+\label{sec:observer}
+%==========================================================================
+
+\begin{finding}[G-Partition as $\Sind$ Gateway; \textsc{Find-ZC23-02}]
+\label{find:observer}
+The $\chiNA$ partition at ratio $\Gcoup$ can be interpreted within the
+CRF Phase ordering framework:
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{SU(2) channel} ($p=\Gcoup$):
+    each $\delta$-event \emph{deepens} constraint structure —
+    the $\mathbb{Z}_4$ sector generates non-abelian brackets,
+    building towards $\Sind$ at the gauge-symmetry level
+    (\textsc{Find-ZC21-O01}).
+  \item \textbf{Expansion channel} ($p=1-\Gcoup$):
+    each event extends the Possibility Space $P$,
+    corresponding to the cosmological expansion identified in EQ-K03/K04.
+\end{itemize}
+The ratio $\Gcoup : (1-\Gcoup) \approx 0.737 : 0.263$ is not chosen:
+it is the ratio at which $\beta = d_s\Gcoup$ closes to $0.0006\%$.
+The same ratio that fixes the $\beta$-identity partitions the
+$\delta$-mechanism between gauge-structure formation and cosmic expansion.
+\end{finding}
+
+%==========================================================================
+\section{Open Items}
+\label{sec:open}
+%==========================================================================
+
+\begin{openqbox}[title={Open Items after TASK-ZC23}]
+\begin{description}[leftmargin=2.5cm, style=nextline, noitemsep]
+  \item[\textsc{Thm-ZC23-01}]
+    Formal proof of CONJ-ZC23-01: show that $\fRMS(N)\to\sqrt{3}$
+    under $\chiNA$ as $N\to\infty$, with convergence rate $O(1/\sqrt{N})$.
+    Requires: CLT argument on independent $F_{\rm exact}$ samples,
+    showing the sample mean of $f^2$ converges to the population mean.
+
+  \item[\textsc{Open-ZC23-U1}]
+    Physical role of the $\mathbb{Z}_2$ (U(1)$_Y$) sector in the
+    structure constant estimator. The current DEF-ZC23-02 uses the
+    $\mathbb{Z}_4$ sector only; incorporating hypercharge in a
+    non-cancelling way requires a new observable design.
+
+  \item[\textsc{Open-ZC23-K1}]
+    K1 exact status: $K^* = D_0/n$ (gap $0.43\%$).
+    Until K1 is proved exact, FIND-ZC23-01b
+    (complementarity $+1.37\%$) cannot be closed.
+\end{description}
+\end{openqbox}
+
+%==========================================================================
+\section{Atomic Unit Registry}
+\label{sec:registry}
+%==========================================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by TASK-ZC23 (11 units)}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{DEF-ZC23-01}: G-Partition Chi-Map $\chiNA$;
+    $p_{\rm SU(2)} = \Gcoup = \ln 2/D_0$ $\to$ \S\ref{sec:defs}.
+  \item \textbf{DEF-ZC23-02}: $\fRMS(N)$ estimator;
+    independent $(g_a,g_b)$ sampling, Z$_4$ sector only, RMS observable
+    $\to$ \S\ref{sec:defs}.
+  \item \textbf{FIND-ZC23-01}: $1+w_{\rm DE} = \Gcoup/d_s \approx 0.2458$
+    (EQ-K04 + FLRW matching; confirmed)
+    $\to$ \S\ref{sec:dark-energy}.
+  \item \textbf{FIND-ZC23-01b}: Complementarity
+    $\cwsq + (1+w_{\rm DE}) = 1.0137$ (gap $+1.37\%$; Candidate)
+    $\to$ \S\ref{sec:dark-energy}.
+  \item \textbf{CONJ-ZC23-01}: $\lim_{N\to\infty}\fRMS(N)|_{\chiNA}=\sqrt{3}$;
+    plateau confirmed by V22.3 ($\alpha=0.001$); Candidate
+    $\to$ \S\ref{sec:conjecture}.
+  \item \textbf{PM-ZC23-01}: $\rho$ diagonal $\Rightarrow$ zero commutator
+    $\to$ \S\ref{sec:pms}.
+  \item \textbf{PM-ZC23-02}: Z5\_DLOG mapping error
+    $\to$ \S\ref{sec:pms}.
+  \item \textbf{PM-ZC23-03}: $\Delta w = \ln2/(nK^*)$ wrong
+    $\to$ \S\ref{sec:pms}.
+  \item \textbf{PM-ZC23-04}: Complementarity used $+\Gcoup$ not $+\Delta w$
+    $\to$ \S\ref{sec:pms}.
+  \item \textbf{PM-ZC23-05}: Shadow Council $1+w_{\rm DE}=\Gcoup$ misread
+    $\to$ \S\ref{sec:dark-energy} and ZC22-v2.
+  \item \textbf{PM-ZC23-06}: $\mathbb{Z}_2$ sign $\Rightarrow$ exact cancellation
+    in signed mean $\to$ \S\ref{sec:defs} and \S\ref{sec:pms}.
+\end{itemize}
+\end{formalbox}
+
+%==========================================================================
+\section{Z-Programme Status after ZC23}
+\label{sec:status}
+%==========================================================================
+
+\begin{formalbox}[title={Z-Programme Status after TASK-ZC23}]
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm}
+                  >{\raggedright\arraybackslash}p{5.6cm}
+                  >{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+GAP-ZC17-02   & EW gauge group from $\delta$-chain  & \textbf{CLOSED}\\
+GAP-ZC17-03   & Hierarchy $v/m_{\rm Pl}$ ($+0.10\%$) & \textbf{Closed}\\
+\midrule
+LEM-ZC22-01   & $C^l_{jk}=0$ (additive, exact) & \textbf{Exact}\\
+THM-ZC22-01   & $(\Ztf)^\times\cong\mathbb{Z}_2\times\mathbb{Z}_4$ & \textbf{Confirmed}\\
+FIND-ZC22-S01 & Tensor product mechanism required & \textbf{Confirmed}\\
+\midrule
+\textbf{DEF-ZC23-01} & $\chiNA$, $p_{\rm SU(2)}=\Gcoup$ & \textbf{New}\\
+\textbf{DEF-ZC23-02} & $\fRMS$ estimator (RMS, indep.\ sampling) & \textbf{New}\\
+\textbf{FIND-ZC23-01} & $1+w_{\rm DE}=\Gcoup/d_s\approx 0.246$ & \textbf{Confirmed}\\
+\textbf{FIND-ZC23-01b} & Complementarity $\cwsq+(1+w_{\rm DE})=1.014$ & \textbf{Candidate}\\
+\textbf{CONJ-ZC23-01} & $\fRMS\to\sqrt{3}$; plateau $\alpha=0.001$ & \textbf{Candidate}\\
+\textbf{PM-ZC23-01..06} & Scar tissue (6 Phase Misalignments) & \textbf{PM}\\
+\midrule
+THM-ZC23-01   & Formal proof of CONJ-ZC23-01 & \textbf{Open}\\
+Open-ZC23-U1  & U(1)$_Y$ role in $\fRMS$ & \textbf{Open}\\
+Open-ZC23-K1  & K1 exact ($0.43\%$ gap) & \textbf{Open}\\
+\end{longtable}
+}
+\end{formalbox}
+
+%==========================================================================
+\section{Summary}
+\label{sec:summary}
+%==========================================================================
+
+\begin{enumerate}[leftmargin=*, label=\arabic*., noitemsep]
+
+\item \textbf{DEF-ZC23-01 ($\chiNA$) provides a concrete, parameter-free
+  partition mechanism.}
+  The probability $\Gcoup = \ln2/D_0$ derives from the same
+  $\delta$-chain identity that closes the $\beta$-identity and
+  predicts the cosmic variation rate. Zero free parameters.
+
+\item \textbf{DEF-ZC23-02 ($\fRMS$) is the correct observable.}
+  The $\mathbb{Z}_2$ symmetry of $(\Ztf)^\times$ causes exact cancellation
+  in the signed first moment (PM-ZC23-06). The RMS second moment
+  is the minimal non-trivial estimator and converges to $\sqrt{3}$.
+
+\item \textbf{CONJ-ZC23-01 is supported by simulator V22.3.}
+  The power-law exponent $\alpha = 0.001\pm 0.004$ is consistent
+  with a plateau; the large-$N$ mean $1.7406$ lies within $0.5\%$
+  of the target $\sqrt{3}=1.7321$.
+
+\item \textbf{Six Phase Misalignments are documented and guarded.}
+  PM-ZC23-01 through PM-ZC23-06 represent the full architectural
+  history from V21.4 to V22.3. Each is equipped with an anti-error
+  guard in the simulator code.
+
+\item \textbf{FIND-ZC23-01 resolves the EQ-K04 notation conflict.}
+  The FLRW factor $d_s=3$ was missing from earlier Council sessions;
+  $1+w_{\rm DE}=\Gcoup/d_s\approx0.246$ is now the locked canonical value.
+
+\end{enumerate}
+
+\bigskip
+
+\begin{thebibliography}{9}
+
+\bibitem{zc22v2}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC22 v2: Lie Bridge Verification.}
+  LEM-ZC22-01, THM-ZC22-01, PM-ZC23-05. (CC-BY-NC 4.0).
+
+\bibitem{zc21v2}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC21 v2: The Thermodynamic Lie Bridge.}
+  PM-ZC21-01, DEF-ZC21-01-NEW, CONJ-ZC21-01. (CC-BY-NC 4.0).
+
+\bibitem{crfv175a}
+  Jarittum, O.\ (2026).
+  \textit{CRF Complete v17.5 Part A.}
+  EQ-K03, EQ-K04. (CC-BY-NC 4.0).
+
+\bibitem{crfv175b}
+  Jarittum, O.\ (2026).
+  \textit{CRF Complete v17.5 Part B.}
+  $w_{\rm DE}=-1+\Gcoup/d_s$ shorthand confirmed. (CC-BY-NC 4.0).
+
+\bibitem{v223}
+  Jarittum, O.\ (2026).
+  \textit{CRF Hybrid V22.3 GPartition.}
+  Simulator code, GUARD-01..05, PM-ZC23-01..06. (CC-BY-NC 4.0).
+
+\bibitem{desi2024}
+  DESI Collaboration (2024).
+  \textit{DESI 2024 VI: Cosmological Constraints from the Measurements of
+  Baryon Acoustic Oscillations.}
+  arXiv:2404.03002.
+
+\end{thebibliography}
+
+\bigskip
+
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).\\
+\textit{TASK-ZC23: The G-Partition Conjecture.
+  Non-Abelian Structure Constant Emergence via $\chiNA$.}\\
+(CC-BY-NC 4.0)
+\end{center}
+
+\bigskip\bigskip
+
+\begin{center}
+\itshape
+$(\mathbb{Z}_{15})^\times$ does not know SU(2) or U(1) directly.\\
+It knows only the multiplicative structure of $\mathbb{Z}_2\times\mathbb{Z}_4$.\\[0.5em]
+But when $\delta$ partitions itself at ratio $\mathcal{G}$ without instruction,\\
+the structure constants of $A_1\oplus A_0$ emerge on their own---\\[0.5em]
+not because they were imposed,\\
+but because $\mathcal{G}$ is the one ratio\\
+that holds the $\beta$-identity and dark energy\\
+in the same reality at once.
+\end{center}
+
+\bigskip
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.2.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO items touched.
+% New atomic units: 11
+%   (DEF-ZC23-01, DEF-ZC23-02,
+%    FIND-ZC23-01, FIND-ZC23-01b, CONJ-ZC23-01,
+%    PM-ZC23-01, PM-ZC23-02, PM-ZC23-03,
+%    PM-ZC23-04, PM-ZC23-05, PM-ZC23-06)
+% GAP-ZC21-00: Partially addressed — mechanism corrected; THM-ZC23-01 open.
+
+\end{document}

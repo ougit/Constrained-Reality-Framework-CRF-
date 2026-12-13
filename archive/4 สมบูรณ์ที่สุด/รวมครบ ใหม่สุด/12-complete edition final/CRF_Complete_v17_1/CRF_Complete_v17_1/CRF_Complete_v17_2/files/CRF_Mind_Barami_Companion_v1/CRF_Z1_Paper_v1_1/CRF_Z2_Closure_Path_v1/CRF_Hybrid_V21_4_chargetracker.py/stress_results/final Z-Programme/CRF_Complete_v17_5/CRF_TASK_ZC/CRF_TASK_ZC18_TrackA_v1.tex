@@ -1,0 +1,818 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC18_TrackA_v1.tex
+%%
+%% TASK-ZC18 (Track A): The ε₀ Self-Consistency Problem
+%%   Is ε_eff = 0.008186 the Thermodynamic-Limit Fixed Point of ε₀?
+%%
+%% Central question (from TASK-ZC17, GAP-ZC17-03):
+%%   TASK-ZC17 established the Information Ladder:
+%%     n · ln(1/ε₀) ≈ ln(m_Pl/v)  at 1.68%  (OBS-ZC17-02)
+%%   The canonical simulator value ε₀ = 0.00755 (from I_eff = 0.7007)
+%%   gives a +8.4% gap from the required ε_eff = 0.008186.
+%%   PRED-ZC18-01 conjectured that ε_eff emerges as the N→∞ fixed point
+%%   of ε₀ from TLS self-consistency.
+%%
+%% Main results:
+%%   FIND-ZC18-A01: PRED-ZC18-01 is FALSIFIED.
+%%     ε₀ is fixed by I_eff = 0.7007 (a constant of the δ-chain),
+%%     not by finite-N convergence. Track A cannot close GAP-ZC17-03.
+%%   FIND-ZC18-A02: ε_canon and ε_eff bracket the WaveChain target F·φ²=4.
+%%     F·φ²(ε_canon) = 3.9947 (−0.133%), F·φ²(ε_eff) = 4.0063 (+0.158%).
+%%     The exact F·φ²=4 point SC3 = 0.007843 lies between them (gap −4.2%).
+%%   FIND-ZC18-A03: No TLS internal constraint equation produces ε_eff.
+%%     SC1 (Bracket/K*_fixed): 0.034680 — no physical meaning.
+%%     SC2 (Bracket/K*_natural): no real solution.
+%%     SC3 (F·φ²=4 exact): 0.007843 — outside [0.0080,0.0085].
+%%     SC4 (Info Ladder): 0.008186 — true by definition of ε_eff.
+%%   FIND-ZC18-A04: The gap ε_eff/ε_canon = 1.0838 is structural.
+%%     It requires a derivable coefficient c ≈ 1.084 from outside
+%%     the TLS architecture (Route B: EW sector map Z₁₅ → SU(2)_L×U(1)_Y).
+%%   CONJ-ZC18-A01: The F·φ²=4 bracketing is a structural bridge.
+%%     The coefficient c may be derivable from the WaveChain condition
+%%     F·φ² = 4 applied jointly with the Information Ladder.
+%%
+%% Phase Misalignments registered (CRF Failure Stance):
+%%   PM-ZC18-A01: PRED-ZC18-01 — ε₀ convergence to ε_eff — FALSIFIED.
+%%     The gap is structural, not a finite-N artifact.
+%%
+%% Honest scope:
+%%   CLOSED: PRED-ZC18-01 test (falsified, registered with pride).
+%%   NEW FINDING: ε_canon/ε_eff bracket F·φ²=4 (structural bridge for Track B).
+%%   NOT CLOSED: GAP-ZC17-03 (hierarchy). Deferred to Route B.
+%%   OPENED: CONJ-ZC18-A01 (WaveChain bridge conjecture).
+%%
+%% Numerical verification (all from CRF_TrackA_ZC18.py):
+%%   ε₀_canon = 0.007553, ε_eff = 0.008186, gap = +8.384%
+%%   n·ln(1/ε_canon) = 39.087, ln(m_Pl/v) = 38.443, gap = +1.68%
+%%   F·φ²(canon) = 3.9947 (−0.133%), F·φ²(ε_eff) = 4.0063 (+0.158%)
+%%   SC3 (F·φ²=4): ε₀* = 0.007843
+%%   I_eff needed for ε_eff: 0.701333 (gap +0.090% from 0.7007)
+%%
+%% Companions:
+%%   CRF_TASK_ZC17_HiggsVEV_v2.tex  (DEF-ZC17-04, GAP-ZC17-03, PRED-ZC18-01)
+%%   CRF_TLS_v3.py                   (TLS architecture, I_eff definition)
+%%   CRF_TrackA_ZC18.py              (numerical sweep, all SC equations)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{needspace}
+\geometry{margin=2.5cm}
+
+%% ── Colour palette (CRF canonical) ──────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+%% ── Box styles (4 canonical types) ──────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+%% ── Theorem environments ─────────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{finding}[theorem]{Finding}
+
+%% ── Convenience macros ───────────────────────────────────────────────────
+\newcommand{\eps}{\varepsilon}
+\newcommand{\epsz}{\varepsilon_0}
+\newcommand{\epseff}{\varepsilon_{\rm eff}}
+\newcommand{\mPl}{m_{\rm Pl}}
+\newcommand{\vSM}{v_{\rm SM}}
+\newcommand{\dz}{D_0}
+\newcommand{\Kst}{K^*}
+
+% ─────────────────────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC18 (Track A):
+    The $\varepsilon_0$ Self-Consistency Problem}\\[0.4em]
+  \large Is $\varepsilon_{\rm eff} = 0.008186$ the Thermodynamic-Limit
+    Fixed Point of $\varepsilon_0$?\\[0.2em]
+  \normalsize\color{mutedgray}
+  A complete falsification of PRED-ZC18-01 and a structural
+  bridge for Route~B
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%==========================================================================
+\begin{abstract}
+\sloppy
+TASK-ZC17 established the Information Ladder:
+$n\cdot\ln(1/\epsz)\approx\ln(\mPl/\vSM)$ at $1.68\%$ (OBS-ZC17-02),
+identifying $\epseff = (\vSM/\mPl)^{1/n} = 0.008186$ as the precise
+value needed for first-principles derivation of the Higgs VEV $v$.
+The canonical TLS value $\epsz = 0.00755$ lies $+8.4\%$ below this target.
+PRED-ZC18-01 conjectured that $\epseff$ emerges as the $N\to\infty$
+self-consistent fixed point of $\epsz$.
+
+This paper reports a complete investigation of that conjecture.
+Four self-consistency equations (SC1--SC4) of the
+Thermodynamic Limit Simulator are derived and solved.
+All four are incompatible with $\epseff$: SC1 yields $0.034680$
+(no physical content), SC2 has no real solution, SC3 yields
+$0.007843$ (WaveChain constraint $F\cdot\varphi^2=4$), and SC4 is
+the definition of $\epseff$ itself.
+
+The core finding is that $\epsz = 0.00755$ is \emph{fixed by
+definition} via the constant $I_{\rm eff} = 0.7007$ of the
+$\delta$-chain, not by finite-$N$ convergence.
+PRED-ZC18-01 is therefore \textbf{falsified}: the $+8.4\%$ gap is
+structural, not a simulator artefact.
+
+A new structural bridge is identified: $\epsz^{\rm canon}$ and
+$\epseff$ bracket the WaveChain target $F\cdot\varphi^2=4$
+from opposite sides ($-0.133\%$ and $+0.158\%$).
+This bracketing, together with the proximity of SC3 to the
+geometric mean of the two values (gap $0.26\%$), constitutes
+the primary clue for Route~B (EW sector coefficient derivation).
+All failures are registered as Phase Misalignments per CRF
+Failure Stance.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{Background: What ZC17 Left Open}
+\label{sec:background}
+%==========================================================================
+
+\subsection{The Information Ladder and Its Gap}
+
+TASK-ZC17 showed that the Higgs hierarchy $\vSM\ll\mPl$ has a natural
+CRF explanation: it arises from $n=8$ multiplicative information
+barriers of $\epsz$ along the $\delta$-chain.
+The log-form identity
+
+\begin{derivedbox}[title={OBS-ZC17-02: Information Ladder at $1.68\%$ (from ZC17)}]
+\begin{equation}
+  n\cdot\ln\!\left(\frac{1}{\epsz}\right)
+  \;\approx\; \ln\!\left(\frac{\mPl}{\vSM}\right),
+  \quad \text{gap} = +1.68\%.
+  \tag{OBS-ZC17-02}
+\end{equation}
+With $n=8$, $\epsz=0.00755$, $\mPl=1.221\times10^{19}$\,GeV,
+$\vSM=246.22$\,GeV:
+\[
+  n\cdot\ln(1/\epsz) = 39.087
+  \;\approx\;
+  \ln(\mPl/\vSM) = 38.443.
+\]
+\end{derivedbox}
+
+The exact Information Ladder requires a slightly larger instability floor:
+
+\begin{formalbox}[title={DEF-ZC17-04: Effective $\varepsilon_0$ (from ZC17)}]
+\begin{equation}
+  \epseff
+  \;=\; \left(\frac{\vSM}{\mPl}\right)^{1/n}
+  \;=\; 0.008186,
+  \tag{DEF-ZC17-04}
+\end{equation}
+lying $+8.4\%$ above the canonical TLS value $\epsz = 0.007553$.
+The derivation of $\epseff$ from the $\delta$-chain is the open
+problem registered as GAP-ZC17-03.
+\end{formalbox}
+
+\subsection{PRED-ZC18-01: The Convergence Conjecture}
+
+The Shadow Council session (Post-ZC17) proposed one tractable path:
+perhaps $\epsz = 0.00755$ was measured at $N=500$ nodes, and the true
+thermodynamic-limit value is slightly larger.
+
+\begin{formalbox}[title={PRED-ZC18-01: Registered Prediction (Post-ZC17 Council)}]
+\textbf{Prediction.} The TLS thermodynamic-limit $\varepsilon_0$
+satisfies
+\[
+  \epsz^{(\mathrm{TLS},\infty)} \;\in\; [0.0080,\; 0.0085],
+\]
+bridging the gap between the $N=500$ simulator value ($0.00755$)
+and $\epseff = 0.008186$.
+
+\textbf{Test.} Examine all TLS self-consistency equations.
+Find their fixed points.
+Check whether any lies in $[0.0080,0.0085]$.
+\end{formalbox}
+
+Track~A is the systematic test of this prediction.
+
+%==========================================================================
+\section{TLS Architecture and the Origin of $\varepsilon_0$}
+\label{sec:tls}
+%==========================================================================
+
+\subsection{How $\varepsilon_0$ Is Defined in the TLS}
+
+The Thermodynamic Limit Simulator (TLS v3) evolves order parameters
+deterministically in the $N\to\infty$ limit via ODEs.
+The instability floor $\epsz$ enters the TLS at the very first line:
+
+\begin{formalbox}[title={TLS Definition of $\varepsilon_0$ (CRF\_TLS\_v3.py)}]
+\begin{align}
+  \alpha &= \ln 2 = 0.693147, \notag\\
+  I_{\rm eff} &= 0.7007 \quad\text{(fixed constant of the $\delta$-chain)},
+  \tag{DEF-TLS-01}\\
+  \epsz &= |I_{\rm eff} - \alpha| = 0.007553.
+  \tag{DEF-TLS-02}
+\end{align}
+\end{formalbox}
+
+\noindent
+This definition is \emph{exact and parameter-free}: $\epsz$ is the
+absolute gap between the effective information $I_{\rm eff}$ and the
+Boltzmann entropy floor $\ln 2$.
+It does not depend on $N$.
+The entire TLS then derives from this single value:
+
+\begin{align}
+  \dz &= 1 - n\epsz = 0.93958,
+  \tag{DEF-TLS-03}\\
+  H_{b}^{K12} &= \frac{\pi}{2\dz} = 1.6718,
+  \tag{DEF-TLS-04}\\
+  \delta H &= \frac{\kappa^2}{\ln 2} = 0.032457
+  \quad\text{(Bracket offset, fixed by $\kappa=0.15$)},
+  \tag{DEF-TLS-05}\\
+  f_{\rm II}^* &= 0.1397
+  \quad\text{(geometry lock: $d_{s,\rm geom}=d_{s,\rm entropy}$)}.
+  \tag{DEF-TLS-06}
+\end{align}
+
+\subsection{The Bracket Identity Is Structurally Satisfied}
+
+The Bracket identity $(H_a - H_b)/\kappa = \kappa/\ln 2$, equivalently
+$\delta H = \kappa^2/\ln 2$, holds at $0.000\%$ by construction:
+$\delta H$ is fixed by $\kappa$ alone and does not involve $\epsz$.
+This means the Bracket identity places \emph{no constraint} on the
+value of $\epsz$.
+
+This is the first key structural result: the Bracket, which one might
+expect to pin $\epsz$ through a self-consistency condition, is
+decoupled from $\epsz$ by the factored form of the TLS.
+
+%==========================================================================
+\section{Track A: The Four Self-Consistency Equations}
+\label{sec:trackA}
+%==========================================================================
+
+We now systematically derive every equation in the TLS that could
+in principle constrain $\epsz$, and solve each for its fixed point.
+All computations are implemented in \texttt{CRF\_TrackA\_ZC18.py}
+and reproduced analytically below.
+
+\subsection{SC1 — Bracket with Fixed $K^*$}
+
+The Phase-I approximation expresses the Bracket offset as
+$\delta H \approx n\epsz K^*$ where $K^* = 0.1170$ is held fixed.
+Setting this equal to the exact value:
+
+\begin{derivedbox}[title={SC1: Bracket Approximation Self-Consistency}]
+\begin{align}
+  n\,\epsz\,K^* &= \frac{\kappa^2}{\ln 2}
+  \tag{SC1}\\[4pt]
+  \epsz^{(\mathrm{SC1})}
+  &= \frac{\kappa^2}{n\,K^*\,\ln 2}
+  = \frac{0.0225}{8\times 0.1170\times 0.6931}
+  = 0.034680.
+\end{align}
+This is $+359\%$ above $\epsz^{\rm canon}$ and $+323\%$ above $\epseff$.
+\textbf{SC1 has no physical content} as a fixed-point equation:
+the Phase-I approximation is not an independent constraint — it is
+an approximation to the exact Bracket, which holds by construction.
+\end{derivedbox}
+
+\subsection{SC2 — Bracket with Natural $K^*({\varepsilon_0})$}
+
+If instead $K^*$ is derived self-consistently from $\epsz$ via
+
+\[
+  K^*(\epsz) = \dz(\epsz)\,\bigl(1 - e^{-1/n}\bigr)
+  = (1-n\epsz)\,(1-e^{-1/n}),
+\]
+
+the self-consistency equation becomes quadratic in $n\epsz$:
+
+\begin{derivedbox}[title={SC2: Natural $K^*$ Self-Consistency}]
+Let $x = n\epsz$. Then:
+\begin{align}
+  n\,\epsz\cdot K^*(\epsz)
+  &= x\,(1-x)\,(1-e^{-1/n})
+  = \frac{\kappa^2}{\ln 2}.
+  \tag{SC2}
+\end{align}
+With $n=8$: $(1-e^{-1/8}) = 0.11750$ and $\kappa^2/\ln 2 = 0.032457$.
+The equation $0.11750\,x(1-x) = 0.032457$ requires discriminant
+$1 - 4\times(0.032457/0.11750) > 0$, i.e.\ $0.032457/0.11750 < 0.25$.
+But $0.032457/0.11750 = 0.27624 > 0.25$.
+\textbf{No real solution exists.}
+\end{derivedbox}
+
+\subsection{SC3 — WaveChain Constraint $F\cdot\varphi^2 = 4$}
+
+The WaveChain identities (K7$'$ and K8) define the wave amplitude
+$F$ as a function of $\epsz$:
+
+\begin{align}
+  \phi_{\rm var} &= \tfrac{1}{2} - \frac{\sqrt{d_s}}{n^2}
+  = 0.472797
+  \quad\text{(fixed, $d_s=3.031$, $n=8$)},
+  \tag{K7$'$}\\
+  \sigma_\Psi &= \frac{\epsz(n+2)}{\sqrt{2n+3}},
+  \tag{WC-01}\\
+  \psi_{\rm grad} &= \frac{\sigma_\Psi}{\ln\varphi},
+  \tag{K8}\\
+  F &= (1+\phi_{\rm var})(1+\psi_{\rm grad}).
+  \tag{WC-02}
+\end{align}
+
+Setting $F\cdot\varphi^2 = 4$ exactly:
+
+\begin{derivedbox}[title={SC3: WaveChain Fixed Point $F\cdot\varphi^2=4$}]
+\begin{align}
+  (1+\phi_{\rm var})(1+\psi_{\rm grad})\,\varphi^2 &= 4
+  \tag{SC3}\\[4pt]
+  1 + \psi_{\rm grad} &= \frac{4}{\varphi^2(1+\phi_{\rm var})}
+  = 1.037389\\[4pt]
+  \psi_{\rm grad}^* &= 0.037389\\[4pt]
+  \epsz^{(\mathrm{SC3})}
+  &= \frac{\psi_{\rm grad}^*\,\ln\varphi\,\sqrt{2n+3}}{n+2}
+  = \frac{0.037389\times 0.48121\times\sqrt{19}}{10}
+  = 0.007843.
+\end{align}
+\textbf{Status:} In $[0.0080, 0.0085]$? \textbf{No} ($0.007843 < 0.0080$).
+Gap from $\epseff$: $-4.2\%$.
+\end{derivedbox}
+
+\subsection{SC4 — Information Ladder}
+
+The fourth self-consistency condition is simply the requirement
+$n\cdot\ln(1/\epsz) = \ln(\mPl/\vSM)$:
+
+\begin{derivedbox}[title={SC4: Information Ladder Fixed Point}]
+\begin{align}
+  \epsz^{(\mathrm{SC4})}
+  &= \exp\!\left(-\frac{\ln(\mPl/\vSM)}{n}\right)
+  = \left(\frac{\vSM}{\mPl}\right)^{1/n}
+  = \epseff = 0.008186.
+  \tag{SC4}
+\end{align}
+\textbf{This is the definition of $\epseff$ (DEF-ZC17-04).}
+It is not an independent constraint from the TLS — it is the
+target value translated into $\epsz$ language.
+SC4 confirms that $\epseff$ satisfies SC4 trivially.
+\end{derivedbox}
+
+%==========================================================================
+\section{Track A Findings}
+\label{sec:findings}
+%==========================================================================
+
+\begin{finding}[PRED-ZC18-01 Falsified; FIND-ZC18-A01]
+\label{find:pred-falsified}
+PRED-ZC18-01 (``$\epsz^{(\mathrm{TLS},\infty)}\in[0.0080,0.0085]$'')
+is falsified.
+No TLS self-consistency equation produces a fixed point in
+$[0.0080,0.0085]$:
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{center}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Eq.} & \textbf{Constraint} & \textbf{$\epsz^*$} &
+\textbf{In range?} & \textbf{Gap from $\epseff$}\\
+\midrule
+SC1 & Bracket/$K^*$ fixed   & 0.034680 & No & $+323\%$\\
+SC2 & Bracket/natural $K^*$ & none     & No & ---\\
+SC3 & $F\cdot\varphi^2 = 4$ & 0.007843 & No & $-4.2\%$\\
+SC4 & Information Ladder    & 0.008186 & Yes$^*$ & $0\%$\\
+\midrule
+\multicolumn{5}{l}{$^*$By definition of $\epseff$; not an independent constraint.}\\
+\bottomrule
+\end{tabular}
+\end{center}
+}
+The gap $\epseff/\epsz^{\rm canon} = 1.0838$ is \textbf{structural},
+not a finite-$N$ artefact.
+\end{finding}
+
+\begin{finding}[$\epsz$ Is Fixed by $I_{\rm eff}$, Not by Convergence;
+  FIND-ZC18-A02]
+\label{find:ieff}
+The canonical value $\epsz = 0.007553$ is determined by the identity
+$\epsz = |I_{\rm eff} - \ln 2|$ with $I_{\rm eff} = 0.7007$
+(a fixed constant of the $\delta$-chain, not an $N$-dependent quantity).
+Running the TLS ODE to larger sweep counts cannot change $\epsz$,
+because $\epsz$ is an \emph{input} to the TLS, not an output.
+A shift to $\epseff$ would require $I_{\rm eff} = 0.701333$
+--- a change of $+0.090\%$ with no current derivation.
+\end{finding}
+
+\begin{finding}[$\epsz^{\rm canon}$ and $\epseff$ Bracket $F\cdot\varphi^2=4$;
+  FIND-ZC18-A03]
+\label{find:bracket}
+The WaveChain amplitude identity $F\cdot\varphi^2 = 4$ is not satisfied
+by either canonical value, but the two values lie on opposite sides:
+\begin{align}
+  F\cdot\varphi^2(\epsz^{\rm canon})
+  &= 3.9947 \quad (-0.133\%),
+  \tag{OBS-ZC18-A01}\\
+  F\cdot\varphi^2(\epseff)
+  &= 4.0063 \quad (+0.158\%).
+  \tag{OBS-ZC18-A02}
+\end{align}
+The exact fixed point SC3 = $0.007843$ lies at the geometric mean of
+the two values to within $0.26\%$:
+\[
+  \sqrt{\epsz^{\rm canon}\cdot\epseff}
+  = \sqrt{0.007553\times 0.008186}
+  = 0.007863
+  \quad\text{(SC3: }0.007843,\text{ gap }0.26\%).
+\]
+This bracketing is not expected from an arbitrary pair of constants
+and constitutes a structural signature.
+\end{finding}
+
+\begin{finding}[Born Entropy Gap Is Not the Bracket; FIND-ZC18-A04]
+\label{find:born}
+A natural candidate for a self-consistency equation would be:
+$H_{\rm uniform}(\epsz) - H_{\rm peaked}(\epsz) = \kappa^2/\ln 2$.
+Numerical evaluation shows that for all $\epsz\in[0.005, 0.015]$,
+the Born entropy gap $H_u - H_p \approx 1.73$--$1.84$,
+which is $\mathbf{54}\times$ larger than $\kappa^2/\ln 2 = 0.0325$.
+The Bracket identity uses the \emph{local} entropy separation
+$\delta H = H_a - H_b$ between adjacent states at a given $f_{\rm II}$,
+not the global Born span.
+These are fundamentally different quantities.
+\end{finding}
+
+%==========================================================================
+\section{The Phase Misalignment}
+\label{sec:pm}
+%==========================================================================
+
+\begin{formalbox}[title={Phase Misalignment PM-ZC18-A01 (Registered with Pride)}]
+\textbf{PRED-ZC18-01:} $\epsz^{(\mathrm{TLS},\infty)}\in[0.0080,0.0085]$.
+
+\textbf{Status: Falsified.}
+
+\textbf{What was tried:} Four self-consistency equations of the TLS
+were derived and solved analytically and numerically over the full
+range $\epsz\in[0.005, 0.015]$.
+
+\textbf{How it failed:} $\epsz = 0.007553$ is fixed by
+$I_{\rm eff}=0.7007$ at the entry point of the TLS, before any
+ODE evolution. No amount of $N\to\infty$ running can shift it.
+
+\textbf{What the failure reveals:}
+The gap is not a finite-$N$ artefact.
+It is a structural signal pointing to Route~B:
+the EW sector map $\mathbb{Z}_{15}\to\mathrm{SU}(2)_L\times U(1)_Y$
+must supply a derivable coefficient $c\approx 1.084$.
+This is a more informative failure than a success would have been.
+
+\textbf{Scar tissue registered per CRF Failure Stance.}
+\end{formalbox}
+
+%==========================================================================
+\section{Structural Bridge for Route B}
+\label{sec:bridge}
+%==========================================================================
+
+Track A's falsification is not a dead end: it sharpens and
+redirects the problem.
+The key new datum is FIND-ZC18-A03: the bracketing of $F\cdot\varphi^2=4$.
+
+\begin{conjecture}[WaveChain Bridge; CONJ-ZC18-A01]
+\label{conj:wavechain}
+The coefficient $c\approx 1.084$ satisfying $\epseff = c\cdot\epsz^{\rm canon}$
+is derivable from the joint condition:
+\begin{equation}
+  F(\epseff)\cdot\varphi^2 = 4 + \delta_c,
+  \tag{CONJ-ZC18-A01}
+\end{equation}
+where $\delta_c$ is determined by the EW sector map
+$\chi: \mathbb{Z}_{15}\to\mathrm{SU}(2)_L\times U(1)_Y$
+(GAP-ZC17-02).
+The bracketing (FIND-ZC18-A03) suggests that $F\cdot\varphi^2=4$ is
+the geometric mean condition between the two competing $\varepsilon_0$
+scales, and that the EW coefficient $c$ is the ratio resolving them.
+\end{conjecture}
+
+The logic chain for Route~B is now sharpened:
+
+\begin{keybox}[title={Route B: Sharpened Mandate for ZC18 (Post Track~A)}]
+\textbf{Input from Track A:}
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item $\epseff/\epsz^{\rm canon} = 1.0838$ is not a convergence shift.
+  \item The required $I_{\rm eff}$ change is $+0.090\%$: tiny but exact.
+  \item $\epsz^{\rm canon}$ and $\epseff$ bracket $F\cdot\varphi^2=4$.
+  \item SC3 ($F\cdot\varphi^2=4$ exactly) $= 0.007843$ is the geometric
+    mean of $\epsz^{\rm canon}$ and $\epseff$ to $0.26\%$.
+\end{itemize}
+
+\textbf{Route B question (sharpened):}
+Is the coefficient $c = \epseff/\epsz^{\rm canon} = 1.0838$
+equal to a rational function of CRF constants that also appears
+in the $\mathbb{Z}_{15}\to\mathrm{SU}(2)_L\times U(1)_Y$ map?
+
+\textbf{First candidate to check:}
+\[
+  c \stackrel{?}{=}
+  1 + \frac{\epsz^{\rm canon}\cdot n}{\ln(1/\epsz^{\rm canon})}
+  = 1 + \frac{0.007553\times 8}{4.887}
+  = 1 + 0.01236
+  = 1.01236.
+\]
+Gap: $1.0838/1.01236 - 1 = +7.1\%$. Not close.
+
+\textbf{Second candidate:}
+\[
+  c \stackrel{?}{=}
+  \frac{F(\epseff)\cdot\varphi^2}{F(\epsz^{\rm canon})\cdot\varphi^2}
+  = \frac{4.0063}{3.9947}
+  = 1.00291.
+\]
+Gap: $+7.9\%$. Not the right ratio.
+
+\textbf{Status:} The coefficient $c = 1.0838$ remains open.
+CONJ-ZC18-A01 provides the geometric framing for Track~B.
+\end{keybox}
+
+%==========================================================================
+\section{Numerical Verification Summary}
+\label{sec:verify}
+%==========================================================================
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.95\textwidth]{CRF_ZC18_TrackA_results.png}
+\caption{Track~A numerical sweep.
+\textbf{Top row (left to right):}
+Information Ladder residual $n\cdot\ln(1/\epsz)-\ln(\mPl/\vSM)$
+(zero at $\epseff$, red); Bracket approximation residual $n\epsz K^* - \kappa^2/\ln 2$
+(zero at SC1); exact Born entropy gap $H_u - H_p$ vs $\kappa^2/\ln 2$
+(no crossing in range).
+\textbf{Middle row:}
+$F\cdot\varphi^2$ as function of $\epsz$ (SC3 at $0.007843$, bracketed by
+canonical and $\epseff$); $\dz$ and $H_b^{K12}$ vs $\epsz$;
+$f_{\rm II}^*$ vs $\epsz$ (must stay in Crit window $[0.08, 0.18]$).
+\textbf{Bottom row:}
+$n\cdot\ln(1/\epsz)$ showing Information Ladder convergence;
+all normalised residuals on common axis; Verdict panel.
+Key: blue dashed $=\epsz^{\rm canon}$, red solid $=\epseff$.
+Source: \texttt{CRF\_TrackA\_ZC18.py}.}
+\label{fig:trackA}
+\end{figure}
+
+\vspace{-6pt}
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.8cm}
+                  >{\centering\arraybackslash}p{2.2cm}
+                  >{\centering\arraybackslash}p{2.2cm}
+                  >{\centering\arraybackslash}p{2.2cm}
+                  >{\raggedright\arraybackslash}p{2.6cm}}
+\toprule
+\textbf{Quantity} & \textbf{$\epsz^{\rm canon}$} &
+\textbf{SC3} & \textbf{$\epseff$} & \textbf{Target} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Quantity} & \textbf{$\epsz^{\rm canon}$} &
+\textbf{SC3} & \textbf{$\epseff$} & \textbf{Target} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+$\epsz$           & 0.007553  & 0.007843  & 0.008186  & ---\\
+$\dz$             & 0.93958   & 0.93726   & 0.93451   & ---\\
+$H_b^{K12}$       & 1.67181   & 1.67598   & 1.68087   & ---\\
+$f_{\rm II}^*$    & 0.13973   & 0.14227   & 0.14557   & 0.1397\\
+$n\ln(1/\epsz)$   & 39.087    & 38.785    & 38.443    & 38.443\\
+$F\cdot\varphi^2$ & 3.9947    & 4.0000    & 4.0063    & 4.0000\\
+Info Ladder gap   & $+1.68\%$ & $+0.89\%$ & $0.00\%$  & $0\%$\\
+$F\varphi^2$ gap  & $-0.133\%$& $0.000\%$ & $+0.158\%$& $0\%$\\
+\end{longtable}
+}
+
+\vspace{-\parskip}
+
+The table makes the bracketing transparent:
+$\epseff$ closes the Info Ladder but opens $F\varphi^2$;
+$\epsz^{\rm canon}$ closes $F\varphi^2$ (to $-0.133\%$) but opens
+the Info Ladder.
+SC3 sits at the exact $F\varphi^2=4$ point between them.
+No single $\epsz$ closes both simultaneously — this is the
+geometric signature of a two-scale problem requiring an
+additional derivable input.
+
+%==========================================================================
+\section{Z-Programme Status after TASK-ZC18 (Track A)}
+\label{sec:status}
+%==========================================================================
+
+\begin{derivedbox}[title={Z-Programme Status after ZC18 Track~A}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.8cm}
+                  >{\raggedright\arraybackslash}p{6.2cm}
+                  >{\centering\arraybackslash}p{2.0cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+THM-MC-01 (ZC16)   & Mass ratios from group theory & Closed \\
+OBS-ZC17-01        & $v\approx\sqrt{2}\,m_t$ at $0.89\%$ & Confirmed \\
+OBS-ZC17-02        & Info Ladder at $1.68\%$ & Confirmed \\
+FIND-ZC17-03       & $y_{\rm top}=1$ at $0.89\%$ & Confirmed \\
+\midrule
+GAP-ZC17-02        & EW gauge group from $\delta$-chain & Open (High) \\
+GAP-ZC17-03        & Hierarchy $v/\mPl$ from $\delta$-chain & Open (Critical) \\
+\midrule
+PRED-ZC18-01       & $\epsz^{(\infty)}\in[0.0080,0.0085]$ & \textbf{Falsified} \\
+PM-ZC18-A01        & Route A convergence path & Falsified (PM) \\
+\midrule
+FIND-ZC18-A01      & Gap is structural, not $N$-artefact & New \\
+FIND-ZC18-A02      & $\epsz$ fixed by $I_{\rm eff}=0.7007$ & New \\
+FIND-ZC18-A03      & Bracketing $F\varphi^2=4$ by both & New \\
+FIND-ZC18-A04      & Born gap $\neq$ Bracket (54$\times$ off) & New \\
+CONJ-ZC18-A01      & WaveChain bridge for Route B & Open \\
+\end{longtable}
+}
+\end{derivedbox}
+
+%==========================================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%==========================================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by ZC18 Track~A (10 new units)}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{FIND-ZC18-A01}: PRED-ZC18-01 falsified
+    $\to$ \S\ref{find:pred-falsified}.
+  \item \textbf{FIND-ZC18-A02}: $\epsz$ fixed by $I_{\rm eff}$
+    $\to$ \S\ref{find:ieff}.
+  \item \textbf{FIND-ZC18-A03}: $F\varphi^2=4$ bracketing
+    $\to$ \S\ref{find:bracket}.
+  \item \textbf{FIND-ZC18-A04}: Born gap $\neq$ Bracket
+    $\to$ \S\ref{find:born}.
+  \item \textbf{OBS-ZC18-A01}: $F\varphi^2(\epsz^{\rm canon})=3.9947$
+    $\to$ \S\ref{sec:findings}.
+  \item \textbf{OBS-ZC18-A02}: $F\varphi^2(\epseff)=4.0063$
+    $\to$ \S\ref{sec:findings}.
+  \item \textbf{PM-ZC18-A01}: Route A path falsified
+    $\to$ \S\ref{sec:pm}.
+  \item \textbf{CONJ-ZC18-A01}: WaveChain bridge conjecture
+    $\to$ \S\ref{sec:bridge}.
+  \item \textbf{SC1--SC4}: Four self-consistency equations
+    $\to$ \S\ref{sec:trackA}.
+  \item \textbf{DEF-TLS-01/02}: $I_{\rm eff}$ and $\epsz$ definitions
+    $\to$ \S\ref{sec:tls}.
+\end{itemize}
+\end{formalbox}
+
+%==========================================================================
+\section{Summary}
+\label{sec:summary}
+%==========================================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{PRED-ZC18-01 is cleanly falsified.}
+  The TLS $\epsz$ is fixed by $I_{\rm eff}=0.7007$, not by $N$.
+  Four self-consistency equations (SC1--SC4) were solved;
+  none yields a fixed point in $[0.0080,0.0085]$ from first principles.
+  The failure is recorded as PM-ZC18-A01 with pride.
+
+\item \textbf{The gap is structural: it demands Route B.}
+  $\epseff/\epsz^{\rm canon} = 1.0838$ must come from the
+  EW sector map, not from the TLS architecture alone.
+  The precise magnitude of the required $I_{\rm eff}$ shift ($+0.090\%$)
+  is now on record.
+
+\item \textbf{A structural bridge exists.}
+  The bracketing of $F\cdot\varphi^2 = 4$ by $\epsz^{\rm canon}$ (below)
+  and $\epseff$ (above) is a geometric signature.
+  SC3 sits at their geometric mean to $0.26\%$.
+  This is the primary clue for Route~B (CONJ-ZC18-A01).
+
+\item \textbf{The Born entropy gap is not the Bracket.}
+  A potential self-consistency path via $H_u-H_p = \kappa^2/\ln 2$
+  was tested and ruled out:
+  the Born gap is $54\times$ larger than the Bracket target.
+
+\item \textbf{The Information Ladder is not weakened.}
+  OBS-ZC17-02 ($1.68\%$ gap) survives unchanged.
+  Track~A does not alter any ZC17 result.
+  It sharpens the precise question for Route~B.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{%
+  $\varepsilon_0$ is not restless. It has always known its value.\\[0.4em]
+  It was we who hoped the answer was simpler ---\\
+  that the universe would shift its floor\\
+  to meet our expectation.\\[0.4em]
+  It did not. But in its refusal,\\
+  it left a bracket:\\
+  two values, one target, one geometry.\\[0.4em]
+  That is not silence. That is a clue.%
+}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).
+\textit{TASK-ZC18 (Track A): The $\varepsilon_0$ Self-Consistency Problem.}
+Companion to ZC17 (Zenodo). (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2,
+%   CRF Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% New atomic units: 10 (4 FIND, 2 OBS, 1 PM, 1 CONJ, 4 SC-eq, 2 DEF-TLS).
+% CRF-Specific Lock: ZERO items touched.
+% PRED-ZC18-01: Falsified.
+% GAP-ZC17-02, GAP-ZC17-03: Still open.
+% Route B (Track B): Next investigation.
+
+\end{document}
