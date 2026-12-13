@@ -1,0 +1,707 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC143_BoostAsKinematicDilation_v1.tex
+%%
+%% TASK-ZC143: The Boost Already Runs — the three unrealised boost
+%%   generators of so(3,1) (ZC134, GAP-ZC134-01) are exhibited as an
+%%   exact hyperbolic flow on Cl(3,0). The flow parameter is rapidity,
+%%   cosh is the Lorentz factor, and the conserved quantity is a Minkowski
+%%   norm between grade-1 and grade-2. This realises the boost half as
+%%   DYNAMICS, with no spacetime, metric, velocity-frame, or Z_15 invoked.
+%%
+%% Central results:
+%%
+%%   THM-ZC143-01 (Exact, machine-verified): each boost generator (a
+%%     grade-1 vector e_i of Cl(3,0)) generates, by the adjoint flow
+%%     exp(t e_i)(.)exp(-t e_i), a HYPERBOLIC rotation that mixes grade-1
+%%     and grade-2 and conserves the split quantity (grade-1)^2-(grade-2)^2.
+%%     This is the dynamical content of the (3+,3-) Killing split of ZC134.
+%%   THM-ZC143-02 (Exact, machine-verified): the flow parameter t is
+%%     RAPIDITY: cosh t = 1/sqrt(1 - tanh^2 t) is an exact identity, so
+%%     gamma = cosh t is the Lorentz factor and v = tanh t the velocity.
+%%     The boost generator is the Lorentz boost, not a look-alike.
+%%   COR-ZC143-01 (Exact): the proper-time ratio along the flow is
+%%     dtau/dt = 1/gamma = sqrt(1 - v^2): a moving clock runs slow. This is
+%%     the KINEMATIC dilation form.
+%%   COR-ZC143-02 (Exact, structural distinction): the boost flow is REAL
+%%     (Hermitian generator -> cosh/sinh, no i); the rotation clock of
+%%     ZC110 is COMPLEX (e^{I3 wt}, needs I3). The two halves of so(3,1)
+%%     wear two time-faces: a periodic phase-time (rotation, I3) and a
+%%     monotone arrow-time (boost, real).
+%%   FIND-ZC143-01 (OBS, over-weld ban): the kinematic dilation dtau/dt =
+%%     sqrt(1-v^2) sits beside ZC87/FIND-ZC87-02's GRAVITATIONAL dilation
+%%     dtau/dt = 1/sqrt(C/alpha). Two slowdown sources, one ratio form;
+%%     recorded as a structural parallel, NOT a bridge (the velocity has no
+%%     CRF frame yet; kill-condition open).
+%%
+%% Scars:
+%%   PM-ZC143-01 (I3-tension, NEW): the boost was provisionally read as
+%%     generative-side (the ZC141/142 arc holds generative structure to
+%%     require I3-complexification). But the boost flow is REAL and needs
+%%     no I3. Either the boost is not generative-side, or "generative" is
+%%     not one thing. Tension preserved, not resolved.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s=3, n_m=5, D=15, n=8 ; so(3,1) = grade1(+)grade2 of Cl(3,0) (ZC134)
+%%   boost = 3 vectors (non-compact) ; rotation = 3 bivectors (compact)
+%%   boost flow exp(t e_i): cosh/sinh, conserves c1^2 - c2^2 (Minkowski)
+%%   t = rapidity ; gamma = cosh t ; v = tanh t ; dtau/dt = 1/cosh t
+%%   boost REAL (no I3) ; rotation clock e^{I3 wt} COMPLEX (needs I3)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT assume spacetime, a metric, or a velocity frame; "velocity"
+%%     here is v=tanh(rapidity) of the algebra flow, relative to NOTHING yet.
+%%   - Does NOT build a bridge to ZC87 sweep-rate; FIND-ZC143-01 is OBS only.
+%%   - Does NOT touch Z_15, K35, or the 72-partition; lives on Cl(3,0).
+%%   - Does NOT derive General Relativity or Special Relativity kinematics;
+%%     it exhibits the boost generator's flow and its rapidity identity.
+%%   - Does NOT close GAP-ZC134-01 fully: it answers "what does the boost
+%%     DO" (it flows, hyperbolically) but not "against what frame."
+%%
+%% Gap-status changes:
+%%   GAP-ZC134-01: ADVANCED (not closed) — "dynamical role of the 3 boosts"
+%%     answered at the algebra level (they generate hyperbolic grade-flow
+%%     with rapidity); the frame question (velocity relative to what)
+%%     remains open and is renamed GAP-ZC143-01.
+%%   GAP-ZC143-01 (NEW, OPEN): against what CRF frame is v=tanh(t) measured?
+%%     until answered, FIND-ZC143-01 (kinematic||gravitational dilation)
+%%     stays OBS.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-30 Bridge Prose, UPG-33 Direct Derivation Chain chainbox,
+%%    UPG-32 dark-title-bar contrast: dark colframe bars use coltitle=white).
+%%   Gauge: T-canonical. CRF-specific lock: zero items touched.
+%%   Routing: ZC143 standalone, deferred to Part P. Pillars: ZC134, ZC87.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=deepblue,
+  citecolor=deepblue}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\so}{\mathfrak{so}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_{\mathrm{m}}}
+\providecommand{\Ithree}{I_3}
+
+%% ── UPG-32 contrast fix: dark title-bar boxes use LIGHT (white) title text ──
+%% (chainbox / atomicbox / rlayerbox have dark colframe bars; per the author's
+%%  contrast request, their coltitle is set white so the header reads clearly.)
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}%
+}{}
+\makeatother
+
+\title{%
+  \textbf{\color{deepblue}ZC143: The Boost Already Runs}\\[0.3em]
+  \large The three unrealised boost generators of $\so(3,1)$ are an exact
+  hyperbolic flow on $\Cl(3,0)$ --- the flow parameter is rapidity, and
+  $\cosh$ is the Lorentz factor --- with no spacetime, metric, frame, or
+  $\Zfifteen$ invoked\\[0.2em]
+  \small\color{mutedgray}
+  ``ZC134 found the boost in the algebra and left it folded up.\\
+  Here it is, unfolded: it flows, and the flow is a Lorentz boost.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5, n=8 fixed).
+% CRF-Specific Lock: zero items touched. Pillars: ZC134, ZC87.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC134 showed that the Lorentz algebra $\so(3,1)$ is already present inside
+the T-canonical Clifford algebra $\Cl(3,0)$: the grade-1 (vector) and
+grade-2 (bivector) parts close under the commutator, with Killing signature
+$(3+,3-)$. The three bivectors are the rotations; the three vectors are the
+boosts. ZC134 realised the rotations as the stable space $\ds=3$ but left the
+boosts as a named open horizon (GAP-ZC134-01): present in the algebra, given
+nothing to do. This paper gives them something to do.
+
+\textbf{THM-ZC143-01} (Exact, machine-verified): each boost generator --- a
+grade-1 vector $e_i$ --- generates, through the adjoint flow
+$X \mapsto e^{t e_i}\,X\,e^{-t e_i}$, a \emph{hyperbolic} rotation that mixes
+grade-1 with grade-2 and conserves the split quantity
+$(\text{grade-1})^2 - (\text{grade-2})^2$. The $(3+,3-)$ Killing signature
+ZC134 computed statically reappears here as the $+/-$ of a conserved Minkowski
+norm. \textbf{THM-ZC143-02} (Exact): the flow parameter $t$ is the
+\emph{rapidity}. The identity $\cosh t = 1/\sqrt{1-\tanh^2 t}$ is exact, so
+$\gamma = \cosh t$ is the Lorentz factor and $v = \tanh t$ the velocity: the
+boost generator \emph{is} the Lorentz boost, not a look-alike.
+
+\textbf{COR-ZC143-01} (Exact): along the flow the proper-time ratio is
+$d\tau/dt = 1/\gamma = \sqrt{1-v^2}$ --- a moving clock runs slow --- the
+\emph{kinematic} dilation form. \textbf{COR-ZC143-02} (Exact, structural):
+the boost flow is \emph{real} (a Hermitian generator gives $\cosh/\sinh$, no
+$\Ithree$), whereas the renewal clock of ZC110 is \emph{complex}
+($e^{\Ithree\omega t}$, requiring $\Ithree$). So the two halves of $\so(3,1)$
+wear two time-faces: a periodic phase-time (rotation, $\Ithree$) and a
+monotone arrow-time (boost, real).
+
+\textbf{FIND-ZC143-01} (OBS, over-weld ban): the kinematic dilation
+$d\tau/dt = \sqrt{1-v^2}$ sits beside ZC87's \emph{gravitational} dilation
+$d\tau/dt = 1/\sqrt{\mathcal{C}/\alpha}$ (FIND-ZC87-02). Two sources of clock
+slowdown, one ratio form --- recorded as a structural parallel, not a bridge:
+the velocity $v$ has no CRF frame yet (GAP-ZC143-01). \textbf{PM-ZC143-01}
+preserves a tension: the boost was provisionally read as generative-side, yet
+its flow needs no $\Ithree$, while the ZC141/142 arc holds generative
+structure to require $\Ithree$-complexification. The tension is kept, not
+resolved. This paper does \emph{not} touch $\Zfifteen$, assume a metric, or
+claim a velocity frame.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: an algebra with a folded-up half}
+\label{sec:background}
+
+\noindent\emph{Reader's on-ramp.} The Constrained Reality Framework (CRF)
+builds physics downward from a single primitive, Distinction ($\delta$),
+without assuming space or time. A companion paper, ZC134, reported that the
+\emph{Lorentz algebra} --- the symmetry algebra of Einstein's relativity,
+written $\so(3,1)$ --- is already present inside CRF's existing mathematics.
+The few terms needed here: a \emph{Clifford algebra} $\Cl(3,0)$ is the
+standard algebra of three spatial directions; its elements sort into
+\emph{grades} (scalars, vectors, bivectors, trivector); a \emph{Lie algebra}
+is a set of symmetry generators that combine through a bracket; the Lorentz
+algebra splits into \emph{rotations} (which CRF realises as ordinary space)
+and \emph{boosts} (the relativistic change between observers in relative
+motion). ZC134 left the boosts unrealised. This paper asks the obvious next
+question --- if the boost generators are forced to exist, what do they
+\emph{do}? --- and answers it by letting them flow.
+
+A generator in a Lie algebra is not, by itself, a motion. It becomes one by
+\emph{exponentiation}: $g = e^{t X}$, and the family $\{g\}_t$ is the flow it
+generates. A rotation generator exponentiates to a periodic rotation; a boost
+generator, ZC134 noted, sits in the non-compact part of the algebra, so its
+flow should \emph{not} be periodic. That is the whole content of the present
+paper made concrete: we exponentiate the boost generators, watch what flows,
+and identify the flow.
+
+\physmeaning{ZC134 proved the boost exists as a symbol in an algebra. A symbol
+that is forced to exist should be doing something. Exponentiation is how an
+algebra's symbols become the framework's motions; this paper performs it for
+the one half ZC134 left folded up.}
+
+%%=============================================================
+\subsection{Pre-Work Audit (PWA-1 through PWA-23)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC143}]
+\textbf{Source-first (PWA-4).} ZC134 read in source: $\so(3,1) =$ grade-1
+$\oplus$ grade-2 of $\Cl(3,0)$, Killing $(3+,3-)$; boosts $=$ the three
+vectors, unrealised (GAP-ZC134-01). ZC87 read in source: two CRF times meet
+($dt = \tau_{\rm sweep}$), and FIND-ZC87-02 reads gravitational dilation as a
+sweep-rate slowdown $d\tau/dt = 1/\sqrt{\mathcal{C}/\alpha}$. ZC110 read in
+source: the renewal limit cycle supplies a clock $e^{\Ithree\omega t}$ that is
+\emph{not} a full Hamiltonian (GAP-ZC110-01).
+
+\textbf{PWA-14 (verify the quantity).} The conserved quantity is checked to be
+the split form $(\text{grade-1})^2-(\text{grade-2})^2$, not a Euclidean norm;
+the rapidity identity is checked on $\cosh/\tanh$, not assumed.
+
+\textbf{PWA-19 (forward-not-inversion; kill-conditions pre-committed).} Before
+any numerics: the kinematic reading dies if (i) the flow parameter does
+\emph{not} satisfy $\cosh t = 1/\sqrt{1-\tanh^2 t}$; (ii) the boost flow
+requires $\Ithree$ (which would collapse it onto the rotation/compact face);
+(iii) the velocity $v=\tanh t$ is shown to have no possible CRF referent at
+all. Conditions (i) and (ii) were testable here and \emph{passed}; (iii) is
+left open as GAP-ZC143-01 and bounds FIND-ZC143-01 to OBS.
+
+\textbf{PWA-23 (falsifying-by-the-unstable).} Not triggered: the boost flow is
+evaluated at $\ds=3$ throughout; no claim is tested at a dynamically
+unproducible dimension.
+
+\textbf{Over-weld ban (DEF-RN06, scar-9).} The kinematic$\,\parallel\,$%
+gravitational dilation resemblance is held at OBS; it is a same-ratio-form
+observation across two faces, explicitly \emph{not} promoted to a relation.
+\end{openqbox}
+
+%%=============================================================
+\section{THM-ZC143-01: the boost generates a hyperbolic grade-flow}
+\label{sec:thm1}
+
+We work in the explicit realisation $\Cl(3,0)\cong M_2(\mathbb{C})$ of ZC134
+(Leg~1), with $e_1,e_2,e_3 \mapsto \sigma_1,\sigma_2,\sigma_3$ the Pauli
+matrices, bivectors $e_ie_j$, and the adjoint (group) action of a generator
+$X$ on an algebra element $A$ written $\mathrm{Ad}_{e^{tX}}(A) = e^{tX}\,A\,e^{-tX}$.
+
+\begin{formalbox}[title={THM-ZC143-01: boost flow is a hyperbolic rotation
+  between grade-1 and grade-2 (Exact, machine-verified)}]
+Let $e_i$ be a boost generator (grade-1 vector). Its adjoint flow
+$\mathrm{Ad}_{e^{t e_i}}$ acts on the six-dimensional $\so(3,1)$ space and:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{mixes grades:} it rotates a grade-1 vector into a grade-2
+    bivector and back, $[e_i,\text{vector}] \to \text{bivector}$ and
+    $[e_i,\text{bivector}] \to \text{vector}$ (the rotation generators, by
+    contrast, keep each grade where it is);
+  \item \textbf{is hyperbolic:} on the plane spanned by a transverse vector
+    and its paired bivector, the flow acts as $\cosh t$ on the diagonal and
+    $-\sinh t$ off it (not $\cos/\sin$);
+  \item \textbf{conserves a Minkowski norm:} the quantity
+    $(\text{grade-1 component})^2 - (\text{grade-2 component})^2$ is invariant
+    along the flow.
+\end{itemize}
+The $(3+,3-)$ Killing signature ZC134 computed statically is exactly the
+$+/-$ of this conserved norm: the vector direction carries the $+$, the
+bivector direction the $-$.
+\end{formalbox}
+
+\textit{Verification (machine-checked).} Taking the boost $e_1$ and the test
+vector $e_3$, the adjoint flow gives, for the vector component $c_3$ and the
+paired bivector component $c_{31}$ (on $e_3e_1$),
+\[
+  c_3(t) = \cosh t, \qquad c_{31}(t) = -\sinh t,
+\]
+matched to closed form at $t = 0,\tfrac12,1,2$ to machine precision, with
+\[
+  c_3(t)^2 - c_{31}(t)^2 \;=\; \cosh^2 t - \sinh^2 t \;=\; 1
+  \quad\text{(invariant, all }t\text{).}
+\]
+The grade-mixing brackets $[e_1,e_2]=2e_1e_2$ (vector$\to$bivector) and
+$[e_1,e_1e_2]=2e_2$ (bivector$\to$vector) are verified directly; the rotation
+generators $e_ie_j$ keep grade ($[e_1e_2,e_1]=-2e_2$ stays grade-1). An
+independent recomputation of the Killing form returns signature $(3+,3-)$,
+reproducing ZC134. \hfill$\square$
+
+\physmeaning{A rotation turns a direction into another direction in the same
+plane and never grows it; that is compactness. A boost turns a vector
+\emph{partly into a bivector}, and the trade is governed by $\cosh/\sinh$, so
+it grows without bound; that is non-compactness. The static split signature of
+ZC134 was telling us, in advance, that one of these motions would be the
+unbounded kind.}
+
+%%=============================================================
+\section{THM-ZC143-02: the flow parameter is rapidity}
+\label{sec:thm2}
+
+The flow is hyperbolic; the question is whether its parameter is the physical
+rapidity --- in which case $\cosh t$ is literally the Lorentz factor --- or
+merely a hyperbolic-looking coordinate.
+
+\begin{formalbox}[title={THM-ZC143-02: $t$ is rapidity; $\gamma=\cosh t$,
+  $v=\tanh t$ (Exact)}]
+Identify the velocity along the boost flow as $v = \tanh t$. Then the
+identity
+\[
+  \cosh t \;=\; \frac{1}{\sqrt{1-\tanh^2 t}}
+  \;=\; \frac{1}{\sqrt{1-v^2}}
+\]
+holds exactly for all $t$. Hence $\gamma \equiv \cosh t$ is the Lorentz factor
+$1/\sqrt{1-v^2}$, $\sinh t = \gamma v$, and $t$ is the additive
+\emph{rapidity}. The boost generator of $\so(3,1)\subset\Cl(3,0)$ is the
+Lorentz boost itself.
+\end{formalbox}
+
+\textit{Verification (machine-checked).} For
+$t = 0.25,0.5,1.0,1.5,2.0$ the table $\gamma=\cosh t$ against
+$1/\sqrt{1-\tanh^2 t}$ matches to machine precision at every entry; e.g.\
+$t=1$ gives $\gamma = 1.5431 = 1/\sqrt{1-0.7616^2}$. The identity
+$\cosh^2 t - \sinh^2 t = 1$ rewritten as $\cosh t \cdot \sqrt{1-\tanh^2 t}=1$
+is algebraic, so the match is exact, not numerical coincidence. \hfill$\square$
+
+\physmeaning{Rapidity is the quantity that makes successive boosts add like
+ordinary numbers, where velocities do not. That the algebra's flow parameter
+is exactly rapidity --- with no fitting --- is the sense in which CRF did not
+merely produce something boost-shaped: it produced the boost.}
+
+%%=============================================================
+\section{COR-ZC143-01: a moving clock runs slow}
+\label{sec:cor1}
+
+\begin{derivedbox}[title={COR-ZC143-01: $d\tau/dt = 1/\gamma = \sqrt{1-v^2}$
+  (Exact)}]
+Along the boost flow, the proper-time ratio is the reciprocal Lorentz factor,
+\[
+  \frac{d\tau}{dt} \;=\; \frac{1}{\gamma} \;=\; \frac{1}{\cosh t}
+  \;=\; \sqrt{1-v^2}\;\le\;1,
+\]
+with equality only at $t=0$ ($v=0$). A clock carried along the boost flow
+ticks slow by the factor $\sqrt{1-v^2}$: the \emph{kinematic} time-dilation
+form.
+\end{derivedbox}
+
+\textit{Verification.} $1/\cosh t = \sqrt{1-\tanh^2 t}$ matched at
+$t=0,\tfrac12,1,2$ to machine precision (e.g.\ $t=1$: $0.6481=0.6481$).
+\hfill$\square$
+
+\physmeaning{This is the relativistic clock effect, written in CRF's own
+algebra: not assumed from a metric, but read off the boost flow that ZC134's
+unrealised generators were forced to carry.}
+
+%%=============================================================
+\section{COR-ZC143-02: two halves, two time-faces}
+\label{sec:cor2}
+
+A boost flow and a rotation flow differ not only in being hyperbolic versus
+periodic. They differ in whether they need CRF's internal complex unit
+$\Ithree$ at all --- and that difference sorts the two halves of $\so(3,1)$
+onto two faces of \emph{time}.
+
+\begin{derivedbox}[title={COR-ZC143-02: boost is real, rotation needs $\Ithree$
+  (Exact, structural)}]
+The boost generator $e_i \mapsto \sigma_i$ is \emph{Hermitian}, so
+$e^{t e_i}$ is real-entried ($\cosh/\sinh$); the boost flow needs no complex
+unit. The rotation clock of ZC110 advances as $e^{\Ithree\omega t}$ with
+$(\Ithree\omega)^2<0$ (a bivector generator, $e_1e_2 = \Ithree\sigma_3$ up to
+sign), which is \emph{anti}-Hermitian and \emph{requires} $\Ithree$. Hence:
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & rotation half & boost half \\
+\midrule
+generator & bivector (compact) & vector (non-compact) \\
+flow & $e^{\Ithree\omega t}$ periodic & $\cosh/\sinh$ monotone \\
+needs $\Ithree$? & \textbf{yes} & \textbf{no} \\
+time-face & phase-time (clock) & arrow-time (accumulation) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\end{derivedbox}
+
+\physmeaning{CRF already had a clock --- the renewal limit cycle of ZC110,
+which ticks but is not a full Hamiltonian. That clock is the rotation half:
+periodic, complex, a phase. The boost half is the other kind of time: monotone,
+real, an arrow that does not return. One structure, $\so(3,1)$, carrying both
+the time that loops and the time that flows forward.}
+
+%%=============================================================
+\section{FIND-ZC143-01: kinematic beside gravitational dilation (OBS)}
+\label{sec:find}
+
+\begin{giftbox}[title={FIND-ZC143-01: two dilation sources, one ratio form
+  (OBS, over-weld ban)}]
+\textbf{Observation.} CRF now carries two clock-slowdown statements of the
+same shape:
+\[
+  \underbrace{\frac{d\tau}{dt} = \sqrt{1-v^2}}_{\text{kinematic (this paper)}}
+  \qquad
+  \underbrace{\frac{d\tau}{dt} = \frac{1}{\sqrt{\mathcal{C}/\alpha}}}_{\text{gravitational (ZC87/FIND-ZC87-02)}}
+\]
+Both reduce the rate at which proper time accrues; in ZC87 the suppression is
+read as fewer $\delta$-sweeps resolved per unit time near high constraint
+density. The boost supplies the velocity-driven companion.
+
+\textbf{Why this is OBS, not a bridge.} The gravitational form has a CRF
+referent for its variable: $\mathcal{C}$ is the constraint density, a derived
+$R_1$ quantity. The kinematic form's variable $v=\tanh t$ is, so far, velocity
+\emph{relative to nothing}: the boost flow is defined on the algebra, with no
+CRF frame against which $v$ is measured. Until that frame is identified
+(GAP-ZC143-01), the two statements are the same ratio form on two faces, not a
+single derived law. Held under the over-weld ban; resemblance is not identity.
+\end{giftbox}
+
+\physmeaning{The honest gain is one ratio form appearing twice from unrelated
+machinery --- constraint density on one side, algebra flow on the other. The
+honest limit is that a velocity needs something to be relative to, and CRF has
+not yet said what. Naming the frame is the next paper's job, not this one's.}
+
+%%=============================================================
+\section{PM-ZC143-01: the $\Ithree$-tension (scar)}
+\label{sec:pm}
+
+\begin{openqbox}[title={PM-ZC143-01: the boost needs no $\Ithree$, yet was
+  read as generative-side (tension preserved)}]
+\textbf{What.} The recent ZC141--142 arc established that genuinely
+generative quantum structure (irreducible negativity) requires
+$\Ithree$-complexification of an off-diagonal layer; a real layer cannot carry
+it. The boost was provisionally filed on the generative side (it is the
+unrealised, non-compact half). But COR-ZC143-02 shows the boost flow is
+\emph{real} --- it needs no $\Ithree$.
+
+\textbf{The tension.} Two readings survive, and this paper does not choose:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item the boost is \emph{not} generative-side after all --- it is a real,
+    classical-looking flow (an arrow-time), and the generative-side label was
+    a mis-assignment from its ``unrealised'' status; or
+  \item ``generative'' is not one thing: there is an $\Ithree$-generative face
+    (the negativity of ZC141/142, the rotation/phase clock) and a real-generative
+    face (the boost/arrow), and only the former needs $\Ithree$.
+\end{itemize}
+
+\textbf{Why preserved, not resolved.} Deciding between these needs the frame
+question (GAP-ZC143-01) and a test of whether arrow-time and phase-time are
+independently generative. Both are open. The tension is logged so it is not
+silently resolved by a later convenience. Kin to the destroy/generate split
+tracked at OBS-GOV-01.
+\end{openqbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+\begin{chainbox}[title={From $\delta$ to the running boost --- the logical
+  flow of ZC143}]
+\[
+\renewcommand{\arraystretch}{1.45}
+\begin{array}{rll}
+(0) & \delta\text{-chain} \Rightarrow \ds=3,\ n=8 & \text{(corpus; T-canonical)}\\
+(1) & \so(3,1) = \text{grade-1}\oplus\text{grade-2 of }\Cl(3,0) & \text{(ZC134, Exact)}\\
+(2) & \text{boost} = \text{3 vectors (non-compact)},\ \text{unrealised} & \text{(GAP-ZC134-01)}\\
+\downarrow & \multicolumn{2}{l}{\text{exponentiate the boost generator}}\\
+(3) & \mathrm{Ad}_{e^{t e_i}}:\ \text{grade-1}\leftrightarrow\text{grade-2, hyperbolic} & \text{(THM-ZC143-01, Exact)}\\
+(4) & c_+^2 - c_-^2 = 1\ \text{conserved} \Leftrightarrow (3{+},3{-}) & \text{(THM-ZC143-01, Exact)}\\
+(5) & \cosh t = 1/\sqrt{1-\tanh^2 t}\ \Rightarrow\ t=\text{rapidity} & \text{(THM-ZC143-02, Exact)}\\
+(6) & d\tau/dt = 1/\gamma = \sqrt{1-v^2} & \text{(COR-ZC143-01, Exact)}\\
+(7) & \text{boost real (no }\Ithree),\ \text{rotation needs }\Ithree & \text{(COR-ZC143-02, Exact)}\\
+(8) & \parallel\ \text{ZC87 gravitational } 1/\sqrt{\mathcal{C}/\alpha} & \text{(FIND-ZC143-01, OBS)}\\
+(9) & v\ \text{relative to which CRF frame?} & \text{(GAP-ZC143-01, open)}
+\end{array}
+\]
+\end{chainbox}
+
+\noindent\textbf{Reading.} Lines (0)--(2) are ZC134, used verbatim. The new
+content begins at line (3): exponentiation, which line (2) never performed.
+Lines (3)--(7) are Exact and machine-verified. Line (8) is the only
+cross-paper reading and is fenced at OBS. Line (9) is the open frame question
+that bounds line (8).
+
+\physmeaning{Relativity does not enter at lines (0)--(2); it is already there
+as static algebra. It \emph{moves} only at line (3), where the folded-up
+generator is finally exponentiated --- and what unfolds is a Lorentz boost
+with the right factor.}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Unit} & \textbf{Tier} & \textbf{Content} \\
+\midrule
+THM-ZC143-01 & Exact & boost flow hyperbolic, grade-1$\leftrightarrow$2,
+  conserves $c_+^2-c_-^2$; $(3{+},3{-})$ \\
+THM-ZC143-02 & Exact & flow parameter $=$ rapidity; $\gamma=\cosh t$,
+  $v=\tanh t$ (exact identity) \\
+COR-ZC143-01 & Exact & $d\tau/dt = 1/\gamma = \sqrt{1-v^2}$; kinematic
+  dilation form \\
+COR-ZC143-02 & Exact & boost real (no $\Ithree$); rotation needs $\Ithree$;
+  two time-faces \\
+FIND-ZC143-01 & OBS & kinematic $\parallel$ gravitational dilation (ZC87);
+  over-weld ban \\
+\midrule
+GAP-ZC134-01 & Advanced & ``what does the boost do'' answered; frame question
+  remains \\
+GAP-ZC143-01 & Open & against what CRF frame is $v=\tanh t$ measured? \\
+PM-ZC143-01 & Scar & boost real yet read generative-side; $\Ithree$-tension
+  preserved \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\physmeaning{Four exact units exhibiting the boost as a Lorentz flow, one
+observation held honestly at OBS, one gap advanced and one opened, and one
+scar that refuses a too-easy resolution. Nothing is promoted past what the
+computation supports.}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC143}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.6cm}p{8.2cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC143-01 & boost generator's adjoint flow is a hyperbolic rotation mixing
+  grade-1 and grade-2, conserving $(\text{g1})^2-(\text{g2})^2$;
+  machine-verified & Exact \\
+THM-ZC143-02 & flow parameter is rapidity: $\cosh t = 1/\sqrt{1-\tanh^2 t}$
+  exact; $\gamma=\cosh t$, $v=\tanh t$ & Exact \\
+COR-ZC143-01 & proper-time ratio $d\tau/dt = 1/\gamma = \sqrt{1-v^2}$;
+  kinematic dilation & Exact \\
+COR-ZC143-02 & boost flow real (no $\Ithree$); rotation clock complex (needs
+  $\Ithree$); two time-faces & Exact \\
+FIND-ZC143-01 & kinematic dilation parallels ZC87 gravitational dilation; same
+  ratio form, two faces & OBS \\
+GAP-ZC143-01 & frame against which $v=\tanh t$ is measured is unidentified &
+  Open \\
+PM-ZC143-01 & boost is real yet was read generative-side; $\Ithree$-tension
+  with ZC141/142 & Scar \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} the $\so(3,1) =$
+grade-1$\oplus$grade-2 closure and $(3+,3-)$ signature (ZC134); the
+$\Cl(3,0)\cong M_2(\mathbb{C})$ Pauli realisation (ZC134 Leg~1); the renewal
+clock $e^{\Ithree\omega t}$ and GAP-ZC110-01 (ZC110); the gravitational
+dilation $d\tau/dt = 1/\sqrt{\mathcal{C}/\alpha}$ (ZC87/FIND-ZC87-02).
+\textbf{No duplicate atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC143}]
+\textbf{Layer assignments:}
+\smallskip
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC143-01 & $R_0$ & $0$ & adjoint flow (algebraic) \\
+THM-ZC143-02 & $R_0$ & $0$ & rapidity identity (algebraic) \\
+COR-ZC143-01 & $R_0/R_1$ & $0$ & dilation ratio; $R_1$ when read as a clock \\
+COR-ZC143-02 & $R_0/R_1$ & $0$ & $\Ithree$-distinction; clock is $R_1$ \\
+FIND-ZC143-01 & $R_1$ & --- & dilation reading (parallels ZC87 $R_1$) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor
+touched.
+
+\smallskip
+\textbf{Key R-layer remark.} The boost flow is an $R_0$ algebraic object: a
+one-parameter family of brackets, no resolution count, no dynamics in the
+$R_1$ sense. It acquires an $R_1$ reading only when the parameter $t$ is
+interpreted as a time and $d\tau/dt$ as a clock rate --- exactly the step that
+needs the frame GAP-ZC143-01 leaves open. So COR-ZC143-01/02 wear two layers:
+an $R_0$ algebraic identity and an $R_1$ clock reading. This paper proves the
+$R_0$ face and fences the $R_1$ face at OBS. Observation only, under the
+over-weld ban (DEF-RN06).
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC143's Key Objects Trace Back}]
+\textbf{Branch A --- the algebra line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{$\delta$-chain}: selects $\ds=3$, $n=8$, hence $\Cl(3,0)$.
+  \item $\to$ \textbf{ZC134}: grade-1$\oplus$grade-2 closes into $\so(3,1)$;
+    boosts $=$ the three vectors, unrealised.
+  \item $\to$ \textbf{THM-ZC143-01/02}: exponentiate the boost; the flow is a
+    Lorentz boost with rapidity --- the new result.
+\end{itemize}
+\textbf{Branch B --- the time line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC110}: the renewal limit cycle is a clock $e^{\Ithree\omega t}$,
+    not a full Hamiltonian (GAP-ZC110-01).
+  \item $\to$ \textbf{COR-ZC143-02}: that clock is the rotation half; the boost
+    half is the real, monotone arrow-time.
+\end{itemize}
+\textbf{Branch C --- the dilation line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC87/FIND-ZC87-02}: gravitational dilation as sweep-rate
+    slowdown $d\tau/dt = 1/\sqrt{\mathcal{C}/\alpha}$.
+  \item $\to$ \textbf{FIND-ZC143-01}: the kinematic companion
+    $d\tau/dt = \sqrt{1-v^2}$, same ratio form --- held at OBS.
+\end{itemize}
+\textbf{Convergence at ZC143:} Branch~A makes the boost move; Branch~B places
+its flow as one of two time-faces; Branch~C lines its dilation up beside the
+gravitational one CRF already had. The boost, forced but idle in ZC134, is now
+a Lorentz flow --- without spacetime, metric, frame, or $\Zfifteen$ entering.
+
+\smallskip
+\textbf{ZC143's contribution:} it converts ZC134's static boost into dynamics,
+identifies the flow parameter as rapidity exactly, and distinguishes the two
+halves of $\so(3,1)$ as two faces of time --- while naming honestly the one
+thing it cannot yet supply: the frame the velocity is measured against.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC143 (T-canonical)}]
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value / form \\
+\midrule
+$\ds,\ \nm,\ D,\ n$ & $3,\ 5,\ 15,\ 8$ \\
+$\so(3,1)$ & grade-1 $\oplus$ grade-2 of $\Cl(3,0)$ (ZC134) \\
+boost flow & $c_+ = \cosh t,\ c_- = -\sinh t$ \\
+conserved & $c_+^2 - c_-^2 = 1$ (Minkowski, $=$ signature $3{+},3{-}$) \\
+rapidity & $\gamma = \cosh t,\ v = \tanh t,\ \cosh t = 1/\sqrt{1-v^2}$ \\
+dilation & $d\tau/dt = 1/\cosh t = \sqrt{1-v^2}$ \\
+$\Ithree$ & boost real (none); rotation clock needs $\Ithree$ \\
+open & frame for $v$ (GAP-ZC143-01) \\
+\bottomrule
+\end{tabular}
+\end{keybox}
+
+\noindent\emph{Gauge:} T-canonical ($\ds=3$, $\nm=5$, $n=8$, all exact).
+\emph{CRF-specific lock:} zero items touched. \emph{Routing:} standalone,
+deferred to Part P. \emph{Pillars:} ZC134, ZC87, ZC110.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+ZC134 found the Lorentz algebra whole inside CRF and realised half of it ---
+the rotations --- as the space we live in, leaving the boosts folded up,
+forced to exist and given nothing to do. This paper unfolds them. Exponentiated,
+a boost generator flows hyperbolically, trading vector for bivector under a
+conserved Minkowski norm, and its flow parameter is rapidity exactly: $\cosh$
+is the Lorentz factor, and a clock carried along it runs slow by $\sqrt{1-v^2}$.
+The boost is real where the rotation clock is complex, so $\so(3,1)$ turns out
+to carry two faces of time --- the phase that loops and the arrow that does
+not. What it does not yet carry is a frame: the velocity flows relative to
+nothing CRF has named. That naming is the next wall.
+
+\begin{center}
+\itshape
+The boost was never missing. It was only standing still.\\
+Exponentiated, it is a Lorentz boost --- with the right factor,\\
+and no spacetime asked to supply it.
+\end{center}
+
+\end{document}

@@ -1,0 +1,885 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC87_The_Temporal_Continuum_Bridge_v2.tex
+%%
+%% ── v2 CHANGELOG (Phase Misalignment correction, not Error) ──────────
+%%   v1 stated THM-ZC87-01 as dt = lim (tau_sweep / T_avg). A GAP-ZC87-01
+%%   probe (mirroring the ZC51 fixed-observable limit on the time axis)
+%%   found this DIMENSIONALLY MISPLACED: tau_sweep/T_avg is a SUB-TICK
+%%   quantity (smaller than one sweep), which has no meaning -- no time
+%%   is resolved below one sweep. The CORRECT relation is dt = tau_sweep
+%%   (one tick = one time increment); the continuum character comes from
+%%   tick DENSITY (T_avg -> infinity ticks per renewal as eps_0 -> 0),
+%%   NOT from rescaling the tick. This is the exact transfer of ZC51:
+%%   {fixed: tau_sweep} <-> {fixed: lambda2*T_avg}. The correction
+%%   simultaneously CLOSES GAP-ZC87-01 (the joint limit is now trivially
+%%   well-defined: tau_sweep is held fixed, density diverges).
+%%   v1's spurious formula is preserved as PM-ZC87-02 (scar).
+%%   All four consistency tests pass (dtau/dt, tick-density, dimensions,
+%%   ZC33). Core results FIND-01, LEM-01, FIND-02, PM-01 unchanged.
+%%
+%% TASK-ZC87: The Temporal Continuum Bridge
+%%   Connect CRF's two times -- the discrete delta-sweep count (lower)
+%%   and the continuum dt of the R_1 wave layer (upper) -- which the
+%%   corpus uses side by side but never derives one from the other.
+%%   ZC33 built the UPPER half (sweep-count -> semigroup clock); this
+%%   paper supplies the LOWER half (continuum dt is the sweep tick made dense:
+%%   dt = tau_sweep, with tick-density T_avg -> inf) by transferring THM-ZC51-01
+%%   continuum-limit machinery from the eps_0 axis to the time axis.
+%%
+%% Central results:
+%%
+%%   FIND-ZC87-01 (Sweep-to-Clock half already exists -- recovery):
+%%     ZC33/DEF-ZC33-01 already defines sector physical time
+%%     t_i = (Sigma_inv * dt) * T_avg, with (Sigma_inv * dt) = d_s/n_m
+%%     (spatial) fixed by ZC30 -- a DIMENSIONLESS CRF number, the
+%%     continuum dt fully absorbed. ZC33's t_i is in sweeps; the upper
+%%     half of the temporal bridge was built and forgotten.
+%%
+%%   THM-ZC87-01 (Temporal Continuum Bridge, Near-Formal):
+%%     The continuum time increment IS the sweep tick: dt = tau_sweep.
+%%     The continuum (smooth-time) character emerges because the number
+%%     of ticks per renewal window, T_avg = 2nK*/[(n-1)eps_0], diverges
+%%     as eps_0 -> 0: the discrete tick-sequence {k*tau_sweep} becomes
+%%     dense. Transfer of THM-ZC51-01 with the SAME fixed-observable
+%%     structure ({fixed: tau_sweep} <-> ZC51 {fixed: lambda2*T_avg}).
+%%     Closes the STRUCTURAL part of GAP-ZC76-01.
+%%
+%%   LEM-ZC87-01 (Non-Circularity, Exact):
+%%     The dt inside DEF-RN02 (T(R_1) = eps^2 Sigma_inv dt) appears ONLY
+%%     in the product Sigma_inv*dt = d_s/n_m (absorbed, dt_internal),
+%%     never alone. dt_emergent = tau_sweep/T_avg is built from
+%%     dt-free quantities (K*, eps_0, n). The two are distinct objects;
+%%     no feedback loop. The bridge converts exactly ONE unknown
+%%     (tau_sweep) into dt; it creates no second unknown.
+%%
+%%   FIND-ZC87-02 (Gravitational Dilation = Sweep-Rate Slowdown,
+%%     Near-Formal -- Gift, bonus):
+%%     Placing dt_emergent beside the Part A proper-time relation
+%%     dtau/dt = 1/sqrt(C/alpha): near a mass (C >> alpha) dtau < dt,
+%%     i.e. fewer sweeps resolve per unit proper time. Gravitational
+%%     time dilation IS the slowdown of the delta-resolution rate.
+%%     Structural, falsifiable; registered separately from the core.
+%%
+%%   GAP-ZC87-01 (Joint-Limit Well-Definedness): CLOSED in v2.
+%%     The v1 worry (need tau_sweep -> 0 with T_avg -> inf, ratio fixed)
+%%     dissolves once dt = tau_sweep: tau_sweep is held FIXED (it is the
+%%     calibration constant) and only the tick-density T_avg diverges.
+%%     This is exactly the ZC51 fixed-observable limit, now trivially
+%%     well-defined. No pathological tau_sweep -> 0 required.
+%%
+%% [NUMERICAL SUMMARY -- T-canonical]
+%%   T_avg(eps_univ) = 2nK*/[(n-1)eps]   = 35.345 sweeps
+%%   (Sigma_inv*dt)_spatial = d_s/n_m      = 0.600 (dimensionless; ZC30)
+%%   t_i(spatial) = (d_s/n_m)*T_avg        = 21.21 sweeps (ZC33)
+%%   t_i(matter)  = (n_m/d_s)*T_avg        = 58.91 sweeps; ratio 25/9
+%%   tick-density T_avg(eps=1e-6)          = 268579 ticks/renewal (limit)
+%%   dt = tau_sweep                        (one tick = one increment)
+%%   continuum: T_avg -> infinity (tick density), tau_sweep FIXED
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does not calibrate tau_sweep in seconds (GAP-ZC76-01/GtRate-1;
+%%     external SNSPD; this paper REFINES that gap, does not close it)
+%%   - Does not prove the joint-limit well-definedness (GAP-ZC87-01)
+%%   - Does not modify ZC33, ZC51, ZC30, DEF-RN02, or the Part A metric
+%%     derivation (all used as pillars, unchanged)
+%%   - Does not re-derive T_avg, K*, or eps_0 (pillars)
+%%   - FIND-ZC87-02 (dilation) is a bonus reading, NOT load-bearing for
+%%     the core bridge; if it failed, THM-ZC87-01 would stand
+%%
+%% PM registered:
+%%   PM-ZC87-01: an earlier probe computed N_sweeps = t_Hubble/t_Planck
+%%     and mistook the ratio of two OBSERVED numbers for a CRF derivation
+%%     of the Dirac large number ~10^61 (pattern: tautology test -- fed
+%%     an observed quantity, read it back as derived). The audit that
+%%     caught it is what isolated the constant/rate/epoch partition.
+%%   PM-ZC87-02 (v2): v1 stated dt = lim tau_sweep/T_avg. This is a
+%%     sub-tick quantity (below one sweep), dimensionally misplaced.
+%%     Corrected to dt = tau_sweep with continuum via tick-density.
+%%     Pattern: phase misalignment -- wrong scaling layer (confused
+%%     renewal-window duration with per-tick increment). Caught by the
+%%     GAP-ZC87-01 fixed-observable probe.
+%%
+%% Gap-status changes:
+%%   GAP-ZC76-01 (tau_sweep / GtRate-1): REFINED (not closed)
+%%     -> structural bridge sweep<->dt: CLOSED (THM-ZC87-01, near-formal)
+%%        dt = tau_sweep; continuum via tick-density T_avg -> infinity
+%%     -> tau_sweep calibration in seconds: still GATED on external
+%%        (SNSPD); the gap is now exactly ONE calibration constant
+%%   GAP-ZC87-01 (joint-limit well-definedness): CLOSED in v2
+%%     -> dt = tau_sweep makes the limit trivially well-defined
+%%        (tau_sweep fixed, only tick-density diverges)
+%%
+%% Companions:
+%%   ZC33 (DEF-ZC33-01 sector physical time; THM-ZC33-02 semigroup clock)
+%%   ZC51 (THM-ZC51-01 continuum-limit machinery, eps_0 -> 0)
+%%   ZC30 (FIND-ZC30-02 Sigma_inv*dt = d_s/n_m; spatial/matter class)
+%%   ZC62 (COR-ZC62-02 T_avg = 2nK*/[(n-1)eps] = eF/K*)
+%%   ZC76 (FIND-ZC76-01 G*H0 rate; GAP-ZC76-01 / GtRate-1)
+%%   Part A (proper-time dtau/dt = 1/sqrt(C/alpha); C(r) continuum #17)
+%%   CRF_Reference_LexiconLock_v4.md (DEF-RN02 R-layer table)
+%%
+%% Governance: Upgrade Protocol v1.2, CRF Style Guide v3.5
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none
+%% Style evolution: fontspec + Latin Modern (additive XeLaTeX bold fix,
+%%   carried from ZC86). No prior style standard reduced.
+%%
+%% Discovery origin:
+%%   Shadow Council session (June 2026). Ougit asked whether CRF time is
+%%   "point-like" (delta-event accumulation) vs the standard continuum
+%%   arrow, then sharpened it: CRF has TWO times -- a lower discrete one
+%%   that "hasn't gone all the way up" and an upper continuum one that
+%%   "hasn't gone deep enough down" -- with a MISSING MIDDLE. A corpus
+%%   scan found the upper half already built (ZC33) and forgotten; a
+%%   probe transferring THM-ZC51-01's eps_0 -> 0 limit to the time axis
+%%   produced the lower half (dt = tau_sweep; continuum via tick-density). A circularity probe
+%%   confirmed dt_internal (absorbed) != dt_emergent (built dt-free).
+%%   A bonus check against the Part A metric yielded the dilation reading.
+%%
+%% Closing Tone: B (Reflective) -- two times meet in the middle.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+%% ── FONT (style evolution, additive; carried from ZC86) ──────────────
+%% Replaces [T1]{fontenc}, which leaves the bold (bx) shape undefined
+%% under XeLaTeX. fontspec + Latin Modern loads the genuine bold OTF.
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE ──────────────────────────────────────────────────
+\input{CRF_ZC_Preamble_v3}
+
+%% ── PAPER-SPECIFIC MACROS (PWA-6) ───────────────────────────────────
+\providecommand{\tsweep}{\tau_{\rm sweep}}
+\providecommand{\dtem}{dt_{\rm em}}
+\providecommand{\dtint}{dt_{\rm int}}
+\providecommand{\Sinv}{\Sigma_{\rm inv}}
+\providecommand{\Tav}{T_{\rm avg}}
+\providecommand{\Ccal}{\mathcal{C}}
+\providecommand{\Nsweep}{N_{\rm sweep}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC87: The Temporal Continuum Bridge}\\[0.3em]
+  \large CRF's Two Times Meet in the Middle ---\\
+  Continuum $dt$ Is the $\delta$-Sweep Tick, Made Dense\\[0.4em]
+  \small\color{mutedgray}
+  The upper half was built in ZC33 and forgotten.\\
+  The lower half is the $\varepsilon_0\!\to\!0$ density limit of ZC51, on the time axis.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v2}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.2, CRF Style Guide v3.5.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+% Style evolution: fontspec + Latin Modern (additive bold fix).
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+CRF carries \emph{two} notions of time, used side by side but never
+derived from each other: a \textbf{lower}, discrete one --- the
+$\delta$-sweep count, with $\Tav$ measured in sweeps --- and an
+\textbf{upper}, continuum one --- the $dt$ of the $R_1$ wave layer
+(DEF-RN02: $T(R_1) = \varepsilon_0^2\,\Sinv\,dt$; the rate laws
+$\dot H/H$, $\dot P/P$, $d\tau/dt$). The middle was missing.
+
+\textbf{FIND-ZC87-01}: the upper half already exists. ZC33/DEF-ZC33-01
+defines sector physical time $t_i = (\Sinv\,dt)\,\Tav$ with
+$\Sinv\,dt = d_s/n_m$ fixed by ZC30 --- a \emph{dimensionless} CRF
+number; the continuum $dt$ is fully absorbed and $t_i$ is in sweeps.
+
+\textbf{THM-ZC87-01} (Temporal Continuum Bridge): the lower half is the
+continuum limit of the renewal count. The continuum increment \emph{is}
+the tick, $dt = \tsweep$; what makes time \emph{smooth} is that the
+number of ticks per renewal window,
+$\Tav = 2nK^*/[(n-1)\varepsilon_0]$, diverges as $\varepsilon_0\to 0$:
+\[
+  \Tav \xrightarrow{\varepsilon_0\to 0} \infty
+  \quad\Longrightarrow\quad
+  \{k\,\tsweep\}_{k} \text{ becomes dense},\qquad dt = \tsweep .
+\]
+This is the THM-ZC51-01 machinery on the time axis, with the \emph{same}
+fixed-observable structure ($\{\text{fixed: }\tsweep\}
+\leftrightarrow$ ZC51's $\{\text{fixed: }\lambda_2\Tav\}$). It closes
+the \emph{structural} part of GAP-ZC76-01.
+
+\textbf{LEM-ZC87-01}: the bridge is not circular --- the $dt$ in
+DEF-RN02 appears only inside the absorbed product $\Sinv\,dt = d_s/n_m$,
+while the emergent $dt = \tsweep$ is the calibration tick itself,
+built from $dt$-free quantities. The bridge converts exactly one
+unknown ($\tsweep$) into $dt$.
+
+\textbf{FIND-ZC87-02} (bonus): beside the Part A relation
+$d\tau/dt = 1/\sqrt{\Ccal/\alpha}$, gravitational time dilation reads as
+a \emph{slowdown of the sweep-resolution rate} near mass --- testable.
+
+\textbf{GAP-ZC87-01} (closed in v2): the joint limit is well-defined
+once $dt = \tsweep$ --- $\tsweep$ is held fixed and only the
+tick-density $\Tav$ diverges; no pathological $\tsweep\to 0$ is needed.
+\textbf{PM-ZC87-01} preserves a wrong turn: an earlier probe read
+$t_{\rm Hubble}/t_{\rm Planck}\sim 10^{61}$ as a CRF \emph{derivation}
+of the Dirac number --- it was the ratio of two observed inputs.
+\textbf{PM-ZC87-02} preserves a second: v1 wrote $dt = \tsweep/\Tav$, a
+sub-tick quantity (below one sweep); the GAP-ZC87-01 probe corrected it
+to $dt = \tsweep$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: CRF's Two Times}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Summary --- ZC87 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.0cm}p{2.6cm}p{1.4cm}p{2.2cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Unit} & \textbf{Source} \\
+\midrule
+$\Tav(\varepsilon_{\rm univ}) = 2nK^*/[(n{-}1)\varepsilon_0]$ & $35.345$ & sweeps & ZC62 \\
+$(\Sinv\,dt)_{\rm spatial} = d_s/n_m$ & $0.600$ & --- & ZC30 \\
+$t_i(\text{spatial}) = (d_s/n_m)\Tav$ & $21.21$ & sweeps & ZC33 \\
+$t_i(\text{matter}) = (n_m/d_s)\Tav$ & $58.91$ & sweeps & ZC33 \\
+ratio $t_i^{\rm m}/t_i^{\rm s} = (n_m/d_s)^2$ & $25/9$ & --- & ZC30/33 \\
+\midrule
+$\Tav(\varepsilon_0{=}10^{-6})$ & $268579$ & ticks/ren. & density limit \\
+$dt = \tsweep$ & --- & (one calib.) & \textbf{THM-ZC87-01} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{The Two Times, Stated Plainly}
+
+\begin{keybox}[title={Lower Time and Upper Time}]
+\textbf{Lower time (discrete, derived).}
+The $\delta$-cascade advances in \emph{sweeps}. The renewal scale
+$\Tav = 2nK^*/[(n-1)\varepsilon_0]$ (COR-ZC62-02) is a pure number of
+sweeps; the single-mode fire probability $K^* = 1-e^{-1/n}$ and the
+Axiom 10 fixed point $(1-K^*)^{-n}=e$ define the tick internally. No
+external datum enters. But the tick has no physical \emph{duration}:
+$\Tav$ is dimensionless.
+
+\textbf{Upper time (continuum, used as primitive).}
+The $R_1$ wave layer carries a continuum $dt$:
+DEF-RN02 gives $T(R_1) = \varepsilon_0^2\,\Sinv\,dt$; the dynamics use
+$\dot H/H$, $\dot P/P = \mathcal{G}H_0$ (FIND-ZC76-01),
+$d\tau/dt = 1/\sqrt{\Ccal/\alpha}$ (Part A). All take $dt$ as given.
+
+\textbf{The missing middle.}
+No equation in the corpus writes $dt = (\text{something})\times$ sweep.
+The lower time is counted; the upper time is assumed; the bridge that
+turns a count into a duration was never built. GAP-ZC76-01 (GtRate-1,
+$\tsweep = t_{\rm Planck}$) is the visible symptom of this gap.
+\end{keybox}
+
+\subsection{What ZC87 Does NOT Do}
+
+\begin{keybox}[title={Scope Boundaries}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not calibrate $\tsweep$ in seconds --- that is the
+    external (SNSPD) part of GAP-ZC76-01, here \emph{refined} to a
+    single constant, not closed.
+  \item Does not modify ZC33, ZC51, ZC30, DEF-RN02, or the Part A
+    metric derivation (pillars).
+  \item FIND-ZC87-02 (dilation) is a bonus reading, not load-bearing;
+    the core bridge stands without it.
+\end{itemize}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+The session began with a question --- is CRF time ``point-like''
+(accumulated $\delta$-events) rather than the standard continuum arrow?
+--- which sharpened into a structural diagnosis: CRF has two times, a
+lower discrete one that ``hasn't reached all the way up'' to a duration
+and an upper continuum one that ``hasn't reached down'' to the sweep,
+with a missing middle. A corpus scan found the upper half already built
+in ZC33 (and forgotten); transferring the THM-ZC51-01 continuum limit
+($\varepsilon_0\to 0$) from the instability axis to the time axis
+produced the lower half. The Dirac-number probe that failed first
+(\S\ref{sec:pm}) is what forced the constant/rate/epoch partition into
+view.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC87}]
+Scanned before writing (Upgrade Protocol v1.2):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC33/DEF-ZC33-01, THM-ZC33-02 --- \textbf{KEY PILLAR} (the
+    upper half: sector physical time $t_i = (\Sinv\,dt)\Tav$; semigroup
+    clock $A = \Tav^{-1}M$).
+  \item ZC51/THM-ZC51-01 --- \textbf{KEY PILLAR} (continuum-limit
+    machinery $\varepsilon_0\to 0$ + LEM-ZC51-02 finite correction).
+  \item ZC30/FIND-ZC30-02 --- \textbf{KEY PILLAR}
+    ($\Sinv\,dt = d_s/n_m$ spatial, $n_m/d_s$ matter; dimensionless).
+  \item ZC62/COR-ZC62-02 --- pillar ($\Tav = 2nK^*/[(n-1)\varepsilon_0]$).
+  \item ZC76/FIND-ZC76-01, GAP-ZC76-01 --- the gap refined here.
+  \item Part A proper time $d\tau/dt = 1/\sqrt{\Ccal/\alpha}$,
+    $\Ccal(r)$ continuum (Instability~\#17) --- pillar for FIND-ZC87-02.
+  \item DEF-RN02 (Lexicon Lock v4) --- the $R$-layer table; the
+    \emph{only} place $dt$ enters, and only as $\Sinv\,dt$.
+\end{itemize}
+
+\textbf{PWA-5} (\emph{critical}): the bridge must not be circular ---
+checked explicitly in LEM-ZC87-01 ($dt_{\rm int}$ absorbed vs
+$dt_{\rm em}$ built $dt$-free). PM-ZC87-01 records a genuine
+fed-vs-derived tautology that was caught.\\
+\textbf{PWA-6} (macro): $\tsweep$, $\dtem$, $\dtint$, $\Sinv$, $\Tav$
+via \verb|\providecommand|; no conflict.\\
+\textbf{PWA-7} (domain): Spontaneous-mode (physics) time only; the
+mind-domain S\=ant\=ana continuum (Part F) is a separate object, not
+conflated.\\
+\textbf{PWA-8} (two-layer): lower (sweep) vs upper (dt) is the entire
+subject; the $R_0/R_1$ distinction is load-bearing.\\
+\textbf{No duplicate atomic units found} (ZC33 recovered, not
+duplicated --- cited as pillar).
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{FIND-ZC87-01\quad The Upper Half Already Exists (ZC33)}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC87-01: ZC33 Sector Physical Time Is the
+  Upper Half of the Bridge ($R_0\!\to\!R_1$, Exact --- recovery)}]
+
+\textbf{Statement.}
+The sweep-to-clock half of the temporal bridge was built in ZC33 and
+not recognised as such. DEF-ZC33-01 defines sector physical time
+\begin{equation}
+  t_i \;=\; (\Sinv^{(i)}\,dt)\cdot\Tav,
+  \label{eq:zc33-time}
+\end{equation}
+and by ZC30/FIND-ZC30-02 the factor $\Sinv^{(i)}\,dt$ is a
+\emph{dimensionless} CRF number:
+\begin{equation}
+  (\Sinv\,dt)_{\rm spatial} = \frac{d_s}{n_m} = 0.6, \qquad
+  (\Sinv\,dt)_{\rm matter} = \frac{n_m}{d_s} = \frac{5}{3}.
+  \label{eq:sinv-dt}
+\end{equation}
+Hence $t_i$ is measured in \emph{sweeps}, and the semigroup generator
+$A_i^{R_1} = \Tav^{-1}M_i$ (THM-ZC33-01) runs on this sweep clock
+(THM-ZC33-02).
+
+\textbf{Why it is the upper half.}
+The bridge we seek spans \{sweep count\} $\leftrightarrow$ \{continuum
+$dt$\}. Equation~\eqref{eq:zc33-time} maps the renewal sweep count
+$\Tav$ onto a sector clock $t_i$ --- the half that ascends from the
+discrete count to a clock. What it does \emph{not} do is give that
+clock a continuum unit; $t_i$ remains a sweep count scaled by
+$d_s/n_m$.
+
+\textbf{Numerical (T-canonical, $\varepsilon_{\rm univ}$):}
+$\Tav = 35.345$ sweeps;
+$t_i^{\rm spatial} = 0.6\times 35.345 = 21.21$ sweeps;
+$t_i^{\rm matter} = (5/3)\times 35.345 = 58.91$ sweeps;
+ratio $25/9$ (the same spatial/matter ratio as $T(R_1)$, ZC81).
+
+\textbf{Classification:} Exact Finding (recovery of an existing object;
+no new content, re-purposed as the bridge's upper half).
+\end{giftbox}
+
+%%=============================================================
+\section{THM-ZC87-01\quad The Temporal Continuum Bridge}
+\label{sec:thm01}
+%%=============================================================
+
+\needspace{12\baselineskip}
+
+\begin{formalbox}[title={THM-ZC87-01: $dt$ Is the Tick, Made Dense
+  ($\varepsilon_0\!\to\!0$, Near-Formal)}]
+
+\textbf{Statement.}
+\begin{equation}
+  \boxed{\;
+    dt \;=\; \tsweep,
+    \qquad\text{continuum}\ \Longleftarrow\
+    \Tav(\varepsilon_0) = \frac{2nK^*}{(n-1)\varepsilon_0}
+    \xrightarrow{\varepsilon_0\to 0} \infty .
+  \;}
+  \label{eq:bridge}
+\end{equation}
+The continuum time increment \emph{is} the physical sweep tick
+$\tsweep$. What makes time \emph{smooth} (continuum) is that the number
+of ticks per renewal window, $\Tav$, diverges as $\varepsilon_0\to 0$:
+the discrete tick-sequence $\{k\,\tsweep\}_{k\in\mathbb{N}}$ becomes
+dense relative to any fixed observable window.
+
+\textbf{Proof (near-formal).}
+
+\textit{Step 1 (One tick advances time by $\tsweep$).}
+A renewal window of physical duration $D_R$ contains $\Tav$ sweeps. The
+time advanced per sweep is $D_R/\Tav$, which is by definition $\tsweep$
+(the duration of one sweep). Hence the elementary increment is
+$dt = \tsweep$ --- nothing is resolved below one sweep, so no smaller
+increment is physical.
+
+\textit{Step 2 (Tick-density diverges; transfer of THM-ZC51-01).}
+$\Tav = 2nK^*/[(n-1)\varepsilon_0]\to\infty$ as $\varepsilon_0\to 0$
+(numerically $\Tav(10^{-3})=268.6$, $\Tav(10^{-4})=2686$,
+$\Tav(10^{-6})=2.69\times10^{5}$). THM-ZC51-01 established that CRF
+discrete observables converge to continuum values as $\varepsilon_0\to
+0$, with finite offset LEM-ZC51-02. Here the refining observable is the
+tick \emph{density} per renewal: as it diverges, the step function
+built from $\{k\,\tsweep\}$ converges to a smooth time line.
+
+\textit{Step 3 (Fixed-observable structure matches ZC51 exactly).}
+ZC51 holds $\lambda_2\Tav = (n-1)\cdot 29/30$ fixed while
+$\lambda_2\to 0$ and $\Tav\to\infty$. The time-axis analogue holds
+$\tsweep$ fixed (it is the single calibration constant) while the tick
+rate per window $\to\infty$. The fixed object is $\tsweep$; the
+diverging object is $\Tav$. No quantity is sent pathologically to a
+degenerate value.
+
+\textit{Step 4 (One unknown in, one out).}
+$\Tav$ is derived and dimensionless; $\tsweep$ is the single
+uncalibrated duration, and $dt = \tsweep$ carries it directly. No
+second unknown is introduced (LEM-ZC87-01). \hfill$\square$
+
+\textbf{Why ``Near-Formal''.}
+Step 2 invokes the THM-ZC51-01 continuum-convergence result by
+transfer; a fully rigorous time-axis proof would carry a
+LEM-ZC51-02-type finite-$\varepsilon_0$ density correction, which is
+expected to be small and is not computed here. The \emph{relation}
+$dt = \tsweep$ and the divergence of $\Tav$ are exact.
+
+\textbf{What this closes.}
+The \emph{structural} half of GAP-ZC76-01: the sweep tick and the
+continuum $dt$ are identified, and the continuum character is derived
+from tick density. What remains is a single calibration ($\tsweep$ in
+seconds), gated on external experiment --- the gap is refined from
+``derive the bridge'' to ``measure one constant.''
+\end{formalbox}
+
+\begin{derivedbox}[title={Why $dt = \tsweep$ and not $\tsweep/\Tav$
+  (the v1 correction)}]
+Version~1 of this paper wrote $dt = \lim \tsweep/\Tav$. That quantity
+is \emph{sub-tick}: smaller than one sweep, hence below the resolution
+floor where no time is defined. The error was conflating the
+\emph{duration of a renewal window} ($\tsweep\Tav$) with the
+\emph{per-tick increment} ($\tsweep$). The continuum does not come from
+shrinking the tick; it comes from packing more fixed-size ticks into
+each window ($\Tav\to\infty$). This is recorded as PM-ZC87-02 and is
+what closed GAP-ZC87-01.
+\end{derivedbox}
+
+%%=============================================================
+\section{LEM-ZC87-01\quad The Bridge Is Not Circular}
+\label{sec:lem01}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC87-01: $dt_{\rm int}$ (absorbed) and
+  $dt_{\rm em}$ (built $dt$-free) Are Distinct ($R_0$, Exact)}]
+
+\textbf{Statement.}
+The continuum $dt$ inside DEF-RN02 and the emergent $dt$ of
+THM-ZC87-01 are different objects; no feedback loop exists.
+
+\textbf{Proof.}
+
+\textit{Step 1 ($dt_{\rm int}$ is absorbed).}
+In DEF-RN02, $T(R_1) = \varepsilon_0^2\,\Sinv\,dt$. By ZC30
+(equating with $T(R_1) = (d_s/n_m)\varepsilon_0^2$ for spatial-type),
+\[
+  \Sinv\,dt_{\rm int} = \frac{d_s}{n_m} = 0.6.
+\]
+The symbol $dt_{\rm int}$ never appears alone --- only in the product
+$\Sinv\,dt_{\rm int}$, which is a pure CRF number. It is an internal
+bookkeeping infinitesimal, already eliminated.
+
+\textit{Step 2 ($dt_{\rm em}$ is built $dt$-free).}
+$dt_{\rm em} = \tsweep$, the physical sweep tick, which is the single
+calibration constant of the cascade. It is not assembled from
+$dt_{\rm int}$ at all; it is an independent physical duration whose
+value is set (eventually) by external calibration, while its
+\emph{role} as the time increment follows from THM-ZC87-01. In
+particular it does not contain $dt_{\rm int}$.
+
+\textit{Step 3 (No loop).}
+Since $dt_{\rm em}$ is assembled entirely from $dt$-free quantities and
+$dt_{\rm int}$ is absorbed before any rate law uses it, neither feeds
+the other. The bridge does not consume its own output. \hfill$\square$
+
+\textbf{Consequence.}
+The bridge converts exactly \emph{one} unknown ($\tsweep$) into $dt$;
+it creates no second unknown. This is why GAP-ZC76-01 reduces to a
+single calibration constant rather than expanding.
+
+\textbf{Classification:} Exact Lemma.
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC87-02\quad Gravitational Dilation as Sweep Slowdown}
+\label{sec:find02}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC87-02: Time Dilation Is a Slowdown of the
+  $\delta$-Resolution Rate ($R_1$, Near-Formal --- Gift, bonus)}]
+
+\textbf{Statement.}
+Placing $dt_{\rm em}$ beside the Part A proper-time relation
+$d\tau/dt = 1/\sqrt{\Ccal/\alpha}$: in the flat region $\Ccal=\alpha$,
+$d\tau = dt_{\rm em}$ (one sweep-window per proper-time unit). Near a
+mass, $\Ccal\gg\alpha$, so $d\tau < dt_{\rm em}$: fewer sweeps are
+resolved per unit proper time. Gravitational time dilation \emph{is}
+the slowdown of the $\delta$-resolution (sweep) rate in regions of high
+constraint density.
+
+\textbf{Reading.}
+A clock deep in a gravitational well ticks slowly, in CRF, because the
+$\delta$-cascade resolves fewer sweeps there per unit of the emergent
+$dt$. The metric factor $\sqrt{\Ccal/\alpha}$ is the local sweep-rate
+suppression. This recasts a kinematic GR effect as a resolution-rate
+statement --- and it is falsifiable: any setting where CRF predicts a
+sweep-rate change must match the measured time-dilation factor.
+
+\textbf{Status note.}
+This is a \emph{bonus} reading, registered separately from the core
+bridge. It rests on the Part A metric derivation (near-formal); if it
+were wrong, THM-ZC87-01 and LEM-ZC87-01 would stand unchanged. It is
+\emph{not} load-bearing.
+
+\textbf{Classification:} Near-Formal Finding (Gift, bonus).
+\end{giftbox}
+
+%%=============================================================
+\section{Phase Misalignment and Open Gap}
+\label{sec:pm}
+%%=============================================================
+
+\begin{openqbox}[title={PM-ZC87-01: The Dirac-Number Probe That Fed Its
+  Own Answer (pattern: tautology test)}]
+
+\textbf{The probe.}
+While attacking GAP-ZC76-01, a probe computed
+\[
+  \Nsweep \;=\; \frac{t_{\rm Hubble}}{t_{\rm Planck}}
+  \;\approx\; 8.4\times10^{60},
+\]
+and noted it matched the Dirac large number $\sim 10^{61}$. For a
+moment this looked like CRF \emph{predicting} the Dirac number.
+
+\textbf{Why it failed.}
+$t_{\rm Hubble}$ is the observed cosmic age and $t_{\rm Planck}$ an
+observed constant; their ratio is the ratio of two \emph{measured}
+inputs. No CRF derivation occurred --- the number was fed in and read
+back out. A search for any path to $10^{60.9}$ from CRF constants alone
+($n$, $K^*$, $\mathcal{G}$, $\varphi$, $e$, $|\mathbb{Z}_{15}|$)
+returned only non-integer, non-structural exponents: forcing a fit
+would be numerology, the pattern retracted in COR-ZC81-02/82-02.
+
+\textbf{What the failure revealed (the gift inside the scar).}
+The audit forced a partition of cosmic quantities by predictability:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Constant} ($\tsweep$, the tick): derivable in
+    \emph{structure} (Axiom 10), gated only on calibration.
+  \item \textbf{Rate} ($\dot G/G = \mathcal{G}H_0$): derivable
+    (FIND-ZC76-01).
+  \item \textbf{Epoch} ($\Nsweep \approx 10^{61}$, the accumulated
+    sweep count): \emph{not} derivable --- it is a clock reading that
+    grows every tick, not a structural constant. Its
+    non-derivability is a feature: a theory that derives constants and
+    rates should \emph{not} output the present count.
+\end{itemize}
+This partition is precisely why THM-ZC87-01 closes the \emph{structural}
+bridge but not the epoch: $dt$ emerges, the rate is fixed, but the
+accumulated $\Nsweep$ remains an observer's clock reading.
+
+\textbf{Pattern.} Tautology test --- fed an observed quantity, read it
+back as derived. Caught by provenance audit (PWA-5).
+
+\textbf{Status:} Scar. Preserved: it is what produced the
+constant/rate/epoch partition.
+\end{openqbox}
+
+\begin{formalbox}[title={COR-ZC87-01 (was GAP-ZC87-01): Joint Limit Is
+  Well-Defined --- CLOSED}]
+
+\textbf{Resolution.}
+The v1 worry --- that the limit needed $\tsweep\to 0$ with
+$\Tav\to\infty$ on a constrained surface --- dissolves under the
+corrected relation $dt = \tsweep$ (THM-ZC87-01). The limit holds
+$\tsweep$ \emph{fixed} (it is the single calibration constant) and
+sends only the tick-density $\Tav\to\infty$. This is exactly the ZC51
+fixed-observable structure: ZC51 fixes $\lambda_2\Tav$ while
+$\lambda_2\to 0$; ZC87 fixes $\tsweep$ while the per-window tick count
+$\to\infty$. No quantity is driven to a degenerate value, so the limit
+is trivially well-defined and yields the finite, nonzero increment
+$dt = \tsweep$.
+
+\textbf{Verification (four consistency tests, all pass).}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item Part A $d\tau/dt = 1/\sqrt{\Ccal/\alpha}$: flat region gives
+    $d\tau = \tsweep$; near mass $d\tau < \tsweep$ (dilation,
+    FIND-ZC87-02). Consistent.
+  \item Tick-density: $\Tav(\varepsilon_0)\to\infty$ packs fixed-size
+    ticks densely; the step sequence $\{k\tsweep\}$ becomes smooth.
+    Consistent.
+  \item Dimensions: $dt = \tsweep$ is time $=$ time; $\tsweep/\Tav$
+    would be sub-tick (rejected).
+  \item ZC33: $t_i^{\rm phys} = (d_s/n_m)\Tav\,\tsweep$ has per-tick
+    increment $\tsweep$. Consistent.
+\end{enumerate}
+
+\textbf{Classification:} Corollary (gap closure, Near-Formal). A fully
+rigorous time-axis density-convergence proof (LEM-ZC51-02-type
+correction) would upgrade this to Exact; the structure is settled.
+\end{formalbox}
+
+\begin{openqbox}[title={PM-ZC87-02: The Sub-Tick Formula
+  (pattern: phase misalignment, wrong scaling layer)}]
+
+\textbf{The probe.}
+Version~1 of this paper stated
+$dt = \lim_{\varepsilon_0\to 0}\tsweep/\Tav$, reasoning that a renewal
+window of duration $\tsweep\Tav$ should be divided by its sweep count
+to give the increment.
+
+\textbf{Why it failed.}
+$\tsweep/\Tav$ is \emph{sub-tick}: smaller than one sweep, hence below
+the resolution floor where no time is defined. The error conflated the
+\emph{renewal-window duration} ($\tsweep\Tav$) with the \emph{per-tick
+increment} ($\tsweep$). Three trial fixed-observable choices all sent
+$dt\to 0$, exposing the mistake.
+
+\textbf{What the failure revealed.}
+The continuum does not arise from shrinking the tick but from packing
+more fixed-size ticks per window ($\Tav\to\infty$). Correcting to
+$dt = \tsweep$ simultaneously closed GAP-ZC87-01 (now COR-ZC87-01):
+the confusing joint limit was an artifact of the wrong formula.
+
+\textbf{Pattern.} Phase misalignment --- wrong scaling layer
+(window-duration vs per-tick increment). The arithmetic was fine; the
+physical identification of $dt$ was off by a factor $\Tav$.
+
+\textbf{Status:} Scar. Preserved: it is what closed the gap.
+\end{openqbox}
+
+\begin{openqbox}[title={GAP-ZC76-01: Refined to a Single Calibration}]
+
+\textbf{Refinement.}
+With THM-ZC87-01 ($dt = \tsweep$) and COR-ZC87-01 (limit well-defined),
+GAP-ZC76-01 (GtRate-1, $\tsweep = t_{\rm Planck}$) splits:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Structural bridge sweep$\leftrightarrow dt$:} CLOSED
+    (THM-ZC87-01 + COR-ZC87-01, near-formal).
+  \item \textbf{Calibration $\tsweep$ in seconds:} still GATED on
+    external SNSPD timing. The gap is now exactly \emph{one} constant.
+\end{itemize}
+
+\textbf{Status:} Refined (not closed). The external block is now a
+single-number calibration ($\tsweep$), not a missing derivation.
+\end{openqbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC87}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+FIND-ZC87-01
+  & ZC33 sector physical time $t_i=(\Sinv dt)\Tav=(d_s/n_m)\Tav$ is the
+    bridge's upper half (sweep$\to$clock); $dt$ absorbed
+  & Exact (recovery) \\[3pt]
+THM-ZC87-01
+  & $dt = \tsweep$; continuum from tick-density $\Tav\to\infty$;
+    transfers THM-ZC51-01 fixed-observable limit to the time axis;
+    closes structural GAP-ZC76-01
+  & Near-Formal \\[3pt]
+LEM-ZC87-01
+  & $dt_{\rm int}$ (absorbed in $d_s/n_m$) $\neq$ $dt_{\rm em}$ (built
+    $dt$-free); bridge not circular; one unknown in, one out
+  & Exact \\[3pt]
+FIND-ZC87-02
+  & gravitational dilation $=$ sweep-rate slowdown
+    ($d\tau/dt=1/\sqrt{\Ccal/\alpha}$); testable; bonus, not
+    load-bearing
+  & Near-Formal (Gift) \\[3pt]
+PM-ZC87-01
+  & $t_{\rm Hubble}/t_{\rm Planck}\sim10^{61}$ mistaken for derivation;
+    fed observed inputs; produced constant/rate/epoch partition
+  & Scar \\[3pt]
+PM-ZC87-02
+  & v1 wrote $dt = \tsweep/\Tav$ (sub-tick); corrected to
+    $dt = \tsweep$; pattern: wrong scaling layer
+  & Scar \\[3pt]
+COR-ZC87-01
+  & (was GAP-ZC87-01) joint limit well-defined: $\tsweep$ fixed,
+    tick-density $\Tav\to\infty$; four tests pass
+  & Near-Formal \\[3pt]
+GAP-ZC76-01
+  & refined: structural bridge closed; $\tsweep$ calibration gated
+    on external
+  & Refined \\[3pt]
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC87}]
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC87-01 & $R_0\!\to\!R_1$ & $(\Sinv dt)\Tav$ & ZC33 + ZC30 \\
+THM-ZC87-01 & $R_0\!\to\!R_1$ & tick-density limit & ZC51 + ZC62 \\
+LEM-ZC87-01 & $R_0$ & algebraic & DEF-RN02 + ZC30 \\
+FIND-ZC87-02 & $R_1$ & metric & Part A ($d\tau/dt$) \\
+COR-ZC87-01 & $R_0\!\to\!R_1$ & limit closure & ZC51 transfer \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer discipline (PWA-8).}
+The entire paper lives on the $R_0\!\to\!R_1$ crossing: $R_0$ supplies
+the discrete sweep (lower time), $R_1$ supplies the continuum $dt$
+(upper time). The bridge is the crossing itself. The load-bearing
+caution (LEM-ZC87-01) is keeping $dt_{\rm int}$ (an $R_1$ bookkeeping
+infinitesimal, absorbed) distinct from $dt_{\rm em}$ (the $R_0\!\to\!R_1$
+coarse-graining output). Conflating them would make the bridge
+circular.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC87's Key Objects Trace Back}]
+
+\textbf{Branch A --- The upper half (sweep $\to$ clock):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC30/FIND-ZC30-02}: $\Sinv\,dt = d_s/n_m$
+    (dimensionless; spatial/matter $25/9$).
+  \item \textbf{ZC62/COR-ZC62-02}: $\Tav = 2nK^*/[(n-1)\varepsilon_0]$.
+  \item \textbf{ZC33/DEF-ZC33-01}: $t_i = (\Sinv dt)\Tav$; semigroup
+    clock (THM-ZC33-02).
+  \item $\to$ \textbf{ZC87/FIND-ZC87-01}: recognised as the bridge's
+    upper half.
+\end{itemize}
+
+\textbf{Branch B --- The lower half (sweep $\to$ $dt$):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC51/THM-ZC51-01}: continuum limit $\varepsilon_0\to0$
+    + LEM-ZC51-02 correction.
+  \item $\to$ \textbf{ZC87/THM-ZC87-01}: same machinery on the time
+    axis; $dt = \tsweep$, continuum from tick-density $\Tav\to\infty$.
+\end{itemize}
+
+\textbf{Branch C --- Non-circularity:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{DEF-RN02}: $T(R_1)=\varepsilon_0^2\Sinv\,dt$
+    ($dt_{\rm int}$ enters).
+  \item \textbf{ZC30}: absorbs it into $d_s/n_m$.
+  \item $\to$ \textbf{ZC87/LEM-ZC87-01}: $dt_{\rm int}\neq dt_{\rm em}$;
+    no loop.
+\end{itemize}
+
+\textbf{Branch D --- The bonus, the gate, and the correction:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part A}: $d\tau/dt = 1/\sqrt{\Ccal/\alpha}$;
+    $\Ccal(r)$ continuum (\#17).
+  \item $\to$ \textbf{ZC87/FIND-ZC87-02}: dilation $=$ sweep slowdown.
+  \item \textbf{ZC76/GAP-ZC76-01} $\to$ refined to one calibration.
+  \item \textbf{COR-ZC87-01} (was GAP-ZC87-01): joint limit closed once
+    the v1 sub-tick formula was corrected (PM-ZC87-02) to $dt=\tsweep$.
+\end{itemize}
+
+\textbf{Convergence at ZC87:}
+Branch A (upper half, forgotten in ZC33) and Branch B (lower half, the
+ZC51 transfer) meet in the middle --- the missing bridge between CRF's
+two times. Branch C guards the join against circularity; Branch D adds
+a testable dilation reading, refines the external gap to a single
+constant, and --- through the corrected formula --- closes the
+joint-limit question. ZC87's contribution: continuum time is no longer
+a primitive in CRF --- it is the $\delta$-sweep tick made dense, and
+the only thing still owed to experiment is the duration of one tick.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE B -- REFLECTIVE
+
+\bigskip
+\begin{center}
+\textit{%
+  CRF kept two clocks: one that counted, one that flowed.\\[0.3em]
+  The counting clock was built in ZC33 and set aside;\\
+  the flowing clock was borrowed, never grounded.\\[0.3em]
+  We first thought the flow was the tick divided by the count ---\\
+  but that is smaller than a tick, and nothing lives below a tick.\\[0.3em]
+  The flow \emph{is} the tick. What makes it smooth\\
+  is letting each window hold uncountably many of them.\\[0.5em]
+  $\displaystyle
+    dt \;=\; \tau_{\rm sweep},
+    \qquad T_{\rm avg}\xrightarrow{\;\varepsilon_0\to 0\;}\infty.$\\[0.3em]
+  What time \emph{is}, CRF now says.\\
+  How long one tick \emph{lasts} --- that, still, the world must tell us.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.2
+% and CRF Style Guide v3.5, with the additive XeLaTeX bold-font fix
+% (fontspec + Latin Modern) carried from ZC86. No prior standard reduced.
+
+\end{document}

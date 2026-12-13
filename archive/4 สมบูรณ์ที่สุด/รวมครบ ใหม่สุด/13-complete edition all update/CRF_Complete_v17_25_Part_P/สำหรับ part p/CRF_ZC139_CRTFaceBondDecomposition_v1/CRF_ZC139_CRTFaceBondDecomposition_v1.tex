@@ -1,0 +1,665 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC139_CRTFaceBondDecomposition_v1.tex
+%%
+%% TASK-ZC139: The CRT-Face Bond Decomposition
+%%   The pairing object T_{|non-units|} of Z_{pq} splits, by Chinese-Remainder
+%%   face, into within-face + cross-face + diagonal parts; the cross-face count
+%%   is exactly Euler's totient phi(pq). At T-canonical this reads 21 = 7+8+6.
+%%
+%% Central results:
+%%
+%%   THM-ZC139-01: T_{|non-units|}(Z_pq) = [C(q-1,2)+C(p-1,2)] + (p-1)(q-1) + (p+q-2)
+%%   THM-ZC139-02: cross-face term = (p-1)(q-1) = phi(pq) (units count), exact identity
+%%   COR-ZC139-01: at Z_15, 21 = 7 + 8 + 6; the "8" is phi(15), the unit count
+%%   FIND-ZC139-01: the within=n-1 reading (7) is T-canonical only, not general
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   |non-units(Z_15)|   = 6            (3,5,6,9,10,12)
+%%   T_6 = C(6,2)+6      = 21           (ZC135 pairing object)
+%%   within-face         = C(4,2)+C(2,2) = 7
+%%   cross-face          = 4 x 2 = 8 = phi(15)   (exact identity)
+%%   diagonal            = 3+5-2 = 6              (= non-units count)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not assign the cross-face count a physical (entanglement) role; that
+%%     is recorded as an OBS lead, not derived here.
+%%   - Does not close GAP-MC-01 (the mass-tower residual); the decomposition is
+%%     offered as structure, no quantitative mass map is claimed.
+%%   - Does not revisit ZC135 (the 72 = 15+21+36 partition; used as a pillar).
+%%
+%% PM registered:
+%%   PM-ZC139-01: the reading "21 = (n-1) + n + 6" is T-canonical only (within =
+%%     n-1 holds at Z_15, fails at Z_21, Z_35). A near-miss value-coincidence;
+%%     scarred so it is not generalised.
+%%
+%% Gap-status changes:
+%%   GAP-ZC135-adv (internal structure of the 21): PARTIALLY CLOSED
+%%     -> THM-ZC139-01/02 give the CRT-face decomposition: Closed for the
+%%        decomposition; the physical role of the cross-face term: open (OBS).
+%%
+%% Companions:
+%%   CRF_ZC135_PartitionAsZ15Pairing_v1.tex (21 = T_6, the pairing home of the 6 non-units)
+%%   CRF_ZC136_TwoFacesOfSix_v1.tex         (the 2+4 / (p-1)+(q-1) CRT split of the non-units)
+%%   CRF_ZC137_CosetSpreadAsCRTAxis_v1.tex  ((p-1) block + (q-1) singletons CRT law)
+%%   CRF_Complete_Index_v17_22.tex          (Part P deferred standalones)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: chainbox (Direct Derivation Chain, UPG-33) — dark bar,
+%%   coltitle=white per UPG-32.
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes (one paragraph)
+%%
+%% Discovery origin:
+%%   Replaying the original 15/36-only mass mechanism with the 21 now present
+%%   (ZC135), the question arose: does the "21" have internal structure the old
+%%   gear could not see? Decomposing the 6 non-units by their CRT face exposed a
+%%   clean split whose middle term is exactly phi(15) = 8 = the unit count — an
+%%   Euler-totient identity wearing the clothes of a bond count. The within=7
+%%   piece matched n-1 at Z_15 and tempted a "21 = (n-1)+n+6" reading; testing
+%%   at Z_21 and Z_35 killed that generalisation (PM-ZC139-01) and left the
+%%   totient identity standing as the real theorem.
+%%
+%% Closing tone: B (contemplative — decomposition settled; physical role open)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+\fi
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Zpq}{\mathbb{Z}_{pq}}
+\providecommand{\nonunits}{\mathcal{N}}
+\providecommand{\Tnu}{T_{|\nonunits|}}
+
+%% ── CUSTOM BOX: Direct Derivation Chain (UPG-33) ────────────────────
+%% Dark title bar -> coltitle=white (UPG-32; Style Guide v3.8).
+\newtcolorbox{chainbox}[1][]{
+  colback=deepblue!5, colframe=deepblue,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={Direct Derivation Chain}, breakable, #1}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC139: The CRT-Face Bond Decomposition}\\[0.3em]
+  \large The pairing object of the non-units splits by Chinese-Remainder
+  face, and its cross term is Euler's totient\\[0.2em]
+  \small\color{mutedgray}
+  Where the unit count hides inside the non-unit pairs ---\\
+  $21 = 7 + 8 + 6$, and the $8$ is $\varphi(15)$.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+The internal structure of the pairing object $21 = T_6$ (ZC135, Part~P) ---
+the home found for the six non-units of $\Ztf$ --- has been recorded but not
+decomposed. ZC139 decomposes it by Chinese-Remainder face.
+
+\textbf{THM-ZC139-01} For $N = pq$ (distinct primes), the triangular pairing
+object on the non-units splits into three face-graded parts:
+\[
+  \Tnu = \underbrace{\tbinom{q-1}{2}+\tbinom{p-1}{2}}_{\text{within-face}}
+       + \underbrace{(p-1)(q-1)}_{\text{cross-face}}
+       + \underbrace{(p+q-2)}_{\text{diagonal}}.
+\]
+
+\textbf{THM-ZC139-02} The cross-face term equals Euler's totient exactly:
+$(p-1)(q-1) = \varphi(pq)$ --- the number of \emph{units}. The bonds that
+cross the two CRT faces of the non-units are counted by the unit total.
+
+\textbf{COR-ZC139-01} closes the decomposition at $\Ztf$: $21 = 7 + 8 + 6$,
+with the central $8 = \varphi(15)$.
+\textbf{FIND-ZC139-01} (with \textbf{PM-ZC139-01}) records that the tempting
+reading $\text{within} = n-1$ holds only at $\Ztf$ and is not general.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: The Inside of the Twenty-One}
+\label{sec:background}
+%%=============================================================
+
+% Reader's On-Ramp (UPG-25)
+CRF is a parameter-free framework in which physical structure is forced
+downward from a single primitive. In its arithmetic sector the group $\Ztf$
+is central: it factors by the Chinese Remainder Theorem as
+$\Ztf \cong \Zth \times \Zfi$, its eight units carry the quantum/Clifford
+structure, and its six non-units carry the sector structure. An earlier paper
+(ZC135) showed that the partition $72 = 15 + 21 + 36$ is one
+$\Ztf$-pairing object read three ways, giving the number $21$ a home as the
+pairing count of the six non-units. This paper opens that $21$ and asks what
+is inside it. The only terms a new reader needs: \emph{unit} (invertible
+element, $\gcd(a,N)=1$), \emph{non-unit} (the rest), \emph{CRT face} (the
+$\Zth$-direction or the $\Zfi$-direction of an element), and \emph{totient}
+$\varphi(N)$ (the number of units).
+
+\begin{keybox}[title={Numerical Summary --- ZC139 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{2.5cm}p{4.3cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+non-units of $\Ztf$ & $\{3,5,6,9,10,12\}$ & $|\nonunits| = 6$ \\
+$T_6 = \binom{6}{2}+6$ & $21$ & ZC135 pairing object \\
+within-face $\binom{4}{2}+\binom{2}{2}$ & $7$ & \textbf{NEW: this paper} \\
+cross-face $4 \times 2$ & $8 = \varphi(15)$ & \textbf{NEW: exact identity} \\
+diagonal $3+5-2$ & $6$ & $= |\nonunits|$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the Pairing Object Required}
+
+ZC135 established that the six non-units of $\Ztf$ are not an unstructured
+remainder but a pairing object: counting their unordered pairs together with
+the six elements themselves gives the triangular number
+$T_6 = \binom{6}{2} + 6 = 21$. That paper closed the question of \emph{where}
+the $21$ lives. It did not ask \emph{what the $21$ is made of}.
+
+The non-units are not homogeneous. By the Chinese Remainder Theorem each
+element of $\Ztf$ carries two coordinates, one in the $\Zth$ direction
+(its residue mod $3$) and one in the $\Zfi$ direction (its residue mod $5$).
+A non-unit fails to be coprime to $15$ precisely because it sits on one of
+these two faces: the multiples of $3$ lie on the $\Zth$ face, the multiples
+of $5$ on the $\Zfi$ face. ZC136 isolated this as the $2+4$ split of the six
+non-units; ZC137 generalised it to the $(p-1) \sqcup (q-1)$ CRT law. ZC139
+takes the next step: it counts the \emph{pairs} face by face, and finds that
+the count carries a name.
+
+\begin{keybox}[title={Pre-ZC139 Status of the Non-Unit Pairing}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $21 = T_6$ is the pairing home of the six non-units (ZC135).
+  \item The non-units split $2 + 4$ by CRT face (ZC136), generally
+    $(p-1) \sqcup (q-1)$ (ZC137).
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does the $21$ have internal structure graded by CRT face?
+  \item If so, do the graded counts carry independent arithmetic meaning?
+\end{itemize}
+
+ZC139 answers both: the decomposition exists, and its central term is the
+totient. The physical reading of that term is deferred (OBS-ZC139-01).
+\end{keybox}
+
+\begin{keybox}[title={What ZC139 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not assign the cross-face term a physical role (e.g.\ sector
+    entanglement); that is recorded as an observation, not derived.
+  \item Does not close GAP-MC-01 (the mass-tower residual); no quantitative
+    mass map is claimed from this decomposition.
+  \item Does not revisit ZC135's $72 = 15+21+36$ partition (used as a pillar).
+  \item Does not modify ZC136/ZC137 results (inherited unchanged).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC139}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC139} \\
+\midrule
+\texttt{CRF\_ZC135\_v1.tex}
+  & $21 = T_6$: the pairing home of the six non-units --- key pillar \\
+\texttt{CRF\_ZC136\_v1.tex}
+  & the $2+4$ CRT-face split of the non-units \\
+\texttt{CRF\_ZC137\_v1.tex}
+  & the $(p-1)\sqcup(q-1)$ CRT law (general $\Zpq$) \\
+\texttt{CRF\_Complete\_Index}
+  & Part~P: deferred standalones (ZC130--) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{Pre-Work Audit}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC139}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-22):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC135/THM (21 = T\_6 pairing object) --- \textbf{KEY PILLAR}
+  \item ZC136/FIND (2+4 CRT split) and ZC137/THM ((p-1)+(q-1) law)
+  \item PWA-19 (forward-not-inversion): every count below is computed
+    forward from the group; no count is fitted to a target.
+  \item PWA-22 (spiral not circle; no killed-frame import): the
+    decomposition was checked across six groups before any reading was kept.
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): \texttt{chainbox} defined locally with
+\texttt{coltitle=white} (UPG-32); no conflict with Preamble v3.1.\\
+\textbf{PWA-14} (verify the quantity): the cross-face term was verified to be
+$(p-1)(q-1)$ \emph{and} $\varphi(pq)$ as the same number, not two near values.\\
+\textbf{PWA-19} (forward audit): the "within $= n-1$" reading was tested at
+$\Zpq \neq \Ztf$ and \emph{rejected} before being recorded (PM-ZC139-01).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Face Decomposition\quad (THM-ZC139-01)}
+\label{sec:decomp}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC139-01: CRT-Face Bond Decomposition
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Let $N = pq$ with $p \neq q$ prime, and let $\nonunits$ be the set of
+non-units of $\mathbb{Z}_N$. Then the triangular pairing object on $\nonunits$
+decomposes by CRT face as
+\begin{equation}
+  \boxed{
+    \Tnu \;=\;
+    \underbrace{\tbinom{q-1}{2}+\tbinom{p-1}{2}}_{\text{within-face}}
+    \;+\;
+    \underbrace{(p-1)(q-1)}_{\text{cross-face}}
+    \;+\;
+    \underbrace{(p+q-2)}_{\text{diagonal}},
+  }
+  \label{eq:main}
+\end{equation}
+where $\Tnu = \binom{|\nonunits|}{2} + |\nonunits|$ and $|\nonunits| = p+q-2$.
+
+\textbf{Proof.}
+
+\textit{Step 1 (the two faces).}
+A non-unit of $\mathbb{Z}_{pq}$ is an element $a$ with $\gcd(a,pq) > 1$,
+i.e.\ $p \mid a$ or $q \mid a$. The two conditions are mutually exclusive for
+$0 < a < pq$: if both held then $pq \mid a$, forcing $a = 0$, which is not in
+range. Hence $\nonunits$ partitions into the $\Zth$-face (multiples of $p$)
+and the $\Zfi$-face (multiples of $q$), disjointly.
+
+\textit{Step 2 (the face sizes).}
+The multiples of $p$ in $(0,pq)$ are $p, 2p, \dots, (q-1)p$: exactly $q-1$ of
+them. Likewise the multiples of $q$ number $p-1$. Therefore
+$|\nonunits| = (q-1) + (p-1) = p + q - 2$, which is the diagonal term.
+
+\textit{Step 3 (the three bond classes).}
+The unordered pairs of $\nonunits$, counted by $\binom{|\nonunits|}{2}$,
+split by where their two endpoints sit:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item both on the $\Zth$-face: $\binom{q-1}{2}$ pairs;
+  \item both on the $\Zfi$-face: $\binom{p-1}{2}$ pairs;
+  \item one on each face: $(q-1)(p-1)$ pairs.
+\end{itemize}
+Adding the $|\nonunits| = p+q-2$ diagonal (self) terms of $\Tnu$ gives
+Eq.~\eqref{eq:main}. The identity
+$\binom{q-1}{2}+\binom{p-1}{2}+(p-1)(q-1) = \binom{(q-1)+(p-1)}{2}
+= \binom{|\nonunits|}{2}$
+is the standard Vandermonde split of a binomial over a two-block set, so the
+three pair-classes reassemble exactly into $\binom{|\nonunits|}{2}$. $\qed$
+\end{formalbox}
+
+\physmeaning{The six non-units carry two CRT faces; their pairs are bonds
+either inside one face, across both, or self-loops --- and counting these
+three classes is all the decomposition is.}
+
+\needspace{6\baselineskip}
+
+\begin{chainbox}
+$N = pq$ \;($p \neq q$ prime)
+\[
+  \xrightarrow{\text{CRT}}\;
+  \nonunits = \{p\text{-mults}\} \sqcup \{q\text{-mults}\}
+  \quad\text{(disjoint, Step 1)}
+\]
+\[
+  \xrightarrow{\text{count}}\;
+  |\{p\text{-mults}\}| = q-1, \quad |\{q\text{-mults}\}| = p-1
+  \quad\text{(Step 2)}
+\]
+\[
+  \xrightarrow{\text{pairs}}\;
+  \Tnu = \Big[\tbinom{q-1}{2}+\tbinom{p-1}{2}\Big]
+       + (p-1)(q-1) + (p+q-2)
+  \quad\text{(Step 3)}
+\]
+\textbf{Boundary.} Holds for $N$ a product of two distinct primes. Prime
+powers and three-or-more-factor $N$ are outside the statement (the face
+partition is no longer two-block).
+\end{chainbox}
+
+%%=============================================================
+\section{The Cross Term Is the Totient\quad (THM-ZC139-02)}
+\label{sec:totient}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC139-02: Cross-Face $=$ Units
+  ($R_0$, Exact identity)}]
+
+\textbf{Statement.}
+The cross-face term of Eq.~\eqref{eq:main} equals Euler's totient of $N$,
+i.e.\ the number of units:
+\begin{equation}
+  \boxed{\;(p-1)(q-1) \;=\; \varphi(pq) \;=\; |\,\text{units of } \mathbb{Z}_{pq}\,|.\;}
+  \label{eq:totient}
+\end{equation}
+
+\textbf{Proof.}
+For distinct primes, $\varphi$ is multiplicative:
+$\varphi(pq) = \varphi(p)\varphi(q) = (p-1)(q-1)$. By Step~3 of
+THM-ZC139-01 the cross-face pair count is also $(p-1)(q-1)$. The two
+expressions are the same integer. $\qed$
+
+\textbf{Reading.}
+The bonds that cross the two CRT faces of the \emph{non-units} are counted by
+the number of \emph{units}. This is not an approximate match: it is the
+multiplicative-totient identity wearing the clothes of a bond count. A unit
+is exactly an element non-trivial on \emph{neither} face --- a connector
+between the two directions --- and the cross-face non-unit bonds enumerate the
+same product $(p-1)(q-1)$ that counts those connectors.
+\end{formalbox}
+
+\physmeaning{The "8" inside the 21 is not a free number: it is $\varphi(15)$,
+the unit count, appearing as the cross-face bond total of the non-units.}
+
+%%=============================================================
+\section{At T-Canonical, and a Near-Miss\quad (COR/FIND/PM-ZC139)}
+\label{sec:tcanon}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC139-01: The Decomposition at $\Ztf$
+  ($R_0$, Closed)}]
+
+\textbf{Statement.}
+At $N = 15$ ($p=3$, $q=5$) Eq.~\eqref{eq:main} reads
+\begin{equation}
+  21 \;=\; \underbrace{\big[\tbinom{4}{2}+\tbinom{2}{2}\big]}_{7}
+        \;+\; \underbrace{4 \times 2}_{8 \,=\, \varphi(15)}
+        \;+\; \underbrace{(3+5-2)}_{6}.
+  \label{eq:tcanon}
+\end{equation}
+The middle term is $\varphi(15) = 8$, the unit count of $\Ztf$ --- the same
+$8$ that indexes the Clifford/quantum sector and gives $36 = T_8$ (the unit
+pairing object of ZC135). The diagonal term is $6 = (d_s{-}1)+(n_m{-}1)$, the
+non-unit count in the T-canonical reading.
+This closes the decomposition question for $\Ztf$. $\qed$
+\end{formalbox}
+
+\needspace{6\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC139-01: A Self-Consistency of the Partition}]
+At $\Ztf$ the three terms read $7 + 8 + 6$. Since ZC135 gives
+$36 = 15 + 21$, and $36 = T_8$ is the unit pairing object while $15 = T_5$ and
+$21 = T_6$ are non-unit objects, the cross term $8 = \varphi(15)$ ties the
+non-unit pairing object $21$ back to the very unit count whose own pairing
+object is $36$. The number that separates the two faces of the non-units is
+the number that populates the unit face. The decomposition is therefore not
+three independent pieces but a structure hinged on $\varphi(15)$.
+\end{derivedbox}
+
+\needspace{6\baselineskip}
+
+\begin{openqbox}[title={PM-ZC139-01: The "within $= n-1$" Near-Miss (Scar)}]
+\textbf{Pattern type: approximation / value-coincidence misclassified.}
+
+At $\Ztf$ the within-face term is $7 = n - 1 = \varphi(15) - 1$, which invites
+the compact reading
+\[
+  21 \;\stackrel{?}{=}\; (n-1) + n + 6 \qquad (n = \varphi(15) = 8).
+\]
+This is a \emph{T-canonical coincidence only}. Testing the within-face term
+$\binom{q-1}{2}+\binom{p-1}{2}$ against $n-1 = (p-1)(q-1)-1$ at other groups:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\mathbb{Z}_{21}$ ($3{\times}7$): within $= 16$, $\;n-1 = 11$ --- no.
+  \item $\mathbb{Z}_{35}$ ($5{\times}7$): within $= 21$, $\;n-1 = 23$ --- no.
+  \item $\mathbb{Z}_{10}$ ($2{\times}5$): within $= 6$, $\;n-1 = 3$ --- no.
+\end{itemize}
+The equality holds at $\Ztf$ and nowhere else tested. It is recorded and
+scarred so the "$(n-1)+n+6$" reading is not generalised. What survives as the
+theorem is the cross-face totient identity (THM-ZC139-02), which holds at
+\emph{every} $\Zpq$. This is the form-before-value discipline in action: the
+structural law (cross $= \varphi$) is kept; the value-coincidence (within
+$= n-1$) is fenced.
+\end{openqbox}
+
+\needspace{6\baselineskip}
+
+\begin{openqbox}[title={OBS-ZC139-01: The Cross-Face Term, Noted Not Claimed}]
+The cross-face bonds (the $8 = \varphi(15)$ at T-canonical) are the pairs whose
+two endpoints lie on opposite CRT faces. In an off-diagonal / coherence
+reading of the sector basis, these are precisely the entries that a
+partial-transpose criterion would act on. Whether the cross-face count carries
+a physical (sector-entanglement) role is an adjacent question; it is recorded
+here for provenance, \emph{not} advanced as a claim, and explicitly not
+identified with any measured quantity. Pursuing or declining it is left to a
+later paper. The kill-condition for any future promotion: a derived map from
+the cross-face structure to a measurable, not a shared digit.
+\end{openqbox}
+
+%%=============================================================
+\section{Verification Across Groups}
+\label{sec:verify}
+%%=============================================================
+
+The decomposition and the totient identity were checked forward (PWA-19) on
+ten groups $N = pq$. Every row satisfies Eq.~\eqref{eq:main} and
+Eq.~\eqref{eq:totient} exactly.
+
+\begin{keybox}[title={Forward Check --- Eq.~\eqref{eq:main} and Eq.~\eqref{eq:totient}}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$N=pq$ & $|\nonunits|$ & within & cross & diag & $\Tnu$ &
+  $\varphi(N)$ & cross$=\varphi$? \\
+\midrule
+$3{\times}5=15$  & $6$  & $7$  & $8$  & $6$  & $21$  & $8$  & yes \\
+$3{\times}7=21$  & $8$  & $16$ & $12$ & $8$  & $36$  & $12$ & yes \\
+$5{\times}7=35$  & $10$ & $21$ & $24$ & $10$ & $55$  & $24$ & yes \\
+$2{\times}3=6$   & $3$  & $1$  & $2$  & $3$  & $6$   & $2$  & yes \\
+$2{\times}5=10$  & $5$  & $6$  & $4$  & $5$  & $15$  & $4$  & yes \\
+$3{\times}11=33$ & $12$ & $46$ & $20$ & $12$ & $78$  & $20$ & yes \\
+$5{\times}11=55$ & $14$ & $51$ & $40$ & $14$ & $105$ & $40$ & yes \\
+$7{\times}11=77$ & $16$ & $60$ & $60$ & $16$ & $136$ & $60$ & yes \\
+$2{\times}7=14$  & $7$  & $15$ & $6$  & $7$  & $28$  & $6$  & yes \\
+$3{\times}13=39$ & $14$ & $67$ & $24$ & $14$ & $105$ & $24$ & yes \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{5.0cm}p{2.4cm}p{4.6cm}@{}}
+\toprule
+\textbf{Atomic unit} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC139-01 (face decomposition) & Exact
+  & three CRT-face bond classes \\[3pt]
+THM-ZC139-02 (cross $=$ totient) & Exact
+  & $(p{-}1)(q{-}1)=\varphi(pq)$, all $\Zpq$ \\[3pt]
+COR-ZC139-01 (at $\Ztf$) & Closed $\checkmark$
+  & $21 = 7+8+6$; the $8=\varphi(15)$ \\[3pt]
+FIND-ZC139-01 (hinge on $\varphi$) & Near-Formal
+  & cross term ties $21$ to $36$ \\[3pt]
+OBS-ZC139-01 (cross-face role) & Observation
+  & noted, not claimed; over-weld ban \\[3pt]
+PM-ZC139-01 (within $=n{-}1$) & Scar
+  & approximation / value-coincidence \\[3pt]
+\midrule
+GAP-ZC135-adv (internal structure of $21$) & Partial $\checkmark$
+  & decomposition closed via THM-ZC139-01/02; physical role open \\
+\end{longtable}
+}
+
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC139}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC139-01
+  & CRT-face bond decomposition of $\Tnu$ for $N=pq$
+  & Exact \\[3pt]
+THM-ZC139-02
+  & cross-face term $=(p{-}1)(q{-}1)=\varphi(pq)$
+  & Exact \\[3pt]
+COR-ZC139-01
+  & at $\Ztf$: $21 = 7+8+6$, central $8=\varphi(15)$
+  & Closed $\checkmark$ \\[3pt]
+FIND-ZC139-01
+  & the $\varphi$ hinge linking $21$ (non-unit) to $36$ (unit)
+  & Near-Formal \\[3pt]
+OBS-ZC139-01
+  & cross-face term's physical role (entanglement) noted only
+  & Observation \\[3pt]
+PM-ZC139-01
+  & within $=n{-}1$ holds at $\Ztf$ only (pattern: value-coincidence)
+  & Scar \\[3pt]
+\midrule
+GAP-ZC135-adv
+  & internal structure of the $21$; decomposition closed here
+  & Partial $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC139}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC139-01 & $R_0$ & $0$ & algebraic (group counting) \\
+THM-ZC139-02 & $R_0$ & $0$ & totient identity \\
+COR-ZC139-01 & $R_0$ & $0$ & evaluation at $\Ztf$ \\
+OBS-ZC139-01 & $R_0{\to}R_{\max}$ & deferred & possible bridge, not derived \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Remark.} All theorems are pure $R_0$ counting: they live in the
+algebraic layer at zero cost, like the rest of the $\Ztf$-arithmetic sector.
+Only OBS-ZC139-01 reaches toward $R_0{\to}R_{\max}$ (a possible measurement
+reading of the cross-face term), and it is held as an observation precisely
+because that bridge is not derived here.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC139's Key Objects Trace Back}]
+
+\textbf{Branch A --- The pairing object:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/$\Ztf \cong \Zth\times\Zfi$}: the CRT factorisation.
+  \item $\to$ \textbf{ZC135/THM}: $21 = T_6$, the non-units' pairing home.
+  \item $\to$ \textbf{ZC136/FIND}: the $2+4$ CRT-face split of the six.
+  \item $\to$ \textbf{ZC137/THM}: the $(p{-}1)\sqcup(q{-}1)$ law (general).
+  \item $\to$ \textbf{ZC139/THM-01}: pairs counted face-by-face.
+\end{itemize}
+
+\textbf{Branch B --- The totient:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{$\varphi(15)=8$}: the unit count, the Clifford/quantum sector
+    size and the base of $36 = T_8$.
+  \item $\to$ \textbf{ZC139/THM-02}: $\varphi(pq)=(p{-}1)(q{-}1)$ reappears as
+    the cross-face bond count of the \emph{non}-units.
+\end{itemize}
+
+\textbf{Convergence at ZC139:}
+Branch A counts pairs inside the non-unit set; Branch B counts the units. They
+meet at the cross-face term: the bonds crossing the two faces of the non-units
+are exactly the units. The $21$ and the $36$, the two non-trivial pairing
+objects of the $72$-partition, are hinged at $\varphi(15)$.
+
+ZC139's contribution: it shows the $21$ is not an atom but a CRT-face
+structure whose central term is the totient --- a piece of internal machinery
+the earlier $15/36$ reading could not see.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+% TONE B — contemplative
+\textit{%
+  The twenty-one was never one thing.\\[0.3em]
+  Inside it the unit count was waiting, counting the bonds that cross.\\[0.3em]
+  What that crossing means belongs to a later paper.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.8.
+
+\end{document}

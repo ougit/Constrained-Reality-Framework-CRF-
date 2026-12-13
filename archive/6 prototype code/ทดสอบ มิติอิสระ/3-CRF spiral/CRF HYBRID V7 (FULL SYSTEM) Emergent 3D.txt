@@ -1,0 +1,520 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# =========================================================
+# CRF HYBRID V7 (FULL SYSTEM)
+# =========================================================
+
+class CRFHybridV7:
+
+    def __init__(self, N=300, dim=8, k=15):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+
+        # ---- states
+        self.P = self.init_P()
+        self.X = np.random.randn(N, dim) * 0.5
+        self.metric = [np.eye(dim) for _ in range(N)]
+
+        self.observer = np.ones(N) * 0.9
+
+        # ---- Axiom 0
+        self.KL_MIN = 0.15
+        self.NOISE_MIN = 0.01
+
+        # ---- storage
+        self.snapshots = []
+        self.detected_steps = []
+        self.history = []
+        self.ds_buffer = []
+
+    # =====================================================
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p+self.EPS)/(q+self.EPS)))
+
+    # =====================================================
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            dists = []
+            for j in range(self.N):
+                d = self.KL(self.P[i], self.P[j])
+                dists.append((d, j))
+            dists.sort(key=lambda x: x[0])
+            idx.append([j for _, j in dists[:self.k]])
+        return np.array(idx)
+
+    # =====================================================
+    def compute_KL_gradient(self, idx):
+        grads = []
+        for i in range(self.N):
+            g = np.zeros(self.dim)
+            for j in idx[i]:
+                g += (self.P[j] - self.P[i])
+            grads.append(g / self.k)
+        return np.array(grads)
+
+    def local_dimensionality(self, idx):
+        dims = []
+        for i in range(self.N):
+            pts = self.X[idx[i]]
+            cov = np.cov(pts.T)
+            eigvals = np.linalg.eigvalsh(cov)
+            dims.append(np.sum(eigvals > 0.01))
+        return np.mean(dims)
+
+    # =====================================================
+    def step(self, t):
+
+        idx = self.get_neighbors()
+        newP = np.copy(self.P)
+        newX = np.copy(self.X)
+
+        global_center = np.mean(self.X, axis=0)
+        curv_field = np.zeros_like(self.X)
+
+        for i in range(self.N):
+
+            # ---- KL
+            local_kl = np.mean([self.KL(self.P[i], self.P[j]) for j in idx[i]])
+            local_kl = max(local_kl, self.KL_MIN)
+
+            # ---- gradient
+            grad = np.zeros(self.dim)
+            for j in idx[i]:
+                grad += (self.P[j] - self.P[i])
+            grad /= self.k
+
+            # ---- noise
+            noise_amp = self.NOISE_MIN + local_kl * (1 - self.observer[i])
+            noise = noise_amp * np.random.randn(self.dim)
+
+            # ---- KL update
+            alpha = 0.04 * self.observer[i]
+            newP[i] += alpha * grad + noise
+
+            newP[i] = np.maximum(newP[i], self.EPS)
+            newP[i] /= np.sum(newP[i])
+
+            # ---- curvature
+            curv = np.zeros(self.dim)
+            for j in idx[i]:
+                delta = np.tanh(self.KL(self.P[j], self.P[i]))
+                curv += delta * (self.X[j] - self.X[i])
+            curv /= self.k
+            curv /= (np.linalg.norm(curv)+self.EPS)
+
+            curv_field[i] = curv
+
+            # ---- alignment
+            align_local = np.mean([self.X[j] - self.X[i] for j in idx[i]], axis=0)
+            align_global = global_center - self.X[i]
+
+            move = (
+                0.02 * curv +
+                0.015 * align_local +
+                0.01 * align_global +
+                self.NOISE_MIN * np.random.randn(self.dim)
+            )
+
+            # ---- stabilize near 3D
+            if 0.2 < local_kl < 0.6:
+                move *= 0.8
+
+            # ---- anti-collapse
+            if np.linalg.norm(align_local) > 0.75:
+                move += 0.03 * np.random.randn(self.dim)
+
+            newX[i] += move
+
+            # ---- metric update
+            G = self.metric[i]
+            G_new = G + 0.002 * np.outer(curv, curv)
+            G_new = 0.5*(G_new + G_new.T)
+
+            eigvals, eigvecs = np.linalg.eigh(G_new)
+            eigvals = np.clip(eigvals, 0.05, 2.0)
+
+            G_new = eigvecs @ np.diag(eigvals) @ eigvecs.T
+
+            det = np.linalg.det(G_new)
+            if det > 1e-8:
+                G_new /= det**(1/self.dim)
+
+            self.metric[i] = G_new
+
+        # ---- apply
+        velocity = newX - self.X
+
+        self.P = newP
+        self.X = newX
+
+        # ---- metrics
+        align = self.measure_alignment(idx)
+        kl = self.measure_kl(idx)
+        ds = self.estimate_ds(idx)
+
+        # smoothing d_s
+        self.ds_buffer.append(ds)
+        if len(self.ds_buffer) > 5:
+            ds_smooth = np.mean(self.ds_buffer[-5:])
+        else:
+            ds_smooth = ds
+
+        self.history.append({
+            "t": t,
+            "align": align,
+            "KL": kl,
+            "d_s": ds_smooth
+        })
+
+        return align, kl, ds_smooth, idx, curv_field, velocity
+
+    # =====================================================
+    def measure_alignment(self, idx):
+        vals = []
+        for i in range(self.N):
+            vi = self.X[i][:3] / (np.linalg.norm(self.X[i][:3]) + self.EPS)
+            for j in idx[i]:
+                if i == j: continue
+                vj = self.X[j][:3] / (np.linalg.norm(self.X[j][:3]) + self.EPS)
+                vals.append(np.dot(vi, vj))
+        return np.mean(vals)
+
+    def measure_kl(self, idx):
+        vals = []
+        for i in range(self.N):
+            for j in idx[i]:
+                if i == j: continue
+                vals.append(self.KL(self.P[i], self.P[j]))
+        return np.mean(vals)
+
+    def estimate_ds(self, idx):
+        p_returns = []
+        for t in range(2, 20, 2):
+            hits = 0
+            for start in range(0, self.N, 10):
+                curr = start
+                for _ in range(t):
+                    curr = np.random.choice(idx[curr])
+                if curr == start:
+                    hits += 1
+            p = hits / (self.N/10 + self.EPS)
+            p_returns.append(max(p, 1e-4))
+
+        log_t = np.log(np.arange(2, 20, 2))
+        log_p = np.log(p_returns)
+
+        if np.std(log_p) < 0.3:
+            return np.nan
+
+        slope, _ = np.polyfit(log_t, log_p, 1)
+        return -2 * slope
+
+    # =====================================================
+    def detect_3D(self, align, kl, ds):
+
+        if (
+            not np.isnan(ds) and
+            2.8 < ds < 3.2 and
+            0.2 < align < 0.75 and
+            0.15 < kl < 0.6
+        ):
+            return True
+        return False
+
+    # =====================================================
+    def run(self, steps=300):
+
+        for t in range(steps):
+
+            align, kl, ds, idx, curv_field, velocity = self.step(t)
+
+            if t % 50 == 0:
+                print(f"Step {t}: d_s={ds:.3f} align={align:.3f} KL={kl:.3f}")
+
+            if self.detect_3D(align, kl, ds):
+
+                print(f"\n🔥 3D EMERGED at step {t}")
+                print(f"   d_s={ds:.3f} align={align:.3f} KL={kl:.3f}\n")
+
+                snapshot = {
+                    "t": t,
+                    "P": np.copy(self.P),
+                    "X": np.copy(self.X),
+                    "KL": kl,
+                    "align": align,
+                    "d_s": ds,
+
+                    # 🔥 FULL DATA
+                    "KL_grad": self.compute_KL_gradient(idx),
+                    "curv": curv_field,
+                    "metric_eigs": [np.linalg.eigvalsh(m) for m in self.metric],
+                    "local_dim": self.local_dimensionality(idx),
+                    "flow": np.mean(np.linalg.norm(velocity, axis=1))
+                }
+
+                self.snapshots.append(snapshot)
+                self.detected_steps.append(t)
+
+
+# =========================================================
+# ANALYZER
+# =========================================================
+
+class CRFAnalyzer:
+
+    def __init__(self, snapshots):
+        self.snapshots = snapshots
+
+    def report(self):
+
+        KL = np.array([s["KL"] for s in self.snapshots])
+        align = np.array([s["align"] for s in self.snapshots])
+        dim = np.array([s["local_dim"] for s in self.snapshots])
+        flow = np.array([s["flow"] for s in self.snapshots])
+
+        eigs = np.array([np.mean(s["metric_eigs"], axis=0) for s in self.snapshots])
+
+        print("\n=== CRF LAW REPORT ===")
+
+        print("\nKL:")
+        print(" mean:", KL.mean(), "std:", KL.std())
+
+        print("\nALIGN:")
+        print(" mean:", align.mean(), "std:", align.std())
+
+        print("\nDIMENSION:")
+        print(" mean:", dim.mean(), "std:", dim.std())
+
+        print("\nFLOW:")
+        print(" mean:", flow.mean(), "std:", flow.std())
+
+        print("\nMETRIC SPECTRUM:")
+        print(" mean:", eigs.mean(axis=0))
+        print(" std :", eigs.std(axis=0))
+
+
+# =========================================================
+# RUN
+# =========================================================
+
+sim = CRFHybridV7()
+sim.run(300)
+
+if len(sim.snapshots) > 0:
+    analyzer = CRFAnalyzer(sim.snapshots)
+    analyzer.report()
+else:
+    print("No 3D states detected")
+
+Step 0: d_s=6.040 align=0.019 KL=0.230
+Step 50: d_s=nan align=0.691 KL=0.274
+Step 100: d_s=0.861 align=0.859 KL=0.259
+Step 150: d_s=2.656 align=0.810 KL=0.282
+
+🔥 3D EMERGED at step 179
+   d_s=2.824 align=0.729 KL=0.330
+
+
+🔥 3D EMERGED at step 182
+   d_s=2.867 align=0.746 KL=0.307
+
+Step 200: d_s=2.941 align=0.775 KL=0.322
+
+🔥 3D EMERGED at step 217
+   d_s=3.067 align=0.711 KL=0.287
+
+Step 250: d_s=2.499 align=0.811 KL=0.297
+
+=== CRF LAW REPORT ===
+
+KL:
+ mean: 0.3078924532794732 std: 0.017205016776124793
+
+ALIGN:
+ mean: 0.7288528143909337 std: 0.014395615183774836
+
+DIMENSION:
+ mean: 0.0 std: 0.0
+
+FLOW:
+ mean: 0.032892399966700944 std: 0.0002599484615856302
+
+METRIC SPECTRUM:
+ mean: [0.97974069 0.98358337 0.98714314 0.99087416 0.9948096  0.99923878
+ 1.00505714 1.06202583]
+ std : [6.99157848e-04 3.99684092e-04 1.88215989e-04 3.38734276e-05
+ 2.55759274e-04 4.59252227e-04 6.92166333e-04 1.38645255e-04]
+
+Step 0: d_s=6.040 align=-0.015 KL=0.244
+
+🔥 3D EMERGED at step 38
+   d_s=2.981 align=0.437 KL=0.298
+
+Step 50: d_s=nan align=0.846 KL=0.293
+Step 100: d_s=3.215 align=0.901 KL=0.296
+Step 150: d_s=nan align=0.880 KL=0.295
+Step 200: d_s=nan align=0.880 KL=0.272
+Step 250: d_s=0.898 align=0.885 KL=0.286
+
+=== CRF LAW REPORT ===
+
+KL:
+ mean: 0.2982547024224461 std: 0.0
+
+ALIGN:
+ mean: 0.4372973265126749 std: 0.0
+
+DIMENSION:
+ mean: 0.7266666666666667 std: 0.0
+
+FLOW:
+ mean: 0.03459562345419675 std: 0.0
+
+METRIC SPECTRUM:
+ mean: [0.99102491 0.99127818 0.99155885 0.99193464 0.99252074 0.99338604
+ 0.99536271 1.05463451]
+ std : [0. 0. 0. 0. 0. 0. 0. 0.]
+
+Step 0: d_s=2.047 align=0.011 KL=0.217
+
+🔥 3D EMERGED at step 33
+   d_s=3.067 align=0.254 KL=0.270
+
+Step 50: d_s=nan align=0.916 KL=0.299
+Step 100: d_s=2.403 align=0.969 KL=0.314
+Step 150: d_s=3.670 align=0.975 KL=0.299
+Step 200: d_s=4.568 align=0.974 KL=0.258
+Step 250: d_s=nan align=0.969 KL=0.277
+
+=== CRF LAW REPORT ===
+
+KL:
+ mean: 0.2701992314732099 std: 0.0
+
+ALIGN:
+ mean: 0.2535905388372416 std: 0.0
+
+DIMENSION:
+ mean: 2.15 std: 0.0
+
+FLOW:
+ mean: 0.03718097113525159 std: 0.0
+
+METRIC SPECTRUM:
+ mean: [0.99204445 0.9922272  0.99245111 0.99274116 0.99314534 0.99383218
+ 0.9952774  1.04967313]
+ std : [0. 0. 0. 0. 0. 0. 0. 0.]
+
+Step 0: d_s=4.470 align=0.009 KL=0.219
+
+🔥 3D EMERGED at step 32
+   d_s=2.942 align=0.330 KL=0.305
+
+
+🔥 3D EMERGED at step 34
+   d_s=3.108 align=0.408 KL=0.321
+
+Step 50: d_s=nan align=0.943 KL=0.279
+Step 100: d_s=2.002 align=0.976 KL=0.296
+Step 150: d_s=nan align=0.981 KL=0.333
+Step 200: d_s=nan align=0.984 KL=0.292
+Step 250: d_s=4.250 align=0.979 KL=0.272
+
+=== CRF LAW REPORT ===
+
+KL:
+ mean: 0.31290393090470126 std: 0.007851283510251883
+
+ALIGN:
+ mean: 0.36916283712696796 std: 0.038932609033439425
+
+DIMENSION:
+ mean: 2.3600000000000003 std: 0.3800000000000001
+
+FLOW:
+ mean: 0.03652140187838273 std: 0.0007286080104313072
+
+METRIC SPECTRUM:
+ mean: [0.99204697 0.99221735 0.99243291 0.99271312 0.99307821 0.99369371
+ 0.9952227  1.05000854]
+ std : [2.12440393e-04 2.00589788e-04 1.86068941e-04 1.75648209e-04
+ 1.56346254e-04 1.20281169e-04 3.41686723e-05 1.15222825e-03]
+
+Step 0: d_s=-1.470 align=-0.006 KL=0.216
+Step 50: d_s=nan align=0.683 KL=0.306
+Step 100: d_s=nan align=0.858 KL=0.266
+
+🔥 3D EMERGED at step 129
+   d_s=2.910 align=0.723 KL=0.296
+
+Step 150: d_s=3.033 align=0.636 KL=0.313
+
+🔥 3D EMERGED at step 150
+   d_s=3.033 align=0.636 KL=0.313
+
+
+🔥 3D EMERGED at step 152
+   d_s=3.161 align=0.621 KL=0.319
+
+
+🔥 3D EMERGED at step 169
+   d_s=3.108 align=0.434 KL=0.282
+
+
+🔥 3D EMERGED at step 191
+   d_s=2.943 align=0.534 KL=0.298
+
+Step 200: d_s=nan align=0.561 KL=0.269
+
+🔥 3D EMERGED at step 215
+   d_s=3.011 align=0.514 KL=0.280
+
+
+🔥 3D EMERGED at step 216
+   d_s=2.905 align=0.512 KL=0.297
+
+Step 250: d_s=3.110 align=0.661 KL=0.254
+
+🔥 3D EMERGED at step 250
+   d_s=3.110 align=0.661 KL=0.254
+
+
+🔥 3D EMERGED at step 251
+   d_s=2.989 align=0.679 KL=0.305
+
+
+🔥 3D EMERGED at step 252
+   d_s=2.894 align=0.651 KL=0.311
+
+
+🔥 3D EMERGED at step 255
+   d_s=2.956 align=0.664 KL=0.266
+
+
+=== CRF LAW REPORT ===
+
+KL:
+ mean: 0.29271984249962585 std: 0.01928532552258423
+
+ALIGN:
+ mean: 0.6026889395084244 std: 0.08559536903247948
+
+DIMENSION:
+ mean: 0.0 std: 0.0
+
+FLOW:
+ mean: 0.03291761351049918 std: 0.0004903791501531568
+
+METRIC SPECTRUM:
+ mean: [0.97960264 0.98362393 0.98721691 0.99092708 0.99496105 0.99956024
+ 1.00571191 1.06081397]
+ std : [1.60647569e-03 1.03156903e-03 4.60826783e-04 9.83874179e-05
+ 5.84164135e-04 1.15131913e-03 1.75804612e-03 4.57449245e-04]

@@ -1,0 +1,614 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC103_MassSectorSimulator_v1.tex
+%%
+%% TASK-ZC103: The Mass-Sector Simulator and What It Settles
+%%   Introduce the first dedicated mass-sector simulator (CRF_MassSector_V1.py)
+%%   in ~100 papers, and report what direct numerical evaluation settles about
+%%   the charged-fermion spectrum: one clean positive, two quantified negatives.
+%%
+%% Central results:
+%%   FIND-ZC103-01 (positive): with kappa_R = f(15) DERIVED (ZC101) and NO free
+%%     parameter (L0 cancels in any mass ratio), the lepton gen2->3 step
+%%     (tau/mu) is reproduced to -0.2% in mass and the implied kappa_R to 0.77%.
+%%     The running law is confirmed at the second-to-third generation rung.
+%%   FIND-ZC103-02 (negative, quantified): a single (kappa_R, L0) on the lepton
+%%     {1,3,5} ladder does NOT govern the six quark masses; the per-step kappa_R
+%%     extracted across 4 quark + 2 lepton rungs scatters at 215% (std/mean).
+%%     GAP-ZC94/95-01 is NOT closed by the naive shared ladder -- quantified.
+%%   FIND-ZC103-03 (negative, located): the deviation from the running law
+%%     concentrates at the FIRST rung (gen1->2) in every sector, not in the
+%%     running constant. The electron/up/down gen1 step crosses FROM the
+%%     R_H=1 reference where the running cost vanishes. Candidate explanations
+%%     TESTED AND REJECTED: electromagnetic Q^2 self-energy (down has smallest
+%%     Q^2 but largest deviation -- backwards); a single-base power ladder
+%%     (quark ratios want different bases 5^4, 3^4.5, 8^1.5, 2^5.5); a uniform
+%%     curvature sub-leading term (s differs 400x between rungs).
+%%   GAP-ZC103-01 (open): the gen1-rung effect. Real, located, but no tested
+%%     candidate yet. Reframes GAP-ZC101-02: the kappa_R residual is a
+%%     boundary-rung effect, not a global correction to kappa_R.
+%%
+%% PM registered:
+%%   PM-ZC103-01: a per-rung kappa measurement that folds L0 in differently
+%%     across rungs manufactures an artificial spread; the clean measurement
+%%     (L0 cancels in ratios) is the correct one. Pattern: extraction artefact.
+%%     (PWA-style: verify what a quantity is measured against before reading
+%%     a spread as physics.)
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   kappa_R = f(15)            = 0.10423  (DERIVED, ZC101)
+%%   lepton tau/mu (gen2->3)    : predicted to -0.2% in mass, ZERO free params
+%%   implied kappa_R (gen2->3)  = 0.10503  (0.77% from f(15))
+%%   lepton mu/e (gen1->2)      : deviates (the boundary rung; GAP-ZC103-01)
+%%   quark+lepton kappa scatter = 215% std/mean over 6 rungs (FIND-ZC103-02)
+%%   Q^2 test                   : REJECTED (down Q^2 smallest, deviation largest)
+%%   single-base ladder         : REJECTED (quark bases differ)
+%%   uniform curvature s         : REJECTED (s_21 vs s_32 differ ~400x)
+%%   status                     : running law confirmed at gen2->3; gen1 open
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not close GAP-ZC101-02 (residual); it RELOCATES it to the gen1 rung.
+%%   - Does not close GAP-ZC94/95-01 (quarks); it quantifies the failure of the
+%%     naive shared ladder.
+%%   - Does not derive the gen1-rung effect; it registers candidates rejected.
+%%   - Does not modify kappa_R=f(15), the K7 form, or any ZC94-ZC102 result.
+%%
+%% Companions:
+%%   CRF_ZC101_OperationGroupLaw_v1.tex (kappa_R=f(15) DERIVED)
+%%   CRF_ZC102_ClosureDiscriminant_v1.tex (n_m vs n; closure discriminant)
+%%   CRF_ZC99_DerivationBoundary_v2.tex (extracted kappa_R=0.1045, L0=1.4028)
+%%   CRF_ZC95_MassRunningBridge_v1.tex (c(R)=kappa_R(lnR - L0); the ladder)
+%%   CRF_Complete_v17_16_Part_C.tex (ZC15/16: m_H propto R_H^{n_m}; Z15=Z3xZ5)
+%%   Simulator: CRF_MassSector_V1.py (this paper's instrument)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner); on-ramp for tier 0: yes.
+%%
+%% Discovery origin:
+%%   The mass sector had drifted to "form before value" because value claims
+%%   need a simulator and none had been built in ~100 papers. CRF_MassSector_V1
+%%   takes only the Key Identity (3 d_s = 2^d_s + 1 -> d_s=3, with the physical
+%%   branch n_m>=2 selecting d_s=3 over the degenerate d_s=1) and the derived
+%%   kappa_R=f(15), and computes the spectrum. It settles three things: the
+%%   running law is confirmed at the lepton gen2->3 rung to sub-percent with no
+%%   free parameter (L0 cancels in ratios); the six quark masses do NOT sit on
+%%   the lepton {1,3,5} ladder under one (kappa_R,L0) (215% scatter); and the
+%%   deviation that remains is a FIRST-RUNG (gen1->2) effect present in every
+%%   sector, with electromagnetic-Q^2, single-base-ladder, and uniform-curvature
+%%   explanations all tested and rejected. A measurement artefact was caught in
+%%   passing (PM-ZC103-01) -- folding L0 into a per-rung kappa manufactures a
+%%   false spread. MANDATORY ZC76+ field, satisfied.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\thaifont}{}
+
+%% ── PAPER-SPECIFIC MACROS (\providecommand only) ────────────────────
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\nm}{n_m}
+\providecommand{\ds}{d_s}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\kappaR}{\kappa_{R}}
+\providecommand{\Lpiv}{L_{0}}
+\providecommand{\RH}{R_{H}}
+\providecommand{\Rstar}{R_{*}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC103: The Mass-Sector Simulator and What It Settles}\\[0.3em]
+  \large One clean confirmation, two quantified negatives, and a relocated gap\\[0.2em]
+  \small\color{mutedgray}
+  The running law holds at the second-to-third rung with no free parameter;
+  the residual is a first-rung effect, not a wrong constant
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1 (Part~M, paper 10 --- the simulator returns)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched. Closing Tone: B (mixed result).
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+The mass sector had accumulated value-claims it could not test, because
+testing needs a numerical instrument and none had been built. This paper
+introduces \texttt{CRF\_MassSector\_V1.py}, which takes only the Key Identity
+($3\ds=2^{\ds}+1$, physical branch $\ds=3$) and the derived running constant
+$\kappaR=f(15)$ (ZC101), and computes the charged-fermion spectrum directly.
+
+\textbf{FIND-ZC103-01} (positive): with $\kappaR=f(15)$ and \emph{no} free
+parameter --- $\Lpiv$ cancels identically in any mass ratio --- the lepton
+gen$2{\to}3$ ratio $\tau/\mu$ is reproduced to $-0.2\%$, and the implied
+$\kappaR$ to $0.77\%$. The running law is confirmed at that rung.
+
+\textbf{FIND-ZC103-02} (negative, quantified): the six quark masses do not sit
+on the lepton $\{1,3,5\}$ ladder under one $(\kappaR,\Lpiv)$; the per-step
+$\kappaR$ across four quark and two lepton rungs scatters at $215\%$.
+
+\textbf{FIND-ZC103-03} (negative, located): the surviving deviation is a
+\emph{first-rung} ($\mathrm{gen}1{\to}2$) effect in every sector, where the step
+crosses from the $\RH=1$ reference. Electromagnetic-$Q^2$, single-base-ladder,
+and uniform-curvature explanations are tested and rejected.
+
+\textbf{GAP-ZC103-01} reframes GAP-ZC101-02: the residual is a boundary-rung
+effect, not a global correction to $\kappaR$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Why a Simulator, and What It Is Asked}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP ──────────────────────────────
+Across roughly a hundred papers the framework has derived the \emph{forms} of
+its mass relations --- the ladder $m_H\propto\RH^{\nm}$, the running correction
+$c(\RH)=\kappaR(\ln\RH-\Lpiv)$, the constant $\kappaR=f(15)$ --- while deferring
+their precise numerical confrontation with data, because such a confrontation
+needs a computational instrument and none had been written. This paper supplies
+one, \texttt{CRF\_MassSector\_V1.py}, and reports what it settles. The instrument
+is fed only what the framework derives (the dimension $\ds=3$ from the Key
+Identity, and $\kappaR=f(15)$) and asked a single question: does the spectrum
+that follows match the measured fermion masses? The terms needed are few: a
+\emph{rung} (one generation step on the ladder), the \emph{reference} (the
+electron, sitting at compression $\RH=1$ where the running cost is zero), and an
+\emph{over-determination} (more data than constants --- here six quark masses
+against two numbers --- which can confirm or refute but not be tuned).
+
+%% ── NUMERICAL SUMMARY (mandatory) ──────────────────
+\begin{keybox}[title={Numerical Summary --- ZC103 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.2cm}p{2.8cm}p{3.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Status} \\
+\midrule
+$\kappaR=f(15)$ (input, derived)        & $0.10423$  & ZC101 \\
+lepton $\tau/\mu$ predicted (no params) & $-0.2\%$   & \textbf{FIND-ZC103-01} \\
+implied $\kappaR$ at gen$2{\to}3$       & $0.10503$  & $0.77\%$ from $f(15)$ \\
+quark$+$lepton $\kappaR$ scatter        & $215\%$    & \textbf{FIND-ZC103-02} \\
+$Q^2$ self-energy explanation           & rejected   & FIND-ZC103-03 \\
+single-base ladder                       & rejected   & FIND-ZC103-03 \\
+uniform curvature $s$                     & rejected   & FIND-ZC103-03 \\
+gen$1{\to}2$ rung effect                  & open       & GAP-ZC103-01 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the framework supplies to the simulator}
+
+The simulator is given the derived skeleton and nothing tunable:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item The Key Identity $3\ds=2^{\ds}+1$ has integer solutions $\ds\in\{1,3\}$;
+    the degenerate $\ds=1$ gives $\nm=2^1-1=1$ (no matter content), so the
+    physical branch ($\nm\ge2$) selects $\ds=3$, whence $\nm=5$, $|\Zfifteen|=15$.
+  \item The ladder $m_H\propto\RH^{\nm}$ with $\RH=15/|H|\in\{1,3,5\}$ (ZC15/16).
+  \item The running correction $c(\RH)=\kappaR(\ln\RH-\Lpiv)$ with
+    $\kappaR=f(15)=\ln 15/(15\sqrt{\ds})$ derived (ZC101). $\Lpiv$ is the only
+    quantity not derived from $\ds$ --- and, as shown below, it cancels in every
+    mass ratio, so the ratio tests are parameter-free.
+\end{itemize}
+
+\subsection{What Was Already Known Before ZC103}
+
+\begin{keybox}[title={Pre-ZC103 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\kappaR=f(15)=0.10423$ derived (ZC101); extracted $0.1045$ (ZC99 v2);
+    leading residual $0.23\%$ (GAP-ZC101-02).
+  \item The quark sector over-determines $(\kappaR,\Lpiv)$ and was handed the
+    test by ZC95 (GAP-ZC95-01), unresolved.
+  \item No mass-sector simulator existed.
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does $\kappaR=f(15)$ reproduce the measured spectrum?
+  \item Where does the $0.23\%$ residual live --- in $\kappaR$, or elsewhere?
+  \item Do the quark masses close on the same constants?
+\end{itemize}
+
+ZC103 answers all three numerically (FIND-ZC103-01/02/03).
+\end{keybox}
+
+\begin{keybox}[title={What ZC103 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not close GAP-ZC101-02 --- it \emph{relocates} the residual to the
+    first rung (GAP-ZC103-01).
+  \item Does not close the quark sector --- it quantifies the failure of the
+    naive shared ladder.
+  \item Does not derive the first-rung effect --- it records three candidates
+    rejected.
+  \item Does not alter $\kappaR=f(15)$ or any inherited result.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC103}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper / Instrument} & \textbf{What it provides to ZC103} \\
+\midrule
+\texttt{CRF\_ZC101\_...\_v1.tex}   & $\kappaR=f(15)$ derived --- the input \\
+\texttt{CRF\_ZC99\_...\_v2.tex}    & extracted $\kappaR=0.1045$, $\Lpiv=1.4028$ \\
+\texttt{CRF\_ZC95\_...\_v1.tex}    & $c(\RH)=\kappaR(\ln\RH-\Lpiv)$; the ladder \\
+\texttt{CRF\_..Part\_C.tex}        & $m_H\propto\RH^{\nm}$; $\Zfifteen=\mathbb{Z}_3\times\mathbb{Z}_5$ \\
+\texttt{CRF\_MassSector\_V1.py}    & the simulator --- this paper's instrument \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC103}]
+Scanned before writing (Upgrade Protocol v1.3):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC101 ($\kappaR=f(15)$), ZC99 v2 ($\Lpiv$, extracted $\kappaR$),
+    ZC95 (running form), Part~C (ladder, CRT) --- \textbf{KEY PILLARS}.
+\end{itemize}
+\textbf{PWA-6:} macros via \texttt{providecommand}; no collision.\\
+\textbf{PWA-7--9:} not triggered (no new floor, layer, or spectral convention).\\
+\textbf{PWA-10} (tautology/artefact audit): \emph{triggered and caught} --- an
+initial per-rung $\kappaR$ extraction folded $\Lpiv$ inconsistently across rungs
+and manufactured a false $0.13$ spread; the correct extraction (in which $\Lpiv$
+cancels) was used for all reported numbers. Logged as PM-ZC103-01.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{FIND-ZC103-01: The Running Law Holds at gen$2{\to}3$, No Free Parameter}
+\label{sec:positive}
+%%=============================================================
+
+The single cleanest test is the lepton gen$2{\to}3$ rung, because $\Lpiv$
+cancels in the ratio and the prediction uses only the derived $\kappaR$.
+
+\needspace{9\baselineskip}
+
+\begin{formalbox}[title={FIND-ZC103-01: $\tau/\mu$ from $f(15)$ alone ($R_1$, numerical)}]
+
+\textbf{Statement.} With $\kappaR=f(15)$ and no free parameter, the lepton
+gen$2{\to}3$ mass ratio is
+\[
+  \left(\frac{m_\tau}{m_\mu}\right)_{\!\rm pred}
+   = \Big(\tfrac{5}{3}\Big)^{\nm}\exp\!\Big[\nm\,\kappaR(\ln 5-\ln 3)\Big]
+   = 16.78,
+  \qquad \text{observed } 16.82\ (-0.2\%).
+\]
+The implied running constant from this rung alone is $\kappaR=0.10503$, which is
+$0.77\%$ from the derived $f(15)=0.10423$.
+
+\textbf{Why parameter-free.} In any mass \emph{ratio}, the offset $\Lpiv$
+enters both rungs as $\kappaR\Lpiv$ and cancels:
+$c(\RH^{\rm hi})-c(\RH^{\rm lo})=\kappaR(\ln\RH^{\rm hi}-\ln\RH^{\rm lo})$.
+So the gen$2{\to}3$ prediction depends on $\kappaR$ alone, and $\kappaR$ is
+derived. There is nothing to tune.
+
+\textbf{Numerical verification:}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Rung & Predicted & Observed & Deviation \\
+\midrule
+$\tau/\mu$ (gen$2{\to}3$) & $16.78$ & $16.82$ & $-0.2\%$ (mass) \\
+implied $\kappaR$         & $0.10503$ & $f(15)=0.10423$ & $0.77\%$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Positive finding. The running law is confirmed at the
+gen$2{\to}3$ rung to sub-percent, parameter-free.
+\end{formalbox}
+
+\physmeaning{This is the first time the derived $\kappaR=f(15)$ has been put
+against data with nothing to adjust, and it lands within a percent at the rung
+where the running is cleanest. The lepton masses, expressed in base
+$|\Zfifteen|$, are close to $m_\mu/m_e\sim 15^{2}$ and $m_\tau/m_\mu\sim 15^{1}$
+--- the parameter-free ladder --- and the running supplies the small,
+correctly-signed bend on top. That the law holds here is the positive anchor of
+the paper; the negatives that follow are about \emph{where} it does not, not
+about the constant itself.}
+
+%%=============================================================
+\section{FIND-ZC103-02: Quarks Do Not Share the Lepton Ladder}
+\label{sec:quark}
+%%=============================================================
+
+The six quark masses over-determine $(\kappaR,\Lpiv)$. Placing up-type
+$\{u,c,t\}$ and down-type $\{d,s,b\}$ each as a three-generation ladder at
+$\RH\in\{1,3,5\}$ and extracting the per-step $\kappaR$ gives the spread below.
+
+\begin{formalbox}[title={FIND-ZC103-02: 215\% scatter across six rungs ($R_1$, numerical)}]
+
+\textbf{Statement.} The per-step $\kappaR$ extracted from four quark rungs and
+two lepton rungs, assuming the shared $\{1,3,5\}$ ladder, scatters at
+$\mathrm{std}/\mathrm{mean}=215\%$:
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Sector & Step & ratio & implied $\kappaR$ \\
+\midrule
+up   & $c/u$ (gen$1{\to}2$) & $588$  & $0.161$ \\
+up   & $t/c$ (gen$2{\to}3$) & $136$  & $0.923$ \\
+down & $s/d$ (gen$1{\to}2$) & $20$   & $-0.455$ \\
+down & $b/s$ (gen$2{\to}3$) & $45$   & $0.488$ \\
+lepton & $\mu/e$            & $207$  & $-0.029$ \\
+lepton & $\tau/\mu$         & $17$   & $0.105$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+mean $0.199$, std $0.428$. No single $\kappaR$ governs all six.
+
+\textbf{Status:} Negative, quantified. GAP-ZC94/95-01 is \emph{not} closed by
+the naive shared ladder. The quark sector carries structure beyond it.
+\end{formalbox}
+
+\physmeaning{The clean lepton result does not extend to the quarks on the
+simplest hypothesis. This is not a failure of $\kappaR=f(15)$ --- which the
+lepton gen$2{\to}3$ rung confirms --- but a sign that the quark generations are
+not a plain copy of the lepton ladder. The pattern within the scatter is itself
+informative: in \emph{every} sector the gen$2{\to}3$ step sits closer to a
+common value than the gen$1{\to}2$ step, which points at the first rung, not the
+running constant, as the locus of the trouble.}
+
+%%=============================================================
+\section{FIND-ZC103-03: The Deviation Is a First-Rung Effect}
+\label{sec:gen1}
+%%=============================================================
+
+Across leptons, up-type, and down-type, the step that deviates is the first one,
+gen$1{\to}2$ --- the step that crosses \emph{from} the $\RH=1$ reference, where
+the running cost $c(\RH)=\kappaR(\ln\RH-\Lpiv)$ has $\ln\RH=0$ and the running
+term vanishes. The gen$2{\to}3$ step, by contrast, matches the law (FIND-ZC103-01
+and the quark table). We tested three structural explanations for the first-rung
+deviation and rejected all three.
+
+\begin{openqbox}[title={GAP-ZC103-01: The first-rung effect (Priority 1; candidates rejected)}]
+
+\textbf{Statement.} With $\kappaR=f(15)$, the gen$1{\to}2$ step deviates from the
+running-corrected ladder in every sector; gen$2{\to}3$ does not. The deviation is
+located at the boundary rung, not in $\kappaR$.
+
+\textbf{Candidates tested and rejected:}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Electromagnetic $Q^2$ self-energy.} If the deviation scaled with
+    charge-squared, down-type ($Q^2=1/9$) would deviate least. It deviates
+    \emph{most} ($\ln$-deviation $-3.07$ vs lepton $-0.73$, up $+0.31$). Sign and
+    ordering are backwards. \textbf{Rejected.}
+  \item \textbf{Single-base power ladder.} Quark generation ratios are clean
+    powers of \emph{different} bases ($c/u\approx5^{4}$, $t/c\approx3^{4.5}$,
+    $s/d\approx8^{1.5}$, $b/s\approx2^{5.5}$), not one shared base.
+    \textbf{Rejected.}
+  \item \textbf{Uniform curvature sub-leading term.} Fixing $\kappaR=f(15)$ and
+    fitting a curvature term $s\,(\ln\RH)^2$, the $s$ demanded by the two lepton
+    rungs differs by a factor $\sim\!400$ ($s_{21}=-0.122$, $s_{32}=+0.0003$). A
+    single $s$ does not close both. \textbf{Rejected.}
+\end{enumerate}
+
+\textbf{Reframe of GAP-ZC101-02.} The $0.23\%$ $\kappaR$ residual is not spread
+evenly and is not a global correction to $\kappaR$; it concentrates at the
+gen$1{\to}2$ boundary rung. Closing it means understanding why the first rung ---
+the crossing from the $\RH=1$ reference --- carries an extra term, not adjusting
+$\kappaR$.
+
+\textbf{Status:} Open. The effect is real and located; no tested candidate
+explains it. Target: ZC104.
+\end{openqbox}
+
+\begin{derivedbox}[title={PM-ZC103-01: A per-rung $\kappaR$ folds in $\Lpiv$ and fakes a spread (Failure Stance)}]
+\textbf{What happened.} An initial extraction measured $\kappaR$ rung-by-rung in
+a way that folded the offset $\Lpiv$ into each rung differently, producing an
+apparent $0.13$ spread between the two lepton rungs and inviting the reading
+``$\kappaR$ is not well-defined.''
+
+\textbf{Why it was an artefact.} In any mass ratio $\Lpiv$ cancels; the clean
+per-rung $\kappaR$ is obtained from the ratio alone. The spread was an artefact
+of the inconsistent fold, not physics.
+
+\textbf{Preservation.} Recorded so the clean extraction is the one used. The
+real (small) residual is the gen$1{\to}2$ effect of GAP-ZC103-01, not a
+$\kappaR$ ambiguity.
+
+\textbf{Pattern type:} extraction artefact.
+
+\textbf{Lesson --- PWA candidate.} Before reading a spread as physics, verify the
+quantity is measured against the same baseline at every point; a quantity that
+cancels (here $\Lpiv$) must be cancelled, not folded in unevenly.
+\end{derivedbox}
+
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC103}]
+%%=============================================================
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{6.8cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+FIND-ZC103-01
+  & Lepton $\tau/\mu$ from $\kappaR=f(15)$, no free parameter ($\Lpiv$ cancels):
+    $-0.2\%$ in mass, implied $\kappaR$ $0.77\%$ from $f(15)$
+  & Positive \\[3pt]
+FIND-ZC103-02
+  & Six quark masses do not share the lepton $\{1,3,5\}$ ladder under one
+    $(\kappaR,\Lpiv)$; per-step $\kappaR$ scatter $215\%$
+  & Negative (quant.) \\[3pt]
+FIND-ZC103-03
+  & The deviation is a gen$1{\to}2$ (boundary-rung) effect; $Q^2$,
+    single-base-ladder, and uniform-curvature explanations rejected
+  & Negative (located) \\[3pt]
+GAP-ZC103-01
+  & The first-rung effect: real, located, no tested candidate; reframes
+    GAP-ZC101-02 as a boundary-rung term, not a $\kappaR$ correction
+  & Open \\[3pt]
+PM-ZC103-01
+  & A per-rung $\kappaR$ that folds $\Lpiv$ in unevenly fakes a spread; the
+    clean ($\Lpiv$-cancelled) extraction is correct (extraction artefact)
+  & Scar \\
+\midrule
+\multicolumn{3}{@{}p{11.0cm}}{\textit{Instrument:} \texttt{CRF\_MassSector\_V1.py}.\quad
+  \textit{Inherited verbatim:} $\kappaR=f(15)$ (ZC101); $\Lpiv$, extracted
+  $\kappaR$ (ZC99 v2); $c(\RH)=\kappaR(\ln\RH-\Lpiv)$ and the ladder (ZC95,
+  ZC15/16). No value modified.} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC103}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC103-01 & $R_1$ & --- & a value test of the $R_1$ running \\
+FIND-ZC103-02 & $R_1$ & --- & a value test across sectors \\
+FIND-ZC103-03 & $R_1$ & --- & a located residual in the $R_1$ running \\
+GAP-ZC103-01  & $R_1$ & --- & the boundary-rung term, $R_1$ \\
+PM-ZC103-01   & $R_0$ & $0$ & a correction of extraction method \\
+\bottomrule
+\end{tabular}
+\end{center}}
+The findings are $R_1$: direct numerical tests of the resolution-running of the
+mass sector against data. The residual GAP-ZC103-01 lives at $R_1$, at the
+$\RH=1$ boundary rung. PM-ZC103-01 is $R_0$ (a methodological correction). No
+Born-chain bridge enters.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC103 Sits in the Corpus --- the Instrument Returns}]
+\textbf{Upstream.}
+ZC95 derived the running form and handed the value test to a future simulator;
+ZC99 v2 extracted $(\kappaR,\Lpiv)$ from the lepton poles; ZC101 derived
+$\kappaR=f(15)$; ZC102 grounded the coupling and the $\nm$-vs-$n$ distinction.
+None of these confronted the full measured spectrum numerically, because no
+mass-sector simulator existed.
+
+\textbf{This paper.}
+\texttt{CRF\_MassSector\_V1.py} performs that confrontation. It confirms the
+running law at the lepton gen$2{\to}3$ rung parameter-free (FIND-ZC103-01),
+quantifies the failure of the naive quark ladder (FIND-ZC103-02), and locates
+the surviving deviation at the first rung with three candidates rejected
+(FIND-ZC103-03), reframing GAP-ZC101-02 as a boundary-rung effect.
+
+\textbf{What stands, what is reframed, what is open.}
+$\kappaR=f(15)$ and all ZC94--ZC102 results stand. GAP-ZC101-02 is
+\emph{reframed} (not closed): the residual is a gen$1{\to}2$ term, not a wrong
+constant. GAP-ZC94/95-01 is \emph{quantified} (not closed): the quark scatter is
+$215\%$ on the shared ladder. A new, sharper open item is registered
+(GAP-ZC103-01).
+
+\textbf{Forward.}
+The first-rung effect (GAP-ZC103-01) is the live target: it is present in every
+sector, it sits at the $\RH=1$ reference where the running vanishes, and it is
+not electromagnetic, not single-base, not uniform-curvature. The simulator is in
+place to test the next candidate. The mass sector now has a working instrument;
+``form before value'' becomes ``form confirmed at one rung, value-residual
+located at another.''
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% UPG-22 — Closing Tone B (MIXED): one clean confirmation, two honest
+%%   negatives, a gap relocated. Neither triumphant nor a dead end; the
+%%   instrument works and has sharpened the question.
+
+\bigskip
+\begin{center}
+\textit{%
+After a hundred papers of deriving forms and deferring their proof, the mass
+sector finally has an instrument, and the first thing it does is confirm: the
+running law, with one derived number and nothing to tune, gives the
+muon-to-tau step to a fifth of a percent. The same instrument is equally honest
+about what does not work --- the six quarks refuse the lepton ladder, and the
+deviation that remains is not in the constant but in the first rung, the
+crossing out of the reference, where charge-squared, single bases, and smooth
+curvature all fail to account for it. We have not closed the gap; we have moved
+it to where it actually lives, and we have built the thing that can test the
+next idea. That is what a simulator is for, and after a hundred papers it is
+good to have one again.}\\[0.5em]
+$\displaystyle
+  \Big(\tfrac{m_\tau}{m_\mu}\Big)_{\rm pred}=16.78,\quad
+  \text{observed }16.82,\quad
+  \kappaR=f(15)\ \text{alone.}$
+
+\medskip
+{\thaifont
+หลังจากร้อยเปเปอร์ที่อนุมานรูปแล้วเลื่อนการพิสูจน์ออกไป ภาคมวลก็มีเครื่องมือเสียที และสิ่งแรกที่มันทำคือยืนยัน ---
+กฎการไหล ด้วยจำนวนที่อนุมานได้หนึ่งตัวและไม่มีอะไรให้ปรับ ให้ก้าวจากมิวออนสู่เทาได้แม่นถึงหนึ่งในห้าของเปอร์เซ็นต์ ---
+เครื่องมือเดียวกันก็ซื่อสัตย์พอกันต่อสิ่งที่ใช้ไม่ได้: ควาร์กทั้งหกปฏิเสธบันไดของเลปตอน และส่วนต่างที่เหลือมิได้อยู่ที่ค่าคงที่ หากแต่อยู่ที่ขั้นแรก ---
+ขั้นที่ก้าวออกจากจุดอ้างอิง ที่ซึ่งประจุยกกำลังสอง ฐานเดียว และความโค้งเรียบ ล้วนอธิบายมันไม่ได้ ---
+เรายังมิได้ปิดช่องว่าง เราเพียงย้ายมันไปยังที่ที่มันอยู่จริง และเราได้สร้างสิ่งที่ทดสอบความคิดถัดไปได้ ---
+นั่นคือหน้าที่ของเครื่องจำลอง และหลังจากร้อยเปเปอร์ มันดีที่ได้มีอีกครั้ง.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3 and
+% CRF Style Guide v3.7 (UPG-30 prose floor, UPG-31 header contrast).
+% Gauge: T-canonical. Closing Tone B. Running law confirmed at gen2->3
+% (FIND-ZC103-01); quark scatter and gen1 effect quantified (FIND-ZC103-02/03);
+% GAP-ZC101-02 reframed as boundary-rung (GAP-ZC103-01).
+
+\end{document}

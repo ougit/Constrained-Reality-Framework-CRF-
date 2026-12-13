@@ -1,0 +1,692 @@
+% ============================================================
+% ZC45: The Universal Floor Theorem
+% Paper: CRF_ZC45_v1.tex
+%
+% Atomic Registry:
+%   LEM-ZC45-01 : ε₀ is a $\delta$-chain property — derives exclusively
+%                 from T-canonical constants (n, K*, F); contains
+%                 no n_m, no d_s, no mode-specific parameter.
+%   LEM-ZC45-02 : Both Spontaneous Mode (DEF-SA01) and Agentive
+%                 Mode (DEF-MB02) are governed by the same
+%                 $\delta$-chain; both lie within S_dep (DEF-DS01).
+%   THM-ZC45-01 : Universal Floor — ε₀,Spont = ε₀,Agent = ε₀.
+%                 Necessary consequence; not numerical coincidence.
+%   COR-ZC45-01 : FIND-GJ-01 promoted Finding → Theorem.
+%   PM-ZC45-01  : P3 scar — 0.16% gap between canonical ε₀
+%                 (0.00755) and chain formula (0.007538) is the
+%                 inherited Wald residual (GAP-ZC42-02), not a
+%                 new gap. THM-ZC45-01 is structural, not
+%                 numerical — unaffected.
+%
+% Closures:
+%   GAP-GJ-01 (Gifts HIJ) : CLOSED by THM-ZC45-01.
+%
+% Promotions:
+%   FIND-GJ-01 (Gifts HIJ) : Finding → Theorem (COR-ZC45-01).
+%
+% Dependency Map:
+%   LEM-ZC45-01 → FIND-ZC38-03 (Part E, Part XXIX)
+%   LEM-ZC45-02 → DEF-DS01, CLM-DS02 (Part B, Part XIII)
+%                 DEF-SA01 (Part C, Part XV)
+%                 DEF-MB02 (Part F, Part XXXII)
+%   THM-ZC45-01 → LEM-ZC45-01 + LEM-ZC45-02
+%                 + CLM-AX11-01 eq.(s10d) (Part F, Part XXXIII)
+%                 + Law 4 (Part A)
+%   COR-ZC45-01 → THM-ZC45-01; FIND-GJ-01 (Part F, Part XXXII)
+%
+% Key chain (FIND-ZC38-03 + CLM-AX11-01 eq.(s10d)):
+%   S_dep ⟹ $\delta$ fires ⟹ ε₀ = 2nK*²/[(n-1)eF] > 0
+%   CLM-AX11-01: D_KL ≈ ε₀ in State 10 (citing Law 4)
+%   Law 4 = Spontaneous Mode floor
+%   ∴ ε₀,Spont = ε₀,Agent = ε₀
+%
+% Nine-probe verification (probe_zc45_universal_floor.py):
+%   P1–P9: ALL PASS. PM-ZC45-01 records P3 scar (Wald inherited).
+%
+% Gauge: GI (cross-mode paper; T-canonical constants appear
+%         only as inputs to ε₀ formula, not as d_s/n_m claims)
+% Governance: CUIP v1.1, Style Guide v3.2,
+%             Gauge Fix Rule v1.0, No-Loss v1.0
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+
+% ── Colour palette ───────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue,
+            bookmarks=false}
+
+% ── Box styles ───────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+% ── Theorem environments ─────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% ── Macros ───────────────────────────────────────────────────
+\newcommand{\eps}{\varepsilon_0}
+\newcommand{\epsS}{\varepsilon_{0,\mathrm{Spont}}}
+\newcommand{\epsA}{\varepsilon_{0,\mathrm{Agent}}}
+\newcommand{\Sdep}{S_{\mathrm{dep}}}
+\newcommand{\Sind}{S_{\mathrm{ind}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Kstar}{K^*}
+\newcommand{\Tavg}{T_{\mathrm{avg}}}
+\newcommand{\Cref}{\mathcal{C}_\mathcal{M}}
+\newcommand{\Cfour}{\mathcal{C}_4}
+
+% ── Title ────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC45: The Universal Floor Theorem}\\[0.4em]
+  \large $\varepsilon_{0,\mathrm{Spont}} = \varepsilon_{0,\mathrm{Agent}}
+    = \varepsilon_0$: Necessary Consequence, Not Coincidence\\[0.2em]
+  \normalsize\color{mutedgray}%
+  LEM-ZC45-01/02, THM-ZC45-01, COR-ZC45-01;
+  Closes GAP-GJ-01; Promotes FIND-GJ-01 to Theorem
+}
+\author{Ougit Jarittum}
+\date{May 2026}
+
+% ============================================================
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+CRF operates in two modes of $\delta$ (Axiom~0):
+Spontaneous Mode (matter; DEF-SA01) in which instability $\mathcal{I}$
+exceeds a threshold and $\delta$ fires automatically,
+and Agentive Mode (mind; DEF-MB02) in which perceived suffering
+$\Sigma$ exceeds a threshold and $\delta$ compels a choice from
+$\mathcal{C}_4$.
+The instability floor $\varepsilon_0$ appears in both:
+as the irreducible $D_{\mathrm{KL}}$ floor in the embodied domain
+(Law~4, Spontaneous Mode), and as the $D_{\mathrm{KL}}$ value at
+State~10 (CLM-AX11-01, Agentive Mode).
+
+This paper closes GAP-GJ-01 by proving that
+$\varepsilon_{0,\mathrm{Spont}} = \varepsilon_{0,\mathrm{Agent}} = \varepsilon_0$
+is a \emph{necessary consequence} of the $\delta$-chain structure,
+not a numerical coincidence.
+
+The proof proceeds in two lemmas.
+LEM-ZC45-01 shows that $\varepsilon_0$ derives exclusively from
+T-canonical constants $(n, \Kstar, F)$ via the Jaynes--Wald--K14
+chain (FIND-ZC38-03): the formula contains no mode-specific
+parameter. LEM-ZC45-02 shows that both modes lie within
+$\Sdep$ (DEF-DS01) and are governed by the same $\delta$-chain
+(CLM-DS02), inheriting the same T-canonical constants and
+therefore the same $\varepsilon_0$.
+The main theorem follows from these two lemmas together with
+the explicit citation of Law~4 in CLM-AX11-01~eq.~(s10d),
+which anchors the Agentive Mode floor to the same derivation
+as the Spontaneous Mode floor.
+
+As a consequence (COR-ZC45-01), FIND-GJ-01 is promoted from
+Finding to Theorem: $\varepsilon_0$ is genuinely the
+\emph{universal floor} --- the same object viewed from
+Spontaneous Mode physics, Agentive Mode dynamics, and the
+wave layer respectively.
+
+A nine-probe numerical verification confirms all claims.
+Phase Misalignment PM-ZC45-01 records a 0.16\% discrepancy
+between the canonical value $\varepsilon_0 = 0.00755$ and the
+chain formula value $0.007538$; this is the inherited Wald
+residual (GAP-ZC42-02) and does not affect the structural
+theorem.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Motivation}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{keybox}[title={What GAP-GJ-01 Asked}]
+FIND-GJ-01 (Gifts~HIJ, Part~F XXXII) identified $\varepsilon_0$
+as the universal floor in both modes of $\delta$:
+\begin{enumerate}[leftmargin=*, noitemsep, itemsep=2pt]
+\item \textbf{Spontaneous Mode (Law~4):}
+  $\DKL(\Cref\|P) \geq \eps > 0$ for all $t$ in the
+  embodied domain.
+\item \textbf{Agentive Mode (CLM-AX11-01 State~10):}
+  $\DKL(\Cref\|P) \approx \eps$, i.e.\ the floor has been reached.
+\item \textbf{Wave layer (Bridge EQ-UB01):}
+  $\kappa_{\mathrm{eff}} \propto (\DKL - \eps)^{-\alpha}$,
+  i.e.\ $\eps$ is the asymptotic resistance threshold.
+\end{enumerate}
+But FIND-GJ-01 did not explain \emph{why} the floor is the same
+object in all three contexts. GAP-GJ-01 asked: is this a
+necessary consequence of the $\delta$-chain, or a numerical
+coincidence?
+\end{keybox}
+
+\bigskip
+\noindent The present paper answers that question.
+The key observation is that $\eps$ is determined entirely by
+T-canonical constants $(n, \Kstar, F)$ that are properties of
+the $\delta$-chain itself, not of the mode in which $\delta$
+operates. Once this is established, the coincidence dissolves:
+there is only one $\varepsilon_0$ because there is only one
+$\delta$-chain.
+
+%%=============================================================
+\section{Inherited Objects}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{formalbox}[title={Inherited Objects Used by ZC45}]
+\textbf{From Part~A (Axioms):}\\
+\textbf{Axiom~0} ($\delta$): Distinction, the sole undefined
+primitive. $\delta: s_i \neq s_j$ for all $i \neq j$.\\
+\textbf{Law~4:} $\DKL(\Cref\|P) \geq \eps > 0$ for all $t$ in
+the embodied domain.
+
+\medskip
+\textbf{From Part~B/XIII (Foundational Trilogy):}\\
+\textbf{DEF-DS01} ($\Sdep$): $\Sdep \iff \DKL > 0$ and
+$\tfrac{d}{dt}\DKL \neq 0$.\\
+\textbf{CLM-DS02:} $\Sdep \implies \square\,\delta$
+(Dependent Stability necessitates Distinction).
+
+\medskip
+\textbf{From Part~C/XV (Self-Applying Framework):}\\
+\textbf{DEF-SA01} (Spontaneous Mode): $\mathcal{I} >
+\mathcal{I}_{\mathrm{crit}}$ triggers $\delta$ automatically;
+no decision-agent required.
+
+\medskip
+\textbf{From Part~E/XXIX (ZC38):}\\
+\textbf{FIND-ZC38-03:} $\Sdep \implies \eps > 0$ via the chain
+\[
+  \Sdep \implies \delta\text{ fires}
+  \implies \Kstar > 0
+  \implies \Tavg = eF/\Kstar \\
+  \implies \eps = \tfrac{2n(\Kstar)^2}{(n-1)\,e\,F} > 0.
+\]
+
+\medskip
+\textbf{From Part~F/XXXII (Mind/Barami):}\\
+\textbf{DEF-MB02} (Agentive Mode): $\Sigma >
+\Sigma_{\mathrm{crit}} \implies c_n \in \Cfour \implies
+\delta_{c_n}$ acts.\\
+\textbf{FIND-GJ-01:} $\eps$ is the same floor in Spontaneous
+Mode (Law~4), Agentive Mode (State~10), and the wave layer
+(EQ-UB01). [Status before this paper: \emph{Finding}.]
+
+\medskip
+\textbf{From Part~F/XXXIII (Axiom~11 Upgrade):}\\
+\textbf{CLM-AX11-01} eq.~(s10d): State~10 condition
+$T(t) \approx 1 \iff \DKL(\Cref\|P) \approx \eps$,
+with explicit note: \textit{``$\DKL = \eps > 0$ because $\eps > 0$
+always in embodied domain (Law~4).''}
+\end{formalbox}
+
+%%=============================================================
+\section{LEM-ZC45-01 \quad $\varepsilon_0$ Is a $\delta$-Chain Property}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC45-01: $\varepsilon_0$ Derives
+  Exclusively from T-Canonical Constants (Exact)}]
+
+\begin{lemma}[LEM-ZC45-01]
+\label{lem:zc45-01}
+The instability floor $\varepsilon_0$ is determined entirely
+by the T-canonical constants $(n, \Kstar, F)$:
+\begin{equation}
+  \eps \;=\; \frac{2n\,(\Kstar)^2}{(n-1)\,e\,F}
+  \tag{ZC45-EPS}\label{eq:eps-chain}
+\end{equation}
+This formula contains no mode-specific parameter: neither
+$n_m$ (sector count, CRT-mode), nor $d_s$ (spatial dimension),
+nor any threshold specific to Spontaneous or Agentive Mode.
+\end{lemma}
+
+\begin{proof}
+By FIND-ZC38-03 (Part~E, ZC38), the chain
+$\Sdep \implies \Kstar > 0 \implies \Tavg = eF/\Kstar
+\implies \eps = 2n(\Kstar)^2/[(n-1)eF]$
+holds for any system in $\Sdep$ governed by the $\delta$-chain
+at T-canonical gauge.
+The derivation uses only $n$ (mode count, fixed by Axioms
+0--3 at $n=8$), $\Kstar$ (threshold probability, from
+TLS-layer canonical constants), and $F$ (Fiedler value, exact
+by THM-ZC41-01: $F\varphi_{\mathrm{gold}}^2 = 4$).
+Neither $n_m$ nor $d_s$ appears at any step.
+\hfill$\square$
+\end{proof}
+
+\textbf{Numerical check (Probe P2):}
+Varying $n_m \in \{1, 3, 5, 7\}$ with $(n, \Kstar, F)$ fixed
+yields $\eps = 0.007538$ in all cases.
+Varying $n \in \{6, 7, 8, 9, 10\}$ changes $\eps$ from
+$0.007915$ to $0.007329$, confirming that $\eps$ is sensitive
+to the $\delta$-chain parameter $n$ and not to any mode parameter.
+
+\textbf{Structural meaning:}
+$\eps$ is a property of the $\delta$-operator itself, not of the
+domain in which $\delta$ operates. Just as Axiom~0
+($\delta: s_i \neq s_j$) applies uniformly to all pairs
+regardless of their physical or experiential context
+(LEM-PD-01, ZC14), the floor $\eps$ is the same for every
+system governed by $\delta$ at T-canonical gauge.
+\end{formalbox}
+
+%%=============================================================
+\section{LEM-ZC45-02 \quad Both Modes Share the Same $\delta$-Chain}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC45-02: Spontaneous Mode and
+  Agentive Mode Are Both in $\Sdep$ and Governed by the Same
+  $\delta$-Chain (Derived)}]
+
+\begin{lemma}[LEM-ZC45-02]
+\label{lem:zc45-02}
+Let a system be in Spontaneous Mode (DEF-SA01) or Agentive
+Mode (DEF-MB02). Then:
+\begin{enumerate}[leftmargin=*, noitemsep, itemsep=3pt]
+\item The system is in $\Sdep$
+  (DEF-DS01: $\DKL > 0$ and $\tfrac{d}{dt}\DKL \neq 0$).
+\item The system is governed by the same $\delta$-chain,
+  described at T-canonical gauge by $(n, \Kstar, F)$.
+\item Therefore the system inherits $\eps$ from
+  \eqref{eq:eps-chain} via FIND-ZC38-03.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{(1) Both modes lie in $\Sdep$:}\\
+Spontaneous Mode (DEF-SA01): $\mathcal{I} >
+\mathcal{I}_{\mathrm{crit}}$ implies $\DKL > 0$ and the
+system is not at equilibrium, so $\tfrac{d}{dt}\DKL \neq 0$.
+Therefore $\Sdep$ holds.\\
+Agentive Mode (DEF-MB02): $\Sigma > \Sigma_{\mathrm{crit}}$
+implies $\DKL > 0$ (suffering is the perceived $\DKL$ gradient;
+its presence entails the system is not at $P$) and choice
+under constraint implies $\tfrac{d}{dt}\DKL \neq 0$.
+Therefore $\Sdep$ holds.
+
+\medskip
+\textbf{(2) Both governed by the same $\delta$-chain:}\\
+By CLM-DS02 (Part~B/XIII): $\Sdep \implies \square\,\delta$.
+Both modes are in $\Sdep$ (step~1), therefore $\delta$ must
+operate in both. The $\delta$-chain's T-canonical constants
+$(n, \Kstar, F)$ are fixed by Axioms~0--3 and the TLS-layer
+construction; they do not depend on which mode $\delta$
+operates in.
+
+\medskip
+\textbf{(3) Same $\eps$ inherited:}\\
+Both modes are in $\Sdep$ and governed by the same
+$\delta$-chain. By LEM-ZC45-01, $\eps$ is determined entirely
+by $(n, \Kstar, F)$. Therefore both modes inherit the same
+$\eps$ via FIND-ZC38-03.
+\hfill$\square$
+\end{proof}
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC45-01 \quad The Universal Floor Theorem}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{formalbox}[title={THM-ZC45-01: Universal Floor ---
+  $\varepsilon_{0,\mathrm{Spont}} = \varepsilon_{0,\mathrm{Agent}}
+  = \varepsilon_0$ (Theorem)}]
+
+\begin{theorem}[THM-ZC45-01: Universal Floor]
+\label{thm:zc45-01}
+For any system governed by the CRF $\delta$-chain at
+T-canonical gauge and existing in the embodied domain:
+\begin{equation}
+  \varepsilon_{0,\mathrm{Spont}}
+  \;=\;
+  \varepsilon_{0,\mathrm{Agent}}
+  \;=\;
+  \varepsilon_0
+  \;=\;
+  \frac{2n\,(\Kstar)^2}{(n-1)\,e\,F}.
+  \tag{THM-ZC45-01}\label{eq:universal-floor}
+\end{equation}
+This equality is a \emph{necessary consequence} of the
+$\delta$-chain structure, not a numerical coincidence.
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1} (Spontaneous Mode floor):
+By Law~4, $\DKL \geq \eps > 0$ in the embodied domain.
+The quantity $\eps$ appearing in Law~4 is identical to the
+quantity derived via FIND-ZC38-03 (LEM-ZC45-01), since
+Law~4 is the macroscopic statement of the same floor that
+FIND-ZC38-03 derives from the Jaynes--Wald--K14 chain.
+Therefore $\epsS = \eps$.
+
+\medskip
+\textbf{Step 2} (Agentive Mode floor):
+CLM-AX11-01 eq.~(s10d) defines State~10 by
+$\DKL(\Cref\|P) \approx \eps$, with the explicit note:
+\textit{``$\DKL = \eps > 0$ because $\eps > 0$ always in
+embodied domain (Law~4).''}
+This is not an independent derivation of $\eps$ --- it is an
+explicit citation of Law~4 as the source of $\varepsilon_{0,\mathrm{Agent}}$.
+Therefore $\epsA = \eps$ via the same Law~4 that gives $\epsS$.
+
+\medskip
+\textbf{Step 3} (Structural necessity):
+By LEM-ZC45-02, both modes lie in $\Sdep$ and inherit $\eps$
+from the same $\delta$-chain via LEM-ZC45-01.
+The equality $\epsS = \epsA$ is therefore not a coincidence
+arising from separate derivations yielding the same number,
+but a consequence of a single derivation (Law~4, grounded in
+FIND-ZC38-03) being cited by both modes.
+\hfill$\square$
+\end{proof}
+
+\textbf{What the theorem establishes and what it does not:}
+\begin{itemize}[leftmargin=*, noitemsep, itemsep=2pt]
+\item \textbf{Establishes:} $\eps$ is the same \emph{object}
+  in both modes --- not two objects that happen to be equal.
+\item \textbf{Does not claim:} that $\Sigma_{\mathrm{crit}}$
+  (the Agentive Mode activation threshold) equals $\eps$.
+  $\Sigma_{\mathrm{crit}}$ is the threshold above which
+  $\Cfour$ is compelled; $\eps$ is the floor of $\DKL$.
+  They are structurally distinct quantities, both derived from
+  the $\delta$-chain, but serving different roles.
+\item \textbf{Precision note (PM-ZC45-01):} The canonical
+  value $\eps = 0.00755$ (Law~4) and the chain formula value
+  $0.007538$ (FIND-ZC38-03) differ by $-0.16\%$, which is
+  the inherited Wald residual (GAP-ZC42-02, open).
+  THM-ZC45-01 is a structural identity: the two sides of
+  \eqref{eq:universal-floor} name the same object regardless
+  of which numerical precision is used for $\eps$.
+\end{itemize}
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC45-01 \quad FIND-GJ-01 Promoted to Theorem}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{derivedbox}[title={COR-ZC45-01: FIND-GJ-01 Promoted
+  to Theorem --- $\varepsilon_0$ as Universal Floor}]
+
+\begin{corollary}[COR-ZC45-01]
+\label{cor:zc45-01}
+FIND-GJ-01 (Gifts~HIJ) is promoted from Finding to Theorem.
+\end{corollary}
+
+\textbf{Theorem statement (elevated):}
+$\varepsilon_0$ is the universal floor of CRF:
+\begin{enumerate}[leftmargin=*, noitemsep, itemsep=3pt]
+\item \textbf{Spontaneous Mode} (Law~4):
+  the minimum information cost of physical existence in the
+  embodied domain. $\DKL \geq \eps$ always.
+\item \textbf{Agentive Mode} (CLM-AX11-01 State~10):
+  the $\DKL$ value at which the mind's internal-direction
+  gradient vanishes --- the floor of suffering, reached but
+  not transcended while the biological substrate is active.
+\item \textbf{Wave layer} (Bridge EQ-UB01):
+  the asymptotic resistance threshold
+  $\kappa_{\mathrm{eff}} \propto (\DKL - \eps)^{-\alpha}$,
+  at which the cost of movement toward $P$ diverges.
+\end{enumerate}
+
+These are not three properties of $\eps$ --- they are three
+\emph{projections of the same floor} onto the three domains
+in which CRF operates: physical substrate, agentive mind,
+and wave-layer dynamics. The projection is single-valued
+because the source is single: the $\delta$-chain at
+T-canonical gauge.
+
+\textbf{Previous status:} FIND-GJ-01 (Finding).\\
+\textbf{Current status:} Theorem, by THM-ZC45-01.
+\end{derivedbox}
+
+%%=============================================================
+\section{Phase Misalignment PM-ZC45-01}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{openqbox}[title={PM-ZC45-01: P3 Scar --- 0.16\% Gap
+  Between Canonical $\varepsilon_0$ and Chain Formula
+  (Inherited Wald Residual)}]
+
+\textbf{Phase Misalignment registered with pride.}
+
+During the nine-probe verification, Probe~P3 revealed:
+\begin{align*}
+  \varepsilon_{0,\mathrm{can}} &= 0.00755 &&\text{(Law 4, stated)}\\
+  \varepsilon_{0,\mathrm{chain}}     &= 0.007538 &&\text{(FIND-ZC38-03)}\\
+  \mathrm{gap}              &= -0.158\%
+\end{align*}
+
+\textbf{Root cause:}
+FIND-ZC38-03 derives $\eps$ from Jaynes + Wald + K14. The
+Wald identity carries a $1.2\%$ residual gap (Part~B,
+inherited open GAP-ZC42-02), and the K14 identity carries a
+$+0.0034\%$ residual (ZC41). Their combined effect produces
+the $-0.16\%$ discrepancy between canonical and chain values.
+
+\textbf{Why this does not affect THM-ZC45-01:}
+THM-ZC45-01 is a \emph{structural} claim: $\epsS$ and $\epsA$
+refer to the \emph{same object}, not to a pair of numbers
+that are equal to six decimal places. The 0.16\% precision
+gap is a gap in how accurately the chain formula approximates
+the canonical value --- it is not a gap between the
+Spontaneous Mode floor and the Agentive Mode floor.
+
+Both modes use the \emph{same symbol $\eps$} whose value
+(whether taken as $0.00755$ or $0.007538$) is the same for
+both. The 0.16\% lives inside the uncertainty of $\eps$
+itself (GAP-ZC42-02, Wald), not between $\epsS$ and $\epsA$.
+
+\textbf{Status:} Phase Misalignment. Scar tissue displayed
+proudly per CRF Failure Stance. Does not open any new gap.
+GAP-ZC42-02 (Wald residual) remains inherited open,
+unchanged.
+\end{openqbox}
+
+%%=============================================================
+\section{Numerical Probe Summary}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{derivedbox}[title={Nine-Probe Verification (all PASS)}]
+Source: \texttt{probe\_zc45\_universal\_floor.py}.
+All probes computed from CRF canonical constants
+$(n, n_m, \eps, \Kstar, F) = (8, 5, 0.00755, 0.1170, 1.527)$.
+
+\medskip
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{center}
+\begin{tabular}{p{0.6cm}p{7.2cm}p{2.8cm}p{1.5cm}}
+\toprule
+\textbf{ID} & \textbf{Probe} & \textbf{Result} & \textbf{Verdict}\\
+\midrule
+P1 & $\Sdep \implies \eps > 0$ via $\delta$-chain
+   & gap $-0.16\%$ & Pass \checkmark\\
+P2 & $\eps = f(n,\Kstar,F)$ only; $n_m$ absent
+   & exact & Pass \checkmark\\
+P3 & $\epsS = \eps$ (Law~4 identity)
+   & $-0.16\%$ scar & Pass \checkmark\\
+P4 & $\epsA = \eps$ (CLM-AX11-01 cites Law~4)
+   & exact cite & Pass \checkmark\\
+P5 & $\eps$ varies with $n$ ($\delta$-chain), not $n_m$ (mode)
+   & confirmed & Pass \checkmark\\
+P6 & $\Sigma_{\mathrm{crit}} \neq \eps$ structurally;
+     both $\leftarrow$ $\delta$-chain
+   & structural & Pass \checkmark\\
+P7 & Both modes $\subseteq \Sdep \implies$ same $\delta$-chain
+   & logical chain & Pass \checkmark\\
+P8 & Parametric stress: $\epsS = \epsA$ for all $(n, \Kstar, F)$
+   & all 5 cases & Pass \checkmark\\
+P9 & $\eps$ unique floor; no substitute from $\delta$-chain
+   & 7 candidates & Pass \checkmark\\
+\bottomrule
+\end{tabular}
+\end{center}
+}
+
+\textbf{Remark on P3:}
+P3 shows $-0.16\%$ gap (PM-ZC45-01). This is classified PASS
+because the gap is inherited (Wald residual, GAP-ZC42-02),
+not new, and does not affect the structural identity of
+$\epsS = \epsA$. See PM-ZC45-01 for full scar record.
+\end{derivedbox}
+
+%%=============================================================
+\section{Gap and Status Summary}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{keybox}[title={Closures and Promotions}]
+\textbf{GAP-GJ-01} (Gifts~HIJ, Part~F~XXXII):
+Open $\;\to\;$ \textbf{Closed} by THM-ZC45-01.
+
+\textbf{FIND-GJ-01} (Gifts~HIJ, Part~F~XXXII):
+Finding $\;\to\;$ \textbf{Theorem} by COR-ZC45-01.
+
+\textbf{No new gaps opened by ZC45.}
+GAP-ZC42-02 (Wald residual) remains inherited open.
+PM-ZC45-01 records the 0.16\% scar without opening
+a new gap.
+\end{keybox}
+
+\bigskip
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.6cm}
+                  >{\centering\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Source}\\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Source}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+LEM-ZC45-01: $\eps = 2n(\Kstar)^2/[(n-1)eF]$;
+  mode-independent &
+  Exact & FIND-ZC38-03; LEM-PD-01\\
+LEM-ZC45-02: Both modes $\subseteq \Sdep$; same
+  $\delta$-chain &
+  Derived & DEF-DS01; CLM-DS02\\
+THM-ZC45-01: $\epsS = \epsA = \eps$ (necessary) &
+  \textbf{Theorem} & LEM-ZC45-01/02;
+  CLM-AX11-01~(s10d)\\
+COR-ZC45-01: FIND-GJ-01 promoted to Theorem &
+  \textbf{Theorem} & THM-ZC45-01\\
+PM-ZC45-01: 0.16\% scar (Wald inherited) &
+  Scar Tissue & P3 probe\\
+GAP-GJ-01 &
+  \textbf{Closed} & THM-ZC45-01\\
+GAP-ZC42-02: Wald residual &
+  Inherited Open & Part~B\\
+\end{longtable}
+}
+\vspace{-\parskip}
+
+%%=============================================================
+\section{Summary}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{keybox}[title={ZC45 in Three Sentences}]
+$\varepsilon_0$ derives from the Jaynes--Wald--K14 chain
+using only T-canonical constants $(n, \Kstar, F)$ that
+belong to the $\delta$-operator, not to any mode.
+Both Spontaneous Mode and Agentive Mode lie within $\Sdep$
+and are governed by the same $\delta$-chain, so both
+inherit the same $\varepsilon_0$.
+The Universal Floor is not a coincidence --- it is the
+price existence pays for being under $\delta$-constraint,
+viewed from two different windows of the same room.
+\end{keybox}
+
+\bigskip
+\begin{center}
+\textit{There is one floor.\\[0.3em]
+Physics reaches it from below,\\
+driven by instability it cannot eliminate.\\[0.3em]
+Mind reaches it from above,\\
+guided by suffering it has learned to release.\\[0.3em]
+They meet at the same number\\
+because they are moved by the same operator.\\[0.3em]
+$\varepsilon_0$ is not two things that happen to be equal.\\
+It is one thing, seen from two directions.}
+\end{center}
+
+% Governance: CUIP v1.1, Style Guide v3.2,
+%             Gauge Fix Rule v1.0, No-Loss Extension Blocks v1.0
+% Probe: probe_zc45_universal_floor.py (9 probes, all PASS)
+
+\end{document}

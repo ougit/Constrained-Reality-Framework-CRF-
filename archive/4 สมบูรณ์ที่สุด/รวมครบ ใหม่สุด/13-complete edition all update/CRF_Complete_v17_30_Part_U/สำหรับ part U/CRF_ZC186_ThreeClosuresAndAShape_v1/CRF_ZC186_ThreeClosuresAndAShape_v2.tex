@@ -1,0 +1,1033 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC186_ThreeClosuresAndAShape_v1.tex
+%%
+%% TASK-ZC186: a closing paper for the ZC183-185 arc. Three results,
+%%   one method: derivation separates what is LAW from what is
+%%   ENGINE-SPECIFIC. Instrument V23.0 SectorBridge (level B); flat
+%%   mode dynamics verbatim V21.5; BRIDGE-1 bit-identity re-verified
+%%   after every output-only addition. FORM-2LAYER and prior papers
+%%   opened in source before writing.
+%%
+%% Central results:
+%%   DER-ZC186-01 : THE READER COEFFICIENT IS DERIVED. ZC184's
+%%                  correlation -0.805 (the restoring read of the face
+%%                  weight at a firing) is derived causes-first from the
+%%                  Dirichlet resolution law, with NO fit: the
+%%                  shrinkage constant a = 1/(1+8*eps0) = 0.94302 and
+%%                  intercept b = 3*eps0/(1+8*eps0) come straight from
+%%                  the engine's own resolution kernel; the predicted
+%%                  correlation matches the measured to |diff| median
+%%                  0.0034 (max 0.0135) over twelve seeds, and the
+%%                  regression slope to 0.0073. Note: the 8 in the
+%%                  denominator is n = 2^{d_s}, so the reader
+%%                  coefficient inherits the mode count of the selector
+%%                  family (fact of the formula, not a weld; DEF-RN06).
+%%                  This closes the mechanical half of GAP-ZC184-01:
+%%                  the read is not merely measured but forced by the
+%%                  resolution law -- consistent with (not proof of)
+%%                  the regulated-coordinate reading; the significance
+%%                  half stays open.
+%%   OBS-ZC186-01 : a(N,g) PARTIALLY LOCATED, NOT CLOSED. On fresh
+%%                  seeds (32001-32008), N=100..800, g=32 with a g=8
+%%                  control: the residual's growth is INCONCLUSIVE in
+%%                  this N-range (not monotone below 800), its
+%%                  functional form is INCONCLUSIVE (dAICc 0.5), but
+%%                  its coupling dependence CONFIRMS ZC175 (g8 growth
+%%                  9% of g32), and -- the sharpening -- its tail-lag
+%%                  mechanism is KILLED: a does not track the slow tail
+%%                  (Spearman 0.17; tail-lag flat in N). a lives in the
+%%                  BULK flow, not the stragglers. GAP-ZC172-01 stays
+%%                  open, content narrowed.
+%%   OBS-ZC186-02 : THE SHAPE (the gift). Deriving the constant tail
+%%                  toll K*L failed as a theorem but succeeded as a
+%%                  separation. The toll's STRUCTURE is the ZC174 y-law
+%%                  extended to fraction-levels: K*L ~ 2[y(r95)-y(r60)]
+%%                  (per-run correlation 0.60, medians 2.31 vs 2.41).
+%%                  What breaks the closure is that the engine does NOT
+%%                  sit on the Ott-Antonsen / von Mises manifold: the
+%%                  measured aligned-fraction exceeds the von Mises
+%%                  prediction systematically (+0.19 peak at r=0.85).
+%%                  The resolution dynamics produce a phase
+%%                  distribution SHARPER than Kuramoto -- firing trims
+%%                  the tail. This is a measured, reproducible
+%%                  mechanical difference between CRF resolution
+%%                  dynamics and standard Kuramoto, and it is where the
+%%                  engine-specific part of the tail toll lives.
+%%
+%% Gap-status changes:
+%%   GAP-ZC184-01: mechanical half CLOSED (DER-ZC186-01); significance
+%%     half OPEN (unchanged, correctly)
+%%   GAP-ZC172-01: OPEN, content narrowed twice -- bulk-not-tail
+%%     (Q-C KILL) and g-dependence reconfirmed across lineage
+%%   New: GAP-ZC186-01 (how does firing deform the von Mises manifold?
+%%     -- the engine-specific factor in the tail toll and a candidate
+%%     home for a(N,g)'s bulk term)
+%%
+%% [NUMERICAL SUMMARY -- T-canonical]
+%%   Instrument: CRF_Hybrid_V23_0_SectorBridge, level B; flat verbatim
+%%     V21.5; BRIDGE-1 bit-identical both mass_laws, re-verified after
+%%     each output-only addition (T3 in event log; per-sweep r and
+%%     aligned-fraction)
+%%   DER-01: a=1/(1+8*eps0)=0.94302, b=0.02137; corr pred -0.806 vs
+%%     meas -0.805, |diff| med 0.0034; slope pred/meas -0.7029/-0.7023
+%%     (seeds 31001-31012, flat/count)
+%%   OBS-01: a(N,g32) medians -0.98/-0.04/-0.41/-0.41 (N=100/200/400/
+%%     800), sems ~0.16-0.32; g8 control growth 9% of g32; tail-lag
+%%     Spearman 0.17 KILL; audit R2=0.9994, conditioning slope 0.887
+%%     (seeds 32001-32008)
+%%   OBS-02: K*L per-run corr(time,level)=0.60, medians 2.31/2.41;
+%%     von Mises f(r) residual +0.044/+0.084/+0.125/+0.176/+0.188/
+%%     +0.171/+0.091 at r=0.50..0.95
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does not promote DER-ZC186-01 to closing GAP-ZC184-01 whole;
+%%     only the mechanical (read-is-forced) half closes, the
+%%     significance (does-it-drive) half stays open
+%%   - Does not weld the 8 = 2^{d_s} in the reader coefficient to the
+%%     selector family; it is a fact of the Dirichlet prior's
+%%     dimension, recorded, not counted as a new selector (DEF-RN06)
+%%   - Does not claim a(N,g) closed or its form identified; both
+%%     INCONCLUSIVE, reported as such
+%%   - Does not fit the tail toll to a corpus constant (DEF-RN06); the
+%%     ~2.3 is y-law evaluated at engine-specific levels, not a
+%%     theorem
+%%   - Level B cap on all OBS; DER-ZC186-01 is a derivation (R0/algebra
+%%     over a measured moment input), not an engine claim, and is not
+%%     capped -- but it rests on V21.5-verbatim dynamics
+%%
+%% PM registered:
+%%   PM-ZC186-01: the tail-toll derivation was first attempted assuming
+%%     the von Mises manifold; it KILLED at 0.43, and the honest read
+%%     (the engine is off-manifold) was only found by testing the
+%%     assumption directly rather than tuning the prediction. Scar: a
+%%     failed derivation is data about which assumption is wrong; test
+%%     the assumption, do not tune the answer.
+%%   PM-ZC186-02: the (a) big-N extension (N=1600,3200) was launched in
+%%     background and died (container limit / per-sweep recording
+%%     memory); reported incomplete, not silently dropped. Scar:
+%%     background runs need a completion check before they are cited;
+%%     an unfinished run is not a null result.
+%%
+%% Companions:
+%%   CRF_Hybrid_V23_0_SectorBridge.py (instrument); p4_events.json
+%%   (reader-coefficient raw), p5_*.json (a(N,g) raw + analysis)
+%%   CRF_ZC184_...v1.tex, Part S ZC174/ZC175 (y-law, a(N,g) origin)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8
+%% Gauge: T-canonical. CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner). Closing tone: B.
+%% ════════════════════════════════════════════════════════════════════════
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\definecolor{correctbg}{RGB}{235,244,238}
+\definecolor{correctframe}{RGB}{60,120,80}
+\newtcolorbox{correctionbox}[1][]{
+  colback=correctbg, colframe=correctframe,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\definecolor{loopred}{RGB}{150,40,40}
+\definecolor{softred}{RGB}{250,235,235}
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\fwc}{f_{\mathrm{wc}}}
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\Om}{\Omega}
+\newcommand{\Neff}{N_{\mathrm{eff}}}
+\newcommand{\FO}{F_{\Om}}
+
+\title{\textbf{ZC186 --- Three Closures and a Shape}\\[0.35em]
+\large One Method Runs Through All Three: Derivation Separates What Is
+Law from What Is Particular to the Engine. A Coefficient Is Forced, a
+Residual Is Cornered, and a Failed Proof Reveals That the Dynamics Sit
+Off the Textbook Manifold.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+This paper closes what it can of the arc that ran from ZC183 to ZC185,
+and it does so with one method used three times: take a measured
+regularity and try to derive it, so that whatever resists the
+derivation is isolated as particular to the engine rather than general
+to the framework.
+
+\textbf{DER-ZC186-01.} The first closes cleanly. ZC184's finding that
+the resolution event reads the face weight restoratively, at
+correlation $-0.805$, is derived from the resolution law itself with no
+fitting: the shrinkage constant and intercept come straight from the
+Dirichlet kernel, and the predicted correlation matches the measured to
+three decimals across twelve seeds. The read is not merely observed; it
+is forced. A small structural note: the constant carries a factor of
+eight, which is $2^{d_s}$ --- the reader inherits the mode count.
+
+\textbf{OBS-ZC186-01.} The second is cornered but not caught. The
+seven-paper residual $a(N,g)$ does not track the slow tail of the
+synchronising crowd --- that mechanism is killed --- so it lives in the
+bulk, not the stragglers. Its growth and form remain open in the range
+tested; its coupling dependence reconfirms the prior work.
+
+\textbf{OBS-ZC186-02.} The third fails as a proof and succeeds as a
+shape. Trying to derive the constant tail toll shows that the engine
+does not sit on the standard Ott--Antonsen manifold at all: its phase
+distribution is systematically sharper than the textbook prediction,
+because firing trims the tail. That deviation --- a measured, repeatable
+difference between these dynamics and ordinary Kuramoto --- is where the
+un-derived part of the toll lives.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+
+%%=============================================================
+\section{Background: paying an arc's debts}
+\label{sec:background}
+%%=============================================================
+
+An arc accumulates observations faster than it closes them. The stretch
+from ZC183 to ZC185 produced several: a face weight that individuates
+under conservation, a single operator that reads it, a residual that
+survives every attempt to explain it away, a constant that appears where
+a constant should not. Each was recorded honestly, fenced, and left. A
+framework that derives its structure rather than fitting it owes each of
+these a return visit --- not to measure it again, but to ask whether it
+follows from something already known.
+
+This paper makes three such visits, and the interest is less in the
+individual answers than in what the method does with them. In each case
+the move is the same: attempt a derivation, causes-first; and then read
+the outcome not as pass-or-fail but as a separation. What the derivation
+captures is law --- general to the framework. What it leaves behind is
+particular to this engine. One of the three closes completely, one is
+narrowed to a smaller open question, and one fails as a theorem in a way
+that hands over exactly the engine-specific object it could not absorb.
+
+\physmeaning{The purpose of trying to derive a measurement is not only
+to succeed. A derivation that fails cleanly is a knife: it cuts the
+general away from the particular and shows you which is which. All three
+results here are that knife used on three different observations, and
+the failures are as informative as the success.}
+
+\subsection{Discovery Origin}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={Discovery Origin --- the author, on closing
+old work}]
+``Since we are at it, close another. And the gift is usually hidden in
+the closing --- if the angle of view is open enough, we may see the
+shape of the phenomenal system underneath. If it is there, that is.''
+
+\smallskip
+The instruction was to keep closing, and to watch, while closing, for a
+pattern that was not the thing being closed. The third result of this
+paper is that watching rewarded: an attempt to derive a constant toll
+failed, and the failure exposed a shape --- that the engine's
+synchronising crowd is more tightly packed than the standard theory of
+such crowds predicts, because the act of resolution keeps trimming the
+loose edge. That was not what the closure was after; it is what the
+closure found.
+\end{discoverybox}
+
+\subsection{Pre-Work Audit Record}
+\label{sec:prework}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC186}]
+\textbf{Source-first (PWA-4).} Opened before writing: ZC184 (the reader
+correlation $-0.805$ and GAP-ZC184-01), ZC174 (the $y$-law
+$\tau K = 2[y(b)-y(a)]$ and the OA flow $\dot r = \tfrac{K}{2}r(1-r^2)$),
+ZC175 ($a(N,g)$'s definition, the $r_0$-conditioning rule DEF-ZC175-01,
+and the super-logarithmic growth at strong coupling), the engine's
+Dirichlet resolution kernel, and FORM-2LAYER with the ZC181 genealogy
+model.
+
+\textbf{Instrument (PWA-24, architecture level).} All new statistics
+are output-only additions to the level-B engine: the target face weight
+$T_3$ in the event log; per-sweep order parameter $r$ and aligned
+fraction. Each consumes no randomness. BRIDGE-1 bit-identity to V21.5
+was re-verified after every addition; PASS both mass laws, maximum
+final-mass difference exactly $0.0$.
+
+\textbf{Three pre-committed derivations / gates (PWA-19).}
+(1) Reader coefficient: predict $\mathrm{corr}(W_3^{\mathrm{pre}},
+\Delta W_3)$ from the Dirichlet kernel with no fit; DER-CONFIRM if
+$|\text{pred}-\text{meas}|$ median $<0.05$, KILL if $>0.15$; slope check
+in parallel. (2) $a(N,g)$: audit ($y(r(t))$ linear $R^2>0.95$;
+conditioning slope in $[0.8,1.2]$) before any verdict; growth, form,
+and a pre-named tail-lag mechanism each gated. (3) Tail toll: predict
+$K\!\cdot\!L$ from the OA manifold; DER-CONFIRM if $|\text{diff}|<0.15$,
+KILL if $>0.4$. All verdicts read once.
+
+\textbf{PWA-30 / DEF-ZC175-01.} Reader work on seeds $31001$--$31012$;
+$a(N,g)$ and tail work on a fresh family $32001$--$32008$; $r_0$
+recorded and conditioned on throughout.
+
+\textbf{E4 cap and fences.} Level B: OBS-with-fence. The reader
+derivation is an $R_0$ result over a measured-moment input, not an
+engine claim, and rests on V21.5-verbatim dynamics. No value is welded
+to a corpus constant (DEF-RN06); in particular the factor $8 = 2^{d_s}$
+in the reader coefficient is a fact of the Dirichlet prior's dimension,
+recorded, not counted as a selector. The tail toll's $\approx 2.3$ is
+the $y$-law at engine-specific levels, not a theorem.
+\end{openqbox}
+
+
+%%=============================================================
+\section{Correspondence Note: the objects}
+\label{sec:correspondence}
+%%=============================================================
+
+\begin{keybox}[title={What the three visits are about}]
+\textbf{The reader coefficient.} ZC184 found that when a node fires, the
+firing pushes its face weight back toward a target: high gets lowered,
+low gets raised, at correlation $-0.805$. The question here is whether
+that number can be predicted from the rule the firing uses, with nothing
+fitted.
+
+\textbf{The Dirichlet kernel.} When a node fires, its new distribution
+is drawn from a Dirichlet distribution centred on the neighbourhood
+average. A Dirichlet has a known mean and variance, so the average pull
+on the face weight is a formula, not a measurement.
+
+\textbf{The residual $a(N,g)$.} Across seven papers, the time a crowd
+takes to synchronise carried a leftover term --- after the known toll
+and the luck of the initial draw were subtracted, something remained,
+grew with crowd size $N$, and grew with coupling $g$. This is $a(N,g)$.
+The question is what it tracks.
+
+\textbf{The tail toll.} As a crowd synchronises, the last stragglers to
+fall into line take a certain time to go from ``$60\%$ aligned'' to
+``$95\%$ aligned.'' Measured in natural units, that time is constant ---
+it does not grow with the crowd. The question is whether that constant
+is the framework's known synchronisation law in disguise.
+
+\textbf{The Ott--Antonsen / von Mises manifold.} The standard theory of
+such crowds says the phases settle into a specific bell-shaped
+distribution (von Mises) whose width is set by how synchronised the
+crowd is. If the engine follows this theory, the fraction aligned is a
+fixed function of the order parameter. Testing that is how the third
+visit turns.
+\end{keybox}
+
+
+%%=============================================================
+\section{Results}
+\label{sec:results}
+%%=============================================================
+
+\subsection{DER-ZC186-01: the reader coefficient is forced}
+
+When a node fires, its new distribution is $P \sim
+\mathrm{Dirichlet}(\alpha)$ with $\alpha_j = \mathrm{tgt}_j/\varepsilon_0
++ 1$, so the total concentration is $A = 1/\varepsilon_0 + 8$ and the
+space-face mass concentration is $A_3 = T_3/\varepsilon_0 + 3$. The
+Dirichlet mean gives the expected post-fire face weight exactly:
+\[
+\mathbb{E}[W_3^{\mathrm{post}} \mid T_3]
+= \frac{A_3}{A}
+= \frac{T_3/\varepsilon_0 + 3}{1/\varepsilon_0 + 8}
+= a\,T_3 + b,
+\qquad
+a = \frac{1}{1 + 8\varepsilon_0}, \quad
+b = \frac{3\varepsilon_0}{1 + 8\varepsilon_0}.
+\]
+With the engine's $\varepsilon_0 = |I_{\mathrm{eff}} - \ln 2|$ these are
+$a = 0.94302$ and $b = 0.02137$ --- constants of the kernel, nothing
+fitted. The change at a firing is $\Delta W_3 = aT_3 + b -
+W_3^{\mathrm{pre}} + \eta$, with $\eta$ the Dirichlet's own variance,
+also closed-form. The correlation $\mathrm{corr}(W_3^{\mathrm{pre}},
+\Delta W_3)$ then follows from the pre-fire moments $\sigma_W,
+\sigma_T, \rho_{WT}$ alone.
+
+\begin{formalbox}[title={DER-ZC186-01: $-0.805$ derived, no fit
+(DER-CONFIRM)}]
+The reader coefficient predicted from the Dirichlet kernel is
+$-0.806$; the measured is $-0.805$. Median $|\text{pred}-\text{meas}|
+= 0.0034$ (max $0.0135$) over twelve seeds; the regression-slope check
+agrees to $0.0073$. Both pass their pre-committed gates. The restoring
+read that ZC184 measured is not a contingent fact of the dynamics ---
+it is forced by the resolution law, to three decimal places.
+
+\textbf{Structural note (recorded, not welded).} The constant is
+$a = 1/(1 + 8\varepsilon_0)$, and the $8$ is $n = 2^{d_s}$, the mode
+count. The reader coefficient therefore carries the same eight that runs
+through the selector family --- as a fact of the Dirichlet prior's
+dimension, not as an independent appearance (DEF-RN06).
+\end{formalbox}
+
+\physmeaning{ZC184 could say only that the firing reads the face weight
+and reads it restoratively. Now the strength of that read is a
+consequence of the drawing rule, computed before the fact and confirmed
+to the third decimal. This closes the mechanical half of the open
+question about the face weight: the read is forced, which is what a
+regulated coordinate looks like. Whether the regulation matters
+downstream --- the significance half --- is untouched and stays open.}
+
+\subsection{OBS-ZC186-01: the residual is cornered, not caught}
+
+\begin{obsbox}[title={OBS-ZC186-01 --- $a(N,g)$ lives in the bulk, not
+the tail}]
+On fresh seeds, $N = 100..800$, gain $32$, with a gain-$8$ control; the
+instrument audit passed first ($y(r(t))$ linearity $R^2 = 0.9994$;
+$r_0$-conditioning slope $0.887$, inside $[0.8, 1.2]$).
+\begin{itemize}[leftmargin=1.4em, noitemsep]
+  \item \textbf{Growth: INCONCLUSIVE.} Medians $-0.98 / -0.04 / -0.41 /
+    -0.41$ --- not monotone below $N = 800$; the super-logarithmic
+    regime ZC175 saw begins above the range reached here.
+  \item \textbf{Form: INCONCLUSIVE.} $\sqrt{N}$, $\ln^2 N$, $\ln N$
+    separated by $\Delta\text{AICc} = 0.5$ on four points --- unusable.
+  \item \textbf{Coupling: CONFIRMS ZC175.} The gain-$8$ growth is $9\%$
+    of the gain-$32$ growth over the same span --- the residual is a
+    strong-coupling object, as before.
+  \item \textbf{Tail mechanism: KILLED.} A pre-named hypothesis --- that
+    $a$ is the toll of the slow-aligning tail --- fails: Spearman$(a,
+    \text{tail-lag}) = 0.17$, and the tail-lag does not grow with $N$.
+\end{itemize}
+The residual does not live in the stragglers. It lives in the bulk
+flow. GAP-ZC172-01 stays open with its content narrowed.
+\end{obsbox}
+
+\physmeaning{The offset differs from ZC175's because the calibration
+differs --- we measure the coupling per run from the endgame slope,
+which shifts the whole column without touching the growth. What matters
+is the sharpening: the residual is not the price the last few pay to
+fall into line. Whatever it is, it is written into the main body of the
+flow, not its trailing edge --- which is where the next attempt should
+look, and where it should not.}
+
+\subsection{OBS-ZC186-02: the shape the failed proof revealed}
+
+The tail toll is constant in $N$ (medians $2.43 / 2.37 / 2.28 / 2.27$ at
+$N = 100..800$), which suggests it is the $y$-law of ZC174 in disguise:
+if the fraction aligned $f$ were a fixed function of the order parameter
+$r$, then the levels $r(f{=}0.60)$ and $r(f{=}0.95)$ would be constant
+and $K\!\cdot\!L = 2[y(r_{95}) - y(r_{60})]$ would be too. The
+derivation assumed the standard Ott--Antonsen / von Mises relation
+between $f$ and $r$.
+
+\begin{notresultbox}[title={The derivation KILLS at 0.43 --- and says
+why}]
+Predicted from the von Mises manifold, $K\!\cdot\!L = 1.90$; measured,
+$2.33$. The gap is too large ($0.43 > 0.4$). Testing the assumption
+directly rather than tuning the prediction shows the cause: the engine's
+aligned fraction \emph{exceeds} the von Mises value at every level,
+systematically, peaking at $+0.19$ near $r = 0.85$. The phases are more
+tightly packed than the textbook manifold allows.
+\end{notresultbox}
+
+\begin{obsbox}[title={OBS-ZC186-02 --- sharper than Ott--Antonsen (the
+shape)}]
+The law survives; the manifold does not. Evaluated at the engine's
+\emph{own} crossing levels rather than the von Mises ones, the structure
+$K\!\cdot\!L = 2[y(r_{95}) - y(r_{60})]$ holds per run (correlation
+$0.60$; medians $2.31$ time-based vs $2.41$ level-based). What breaks the
+clean theorem is the $f$-to-$r$ map, and that map is engine-specific:
+the resolution dynamics produce a phase distribution sharper than
+Kuramoto's, because firing trims the tail --- a node that drifts too far
+from the mean is resolved back before it can populate the distribution's
+edge. This is a measured, reproducible mechanical difference between CRF
+resolution dynamics and standard Kuramoto, and it is registered as
+GAP-ZC186-01: derive how firing deforms the manifold. It is also a
+candidate home for $a(N,g)$'s bulk term.
+
+\textbf{Fence.} The $\approx 2.3$ is the $y$-law evaluated at
+engine-specific levels, not a theorem and not matched to any corpus
+constant (DEF-RN06).
+\end{obsbox}
+
+\physmeaning{The proof was supposed to show the toll is the known
+synchronisation law. It showed something better by failing: the law is
+there, but the crowd this engine builds is tidier than the standard
+theory of crowds expects, because every firing quietly discards the
+outliers. That tidiness is a fingerprint of resolution dynamics, and it
+is the thing the general law cannot absorb --- which is exactly the
+engine-specific object the whole method was built to isolate.}
+%%=============================================================
+\section{Scars}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM-ZC186-01 --- a failed derivation is data about
+the assumption}]
+The tail-toll derivation was first run assuming the von Mises manifold
+and killed at $0.43$. The wrong response would have been to adjust the
+prediction until it matched. The right one, taken here, was to test the
+assumption directly --- measure $f(r)$ and compare to von Mises --- which
+revealed the engine sits off the manifold and turned a dead derivation
+into OBS-ZC186-02. Scar: when a causes-first derivation fails, the
+failure names which assumption is false; test the assumption, never tune
+the answer to the target.
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC186-02 --- an unfinished background run is not
+a null}]
+The large-$N$ extension ($N = 1600, 3200$) that would have reached
+ZC175's super-logarithmic regime was launched in the background and
+died before completing --- a container limit, likely the per-sweep
+recording's memory at large $N$. It is reported here as incomplete, not
+as a null or a negative result. Scar: a background run must be
+completion-checked before anything is said about it; silence from a
+process is not evidence of absence.
+\end{pmbox}
+
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+\begin{chainbox}[title={Direct Derivation Chain: one method, three
+outcomes}]
+\[
+\begin{array}{rcl}
+\text{method} &:& \text{derive the measured; what resists is
+  engine-specific}\\[0.5em]
+\text{ZC184's } {-}0.805 &\to& \text{Dirichlet mean } A_3/A = aT_3 + b,
+  \; a = \tfrac{1}{1+8\varepsilon_0}\\[0.3em]
+&\Rightarrow& \text{pred } {-}0.806 = \text{meas } {-}0.805
+  \quad(\text{DER-CONFIRM, no fit})\\[0.5em]
+a(N,g) &\to& \text{gate growth / form / tail-mechanism}\\[0.3em]
+&\Rightarrow& \text{tail KILLED; bulk, not stragglers}
+  \quad(\text{cornered, open})\\[0.5em]
+\text{tail toll} &\to& \text{assume von Mises } f(r);
+  \; K L = 2[y(r_{95}){-}y(r_{60})]\\[0.3em]
+&\Rightarrow& \text{KILL } 0.43;\; \text{engine off-manifold,
+  sharper than OA}\\[0.3em]
+&\Rightarrow& \text{law survives, map is engine-specific
+  (the shape)}
+\end{array}
+\]
+\textbf{Reading.} The three visits share a single logic and separate
+into three outcomes along it. The reader coefficient derives outright:
+its law and its engine are the same thing, a Dirichlet mean, so nothing
+is left behind. The residual resists: the derivation-style gating
+cannot yet name its growth, but it kills one mechanism and localises the
+rest to the bulk. The tail toll splits cleanly down the middle: the
+temporal law is general and survives, the $f$-to-$r$ map is particular
+and does not, and the failure hands over the particular part as a named
+shape --- a phase distribution sharper than the standard manifold. In
+every case the method did the same work: it told law from engine. Only
+the proportions differed.
+\end{chainbox}
+
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{keybox}[title={Master Status Table --- ZC186}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}p{5.7cm}
+  >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Visit} & \textbf{Outcome} & \textbf{Status} \\
+\midrule
+reader coefficient & pred $-0.806$ vs meas $-0.805$, no fit; the $8$ is
+  $2^{d_s}$ & DER-CONFIRM \\
+$a(N,g)$ growth / form & not monotone below $800$; $\Delta$AICc $0.5$ &
+  INCONCLUSIVE \\
+$a(N,g)$ coupling & g8 growth $9\%$ of g32 & CONFIRMS ZC175 \\
+$a(N,g)$ tail mechanism & Spearman $0.17$; tail-lag flat in $N$ &
+  KILL (bulk, not tail) \\
+tail toll (von Mises) & pred $1.90$ vs meas $2.33$ & KILL ($0.43$) \\
+tail toll (law) & $2[y(r_{95}){-}y(r_{60})]$, per-run corr $0.60$ &
+  structure holds \\
+$f(r)$ vs von Mises & $+0.19$ peak, systematic & sharper than OA \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Cap.} Level B on all OBS. DER-ZC186-01 is an $R_0$ derivation
+over a measured moment, resting on V21.5-verbatim dynamics.
+\end{keybox}
+
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC186}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}
+  >{\raggedright\arraybackslash}p{7.4cm}
+  >{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+DER-ZC186-01 & reader coefficient $-0.805$ derived from the Dirichlet
+  kernel, no fit: $a = 1/(1+8\varepsilon_0) = 0.94302$,
+  $b = 0.02137$; pred $-0.806$, $|{\rm diff}|$ med $0.0034$; slope
+  agrees $0.0073$; the $8 = 2^{d_s}$ (recorded, not welded) & Derived
+  ($R_0$) \\
+OBS-ZC186-01 & $a(N,g)$ lives in the bulk not the tail (tail Spearman
+  $0.17$, KILL); growth/form INCONCLUSIVE in $N\le800$; coupling
+  reconfirms ZC175 (g8 $9\%$ of g32) & Measured (fenced, B) \\
+OBS-ZC186-02 & tail toll structure is the $y$-law at engine levels
+  (corr $0.60$); engine is sharper than Ott--Antonsen ($f(r)$ residual
+  $+0.19$ peak); firing trims the tail & Measured (fenced, B) \\
+GAP-ZC184-01 & mechanical half CLOSED (read is forced, DER-ZC186-01);
+  significance half OPEN & Half-closed \\
+GAP-ZC172-01 & OPEN, narrowed: bulk-not-tail; g-dependence reconfirmed &
+  Open (narrowed) \\
+GAP-ZC186-01 & how does firing deform the von Mises manifold? (the
+  engine-specific $f$-to-$r$ map; candidate home for $a$'s bulk term) &
+  Open \\
+PM-ZC186-01/02 & failed-derivation-is-data; unfinished-run-is-not-null &
+  Registered \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} The engine's Dirichlet
+resolution kernel and V21.5 dynamics (BRIDGE-1); ZC174's $y$-law and OA
+flow; ZC175's $a(N,g)$ definition, DEF-ZC175-01, and its
+super-logarithmic growth as the comparison target; ZC184's $-0.805$ and
+GAP-ZC184-01; the standard Ott--Antonsen / von Mises manifold as the
+tested assumption; PWA-4/19/24/30, DEF-RN06, E4 cap.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All ZC186 IDs are new.
+GAP-ZC184-01 is half-closed (mechanical), GAP-ZC172-01 narrowed; no
+existing unit is superseded.
+\end{atomicbox}
+
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Research Note --- ZC186}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm}
+  >{\raggedright\arraybackslash}p{2.2cm}
+  >{\raggedright\arraybackslash}p{2.7cm}
+  >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+reader coeff & $R_0$ (derived) & the read & Dirichlet mean $A_3/A$ \\
+$a(N,g)$ & R1 (dynamics) & --- & bulk flow, open \\
+$y$-law toll & $R_0$ (law) & --- & survives (ZC174) \\
+$f(r)$ map & R1 (engine) & --- & sharper than OA (firing) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Key R-layer remark.} The paper's method is an $R_0$/R1
+separator. The reader coefficient is pure $R_0$: it is the mean of the
+resolution draw, and derives with nothing left over. The tail toll is
+mixed: its temporal law is $R_0$ (the $y$-law, general) but its
+$f$-to-$r$ map is R1 (dynamical, engine-specific), and the derivation's
+failure is precisely the seam between the two layers becoming visible.
+The residual $a(N,g)$ is R1 throughout and stays there. The general
+lesson the arc has circled --- an observation owes a debt to the axioms
+--- gets its sharpest statement here: the debt is paid at $R_0$ when the
+observation is $R_0$ (the reader coefficient), and when it is not, the
+honest outcome of trying is to find the $R_0$/R1 seam and name the R1
+part (the sharper-than-OA shape).
+\end{rlayerbox}
+
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Recap --- ZC186 (T-canonical)}]
+\textbf{Instrument.} \texttt{CRF\_Hybrid\_V23\_0\_SectorBridge},
+level B; flat verbatim V21.5; BRIDGE-1 bit-identical both mass laws,
+re-verified after each output-only addition.
+
+\smallskip
+\textbf{Reader coefficient} (seeds $31001$--$31012$, flat/count):
+$a = 1/(1+8\varepsilon_0) = 0.94302$, $b = 0.02137$; predicted corr
+$-0.806$, measured $-0.805$, $|{\rm diff}|$ median $0.0034$ (max
+$0.0135$); slope predicted $-0.7029$, measured $-0.7023$.
+
+\smallskip
+\textbf{$a(N,g)$} (seeds $32001$--$32008$; audit $R^2 = 0.9994$,
+conditioning slope $0.887$): $a(N, g32)$ medians $-0.98 / -0.04 /
+-0.41 / -0.41$ at $N = 100/200/400/800$ (sems $\sim 0.16$--$0.32$);
+form $\Delta$AICc $0.5$; tail Spearman $0.17$; g8 growth $9\%$ of g32.
+
+\smallskip
+\textbf{Tail toll:} von Mises prediction $1.90$ vs measured $2.33$
+(KILL); law structure per-run corr(time, level) $0.60$, medians
+$2.31 / 2.41$; $f(r) - f_{\rm vM}(r)$ residual $+0.044 / +0.084 /
++0.125 / +0.176 / +0.188 / +0.171 / +0.091$ at $r = 0.50..0.95$.
+
+\smallskip
+\textbf{Incomplete:} large-$N$ ($1600, 3200$) extension launched and
+did not complete (PM-ZC186-02).
+\end{keybox}
+
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC186's Key Objects Trace Back}]
+
+\textbf{Branch A --- the reader coefficient:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC184}: the firing is the face weight's sole reader,
+    restoring at $-0.805$ (measured).
+  \item \textbf{Dirichlet kernel}: the resolution draw's mean is
+    $A_3/A = aT_3 + b$, closed-form.
+  \item $\to$ \textbf{ZC186}: $-0.805$ derived, no fit; mechanical half
+    of GAP-ZC184-01 closed (DER-ZC186-01).
+\end{itemize}
+
+\textbf{Branch B --- the residual:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC172--175}: $a(N,g)$ isolated, stripped of the
+    $\lambda$-composition illusion and the shared-seed fingerprint;
+    DEF-ZC175-01 adopted.
+  \item $\to$ \textbf{ZC186}: on fresh seeds, tail mechanism KILLED;
+    $a$ localised to the bulk; growth/form open (OBS-ZC186-01).
+\end{itemize}
+
+\textbf{Branch C --- the shape:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC174}: the $y$-law $\tau K = 2[y(b)-y(a)]$ and the OA
+    flow --- the general synchronisation law.
+  \item \textbf{tail toll}: constant in $N$, suggesting the $y$-law at
+    fraction-levels.
+  \item $\to$ \textbf{ZC186}: the law survives but the von Mises map
+    fails; the engine is sharper than Ott--Antonsen because firing
+    trims the tail (OBS-ZC186-02, GAP-ZC186-01).
+\end{itemize}
+
+\textbf{Convergence at ZC186:} one method --- derive, and read the
+residue as engine-specific --- run three times. It closes a coefficient
+completely, corners a residual to the bulk, and splits a toll into a
+surviving law and a failing map, the failure handing over a measured
+shape: a synchronising crowd tidier than the textbook, because
+resolution keeps trimming its edge. The debt to the axioms is paid at
+$R_0$ where the observation is $R_0$, and where it is not, the seam
+itself is found and named.
+\end{genealogybox}
+
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+\label{sec:provenance}
+%%=============================================================
+
+\begin{keybox}[title={How ZC186 came to be written}]
+\textbf{Lineage.} The ZC183--185 arc left three fenced observations
+$\to$ the author asked to keep closing and to watch for a hidden shape
+$\to$ three causes-first derivations were attempted under pre-committed
+gates $\to$ one confirmed, one cornered, one failed-and-revealed $\to$
+ZC186.
+
+\textbf{Governance.} PWA-4 (sources and both rules opened first),
+PWA-19 (three sets of gates fixed before computing; verdicts read
+once), PWA-24 (instrument audited before every reading; BRIDGE-1
+re-verified after each output-only addition), PWA-30 / DEF-ZC175-01
+(fresh seed families, $r_0$ conditioned), DEF-RN06 (no value welded;
+the $8 = 2^{d_s}$ recorded not counted; the $2.3$ not matched), E4 cap
+(level B, OBS-with-fence; the reader derivation an $R_0$ result on
+verbatim dynamics). Queued for the governance batch: DER-ZC186-01;
+OBS-ZC186-01/02; GAP-ZC184-01 half-closure, GAP-ZC172-01 narrowing,
+GAP-ZC186-01; PM-ZC186-01/02.
+
+\textbf{On promotion.} This paper completes criterion 3 of the engine
+promotion protocol for V23 (a new capability --- face-resolved
+dynamics and a derived reader coefficient --- demonstrated with
+pre-committed gates). Criterion 1 (reproduce ZC176's Fano/CV/feedback
+under both mass laws) is not yet done and is the one remaining technical
+step before the instrument can be put forward for level-A ratification;
+criterion 5 (author ratification) then follows. The promotion is not
+claimed here.
+
+\textbf{Reproduction.} Engine and raw records accompany the paper; the
+reader-coefficient derivation is a few lines of closed-form algebra over
+measured moments, reproducible directly.
+
+\textbf{Gauge.} T-canonical throughout.
+\end{keybox}
+
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+Three debts, called in with one method, paid three different ways.
+
+The first paid in full. The number ZC184 could only measure --- the
+strength with which a firing pulls a face weight back into line --- turns
+out to be the mean of the drawing rule, computable in closed form and
+correct to the third decimal without a single fitted parameter. There is
+a small grace note in it: the constant carries a factor of eight, and
+eight is two cubed, the mode count that runs through every reason this
+framework gives for three dimensions. The reader inherits the number of
+the thing it reads.
+
+The second paid in part. The residual that has shadowed seven papers
+would not derive, but it gave ground: it is not the toll of the slow
+stragglers, a mechanism now ruled out, but something written into the
+main current of the flow. That is less than a closure and more than
+nothing --- a wall moved inward, a place to stand and see what is still
+stuck.
+
+The third would not pay, and was the most valuable for it. The attempt
+to derive a constant toll assumed the crowd settles the way the standard
+theory says crowds settle, and it does not: the phases pack tighter than
+the textbook allows, because every act of resolution quietly trims the
+loose edge of the distribution. The law the derivation was built on
+survives; the manifold it assumed does not. What fell out of the failure
+is a shape --- a synchronising crowd sharper than Ott and Antonsen, a
+fingerprint of resolution dynamics that no one had gone looking for.
+
+That was the gift the author said to watch for, and it came, as
+predicted, in the middle of closing something else. The method that
+found it is the whole point: to derive is not only to prove but to
+separate, and a derivation that fails cleanly leaves behind, sorted and
+named, exactly the part of the world that belongs to this engine and not
+to the framework it serves.
+
+\begin{center}
+\emph{Derive what you can; what resists is not noise but the engine's
+own signature --- and the sharpest crowd is the one whose every
+resolution trims its edge.}
+\end{center}
+
+%%=============================================================
+%% FORWARD CORRECTION (v2, July 2026) --- additive; v1 preserved above
+%%=============================================================
+\clearpage
+\section*{Forward Correction (v2, July 2026)}
+\addcontentsline{toc}{section}{Forward Correction (v2, July 2026)}
+
+\begin{correctionbox}[title={OBS-ZC186-02 mechanism clause ---
+CORRECTED (``trims the tail'' $\to$ leptokurtic); observation stands}]
+\sloppy
+\textbf{What is corrected.} Five sites in this paper attribute the
+sharper-than-Ott--Antonsen shape to firing that \emph{trims the tail}
+(abstract L270; \S OBS-ZC186-02 L522--523; results table L670;
+Genealogy L806; and the closing epigraph above). The follow-up probe
+(ZC187, seeds $33001$--$8$ calibration, $34001$--$8$ fresh confirmation,
+same level-A dynamics, BRIDGE-1 re-verified) measured the aligned
+fraction against a portable definition ($|\theta|\le w$ from the
+circular mean, window family scanned) and found the opposite of a
+trimmed tail at wide windows:
+\begin{itemize}[leftmargin=1.6em, noitemsep]
+  \item At a narrow core window ($w=\pi/12$) the residual
+    $f_{\mathrm{eng}}-f_{\mathrm{vM}}$ rises monotonically to $+0.307$
+    at $r=0.95$: the \emph{core} is heavier than von Mises.
+  \item At a wide window ($w=\pi/3$) the residual goes \emph{negative} at
+    high $r$ ($-0.020$ at $r=0.95$): mass beyond $60^\circ$
+    \emph{exceeds} von Mises --- the \emph{far tail is fatter}, not
+    trimmed.
+\end{itemize}
+The engine's phase distribution is therefore \textbf{leptokurtic}
+relative to von Mises --- heavier core \emph{and} heavier far tail, with
+the deficit in the shoulders --- not a distribution with a clipped edge.
+
+\textbf{What stands.} OBS-ZC186-02 as an \emph{observation} is fully
+reproduced: the aligned fraction exceeds von Mises across the crossing
+levels (per-sweep residual $+0.067$ to $+0.203$, interior peak at
+$r=0.875$, on fresh seeds), and it is genuine, not a binning artefact
+(per-sweep vs pooled peak ratio $0.944$). The $y$-law-at-engine-levels
+structure ($K\!\cdot\!L$ correlation $0.60$) is untouched. Only the
+\emph{mechanical clause} --- the words ``firing trims the tail'' and ``a
+node that drifts too far $\ldots$ is resolved back before it can
+populate the distribution's edge'' --- is withdrawn.
+
+\textbf{Mechanism, as far as ZC187 establishes it.} No single ablation
+kills the sharpening. A fully deterministic $\omega$-free
+weighted-consensus transient (frozen sweep-$0$ weights, firing disabled,
+no stochastic input to $\Phi$) already reproduces $\approx 47\%$ of the
+peak residual; the remainder needs the stochastic churn (resolution
+events and weight fluctuation, not additively separable at this
+resolution). The low-$r$ portion of the sharpening \emph{is}
+firing-dependent (fire-off goes negative there), but the peak region is
+not. The leptokurtosis is thus principally a property of the
+heterogeneous weighted-Laplacian relaxation, of which firing is one
+contributor, not the sole cause. The causes-first derivation of the
+deterministic half is registered as the live GAP-ZC186-01 work.
+
+\textbf{Discipline.} This is a mechanism-clause correction of the
+BUG-ZC123-MECH-CLAUSE species (measured value retained; the mechanism
+sentence attached to it withdrawn and re-opened), \emph{not} a
+retraction of the observation. No-Loss: v1 text is preserved above in
+full; this block is additive. Author-approved, July 2026. The
+correction is carried forward to Part-level Forward Corrections when
+ZC186 is assembled (present-state convention).
+\end{correctionbox}
+
+\begin{correctionbox}[title={OBS-ZC186-02 reference family ---
+CORRECTED (``Ott--Antonsen / von Mises'' conflated two distinct
+families); the engine is ON the manifold, not off it}]
+\sloppy
+\textbf{What is corrected.} This paper repeatedly names the tested
+reference ``the Ott--Antonsen / von Mises manifold'' (\S OBS-ZC186-02;
+Correspondence Note; Atomic Registry ``used verbatim''; Genealogy
+Branch~C) as though the two were one object, and reports that the engine
+sits \emph{off} it, ``sharper than Ott--Antonsen.'' The follow-up
+derivation (ZC187, DER-ZC187-01) shows these are \emph{two different
+distribution families}:
+\begin{itemize}[leftmargin=1.6em, noitemsep]
+  \item \textbf{von Mises} --- the stationary distribution of a
+    \emph{noisy} phase oscillator (exponential-of-cosine tails). This is
+    what ZC186 actually compared against.
+  \item \textbf{wrapped Cauchy} --- the Ott--Antonsen ansatz proper (the
+    Poisson kernel; heavier, power-law-like tails). This is a
+    \emph{different} family, leptokurtic relative to von Mises at the
+    same order parameter.
+\end{itemize}
+The mean-field of the canonical phase law with $\omega \equiv 0$
+integrates exactly ($\tan(\theta/2) \to e^{-A(t)}\tan(\theta_0/2)$); a
+disordered (uniform-phase) start is standard Cauchy in $\tan(\theta/2)$
+and is therefore carried along the \emph{wrapped-Cauchy} family for all
+$t$, with $r = \rho$ exactly. The engine is thus \textbf{on the true
+Ott--Antonsen manifold}, not off it. The aligned-fraction map is derived
+with no free parameter, $\fwc(r,w) = \frac{2}{\pi}\arctan(\tan\frac{w}{2}
+\cdot\frac{1+r}{1-r})$, and matches the measurement at correlation
+$0.967$, excess kurtosis to $2\%$, with full collapse across $N$ and
+gain (DER-ZC187-01).
+
+\textbf{What stands.} Every \emph{measured} value in OBS-ZC186-02 is
+unaffected: the residual against the von Mises reference is real and
+correctly reported (the engine genuinely beats von Mises inside a fixed
+window --- because it is wrapped Cauchy). The $y$-law-at-engine-levels
+structure (corr $0.60$) stands; ZC174's OA flow stands (it was always
+the right law). What is corrected is only the \emph{label}: the
+reference family is von Mises, not ``OA/von Mises,'' and the engine's
+relation to the true OA manifold is \emph{membership}, not deformation.
+
+\textbf{Consequence for GAP-ZC186-01.} The gap ``derive how firing
+deforms the von Mises / OA manifold'' is \textbf{CLOSED by reframe +
+derivation} (ZC187): nothing deforms a manifold; the engine rides the
+wrapped-Cauchy / OA family from a disordered start, and the $f$-to-$r$
+map is forced in closed form. The successor GAP-ZC187-01 is the small,
+correctly-normalised residual $f_{\mathrm{eng}} - \fwc$ (the engine sits
+slightly \emph{inside} wrapped Cauchy at high $r$).
+
+\textbf{Discipline.} A mislabelled reference is a provenance defect
+(PM-ZC187-04): a named manifold is a claim about \emph{which
+distribution family} it is, and must be checked, not read by its loose
+textbook heading. No-Loss: v1 text preserved in full above; this block
+is additive. Author-approved, July 2026. Both corrections (FC-1
+leptokurtic; FC-2 family relabel + gap closure) carry forward to
+Part-level Forward Corrections at assembly (present-state convention).
+\end{correctionbox}
+
+\end{document}

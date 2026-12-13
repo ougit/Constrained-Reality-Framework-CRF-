@@ -1,0 +1,872 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC88_LogBridge_v1.tex
+%%
+%% TASK-ZC88: The Log-Bridge Theorem
+%%   Prove that the multiplicative floor lattice and the additive Gamma
+%%   ladder are a single arithmetic progression seen on two scales, and
+%%   that the floor GM-mirror (FIND-ZC83-01) and the Gamma AM-mirror
+%%   (FIND-ZC81-01) are the SAME mirror law under the log-map.
+%%
+%% Central results:
+%%
+%%   LEM-ZC88-01: {ln eps_EM, ln eps_univ, ln eps_W} is an AP, step (1/4)ln r,
+%%                mirror axis ln eps_univ (from LEM-ZC83-01 floor formula).
+%%   THM-ZC88-01: The log-map sends the floor GP onto an AP co-structural with
+%%                the Gamma ladder; both are mirror-symmetric APs about a
+%%                middle term. (Structural identity, exact.)
+%%   COR-ZC88-01: FIND-ZC83-01 (sqrt(eps_EM eps_W)=eps_univ) and
+%%                FIND-ZC81-01 (Gamma_EM+Gamma_S=2 Gamma_W) are one statement:
+%%                AM-of-logs = log-of-GM. Both reduce to "middle = mean".
+%%   FIND-ZC88-01 (Gift): the two ladder STEPS are NOT proportional
+%%                (DeltaGam / [(1/4)ln r] = 36.96..., not rational-clean) —
+%%                the bridge is structural (co-AP), not metric. Honest scope.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   (1/4) ln r           = 0.00692457   (floor log-step; r=THM-ZC67-01)
+%%   DeltaGam = ln2/ln15  = 0.25595802   (Gamma step; FIND-ZC73-01)
+%%   (ln eps_EM + ln eps_W)/2 = ln eps_univ   (exact, machine precision)
+%%   DeltaGam/[(1/4)ln r] = 36.9638        (NOT clean — FIND-ZC88-01)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not modify any eps floor value or any Gamma rung value.
+%%   - Does not claim a numerical link between DeltaGam and (1/4)ln r.
+%%   - Does not revisit FIND-ZC81-01 / FIND-ZC83-01 proofs (used as pillars).
+%%   - Does not address eps_SC ontology (GAP-ZC83-01, closed elsewhere).
+%%
+%% PM registered:
+%%   PM-ZC88-01: probe "the two steps are proportional" — refuted
+%%               (pattern: tautology test / approximation misclassified).
+%%
+%% Gap-status changes:
+%%   No prior gap closed. This is a synthesis/structural paper.
+%%   Opens GAP-ZC88-01 (does an exact d_s-general step-relation exist?).
+%%
+%% Companions:
+%%   CRF_Complete_v17_15_Part_K.tex  (FIND-ZC83-01 GM identity; LEM-ZC83-01)
+%%   CRF_Complete_v17_16_Part_J.tex  (FIND-ZC81-01 mirror; ZC73 Gamma ladder)
+%%   CRF_Complete_Index_v17_16.tex   (Part J/K, floor + Gamma quick-ref)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.6
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none]
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes (one paragraph in Background)
+%%
+%% Discovery origin:
+%%   Meta-Phase Omega survey (June 2026, GIFT-Omega-01): scanning the whole
+%%   corpus at once, the floor lattice (multiplicative, ZC83) and the Gamma
+%%   ladder (additive, ZC81/82) appeared as two unrelated mirror symmetries.
+%%   Taking logs of the floor lattice numerically returned an arithmetic
+%%   progression with axis ln eps_univ to machine precision — the same shape
+%%   as the Gamma ladder. The observation preceded the (two-line) proof.
+%%   MANDATORY ZC76+ field, satisfied.
+%%
+%% Shadow Council Session: June 2026 (v3.6, Meta-Phase Omega)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+%% XeLaTeX (Thai content in closing sentence):
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE: colors, boxes, macros ───────────────────────────
+\input{CRF_ZC_Preamble_v3_1}   %% v3.1 — adds \physmeaning (UPG-27)
+
+%% ── PAPER-SPECIFIC MACROS (PWA-6: \providecommand only) ──────────────
+%% Gamma-ladder rungs (ZC73 form; not in Preamble v3.1):
+\providecommand{\GammaEM}{\Gamma_{\rm EM}}
+\providecommand{\GammaW}{\Gamma_{\rm W}}
+\providecommand{\GammaS}{\Gamma_{\rm strong}}
+\providecommand{\GammaVac}{\Gamma_{\rm vac}}
+\providecommand{\DeltaGam}{\Delta_\Gamma}
+\providecommand{\Kstar}{K^{*}}
+\providecommand{\epsSC}{\varepsilon_{\rm SC}}
+\providecommand{\epsS}{\varepsilon_{\rm strong}}
+%% mean helpers (local; AMlog = arithmetic mean of logs):
+\providecommand{\GM}{\mathrm{GM}}
+\providecommand{\AM}{\mathrm{AM}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC88: The Log-Bridge Theorem}\\[0.3em]
+  \large One ladder, two scales --- the floor lattice and the
+  $\Gamma$-ladder are the same mirror-symmetric arithmetic progression\\[0.2em]
+  \small\color{mutedgray}
+  $\log\big(\sqrt{\epsEM\,\epsW}\big)=\tfrac12(\ln\epsEM+\ln\epsW)
+  \;\Longleftrightarrow\;\GammaEM+\GammaS=2\,\GammaW$\\
+  the geometric-mean floor mirror and the arithmetic-mean rate mirror
+  are one law
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1 (Meta-Phase $\Omega$)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.6.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+The force sectors of physics carry two kinds of ladders: one of
+\emph{instability thresholds} (floor values $\varepsilon$), one of
+\emph{running rates} ($\Gamma$). Both ladders are mirror-symmetric, but the
+mirrors look different --- a geometric mean in the first case, an arithmetic
+mean in the second. We show these are the same symmetry.
+
+The key is the logarithm. The floor values obey
+$\sqrt{\epsEM\,\epsW}=\epsuniv$ (a geometric-mean mirror) while the rates
+obey $\GammaEM+\GammaS=2\,\GammaW$ (an arithmetic-mean mirror). Because
+$\log(\sqrt{ab})=\tfrac12(\log a+\log b)$, these two statements are
+identical: a geometric mean \emph{is} an arithmetic mean in log-space. Both
+ladders are therefore one arithmetic progression, seen on two scales.
+
+\textbf{LEM-ZC88-01.} Under the log-map the floor lattice
+$(\epsEM,\epsuniv,\epsW)$ becomes an arithmetic progression with mirror
+axis $\ln\epsuniv$:
+\[
+  \ln\epsEM,\;\ln\epsuniv,\;\ln\epsW
+  \quad\text{is an AP of step }\tfrac14\ln r,\qquad
+  r=\epsW/\epsEM.
+\]
+
+\textbf{THM-ZC88-01.} The floor lattice (in log) and the $\Gamma$-ladder
+(linear) are co-structural: both are three-term mirror-symmetric arithmetic
+progressions about a middle term. The log-map is the bridge between the
+multiplicative and additive faces of the same $\mathbb{Z}_{15}$ ladder.
+
+\textbf{COR-ZC88-01.} FIND-ZC83-01 (Part~K) and FIND-ZC81-01 (Part~J) are
+one statement: $\tfrac12(\ln\epsEM+\ln\epsW)=\ln\sqrt{\epsEM\,\epsW}=\ln\epsuniv$.
+Two papers, two results, one identity.
+
+\textbf{FIND-ZC88-01} (Gift). The bridge is structural, not metric: the
+two ladder \emph{steps} are not proportional,
+$\DeltaGam/(\tfrac14\ln r)=36.96\ldots$, not a clean constant.
+\textbf{GAP-ZC88-01} records whether a $d_s$-general exact step-relation
+exists.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Two Mirrors, One Suspected Ladder}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (v3.6 §31.2 / UPG-25) ────────────────
+\begin{keybox}[title={If you are just arriving --- ZC88 in plain language}]
+\sloppy
+CRF derives the constants of physics from one primitive, Distinction
+($\delta$). Two of its results are short lists of numbers with a built-in
+symmetry. The \emph{floor list} $(\epsEM,\epsuniv,\epsW)$ describes the
+smallest instability each force sector can carry; its middle value is the
+\emph{geometric} mean of the outer two. The \emph{rate list}
+$(\GammaS,\GammaW,\GammaEM)$ describes how fast each sector runs; its
+middle value is the \emph{arithmetic} mean of the outer two. This paper
+shows that these are not two coincidences but one: take the logarithm of
+the floor list and it becomes an evenly spaced list with the same shape as
+the rate list. ``Geometric mean'' and ``arithmetic mean'' are the same
+statement seen through a logarithm.
+
+\textbf{Minimum vocabulary:}
+\textit{$\epsilon$ floor} --- minimum sector instability;\;
+\textit{$\Gamma$ rung} --- sector running rate;\;
+\textit{AP} --- arithmetic progression (evenly spaced);\;
+\textit{GM/AM} --- geometric / arithmetic mean.
+CRF is a map under construction, not a claim of final truth.
+\end{keybox}
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC88 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.4cm}p{2.6cm}p{4.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$r=\epsW/\epsEM$              & $1.028085$   & THM-ZC67-01 \\
+$\tfrac14\ln r$ (floor log-step) & $0.00692457$ & LEM-ZC88-01 (NEW) \\
+$\DeltaGam=\ln 2/\ln 15$      & $0.25595802$ & FIND-ZC73-01 \\
+$\tfrac12(\ln\epsEM+\ln\epsW)$ & $-4.8797734$ & $=\ln\epsuniv$ (COR-ZC88-01) \\
+$\ln\epsuniv$                 & $-4.8797734$ & exact (diff $<10^{-15}$) \\
+$\DeltaGam/(\tfrac14\ln r)$   & $36.9638$    & \textbf{NEW: FIND-ZC88-01 (not clean)} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What was already known before ZC88}
+
+\begin{keybox}[title={Pre-ZC88 Status of the Floor / $\Gamma$ Structures}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item LEM-ZC83-01 (Part~K): the floor lattice is
+    $\epsEM=\epsuniv\,r^{-1/4}$, $\epsW=\epsuniv\,r^{+1/4}$, with $r>1$.
+  \item FIND-ZC83-01 (Part~K): $\sqrt{\epsEM\,\epsW}=\epsuniv$ exactly
+    --- the bridge floor is the geometric mean of the sector floors.
+  \item THM-ZC73-01 / FIND-ZC81-01 (Parts~I/J): the $\Gamma$-ladder
+    $\Gamma_k=\Gcoup/\ds-1+k\,\DeltaGam$ ($k=0,1,2,3$) is an arithmetic
+    progression of step $\DeltaGam=\ln 2/\ln 15$, with mirror axis
+    $\GammaW$ ($k=2$): $\GammaEM+\GammaS=2\,\GammaW$.
+\end{itemize}
+
+\textbf{Open (before ZC88):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Whether the multiplicative floor mirror and the additive $\Gamma$
+    mirror are independent facts or a single structure.
+  \item Whether the two ladder step-sizes are related.
+\end{itemize}
+
+ZC88 answers the first (they are one structure) and bounds the second
+(the steps are \emph{not} simply related; GAP-ZC88-01).
+\end{keybox}
+
+\begin{keybox}[title={What ZC88 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not change any $\epsilon$ floor value or any $\Gamma$ rung
+    value (all inherited verbatim).
+  \item Does not claim $\DeltaGam$ and $\tfrac14\ln r$ are proportional
+    --- the data refute it (FIND-ZC88-01).
+  \item Does not revisit the FIND-ZC81-01 or FIND-ZC83-01 proofs
+    (used as pillars, stand unchanged).
+  \item Does not touch $\epsSC$ ontology (GAP-ZC83-01, closed in Part~K).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC88}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC88} \\
+\midrule
+\texttt{Part~K (ZC83)}
+  & LEM-ZC83-01 floor formula $r^{\pm1/4}$; FIND-ZC83-01 GM identity. \\
+\texttt{Part~J (ZC81/82)}
+  & FIND-ZC81-01 mirror $\GammaEM+\GammaS=2\GammaW$; AP step $\DeltaGam$. \\
+\texttt{Part~I (ZC73)}
+  & THM-ZC73-01 $\Gamma$-ladder; FIND-ZC73-01 $\DeltaGam=\ln2/\ln15$. \\
+\texttt{CRF\_Complete\_Index}
+  & Parts~J/K quick-reference: floor + $\Gamma$ values. \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+This paper began in the Meta-Phase $\Omega$ corpus survey (GIFT-$\Omega$-01).
+Seen separately, the floor mirror (multiplicative) and the $\Gamma$ mirror
+(additive) look like two unrelated gifts. Laid side by side and fed through
+a logarithm, the floor lattice returned an arithmetic progression with axis
+$\ln\epsuniv$ to machine precision --- visibly the same shape as the
+$\Gamma$-ladder. The proof direction became clear at once: the geometric
+mirror \emph{is} the arithmetic mirror, read on a log scale. The honest
+caveat surfaced in the same probe: the two step-sizes do not match, so the
+bridge is structural, not metric.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC88}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-11):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item LEM-ZC83-01 / FIND-ZC83-01 (Part~K) --- \textbf{KEY PILLAR}
+    (floor formula + GM identity, used verbatim).
+  \item FIND-ZC81-01 / THM-ZC73-01 (Parts~J/I) --- \textbf{KEY PILLAR}
+    ($\Gamma$ mirror + ladder step, used verbatim).
+  \item Index Quick-Reference Pack $\varepsilon$-floor notice scanned:
+    the three floor values are one identity on three input pairs; ZC88
+    introduces \emph{no} new value and does not ``reconcile'' them.
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): six new $\Gamma$/mean macros added by
+\texttt{\textbackslash providecommand}; no conflict with Preamble~v3.1.\\
+\textbf{PWA-7} (sector-floor): not triggered (no floor reassigned).\\
+\textbf{PWA-8} (layer self-consistency): all objects at the $R_0$ layer;
+$\epsuniv$ is the bridge floor, $\epscan$ not used.\\
+\textbf{PWA-9} (spectral convention): not triggered.\\
+\textbf{PWA-10} (tautology audit): the log-bridge is \emph{not} a
+restatement of one definition --- it relates two independently derived
+sub-chains (Born-chain floors vs.\ K14 fixed point vs.\ $\Gamma$-ladder).
+See PM-ZC88-01 for the refuted proportionality probe.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+
+% [BRIDGE-PROSE: integration-added, Extension Freedom narrative, v3.6 §31.3]
+CRF had accumulated two gifts sitting in adjacent shelves without anyone
+placing them next to each other. The floor lattice --- four instability
+thresholds, one per force sector --- obeys a geometric-mean symmetry: the
+middle value is the exact square root of the outer two. The $\Gamma$-ladder
+--- the four running rates of the same sectors --- obeys an arithmetic-mean
+symmetry: the middle rung is the exact average of the outer two. Two
+different kinds of mean, two different lists of numbers, two different papers.
+The question nobody had asked was whether they are two symmetries or one.
+
+The answer turns on what happens when you take the logarithm of the floor
+list. Logarithm converts multiplication into addition; geometric mean into
+arithmetic mean. If the floor symmetry and the rate symmetry were truly
+separate, the log-floor list would have no particular relationship to the
+rate list. What the numerical probe found instead was that the log-floor
+list is an evenly spaced sequence --- an arithmetic progression --- with
+exactly the same three-term mirror structure as the rate ladder. The two
+shelves hold the same object. The sections below prove it in two lines.
+
+\newpage
+
+%%=============================================================
+\section{The Floor Lattice in Log-Space\quad (LEM-ZC88-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC88-01: The Log Floor Lattice is an
+  Arithmetic Progression ($R_0$, Exact)}]
+
+\textbf{Statement.}
+The logarithms of the three floor values form an arithmetic progression
+with mirror axis $\ln\epsuniv$:
+\begin{equation}
+  \boxed{
+    \ln\epsEM,\;\ln\epsuniv,\;\ln\epsW
+    \quad\text{is an AP of step }s_{\rm floor}=\tfrac14\ln r,
+    \quad r=\frac{\epsW}{\epsEM}.
+  }
+  \label{eq:lem-main}
+\end{equation}
+
+\textbf{Proof.}
+
+\textit{Step 1 (substitute the floor formula).}
+From LEM-ZC83-01, $\epsEM=\epsuniv\,r^{-1/4}$ and
+$\epsW=\epsuniv\,r^{+1/4}$. Taking logs,
+\[
+  \ln\epsEM=\ln\epsuniv-\tfrac14\ln r,\qquad
+  \ln\epsW =\ln\epsuniv+\tfrac14\ln r.
+\]
+
+\textit{Step 2 (read off the AP).}
+The three terms are $\ln\epsuniv-s_{\rm floor}$, $\ln\epsuniv$,
+$\ln\epsuniv+s_{\rm floor}$ with $s_{\rm floor}=\tfrac14\ln r$. Consecutive
+differences are equal, so the sequence is an arithmetic progression; the
+middle term $\ln\epsuniv$ is its axis of symmetry.
+\hfill$\square$
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$r=\epsW/\epsEM$            & $1.028085$    & THM-ZC67-01 \\
+$s_{\rm floor}=\tfrac14\ln r$ & $0.00692457$ & this lemma \\
+$\ln\epsW-\ln\epsuniv$     & $0.00692457$  & $=+s_{\rm floor}$ \\
+$\ln\epsuniv-\ln\epsEM$    & $0.00692457$  & $=+s_{\rm floor}$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Lemma.
+\physmeaning{the floor lattice is multiplicative on the surface, but its
+  ``true'' coordinate is the logarithm: in that coordinate it is a perfectly
+  even three-rung ladder, exactly like the $\Gamma$-ladder.}
+\end{formalbox}
+
+
+% [BRIDGE-PROSE: integration-added, Extension Freedom narrative, v3.6 §31.3]
+The lemma settles what the floor list looks like in log-coordinates: an
+evenly spaced three-rung ladder with the bridge floor at the centre. The
+$\Gamma$-ladder already has that shape in linear coordinates. Saying the two
+are ``co-structural'' is therefore a precise claim, not an analogy --- both
+are instances of the same abstract object, a mirror-symmetric arithmetic
+progression, one read on a log scale and one on a linear scale. The theorem
+below states this formally and maps the bridge between them.
+
+%%=============================================================
+\section{The Co-Structure Theorem\quad (THM-ZC88-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC88-01: Floor Lattice and $\Gamma$-Ladder
+  are Co-Structural ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Both structures are three-term mirror-symmetric arithmetic progressions
+about a middle term. Writing each as
+$(\,c-s,\;c,\;c+s\,)$:
+\begin{equation}
+  \boxed{
+  \begin{aligned}
+    \text{floor (log):}\quad
+      &\big(\ln\epsEM,\;\ln\epsuniv,\;\ln\epsW\big)
+       =\big(c_{\rm f}-s_{\rm f},\,c_{\rm f},\,c_{\rm f}+s_{\rm f}\big),\\
+    \text{$\Gamma$-ladder:}\quad
+      &\big(\GammaS,\;\GammaW,\;\GammaEM\big)
+       =\big(c_\Gamma-s_\Gamma,\,c_\Gamma,\,c_\Gamma+s_\Gamma\big),
+  \end{aligned}}
+  \label{eq:thm-main}
+\end{equation}
+with $c_{\rm f}=\ln\epsuniv$, $s_{\rm f}=\tfrac14\ln r$ (LEM-ZC88-01) and
+$c_\Gamma=\GammaW$, $s_\Gamma=\DeltaGam$ (THM-ZC73-01/FIND-ZC81-01). The
+log-map is the bridge between the multiplicative face (floors) and the
+additive face ($\Gamma$) of one ladder.
+
+\textbf{Derivation.}
+
+\textit{Step 1 (floor side).}
+LEM-ZC88-01 gives the log-floor AP with axis $c_{\rm f}=\ln\epsuniv$.
+
+\textit{Step 2 ($\Gamma$ side).}
+THM-ZC73-01 gives $\Gamma_k=\Gcoup/\ds-1+k\,\DeltaGam$. Restricting to the
+matter sectors $k=1,2,3$ (Strong, Weak, EM) yields
+$(\GammaS,\GammaW,\GammaEM)=(c_\Gamma-\DeltaGam,\,c_\Gamma,\,c_\Gamma+\DeltaGam)$
+with $c_\Gamma=\GammaW$. This is the same $(c-s,c,c+s)$ shape.
+
+\textit{Step 3 (the bridge map).}
+Multiplicative-on-floors becomes additive-on-logs:
+$\epsilon\mapsto\ln\epsilon$ turns the geometric ratio $r^{\pm1/4}$ into the
+additive offset $\pm\tfrac14\ln r$. The two ladders therefore live on
+opposite sides of the exponential/logarithm pair; they are the same abstract
+object (a mirror-symmetric 3-term AP) presented on two scales.
+
+\textbf{Order note (No-Loss).}
+The floor list is written low$\to$high ($\epsEM<\epsuniv<\epsW$, i.e.\
+$k=3,?,?$ \emph{not} aligned to $\Gamma$'s $k$); the $\Gamma$ list is
+written low$\to$high in $k$ ($\GammaS<\GammaW<\GammaEM$). The co-structure
+claim is about \emph{shape} (mirror-symmetric AP), not about a sector-by-sector
+index identification --- ZC81 already records $\epsS=\epsEM$ (spatial-type),
+so the floor and rate sector-labels do not map one-to-one. PWA-7 honoured.
+\hfill$\square$
+
+\textbf{Status:} Exact Theorem (structural).
+\physmeaning{the corpus has been carrying one ladder written twice: once as
+  multiplicative floors, once as additive rates. Exponentiation and
+  logarithm are the only difference between the two faces.}
+\end{formalbox}
+
+%%=============================================================
+\section{Corollary: The Two Mirrors Are One Law\quad (COR-ZC88-01)}
+\label{sec:cor}
+%%=============================================================
+
+% [BRIDGE-PROSE: integration-added, Extension Freedom narrative, v3.6 §31.3]
+The theorem has established that two ladders share a shape. The corollary
+pushes further and asks: not just a similar shape, but literally the same
+equation? The answer is yes, and the proof fits on one line. Every step of
+the argument is already in the literature --- the geometric-mean identity in
+Part~K, the arithmetic-mean identity in Part~J, the logarithm as an
+algebraic tautology. What was missing was the observation that these three
+things are not separate facts but a single statement, and that making the
+observation required no new machinery at all. The corollary below states
+this collapse formally.
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={COR-ZC88-01: FIND-ZC83-01 $\equiv$ FIND-ZC81-01
+  under the log-map ($R_0$, Exact)}]
+
+\textbf{Statement.}
+The geometric-mean floor mirror and the arithmetic-mean $\Gamma$ mirror are
+the same identity, because the arithmetic mean of logarithms equals the
+logarithm of the geometric mean:
+\begin{equation}
+  \boxed{\;\tfrac12\big(\ln\epsEM+\ln\epsW\big)=\ln\epsuniv\;}
+  \label{eq:cor-main}
+\end{equation}
+This single line wears three faces, one per structure:
+\begin{align*}
+  \text{floor (GM, FIND-ZC83-01):}\quad
+    &\sqrt{\epsEM\,\epsW}=\epsuniv,\\
+  \text{its log (AM of logs):}\quad
+    &\tfrac12\big(\ln\epsEM+\ln\epsW\big)=\ln\epsuniv,\\
+  \text{$\Gamma$ (AM, FIND-ZC81-01):}\quad
+    &\tfrac12\big(\GammaEM+\GammaS\big)=\GammaW.
+\end{align*}
+
+\textbf{Resolution.}
+Apply $\ln(\cdot)$ to FIND-ZC83-01:
+\[
+  \ln\sqrt{\epsEM\,\epsW}
+  =\tfrac12(\ln\epsEM+\ln\epsW)
+  =\ln\epsuniv.
+\]
+The left form says ``the middle floor is the geometric mean of the outer
+two''; the middle form says ``the axis of the log-AP is the arithmetic mean
+of the outer two log-terms.'' These are literally the same equation.
+FIND-ZC81-01 states exactly ``the middle rung is the arithmetic mean of the
+outer two rungs'' for the $\Gamma$-ladder. By THM-ZC88-01 both ladders are
+mirror-symmetric APs, so ``middle = mean'' is one structural law instantiated
+on each face.
+
+\textbf{Axiom chain.}
+\[
+  \begin{aligned}
+  \delta \;\to\;& \mathbb{Z}_{15}\ \text{sector weights}
+  \;\to\;\Big\{\,r^{\pm1/4}\ \text{(floors)},\ \ \pm\DeltaGam\ (\Gamma)\,\Big\}\\
+  \;\to\;& \text{mirror-symmetric AP}
+  \;\to\;\text{middle}=\text{mean}.
+  \end{aligned}
+\]
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & \\
+\midrule
+$\tfrac12(\ln\epsEM+\ln\epsW)$ & $-4.87977336$ & AM of logs \\
+$\ln\epsuniv$                  & $-4.87977336$ & axis \\
+difference                     & $<10^{-15}$   & machine precision \\
+$\tfrac12(\GammaEM+\GammaS)$   & $-0.24229356$ & AM of rungs \\
+$\GammaW$                      & $-0.24229356$ & axis \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Corollary (structural unification; no value changed).
+\end{formalbox}
+
+
+% [BRIDGE-PROSE: integration-added, Extension Freedom narrative, v3.6 §31.3]
+The corollary collapses the apparent distance between the two mirror laws to
+zero: they are literally the same equation, wearing different notation.
+That is the satisfying half of this paper. The unsatisfying half --- and the
+honest half --- is what happens next. Once you know two ladders share a
+shape, the next question is whether they also share a step size. If they did,
+the log-bridge would be a full metric identification, not just a structural
+one, and CRF would carry a new exact ratio between the coupling-rate scale
+and the floor-spacing scale. The numerical probe refuses to cooperate. The
+ratio is 36.96, clean to nobody. The finding below records this refusal
+carefully, because drawing the boundary of a unification is just as
+important as stating it.
+
+%%=============================================================
+\section{FIND-ZC88-01: The Steps Are Not Proportional (Gift)}
+\label{sec:find}
+%%=============================================================
+
+% [BRIDGE-PROSE: integration-added, Extension Freedom narrative, v3.6 §31.3]
+A unification that shows two objects share a shape naturally raises a
+sharper question: do they also share a scale? If the two ladder steps were
+proportional, the log-bridge would be a metric identification --- the floor
+spacing and the rate spacing would be locked together by a single CRF
+constant, and the framework would carry a new exact relation between two
+quantities derived from different parts of the $\mathbb{Z}_{15}$ machinery.
+That would have been a stronger result than what is claimed here.
+
+The numerical probe is unambiguous: the ratio of steps is $36.96\ldots$,
+sitting between 36 and 37 with no near-form traceable to CRF structure. In
+the tradition of the ZC33 scar and the ZC71 irreducibility result, the
+right response is not to manufacture a near-form but to register the
+boundary clearly: the unification is structural (shape), not metric (scale).
+Naming that boundary is the content of the gift below.
+
+\needspace{8\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC88-01: Structural, Not Metric ---
+  $\DeltaGam/(\tfrac14\ln r)$ is Not Clean ($R_0$, Exact --- Gift)}]
+
+\textbf{Statement.}
+The bridge of THM-ZC88-01 identifies the \emph{shape} of the two ladders,
+not their \emph{step size}. The ratio of steps is
+\begin{equation}
+  \frac{s_\Gamma}{s_{\rm f}}
+  =\frac{\DeltaGam}{\tfrac14\ln r}
+  =\frac{\ln 2/\ln 15}{\tfrac14\ln\!\sqrt{(1+2x)/(1+x)}}
+  = 36.9638\ldots,
+  \label{eq:find-main}
+\end{equation}
+which is not a small rational, not $|\mathbb{Z}_{15}|$-clean, and not a
+recognised CRF constant. The two ladders share their progression-and-mirror
+\emph{form} but run at unrelated rates.
+
+\textbf{Why this is the honest result.}
+A ratio of $36.9638\ldots$ sits between $36$ and $37$ with no clean form.
+The floor step $\tfrac14\ln r$ lives in the $\mathbb{Q}(\sqrt5)$-flavoured
+Born-chain territory of ZC57/67, while $\DeltaGam=\ln2/\ln15$ is a pure
+$\mathbb{Z}_{15}$ logarithm; there is no algebraic reason for these to be
+commensurate at T-canonical. Forcing a near-integer fit (e.g.\ $36$, or
+$|\Ztf|+21$) would repeat the ZC33 error of approximating a structural gap.
+The structural identity stands and the metric question is left explicitly open.
+
+\textbf{Classification:} Exact Finding (Gift --- a boundary clearly drawn).
+\physmeaning{the two faces of the ladder are genuinely the same shape, but
+  the universe did not make their spacings match. The coincidence is
+  structural; reading more into the numbers would be the ZC33 mistake again.}
+\end{giftbox}
+
+%%=============================================================
+\section{Phase Misalignment}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC88-01: ``The Two Steps Are Proportional''
+  --- Probe Refuted (Failure Stance)}]
+\textbf{What happened.}
+On finding both ladders are APs, the natural probe was: is
+$\DeltaGam=\kappa\cdot\tfrac14\ln r$ for a clean CRF constant $\kappa$?
+
+\textbf{Result.}
+$\kappa=36.9638\ldots$ --- no clean form. The probe failed to produce a
+metric link.
+
+\textbf{Why it was not an error.}
+Phase Misalignment, not a wrong turn: the failure \emph{is} the content of
+FIND-ZC88-01. It draws the exact line between what the log-bridge does
+(unify shape) and does not (unify scale), preventing a future session from
+over-claiming a numerical coincidence.
+
+\textbf{Preservation.}
+Recorded as FIND-ZC88-01 (boundary) and GAP-ZC88-01 (open question), not
+deleted.
+
+\textbf{Pattern type:} tautology test / approximation misclassified
+(guards against manufacturing a near-form for $\kappa$).
+
+\textbf{Lesson --- PWA-10:} a clean \emph{shape} match does not license a
+clean \emph{metric} match; test the step ratio explicitly before claiming
+proportionality.
+\end{derivedbox}
+
+%%=============================================================
+\section{Open Gap}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC88-01: Is There a $d_s$-General Exact
+  Step-Relation? (Priority~3; ZC89 target)}]
+\textbf{Statement.}
+At T-canonical ($d_s=3$) the step ratio is $36.9638\ldots$ with no
+near-form. Does a closed relation between $s_\Gamma=\DeltaGam$ and
+$s_{\rm f}=\tfrac14\ln r$ emerge as an exact function of $d_s$ (and the
+$\mathbb{Z}_{15}$ data), of which $36.96$ is merely the $d_s=3$ value?
+
+\textbf{Why this is distinct.}
+THM-ZC88-01 and COR-ZC88-01 are exact and closed at $d_s=3$; this gap is
+the \emph{metric} question only, deliberately separated from the
+\emph{structural} result so the latter is not held hostage to the former.
+It also connects to GAP-ZC21-00 (other-$d_s$ behaviour), where the two
+$n_m$ conventions diverge (PWA scattered-knowledge note).
+
+\textbf{Approach candidates.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item Express both steps as functions of $d_s$ via $x(d_s)$ and the
+    sector-weight scheme, then take the ratio symbolically.
+  \item Test whether the ratio is $\mathbb{Q}(\sqrt5)$-transcendental
+    (cf.\ the ZC71 $0.66\%$ disjointness pattern).
+\end{enumerate}
+\textbf{Status:} Open. Target: ZC89.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{4.6cm}p{2.4cm}p{5.2cm}@{}}
+\toprule
+\textbf{Atomic unit} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+LEM-ZC88-01 (log-floor AP) & Exact
+  & step $\tfrac14\ln r$; axis $\ln\epsuniv$ \\[4pt]
+THM-ZC88-01 (co-structure) & Exact
+  & both ladders are mirror-symmetric 3-term APs \\[4pt]
+COR-ZC88-01 (mirrors = one law) & Exact
+  & AM-of-logs $=$ log-of-GM; unifies FIND-ZC81/83-01 \\[4pt]
+FIND-ZC88-01 (steps not prop.) & Exact (Gift)
+  & $\DeltaGam/(\tfrac14\ln r)=36.96\ldots$; structural not metric \\[4pt]
+GAP-ZC88-01 (step relation) & Open
+  & Target: ZC89; $d_s$-general step ratio \\[4pt]
+PM-ZC88-01 (proportionality) & Scar
+  & tautology test / approximation misclassified \\
+\midrule
+\multicolumn{3}{@{}p{12.5cm}}{\textit{Gap-status changes from prior
+  papers:} none. ZC88 closes no prior gap; it unifies two existing Gifts
+  (FIND-ZC81-01, FIND-ZC83-01) without altering any value.} \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC88}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC88-01
+  & Log of the floor lattice is an AP, step $\tfrac14\ln r$, axis
+    $\ln\epsuniv$
+  & Exact \\[3pt]
+THM-ZC88-01
+  & Floor lattice (log) and $\Gamma$-ladder (linear) are co-structural
+    mirror-symmetric APs
+  & Exact \\[3pt]
+COR-ZC88-01
+  & FIND-ZC83-01 $\equiv$ FIND-ZC81-01: AM-of-logs $=$ log-of-GM
+  & Exact \\[3pt]
+FIND-ZC88-01
+  & Step ratio $\DeltaGam/(\tfrac14\ln r)=36.96\ldots$ not clean;
+    bridge structural not metric
+  & Exact (Gift) \\[3pt]
+GAP-ZC88-01
+  & $d_s$-general exact step-relation between the two ladders; target ZC89
+  & Open \\[3pt]
+PM-ZC88-01
+  & Proportionality probe refuted (pattern: tautology test / approximation
+    misclassified)
+  & Scar \\
+\midrule
+\multicolumn{3}{@{}p{11.5cm}}{\textit{Inherited verbatim (not new):}
+  LEM-ZC83-01, FIND-ZC83-01 (Part~K); FIND-ZC81-01, THM-ZC73-01,
+  FIND-ZC73-01 (Parts~J/I). No value modified.} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC88}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC88-01 & $R_0$ & $0$ & algebraic from LEM-ZC83-01 \\
+THM-ZC88-01 & $R_0$ & $0$ & algebraic from THM-ZC73-01 + LEM-ZC88-01 \\
+COR-ZC88-01 & $R_0$ & $0$ & log-identity \\
+FIND-ZC88-01 & $R_0$ & $0$ & numerical ratio (exact inputs) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Spectral layer ($R_0$ Wc/Fiedler): $\epscan=0.007550$ ---
+    \emph{not used} in this paper.
+  \item Bridge layer ($R_0{\to}R_{\max}$): $\epsuniv=0.007599$ ---
+    \emph{used} as the floor-lattice axis. Separation $0.66\%$ from
+    $\epscan$ irreducible (THM-ZC71-01); ZC88 does not touch it.
+\end{itemize}
+
+All ZC88 results are at the $R_0$ layer; no Born-chain bridge running
+enters. The $\Gamma$-ladder rungs are likewise $R_0$ values (THM-ZC73-01).
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC88's Key Objects Trace Back}]
+
+\textbf{Branch A --- Floor lattice (multiplicative):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC67/THM-ZC67-01}: sector-weight ratio
+    $r=\sqrt{(1+2x)/(1+x)}$.
+  \item $\to$ \textbf{ZC70}: exact $\epsEM,\epsW$ via $r^{\pm1/4}$.
+  \item $\to$ \textbf{ZC83/LEM-ZC83-01, FIND-ZC83-01}: floor formula
+    and $\sqrt{\epsEM\epsW}=\epsuniv$ (GM mirror).
+  \item $\to$ \textbf{ZC88/LEM-ZC88-01}: logs of these are an AP.
+\end{itemize}
+
+\textbf{Branch B --- $\Gamma$-ladder (additive):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC73/THM-ZC73-01}: $\Gamma_k=\Gcoup/\ds-1+k\DeltaGam$,
+    step $\DeltaGam=\ln2/\ln15$.
+  \item $\to$ \textbf{ZC81/FIND-ZC81-01}: mirror
+    $\GammaEM+\GammaS=2\GammaW$ (AM mirror).
+  \item $\to$ \textbf{ZC88/THM-ZC88-01}: same AP shape as Branch~A.
+\end{itemize}
+
+\textbf{Convergence at ZC88:}
+Branch~A is multiplicative and Branch~B is additive; the logarithm carries
+A onto B's form. Because the arithmetic mean of logs is the log of the
+geometric mean, the GM mirror of Branch~A and the AM mirror of Branch~B
+become a single ``middle equals mean'' law (COR-ZC88-01). The convergence
+is structural; the step sizes remain unrelated (FIND-ZC88-01).
+
+ZC88's contribution: it shows two separately-discovered mirror symmetries
+are one law on two scales, and it draws the exact boundary of that unification.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE B — CONTEMPLATIVE (structural bridge; metric question left open).
+
+\bigskip
+\begin{center}
+\textit{%
+  Two mirrors that never seemed to face each other turned out to be one
+  glass, held to the light at two angles.\\[0.3em]
+  The shape is settled; the spacing belongs to ZC89.
+}
+
+\medskip
+{\thaifont
+เมื่อมองทั้งระบบพร้อมกัน บันไดที่เคยเป็นสองกลับเป็นหนึ่ง ---
+ต่างกันเพียงว่าอ่านด้วยผลคูณหรือผลบวก
+ส่วนระยะห่างของขั้น ยังเป็นปริศนาที่รอ ZC89.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.6. Gauge: T-canonical. Tone B.
+
+\end{document}

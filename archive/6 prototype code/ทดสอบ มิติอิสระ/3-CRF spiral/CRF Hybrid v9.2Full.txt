@@ -1,0 +1,297 @@
+import numpy as np
+import pandas as pd
+import json
+
+class CRFHybridV9Full:
+
+    def __init__(self, N=300, dim=8, k=15, buffer_len=10):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+        self.buffer_len = buffer_len
+
+        self.P = self.init_P()
+        self.X = self.init_X()
+        self.metric = [np.eye(dim) for _ in range(N)]
+        self.observer = np.ones(N) * 0.9
+
+        self.KL_MIN = 0.05
+        self.NOISE_MIN = 0.005
+
+        self.history = []
+        self.events = []
+        self.buffer = []
+        self.snapshots = []
+
+    # ===============================
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p+self.EPS)/(q+self.EPS)))
+
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    def measure_alignment(self, idx):
+        dots = []
+        for i in range(self.N):
+            xi = self.X[i][:3] / (np.linalg.norm(self.X[i][:3]) + self.EPS)
+            for j in idx[i]:
+                xj = self.X[j][:3] / (np.linalg.norm(self.X[j][:3]) + self.EPS)
+                dots.append(np.dot(xi, xj))
+        return np.mean(dots)
+
+    def measure_kl(self, idx):
+        vals = []
+        for i in range(self.N):
+            for j in idx[i]:
+                vals.append(self.KL(self.P[i], self.P[j]))
+        return np.mean(vals)
+
+    def estimate_ds(self, idx):
+        returns = []
+        for t in range(2, 20, 2):
+            hits = 0
+            for start in range(0, self.N, 10):
+                curr = start
+                for _ in range(t):
+                    curr = np.random.choice(idx[curr])
+                if curr == start:
+                    hits += 1
+            p = hits / (self.N/10 + self.EPS)
+            returns.append(max(p, 1e-4))
+        log_t = np.log(np.arange(2, 20, 2))
+        log_p = np.log(returns)
+        if np.std(log_p) < 0.25:
+            return np.nan
+        slope, _ = np.polyfit(log_t, log_p, 1)
+        return -2 * slope
+
+    def local_dimension(self, idx):
+        dims = []
+        for i in range(self.N):
+            pts = self.X[idx[i]]
+            cov = np.cov(pts.T)
+            eig = np.linalg.eigvalsh(cov)
+            dims.append(np.sum(eig > 0.01))
+        return np.mean(dims)
+
+    def compute_KL_gradient(self, idx):
+        grads = []
+        for i in range(self.N):
+            g = np.zeros(self.dim)
+            for j in idx[i]:
+                g += (self.P[j] - self.P[i])
+            grads.append(g / self.k)
+        return np.array(grads)
+
+    # ===============================
+    def step(self, t):
+        idx = self.get_neighbors()
+        newP = np.copy(self.P)
+        newX = np.copy(self.X)
+
+        curv_field = np.zeros_like(self.X)
+        velocity = np.zeros_like(self.X)
+
+        for i in range(self.N):
+            local_kl = max(np.mean([self.KL(self.P[i], self.P[j]) for j in idx[i]]), self.KL_MIN)
+            grad = np.mean([self.P[j] - self.P[i] for j in idx[i]], axis=0)
+            noise_amp = local_kl * (1 - self.observer[i])
+            noise = noise_amp * np.random.randn(self.dim)
+            alpha = 0.05 * self.observer[i]
+            newP[i] += alpha * grad + noise
+            newP[i] = np.maximum(newP[i], self.EPS)
+            newP[i] /= newP[i].sum()
+
+            curv = np.zeros(self.dim)
+            for j in idx[i]:
+                dkl = self.KL(self.P[j], self.P[i])
+                curv += dkl * (self.X[j] - self.X[i])
+            curv /= self.k
+            curv_field[i] = curv
+
+            align_vec = np.mean([self.X[j] for j in idx[i]], axis=0) - self.X[i]
+            move = 0.03*curv + 0.02*align_vec + self.NOISE_MIN*np.random.randn(self.dim)
+            newX[i] += move
+            velocity[i] = move
+
+            G_new = self.metric[i] + 0.002*np.outer(curv, curv)
+            G_new = 0.5*(G_new + G_new.T)
+            eigvals, eigvecs = np.linalg.eigh(G_new)
+            eigvals = np.clip(eigvals, 0.05, 2.0)
+            G_new = eigvecs @ np.diag(eigvals) @ eigvecs.T
+            det = np.linalg.det(G_new)
+            if det > 1e-8:
+                G_new /= det**(1/self.dim)
+            self.metric[i] = G_new
+
+        self.P = newP
+        self.X = newX
+
+        align_val = self.measure_alignment(idx)
+        kl_val = self.measure_kl(idx)
+        ds = self.estimate_ds(idx)
+        dim_val = self.local_dimension(idx)
+
+        self.history.append((t, ds, align_val, kl_val, dim_val))
+        self.buffer.append((t, ds, align_val, kl_val))
+        if len(self.buffer) > self.buffer_len:
+            self.buffer.pop(0)
+
+        causal_trigger = False
+        if len(self.buffer) >= 2 and not np.isnan(ds):
+            dkl = self.buffer[-1][3] - self.buffer[-2][3]
+            dalign = self.buffer[-1][2] - self.buffer[-2][2]
+            ratio = dalign / (abs(dkl)+self.EPS)
+            if 2.8 <= ds <= 3.2 and ratio > 1.0:
+                causal_trigger = True
+                self.events.append({
+                    "t": t,
+                    "ds": ds,
+                    "align": align_val,
+                    "KL": kl_val,
+                    "dim": dim_val,
+                    "d_align_d_KL": ratio,
+                    "buffer": list(self.buffer)
+                })
+                # เก็บ snapshot node metric
+                snapshot = {
+                    "step": t,
+                    "d_s": ds,
+                    "align": align_val,
+                    "KL": kl_val,
+                    "dim": dim_val,
+                    "observer": self.observer.copy(),
+                    "buffer": list(self.buffer),
+                    "nodes": []
+                }
+                for i in range(self.N):
+                    eigvals = np.linalg.eigvalsh(self.metric[i])
+                    snapshot["nodes"].append({
+                        "node": i,
+                        "X": self.X[i].copy(),
+                        "P": self.P[i].copy(),
+                        "metric_eigs": eigvals,
+                        "curv": curv_field[i].copy(),
+                        "velocity": velocity[i].copy()
+                    })
+                self.snapshots.append(snapshot)
+
+        return ds, align_val, kl_val, dim_val, causal_trigger
+
+    # ===============================
+    def run(self, steps=300):
+        for t in range(steps):
+            ds, align_val, kl_val, dim_val, trigger = self.step(t)
+            if t % 50 == 0:
+                print(f"Step {t}: d_s={ds:.3f} align={align_val:.3f} KL={kl_val:.3f} dim={dim_val:.2f}")
+            if trigger:
+                print(f"\n🔥 3D CAUSAL TRIGGER at step {t}")
+                print(f"   d_s={ds:.3f} align={align_val:.3f} KL={kl_val:.3f} dim={dim_val:.2f}")
+
+    # ===============================
+    def extract_table_nodes(self):
+        rows = []
+        for snap in self.snapshots:
+            step = snap["step"]
+            for node in snap["nodes"]:
+                row = {
+                    "step": step,
+                    "node": node["node"],
+                    "d_s": snap["d_s"],
+                    "align": snap["align"],
+                    "KL": snap["KL"],
+                    "dim": snap["dim"],
+                    "observer_mean": np.mean(snap["observer"]),
+                    "trigger_3D": True
+                }
+                for j, val in enumerate(node["metric_eigs"]):
+                    row[f"eig_{j}"] = float(val)
+                for j, val in enumerate(node["P"]):
+                    row[f"P_{j}"] = float(node["P"][j])
+                for j, val in enumerate(node["X"]):
+                    row[f"X_{j}"] = float(node["X"][j])
+                for j, val in enumerate(node["curv"]):
+                    row[f"curv_{j}"] = float(val)
+                for j, val in enumerate(node["velocity"]):
+                    row[f"vel_{j}"] = float(val)
+                rows.append(row)
+        df = pd.DataFrame(rows)
+        return df
+
+    def save_table_nodes_csv(self, filename="CRF_3D_nodes_metrics.csv"):
+        df = self.extract_table_nodes()
+        df.to_csv(filename, index=False)
+        print(f"Extended all-nodes metrics table saved to {filename}")
+
+
+# ===============================
+# RUN EXAMPLE
+# ===============================
+if __name__ == "__main__":
+    sim = CRFHybridV9Full()
+    sim.run(300)
+
+    # ถ้ามี 3D trigger เก็บค่า nodes
+    if len(sim.snapshots) > 0:
+        df_nodes = sim.extract_table_nodes()
+        print(df_nodes.head())
+        sim.save_table_nodes_csv("CRF_3D_nodes_metrics.csv")
+
+ผล
+
+Step 0: d_s=-1.470 align=0.062 KL=0.119 dim=4.48
+Step 50: d_s=7.438 align=0.130 KL=0.026 dim=2.99
+Step 100: d_s=-3.200 align=0.202 KL=0.016 dim=0.71
+
+🔥 3D CAUSAL TRIGGER at step 118
+   d_s=3.065 align=0.283 KL=0.015 dim=0.19
+
+🔥 3D CAUSAL TRIGGER at step 127
+   d_s=3.173 align=0.300 KL=0.015 dim=0.12
+
+🔥 3D CAUSAL TRIGGER at step 141
+   d_s=3.058 align=0.335 KL=0.016 dim=0.03
+Step 150: d_s=5.480 align=0.380 KL=0.015 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 163
+   d_s=2.986 align=0.441 KL=0.015 dim=0.00
+Step 200: d_s=-4.271 align=0.601 KL=0.014 dim=0.00
+Step 250: d_s=4.946 align=0.579 KL=0.014 dim=0.00
+   step  node       d_s     align        KL       dim  observer_mean  \
+0   118     0  3.064732  0.283172  0.014737  0.193333            0.9   
+1   118     1  3.064732  0.283172  0.014737  0.193333            0.9   
+2   118     2  3.064732  0.283172  0.014737  0.193333            0.9   
+3   118     3  3.064732  0.283172  0.014737  0.193333            0.9   
+4   118     4  3.064732  0.283172  0.014737  0.193333            0.9   
+
+   trigger_3D     eig_0     eig_1  ...    curv_6    curv_7     vel_0  \
+0        True  0.998953  0.998954  ...  0.001244 -0.000336 -0.001346   
+1        True  0.999854  0.999854  ... -0.000150 -0.000228  0.005981   
+2        True  0.999646  0.999647  ...  0.000215  0.000021 -0.004028   
+3        True  0.999955  0.999955  ... -0.000048  0.000458 -0.001459   
+4        True  0.999512  0.999513  ... -0.000282 -0.000693 -0.004093   
+
+      vel_1     vel_2     vel_3     vel_4     vel_5     vel_6     vel_7  
+0 -0.004561  0.008227 -0.008078 -0.004757 -0.007428 -0.006542 -0.000477  
+1  0.016280  0.002230 -0.006686  0.000470 -0.002086 -0.004444  0.003494  
+2  0.001555  0.009446  0.002661 -0.008558  0.002873  0.002225 -0.003092  
+3 -0.000819  0.002815  0.000309 -0.004384 -0.000195  0.001526 -0.004186  
+4 -0.008339 -0.002900 -0.000458  0.001493 -0.011947 -0.000990  0.004118  
+
+[5 rows x 48 columns]
+Extended all-nodes metrics table saved to CRF_3D_nodes_metrics.csv

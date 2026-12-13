@@ -1,0 +1,870 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC173_TheLastMileHasNoRoad_v1.tex
+%%
+%% TASK-ZC173: walk GAP-ZC170-01's open road (a) — treat the sin
+%%   nonlinearity of the phase relaxation WITHOUT linearising it — by
+%%   testing, under pre-committed kill conditions
+%%   (CRF_ZC173_PreCommit_v1.md, written before any probe output), the two
+%%   post-hoc candidates ZC172 left on the bench: (P1) tau_nl*K = const,
+%%   (P2) tau_total = tau_lin + c/K dissolves half the N-drift.
+%%
+%% Central results:
+%%   OBS-ZC173-01 : the nonlinear endgame is graph-free. tau_nl*K = c(r_cut)
+%%                  with c = 4.930/4.003/3.306 at cuts 0.2/0.3/0.4;
+%%                  N-spread 8.4/6.9/6.6%, gain-spread 14.1/13.9/13.9% —
+%%                  all below the 15% gate AT EVERY CUT. The invariant is
+%%                  not pinned to any hand-chosen boundary. lambda_2 does
+%%                  not appear.
+%%   OBS-ZC173-02 : the N-drift of tau*K*lam2 is COUPLING-DEPENDENT:
+%%                  log-log slope -0.311 / -0.232 / -0.188 / -0.162 at
+%%                  gains 8/16/24/32 — monotone, weakening as K grows.
+%%                  GAP-ZC172-01's object is a weak-coupling phenomenon.
+%%   Q2 (P2)      : AMBIGUOUS by pre-commit's own table — CONFIRM fails
+%%                  (the post-hoc +0.10..+0.17 linear band does NOT
+%%                  reproduce; residual slopes run -0.24..+0.23, crossing
+%%                  zero near gain 16-24) and KILL fails (residual differs
+%%                  from total by 0.17-0.40 >> 0.05). No verdict promoted.
+%%   KILL-Q3      : suspect 9 (slow-mode spectral density) dies — the
+%%                  fixed-window multi-mode correction moves every slope
+%%                  the WRONG way (~-0.07); window factor 2 not adjusted.
+%%   GAP-ZC172-01 : stays OPENED (no pre-committed status row matches);
+%%                  phenomenology sharpened to weak-coupling.
+%%   GAP-ZC173-01 : OPENED — derive c(r_cut) causes-first. The derivable-
+%%                  looking successor of GAP-ZC170-01's "derive 2.046".
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   c(r_cut) grid means:      4.930 (0.2) / 4.003 (0.3) / 3.306 (0.4)
+%%   c(0.3) vs post-hoc P1:    4.003 vs ~3.8 (5%)
+%%   total-product slope:      -0.311 / -0.232 / -0.188 / -0.162 (g 8..32)
+%%   tau_lin*K*lam2 slopes:    -0.20..+0.05 (the +0.10..+0.17 band absent)
+%%   lam_eff correction:       shifts every slope ~-0.07 (wrong direction)
+%%   grid: gains {8,16,24,32} x N {100,200,400} x seeds {12345,999,777},
+%%         budget 1200, 36/36 uncensored
+%%   instrument ground truth:  tau(g8, seed 12345) = 334/373/431 vs
+%%                             OBS-ZC172-03's 335/374/432 (within 1 sweep)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not derive c(r_cut). It opens GAP-ZC173-01 and stops.
+%%   - Does not close GAP-ZC172-01; it sharpens its phenomenology.
+%%   - Does not modify any engine (zc170_tau.py dynamics verbatim;
+%%     measurement additions only).
+%%   - Single engine family: E4 cap — no promotion past OBS.
+%%   - All gap-status changes PROPOSED pending ratification.
+%%
+%% PM registered (all this session, all the author's-assistant's):
+%%   PM-ZC173-01 (species PWA-24): first calibration sampled K and lambda_2
+%%     at sweep 0; both off 2-3x, the product pattern destroyed. Caught by
+%%     the pre-committed anchor gate BEFORE any Q verdict was read.
+%%   PM-ZC173-02 (species PWA-4): a protocol reconstruction from the papers
+%%     alone passed every anchor gate (lambda_2 to 0.1-4%, product to 15%
+%%     per point) and was still the WRONG instrument — a full-engine
+%%     spatial-bias transient produced slopes -0.37 where the canonical
+%%     wrapper gives -0.31..-0.16. Lesson: an anchor-passing reconstruction
+%%     is not the instrument; the wrapper file is source. Resolved when the
+%%     author supplied the original research code; both datasets preserved.
+%%
+%% Gap-status changes (PROPOSED — governance step required):
+%%   GAP-ZC172-01: UNCHANGED-OPEN (evidence appended: coupling-dependence).
+%%   GAP-ZC173-01: OPENED (derive c(r_cut) causes-first; DEF-RN06 in force).
+%%
+%% Companions:
+%%   CRF_ZC167 (LEM-ZC167-01), CRF_ZC170 (OBS-ZC170-01/02, GAP-ZC170-01),
+%%   CRF_ZC171 (loop probe), CRF_ZC172 (GAP-ZC172-01, post-hoc P1/P2),
+%%   CRF_ZC173_PreCommit_v1.md, zc170_tau.py (instrument source).
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8, FORM-2LAYER
+%%   (skeleton + internals matched to the opened ZC172 model file).
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner).
+%%
+%% Discovery origin:
+%%   The author, watching ZC172's post-hoc probes, would not let two
+%%   patterns pass unregistered or unkilled: a flat tau_nl*K and a two-term
+%%   split of the drift. He ordered kill conditions written before any new
+%%   number was read. Mid-session the probe itself failed its own gate
+%%   twice — once on sampling time, once on an anchor-passing but wrong
+%%   reconstruction — and the author closed the loop by supplying the
+%%   original wrapper, which reproduced the arc per-seed to one sweep.
+%%   The verdicts below were then read once, against the pre-commit,
+%%   on the true instrument.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{crfgreen}{RGB}{20,110,60}
+\definecolor{softgreen}{RGB}{225,245,232}
+\definecolor{loopred}{RGB}{160,40,40}
+\definecolor{softred}{RGB}{252,232,232}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, title={Formal}, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black}, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\ds}{d_s}
+\newcommand{\Keff}{K_{\mathrm{eff}}}
+\newcommand{\Kc}{K_c}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\lamt}{\lambda_2}
+\newcommand{\lame}{\lambda_{\mathrm{eff}}}
+\newcommand{\tsync}{\tau_{\mathrm{sync}}}
+\newcommand{\tnl}{\tau_{\mathrm{nl}}}
+\newcommand{\tlin}{\tau_{\mathrm{lin}}}
+\newcommand{\rcut}{r_{\mathrm{cut}}}
+\newcommand{\eps}{\varepsilon_0}
+
+\title{\textbf{ZC173 --- The Last Mile Has No Road}\\[0.35em]
+\large The Endgame of Synchronisation Costs $c(\rcut)/K$ --- Flat in $N$,
+Free of $\lamt$, Surviving Every Cut --- and the $N$-Drift Retreats to the
+Weak-Coupling Linear Stage.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+GAP-ZC170-01 left two open roads. Road (b) --- the severed
+$\Phi\!\to\!$mass loop --- was walked in ZC171 and killed as an
+explanation. This paper walks road (a): treat the $\sin$ nonlinearity of
+the phase relaxation \emph{without} linearising it. The instrument is the
+arc's decomposition point: the journey to $r > 0.9$ is cut at a stage
+boundary $\rcut$ into a linear leg (disordered phases, graph diffusion)
+and a nonlinear endgame ($\sin(\Delta\Phi) \to \Delta\Phi$ as phases
+align --- the very acceleration OBS-ZC170-02 diagnosed). Two post-hoc
+candidates from ZC172 were put under pre-committed kill conditions
+(CRF\_ZC173\_PreCommit\_v1.md, written before any output), on the arc's
+own wrapper, verified per-seed against OBS-ZC172-03 to within one sweep.
+
+\textbf{OBS-ZC173-01}: the endgame is \emph{graph-free}. $\tnl \cdot K =
+c(\rcut)$ with $c = 4.930 / 4.003 / 3.306$ at cuts $0.2/0.3/0.4$;
+$N$-spread $6.6$--$8.4\%$ and gain-spread $13.9$--$14.1\%$, below the
+$15\%$ gate \emph{at every cut}. The invariant is not pinned to any
+hand-chosen boundary --- the disease that manufactured two fakes in ZC172
+does not reproduce a third time. $\lamt$ does not appear: the last mile
+costs the same however well the roads conduct.
+
+\textbf{OBS-ZC173-02}: the $N$-drift of $\tsync K \lamt$ is
+\emph{coupling-dependent}: log-log slope $-0.311 \to -0.232 \to -0.188
+\to -0.162$ at gains $8/16/24/32$, monotone. GAP-ZC172-01's object is a
+weak-coupling phenomenon that fades as the coupling grows.
+
+\textbf{Q2 (the two-term dissolution)}: AMBIGUOUS by the pre-commit's own
+table. The post-hoc ``$+0.10..+0.17$ linear-stage band'' does not
+reproduce (linear-leg slopes run $-0.20..+0.05$); yet the subtraction is
+not idle either (residual differs from total by $0.17$--$0.40$). No
+verdict is promoted.
+
+\textbf{KILL-Q3}: the slow-mode spectral-density suspect dies --- the
+fixed-window multi-mode correction moves every slope the wrong way
+($\approx -0.07$); the window factor, declared in advance, was not
+adjusted.
+
+GAP-ZC172-01 stays open, sharpened. GAP-ZC173-01 opens: derive
+$c(\rcut)$ causes-first --- the well-posed successor of ``derive
+$2.046$''.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: the road ZC170 left open}
+\label{sec:bg}
+%%=============================================================
+
+GAP-ZC170-01 asked for the derivation of $\tsync K \lamt = 2.046$ and
+closed four roads on its way out. Its open road (a) read: \emph{a
+finite-$N$ treatment that keeps the $\sin$ nonlinearity rather than
+linearising it}. OBS-ZC170-02 had already diagnosed why: as phases align,
+$\sin(\Delta\Phi) \to \Delta\Phi$ and the ordering \emph{accelerates}
+past what any single diffusion rate predicts. ZC171 walked road (b) (the
+loop) and killed it as an explanation; ZC172 stripped five masks off the
+clock and isolated the one genuine unknown, GAP-ZC172-01: the $N$-drift
+of the product, seven kills survived.
+
+ZC172's closing probes then produced --- post hoc, recorded as candidates
+and \emph{not} promoted --- two patterns: (P1) the nonlinear leg of the
+journey satisfies $\tnl \cdot K \approx 3.8$ across the whole grid; (P2)
+the two-term form $\tsync = \tlin + c/K$ decomposes the drift. Both were
+born at a hand-chosen boundary $r = 0.3$ --- the same species of constant
+that manufactured a fake two-face twice in that paper (PM-ZC172-02/-03).
+This paper is the pre-committed trial of both, with every verdict gated
+on \emph{moving the cut}.
+
+\physmeaning{Cut the walk to order into two legs: the long march while
+phases still disagree everywhere (the graph decides how fast news
+travels), and the last mile while everyone is nearly aligned (the
+nonlinearity takes over). ZC170's open road asks what the last mile
+costs. The pre-commit asks it in a way that can die.}
+
+\subsection{Discovery Origin}
+\begin{discoverybox}[title={Discovery Note --- two candidates left on the
+bench}]
+The two candidates were left on ZC172's bench because the author would
+not let them pass unregistered or unkilled. Kill conditions were written
+before any new number was read (CRF\_ZC173\_PreCommit\_v1.md). The
+session then supplied its own cautionary tale: a first calibration
+sampled the instrument at sweep~0 and was destroyed by its own
+pre-committed anchor gate (PM-ZC173-01); a reconstruction of the protocol
+from the papers alone then \emph{passed} every anchor and was still the
+wrong instrument (PM-ZC173-02). The loop closed when the author supplied
+the arc's original research code: the wrapper reproduced OBS-ZC172-03
+per-seed to within one sweep. Only then were the three questions read,
+once, against the pre-commit.
+\end{discoverybox}
+
+\begin{probebox}[title={Pre-Work Audit Record --- ZC173}]
+\textbf{Source-first (PWA-4).} Read before drafting, verbatim: the arc's
+own wrapper \texttt{zc170\_tau.py} (dynamics unmodified; measurement
+additions only); OBS-ZC170-01/02 and GAP-ZC170-01 (the product, the
+closed roads, open road (a)); GAP-ZC172-01 and its two post-hoc
+candidates as the objects under test. A reconstruction of the wrapper
+from papers alone was built, passed every anchor, and was still voided
+when the true source arrived (PM-ZC173-02): source outranks an
+anchor-passing inference.
+
+\textbf{PWA-14 (verify the quantity a probe runs on).} The endgame leg
+was defined as $\tnl := t(r{>}0.9) - t(r{>}\rcut)$ and confirmed to be
+the graph-free contraction before any invariance was claimed; $\lamt$
+enters the graph leg, not this one.
+
+\textbf{PWA-19 (forward-not-inversion).} Kill conditions for Q1/Q2/Q3
+were sealed before any probe output and are reproduced in the verdict
+boxes. Q2 returned neither committed verdict and is recorded AMBIGUOUS
+rather than forced; Q3's suspect was killed even though its premise
+failed to reproduce.
+
+\textbf{PWA-24 (probe-malformed).} The first calibration sampled $K$ and
+$\lamt$ at sweep~0, where the graph is still forming; the pre-committed
+anchor gate caught it before any verdict was read (PM-ZC173-01). The
+instrument was audited before the result.
+
+\textbf{Over-weld ban (DEF-RN06).} No value of $c(\rcut)$ was matched
+against any corpus constant; the invariant is reported per-cut, with the
+derivation deferred to GAP-ZC173-01.
+\end{probebox}
+
+%%=============================================================
+\section{The instrument, verified per-seed}
+\label{sec:instrument}
+%%=============================================================
+
+\begin{probebox}[title={Ground truth: the arc's own wrapper, one sweep of
+agreement}]
+Dynamics: \texttt{zc170\_tau.py} verbatim (canonical phase law
+$\Phi_i \mathrel{+}= g \cdot 0.05 \cdot \langle \mathrm{KL} \cdot
+\sin\Delta\Phi\rangle$, event-counter mass, canonical firing and Born
+resolution; $K = 0.05\,g\,\langle \mathrm{KL}\rangle_{200}$; $\lamt$
+sampled at sweeps $\{50,150,250\}$ on the KL-weighted symmetrised $k$-NN
+graph). Additions are measurement-only: crossing times at
+$r \in \{0.2, 0.3, 0.4, 0.9\}$ and the full Laplacian spectrum at the
+same sampling sweeps.
+
+Per-seed reproduction against OBS-ZC172-03 (gain 8):
+\begin{center}
+\small
+\begin{tabular}{@{}r r c c@{}}
+\toprule
+$N$ & seed & $\tsync$ (ZC172) & $\tsync$ (this instrument) \\
+\midrule
+$100$ & $12345$ & $335$ & $334$ \\
+$200$ & $12345$ & $374$ & $373$ \\
+$400$ & $12345$ & $432$ & $431$ \\
+$100$ & $999$   & $246$ & $245$ \\
+$200$ & $999$   & $312$ & $311$ \\
+$400$ & $999$   & $385$ & $384$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Grid: gains $\{8,16,24,32\} \times N \in \{100,200,400\} \times$ seeds
+$\{12345, 999, 777\}$, budget $1200$, $36/36$ uncensored. All cuts are
+read from the same runs. Declared in advance and never adjusted: the
+cuts, the sync level $0.9$, the seeds, and the Q3 window rule
+($m$-set $= \{i \ge 2 : \lambda_i < 2\lamt\}$, $\lame$ = harmonic mean of
+the $m$-set).
+\end{probebox}
+
+\physmeaning{Twice this session an instrument that looked right was
+wrong, and once it was wrong \emph{while passing every anchor}. The table
+above is what ``the same instrument'' actually means: not similar
+numbers --- the same trajectory, seed by seed, to one sweep.}
+
+%%=============================================================
+\section{OBS-ZC173-01: the last mile has no road}
+\label{sec:obs1}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC173-01: $\tnl \cdot K = c(\rcut)$ --- flat in
+$N$, flat in gain, at every cut}]
+$\tnl := t(r{>}0.9) - t(r{>}\rcut)$, per cell (seed-mean of three seeds):
+\begin{center}
+\small
+\begin{tabular}{@{}r rrr @{\hspace{1.4em}} rrr @{\hspace{1.4em}} rrr@{}}
+\toprule
+& \multicolumn{3}{c}{$\rcut = 0.2$} & \multicolumn{3}{c}{$\rcut = 0.3$}
+& \multicolumn{3}{c}{$\rcut = 0.4$} \\
+gain & $100$ & $200$ & $400$ & $100$ & $200$ & $400$
+& $100$ & $200$ & $400$ \\
+\midrule
+$8$  & $4.65$ & $4.54$ & $4.41$ & $3.88$ & $3.64$ & $3.55$
+     & $3.19$ & $3.01$ & $2.93$ \\
+$16$ & $4.71$ & $4.85$ & $5.06$ & $3.83$ & $3.90$ & $4.07$
+     & $3.25$ & $3.22$ & $3.34$ \\
+$24$ & $4.82$ & $5.00$ & $5.44$ & $3.90$ & $4.14$ & $4.40$
+     & $3.16$ & $3.43$ & $3.62$ \\
+$32$ & $4.75$ & $5.25$ & $5.68$ & $3.94$ & $4.18$ & $4.63$
+     & $3.21$ & $3.49$ & $3.80$ \\
+\midrule
+\multicolumn{1}{@{}l}{$N$-spread}
+& \multicolumn{3}{c}{$8.4\%$} & \multicolumn{3}{c}{$6.9\%$}
+& \multicolumn{3}{c}{$6.6\%$} \\
+\multicolumn{1}{@{}l}{gain-spread}
+& \multicolumn{3}{c}{$14.1\%$} & \multicolumn{3}{c}{$13.9\%$}
+& \multicolumn{3}{c}{$13.9\%$} \\
+\multicolumn{1}{@{}l}{grid mean $c$}
+& \multicolumn{3}{c}{$\mathbf{4.930}$} & \multicolumn{3}{c}{$\mathbf{4.003}$}
+& \multicolumn{3}{c}{$\mathbf{3.306}$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+CONFIRM-Q1 as pre-committed: within each cut, spread $< 15\%$ in $N$
+\emph{and} in gain, three seeds. $c$ depends on $\rcut$ --- allowed and
+expected; the invariant is per-cut. KILL-Q1 (``holds at $0.3$ only'')
+did \emph{not} fire: the flatness survives every cut. The post-hoc value
+($\approx 3.8$ at cut $0.3$) is recovered at $4.00$ ($5\%$).
+
+$\lamt$ does not appear anywhere in this quantity. The endgame's cost is
+$c(\rcut)$ units of $K$-time, whatever the graph, whatever $N$.
+
+\textbf{Recorded, not promoted:} inside the gate there is a visible
+gain$\times N$ interaction --- at gain $8$, $c$ falls mildly with $N$; at
+gains $24$--$32$ it rises. It stays below every pre-committed threshold
+and is registered here so that no future reader mistakes the $15\%$ gate
+for structurelessness.
+
+\textbf{DEF-RN06.} No value of $c$ has been compared against $\eps$,
+$\kappa$, $D_0$, $2.046$, $\ln 2$, or any corpus constant, and none may
+be, on numerical proximity. A derivation must run causes-first
+(GAP-ZC173-01, Section~\ref{sec:gaps}).
+\end{obsbox}
+
+\physmeaning{The long march is a road problem: how fast news travels
+depends on how the graph conducts. The last mile is not. Once phases are
+close, every node is pulled by an almost-common mean field, the graph's
+fine structure cancels, and what remains is a fixed number of coupling
+ticks. The last mile has no road --- it has only a toll, and the toll is
+$c(\rcut)/K$.}
+
+%%=============================================================
+\section{Q2: the two-term dissolution --- ambiguous, and honestly so}
+\label{sec:q2}
+%%=============================================================
+
+\begin{probebox}[title={Q2: neither pre-committed verdict fires}]
+Per the pre-commit: residual $:= (\tsync - \bar c(\rcut)/K) \cdot K
+\lamt$ with $\bar c$ the grid mean (one number per cut, no per-cell
+tuning). Log-log slopes vs.\ $N$, seed-means:
+\begin{center}
+\small
+\begin{tabular}{@{}r r rrr@{}}
+\toprule
+& & \multicolumn{3}{c}{residual slope at cut} \\
+gain & total slope & $0.2$ & $0.3$ & $0.4$ \\
+\midrule
+$8$  & $-0.311$ & $-0.118$ & $-0.200$ & $-0.236$ \\
+$16$ & $-0.232$ & $+0.081$ & $-0.046$ & $-0.104$ \\
+$24$ & $-0.188$ & $+0.181$ & $+0.035$ & $-0.033$ \\
+$32$ & $-0.162$ & $+0.234$ & $+0.080$ & $+0.007$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{CONFIRM-Q2 fails.} It required the total slope $\le -0.25$ at
+fixed gain (holds at gain $8$ only) \emph{and} a residual that
+reproduces the post-hoc $+0.10..+0.17$ band across cuts and gains. The
+band does not reproduce: the residual slope depends on both cut and
+gain and crosses zero near gain $16$--$24$. Directly: the linear leg's
+own product $\tlin K \lamt$ has slopes $-0.20..+0.05$ --- the post-hoc
+``$+0.138$ drift in the linear stage'' is not present on the canonical
+instrument with three seeds.
+
+\textbf{KILL-Q2 also fails.} It required residual $\approx$ total within
+$0.05$; the actual differences are $0.17$--$0.40$ --- the subtraction
+changes the structure materially (it is what makes the coupling-dependence
+of Section~\ref{sec:obs2} visible in the endgame-free remainder).
+
+\textbf{Verdict: AMBIGUOUS by omission.} No pre-committed row matches;
+no verdict is promoted. The decomposition is neither established as
+forced nor established as idle. What it produced on the way is recorded
+as OBS-ZC173-02.
+\end{probebox}
+
+\physmeaning{An honest table sometimes returns neither yes nor no. The
+two-term form did not dissolve the drift the way the post-hoc numbers
+promised --- and it did not collapse into nothing either. It moved the
+question: subtract the graph-free endgame, and what is left drifts in a
+way that depends on how hard you push.}
+
+%%=============================================================
+\section{OBS-ZC173-02: the drift is a weak-coupling phenomenon}
+\label{sec:obs2}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC173-02: the $N$-drift of $\tsync K \lamt$
+weakens monotonically with coupling}]
+Log-log slope of the seed-mean product vs.\ $N$, per gain (measured
+inside the pre-registered Q2 computation; cut-independent by
+construction):
+\begin{center}
+\small
+\begin{tabular}{@{}r c@{}}
+\toprule
+gain & slope of $\tsync K \lamt$ vs.\ $N$ \\
+\midrule
+$8$  & $-0.311$ \\
+$16$ & $-0.232$ \\
+$24$ & $-0.188$ \\
+$32$ & $-0.162$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Monotone, factor $\approx 2$ across a $4\times$ range of coupling.
+GAP-ZC172-01's object --- real, instrument-clean by seven audits --- is
+not a fixed property of the product: it is strongest where the coupling
+is weakest and fades as the coupling grows. ZC172's canonical
+measurement sat at gain $8$, the steep end.
+
+Status: OBS. Single engine family; E4 cap; no mechanism is claimed.
+\end{obsbox}
+
+\physmeaning{Push gently and the over-performance of large systems is at
+its most visible; push hard and it fades toward the diffusion book-value.
+Whatever carries the drift lives in the slow, weakly-driven part of the
+walk --- which is also where the era-lifetime physics of the corpus
+actually operates.}
+
+%%=============================================================
+\section{KILL-Q3: suspect 9 dies}
+\label{sec:q3}
+%%=============================================================
+
+\begin{notresultbox}[title={KILL-Q3: slow-mode spectral density is not the
+mechanism}]
+Suspect 9 predicted, sign declared before measurement: $\lamt$-only
+relaxation under-counts slow Laplacian modes, so replacing $\lamt$ by
+the fixed-window multi-mode $\lame$ ($m$-set $= \{i \ge 2 : \lambda_i <
+2\lamt\}$, harmonic mean; factor $2$ declared in the pre-commit and not
+adjusted) should \emph{flatten} a positive linear-stage drift.
+
+Measured: the premise is absent (no cell shows the $+0.10..+0.17$ band),
+and the correction moves every slope the \emph{wrong} way --- uniformly
+$\approx -0.07$ at every cut and gain (e.g.\ cut $0.3$, gain $8$:
+$-0.148 \to -0.218$). $m$-counts: $5$--$8$ across the grid, so the
+window was populated; the correction simply points away from the data.
+
+Per the pre-commit: this is a KILL, not a retune. Suspect 9 dies with
+one more exclusion on GAP-ZC172-01's record --- noting honestly that it
+dies partly for lack of a patient: the positive band it was built to
+explain did not reproduce on the canonical instrument.
+\end{notresultbox}
+
+\physmeaning{A medicine tested against a symptom that is not there, and
+which pushes the chart the wrong way where the chart exists, is not the
+cure. The exclusion list grows by one; the unknown stays an unknown.}
+
+%%=============================================================
+\section{Gap status: one stays open sharper, one opens}
+\label{sec:gaps}
+%%=============================================================
+
+\begin{gapbox}[title={GAP-ZC172-01 (UNCHANGED-OPEN, sharpened) and
+GAP-ZC173-01 (OPENED)}]
+\textbf{GAP-ZC172-01.} The pre-committed status table had rows for
+(C,C,C), (C,C,K3), and (K1-or-K2). The session returned C-Q1,
+ambiguous-Q2, K-Q3 --- no row matches, so no status change is proposed
+beyond appending evidence. The gap stays open \emph{as written in
+ZC172}, with its phenomenology sharpened: the drift lives outside the
+graph-free endgame and is a weak-coupling phenomenon (slope $-0.31 \to
+-0.16$, gains $8 \to 32$). Question, sharpened for a future paper:
+\emph{what makes the diffusion form over-predict order increasingly with
+$N$ specifically at weak coupling, fading as the coupling grows?}
+
+\textbf{GAP-ZC173-01 (OPENED).} Derive $c(\rcut)$ causes-first. The
+object is well-posed in a way $2.046$ never was: it is $\lamt$-free,
+flat in $N$ to $7$--$8\%$, parametrised by one declared boundary, and it
+is the measured cost of exactly the regime GAP-ZC170-01's open road (a)
+pointed at --- the un-linearised endgame. \textbf{Forbidden} (DEF-RN06,
+inherited verbatim from the pre-commit): matching $c$ or any $c(\rcut)$
+against $\eps$, $\kappa$, $D_0$, $2.046$, $\ln 2$, or any corpus
+constant on numerical proximity. A derivation must state its mechanism
+first and produce the cut-dependence $4.93 / 4.00 / 3.31$ as output, not
+as target.
+
+Both changes PROPOSED; ratification against source with line anchors in
+a dedicated governance step.
+\end{gapbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{7.0cm} l@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+OBS-ZC173-01 & $\tnl K = c(\rcut)$; flat in $N$ ($6.6$--$8.4\%$) and gain
+  ($\le 14.1\%$) at every cut; $\lamt$-free & measured \\
+OBS-ZC173-02 & product $N$-drift coupling-dependent: $-0.311 \to -0.162$
+  (gain $8 \to 32$), monotone & measured \\
+Q2 (P2) & two-term dissolution: neither pre-committed verdict fires;
+  post-hoc $+$band absent; subtraction not idle & AMBIGUOUS \\
+Q3 (suspect 9) & multi-mode correction moves slopes the wrong way;
+  premise absent & KILLED \\
+GAP-ZC172-01 & stays open; sharpened to weak-coupling & OPEN
+  \emph{(unchanged)} \\
+GAP-ZC173-01 & derive $c(\rcut)$ causes-first & OPENED \emph{(prop.)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Gap-status changes are \emph{proposed}: verdicts are ratified against
+source statements with line anchors in a dedicated governance step,
+after integration assigns this paper its Part-line numbers.
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+The chain below is the arc's spine restated with this paper's two legs
+in place: the absorbing endpoint makes the time the object; the time's
+product form leaves one debt and one drift; the decomposition splits the
+journey; and each half now carries its own, different kind of question.
+
+\begin{chainbox}[title={Direct Derivation Chain: from the open road to the
+two legs of the journey}]
+{\footnotesize
+\[
+\begin{array}{rcl}
+\text{LEM-ZC167-01} &:& r = 1 \text{ absorbing} \Rightarrow
+   \text{the object is } \tsync\\[0.3em]
+\downarrow && \text{ZC170: } \tsync K \lamt = 2.046 \text{ (OBS); road (a)
+   left open}\\[0.3em]
+\text{GAP-ZC170-01(a)} &:& \text{treat the } \sin \text{ nonlinearity
+   without linearising}\\[0.3em]
+\downarrow && \text{cut the journey at } \rcut \text{: linear leg }
+   + \text{ endgame}\\[0.3em]
+\text{OBS-ZC173-01} &:& \tnl K = c(\rcut) \text{ --- } \lamt\text{-free,}
+   \ N\text{-flat, survives every cut}\\[0.3em]
+\downarrow && \text{subtract the endgame; what remains drifts}\\[0.3em]
+\text{OBS-ZC173-02} &:& \text{the drift is weak-coupling: } -0.311 \to
+   -0.162\\[0.3em]
+\downarrow && \text{one debt splits into two questions}\\[0.3em]
+\text{GAP-ZC172-01} &:& \textbf{stays OPEN --- now a weak-coupling,
+   linear-leg question}\\[0.3em]
+\text{GAP-ZC173-01} &:& \textbf{OPENED --- derive } c(\rcut)
+   \textbf{ causes-first}
+\end{array}
+\]}
+\textbf{Reading.} The manifold makes the time real; ZC170 measured its
+product and could not derive the constant; this paper shows the constant
+was never one thing. The journey has two legs: a road leg, where the
+graph conducts and the unexplained $N$-drift lives (strongest at weak
+coupling), and a last mile with no road at all, whose toll $c(\rcut)/K$
+is flat in everything the drift depends on. The debt ``derive $2.046$''
+dissolves into a sharper debt and a cleaner one.
+\end{chainbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC173}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{8.4cm} l@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+OBS-ZC173-01 & $\tnl \cdot K = c(\rcut)$ with $c = 4.930/4.003/3.306$ at
+  cuts $0.2/0.3/0.4$; $N$-spread $6.6$--$8.4\%$, gain-spread
+  $13.9$--$14.1\%$; $\lamt$-free; not pinned to any cut & Measured \\
+OBS-ZC173-02 & log-log $N$-slope of $\tsync K \lamt$ is $-0.311/-0.232/
+  -0.188/-0.162$ at gains $8/16/24/32$; monotone weakening & Measured \\
+GAP-ZC173-01 & derive $c(\rcut)$ causes-first; value-matching forbidden
+  (DEF-RN06) & Open \emph{(prop.)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} LEM-ZC167-01 (absorbing
+manifold); OBS-ZC170-01/02 and GAP-ZC170-01 (the product, the closed
+roads, open road (a)); GAP-ZC172-01 as the object under audit;
+\texttt{zc170\_tau.py} dynamics (unmodified; measurement additions
+only); CRF\_ZC173\_PreCommit\_v1.md as the governing instrument.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} OBS/GAP-ZC173 are new IDs. Q2's
+ambiguity and Q3's kill are recorded verdicts of the pre-commit, not
+atomic units. GAP-ZC172-01's status is unchanged, not re-declared.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Note --- ZC173}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+OBS-ZC173-01 & $R_0 \to R_{\max}$ & $36$ runs, budget $1200$ &
+  two-leg crossing times \\
+OBS-ZC173-02 & $R_0 \to R_{\max}$ & same grid & product slopes per gain \\
+Q2 / Q3 & $R_0 \to R_{\max}$ & same grid & pre-committed tables \\
+GAP-ZC173-01 & --- & --- & the surviving question \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Key R-layer remark.} Every quantity here is a trajectory
+statement about the walk $R_0 \to R_{\max}$, and the paper's one
+structural finding is that the trajectory has two R-characters in
+sequence: a graph-conducted leg, where cost scales with how well
+Resolution news travels, and a graph-free contraction, whose cost is a
+fixed count of coupling ticks. The arc's recurring error was treating a
+descent as a state; the complementary error --- treating the descent as
+\emph{one} descent --- is the one this paper retires.
+\end{rlayerbox}
+
+%%=============================================================
+\section{Post-Mortem Register}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM Register --- ZC173 (all this session)}]
+\textbf{PM-ZC173-01} (Type: instrument mis-sampling; species PWA-24). The
+first calibration sampled $K$ and $\lamt$ at sweep $0$, where the graph
+is still forming: both came out $2$--$3\times$ off and the product
+pattern was destroyed ($4.26/1.65/0.74$ against anchors
+$2.68/2.05/1.87$). Caught by the pre-committed anchor gate before any Q
+verdict was read. The probe was audited before the result --- the gate
+did exactly what it exists to do.
+
+\textbf{PM-ZC173-02} (Type: anchor-passing wrong instrument; species
+PWA-4). A reconstruction of the measurement protocol from the papers
+alone was then built and \emph{passed} every anchor --- $\lamt$ to
+$0.1$--$4\%$, $K$ to $3$--$11\%$, the product to $\le 15\%$ per point ---
+and was still the wrong instrument: it inherited the full engine's
+spatially-biased initial condition, whose transient era produced drift
+slopes near $-0.37$ where the canonical wrapper gives $-0.31$ to
+$-0.16$. The verdicts read on it were voided when the author supplied
+the original research code, which reproduced the arc per-seed to one
+sweep. Lesson, stated once: \emph{an anchor-passing reconstruction is
+not the instrument; the wrapper file is source.} Both datasets are
+preserved.
+
+\textbf{Pattern.} Two instruments died before the questions were asked
+of the right one, and both deaths were purchased in advance --- one by a
+gate, one by the standing rule that source outranks inference. The
+verdicts in this paper were read once, on the verified instrument,
+against conditions older than the data.
+\end{pmbox}
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Recap --- ZC173 (T-canonical)}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Status} \\
+\midrule
+$c(\rcut) = \tnl K$ & $4.930 / 4.003 / 3.306$ & cuts $0.2/0.3/0.4$;
+  $N$-spread $6.6$--$8.4\%$, gain-spread $\le 14.1\%$ (Q1 CONFIRM) \\
+$c(0.3)$ vs post-hoc P1 & $4.00$ vs $\sim\!3.8$ & $5\%$; the motivating
+  value recovered \\
+$\lamt$ in $\tnl K$ & absent & endgame is graph-free \\
+\midrule
+total-product $N$-slope & $-0.311$..$-0.162$ & gains $8$--$32$;
+  coupling-dependent (OBS-ZC173-02) \\
+$\tlin K\lamt$ slopes & $-0.20$..$+0.05$ & post-hoc $+$band absent
+  (Q2 AMBIGUOUS) \\
+$\lame$ correction & $\approx -0.07$/slope & wrong direction
+  (Q3 KILLED) \\
+\midrule
+instrument ground truth & $\le 1$ sweep & $\tsync$ vs OBS-ZC172-03,
+  per-seed \\
+grid & $36/36$ uncensored & gains $\{8,16,24,32\}\times N\{100,200,400\}
+  \times 3$ seeds \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC173 came to be written}]
+\textbf{Lineage.} GAP-ZC170-01 (dissolved by ZC171, but leaving two open
+roads) $\to$ road~(b) walked by ZC171 (the severed loop: real, amplifying,
+not explanatory) $\to$ ZC172 (five masks stripped; GAP-ZC172-01 isolated;
+two post-hoc patterns left on the bench) $\to$ \textbf{ZC173} (road~(a)
+walked: treat the $\sin$ nonlinearity without linearising it).
+
+\textbf{Why this paper exists.} Because ZC172's closing probes produced two
+patterns that were neither registered nor killed --- a flat $\tnl \cdot K$
+and a two-term split of the drift --- and both were born at a hand-chosen
+boundary, the same species of constant that had manufactured a false two-face
+reading twice in that paper. The author would not let them pass either way.
+Kill conditions were written before any new number was read.
+
+\textbf{Governance.} \textbf{OBS-ZC173-01} registered (the endgame is
+graph-free; $c(\rcut)$ flat at every cut, not pinned to any boundary).
+\textbf{OBS-ZC173-02} registered (the drift is coupling-dependent; later
+annotated by ZC175 as window-sensitive). \textbf{Q2: AMBIGUOUS} --- neither
+pre-committed verdict fired, and none was forced. \textbf{Q3: KILLED} ---
+suspect~9 dies, noting honestly that it dies partly for lack of a patient.
+\textbf{GAP-ZC172-01} stays open, sharpened. \textbf{GAP-ZC173-01: OPENED}
+--- derive $c(\rcut)$ causes-first, with value-matching forbidden
+(DEF-RN06). Two PM scars: PM-ZC173-01 (sweep-0 instrument sampling, caught by
+the anchor gate) and PM-ZC173-02 (an anchor-passing reconstruction that was
+still the wrong instrument $\to$ proposed PWA-27).
+
+\textbf{A note on the instrument.} Twice this session an instrument that
+looked right was wrong, and once it was wrong \emph{while passing every
+anchor}. The verdicts here were read once, on the author-supplied wrapper
+that reproduces OBS-ZC172-03 per-seed to one sweep --- source, not
+inference.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+\noindent
+ZC170 asked what the journey costs and could not derive the answer.
+ZC171 and ZC172 spent themselves proving that everything easy about the
+question was a mask. What is left, after this paper, is the journey cut
+honestly in two: a road leg that carries the arc's one real unknown ---
+now known to fade as the coupling grows --- and a last mile that has no
+road, costs the same at every size and on every graph, and waits, with a
+number attached, for a derivation that must arrive by causes and not by
+resemblance.
+
+\medskip
+\noindent
+The current stopped at the artifacts because the clock underneath had
+two hands. One turns with the road. The other only counts.
+
+\end{document}

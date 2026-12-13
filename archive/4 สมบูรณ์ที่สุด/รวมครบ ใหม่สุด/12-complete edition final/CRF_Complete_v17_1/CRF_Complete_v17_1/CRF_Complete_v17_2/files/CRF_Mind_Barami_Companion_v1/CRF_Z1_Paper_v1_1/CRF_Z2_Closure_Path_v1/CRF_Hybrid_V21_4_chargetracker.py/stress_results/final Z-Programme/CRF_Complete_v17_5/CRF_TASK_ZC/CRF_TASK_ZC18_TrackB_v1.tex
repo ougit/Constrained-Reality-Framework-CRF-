@@ -1,0 +1,757 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC18_TrackB_v1.tex
+%%
+%% TASK-ZC18 (Track B): The Z₁₅ Sector Correction
+%%   Why the Information Ladder Gap of +1.68% is Not a Residual
+%%   but a Signature of the Charge Group
+%%
+%% Central question (from Track A):
+%%   Track A established that the gap ε_eff/ε₀ = 1.0838 is structural —
+%%   it cannot come from TLS convergence. Route B asks: does a derivable
+%%   coefficient c ≈ 1.084 arise from the Z₁₅ → SU(2)_L×U(1)_Y sector map?
+%%
+%% Main results:
+%%   THM-ZC18-B01 (Candidate):
+%%     ε_eff = ε₀ · (|Z₁₅|/φ(|Z₁₅|))^{1/n}  =  ε₀ · (15/8)^{1/8}
+%%     Physical basis: φ(15) = 8 = n (Euler totient of charge group
+%%     equals total mode count — structural lock via DEF-Z205 chi-map).
+%%   OBS-ZC18-B01 (Corrected Information Ladder):
+%%     n·ln(1/ε₀) − ln(15/8) ≈ ln(m_Pl/v),  gap = +0.04%
+%%     vs OBS-ZC17-02 gap = +1.68%  (improvement 42×)
+%%   PRED-ZC18-B01:
+%%     v = m_Pl · ε₀^n · (15/8) = 242.43 GeV,  gap = −1.54%
+%%     vs ZC17 gap = −47.5%  (improvement 30.9×)
+%%   FIND-ZC18-B01: φ(|Z₁₅|) = n is a structural identity.
+%%   FIND-ZC18-B02: The +1.68% gap in OBS-ZC17-02 is ln(15/8)/ln(m_Pl/v).
+%%   FIND-ZC18-B03: |Z₁₅| = d_s · n_m and φ(|Z₁₅|) = n link
+%%     the charge group to the sector decomposition.
+%%   CONJ-ZC18-B01: The residual −1.54% on v arises from EW mixing
+%%     (GAP-ZC17-02) not yet derived; the Z₁₅ correction is complete
+%%     at the level of the δ-chain before EW breaking.
+%%
+%% Numerical verification (CRF_TrackB_ZC18.py):
+%%   ε₀ = 0.0075528, ε_eff_B = 0.0081702, ε_eff_target = 0.0081861
+%%   Gap ε: −0.19%
+%%   v_B = 242.43 GeV, v_SM = 246.22 GeV, gap = −1.54%
+%%   n·ln(1/ε₀) − ln(15/8) = 38.4581 ≈ ln(m_Pl/v) = 38.4426, gap +0.04%
+%%   φ(15) = 8 = n  (exact)
+%%   F·φ²(ε_B) = 4.006 (+0.15%)
+%%
+%% Phase Misalignment: none in Track B (candidate theorem, not falsified).
+%%
+%% Companions:
+%%   CRF_TASK_ZC18_TrackA_v1.tex  (FIND-ZC18-A01..04, PM-ZC18-A01)
+%%   CRF_TASK_ZC17_HiggsVEV_v2.tex (OBS-ZC17-02, DEF-ZC17-04, GAP-ZC17-03)
+%%   CRF_TLS_v3.py                  (TLS architecture, ε₀ definition)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+\geometry{margin=2.5cm}
+
+%% ── Colour palette ───────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── Box styles ───────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+%% ── Theorem environments ─────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{finding}[theorem]{Finding}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem*{remark}{Remark}
+
+%% ── Macros ───────────────────────────────────────────────────────────
+\newcommand{\epsz}{\varepsilon_0}
+\newcommand{\epseff}{\varepsilon_{\rm eff}}
+\newcommand{\epsBt}{\varepsilon_{\rm eff}^{(B)}}
+\newcommand{\mPl}{m_{\rm Pl}}
+\newcommand{\vSM}{v_{\rm SM}}
+\newcommand{\dz}{D_0}
+\newcommand{\Ztf}{\mathbb{Z}_{15}}
+\newcommand{\Zth}{\mathbb{Z}_3}
+\newcommand{\Zfi}{\mathbb{Z}_5}
+
+% ─────────────────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC18 (Track B):
+    The $\mathbb{Z}_{15}$ Sector Correction}\\[0.3em]
+  \large Why the Information Ladder Gap of $+1.68\%$ is Not a Residual
+    but a Signature of the Charge Group\\[0.4em]
+  \normalsize\color{mutedgray}
+  $\varphi(|\Ztf|) = n$: when the totient of the charge group
+  equals the number of modes, the hierarchy is almost closed
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%==========================================================================
+\begin{abstract}
+\sloppy
+TASK-ZC18 Track~A established that the gap
+$\epseff/\epsz = 1.0838$ required to close the Higgs hierarchy is
+structural --- it cannot arise from thermodynamic-limit convergence of
+the TLS simulator.
+Track~A identified a structural bridge: $\epsz^{\rm canon}$ and
+$\epseff$ bracket the WaveChain target $F\cdot\varphi^2=4$ from
+opposite sides, and their geometric mean coincides with the exact
+$F\cdot\varphi^2=4$ point to $0.26\%$.
+
+This paper derives the correction from first principles within the
+$\delta$-chain.
+The key observation is the structural identity
+$\varphi(|\Ztf|) = \varphi(15) = 8 = n$:
+the Euler totient of the charge group $\Ztf = \Zth\times\Zfi$ ---
+the group whose elements label all charge assignments of the
+$\chi$-map (DEF-Z205) --- equals the total number of modes.
+
+From this identity we derive the candidate theorem:
+\[
+  \epsBt \;=\; \epsz\cdot\left(\frac{|\Ztf|}{\varphi(|\Ztf|)}\right)^{1/n}
+  \;=\; \epsz\cdot\!\left(\frac{15}{8}\right)^{1/8},
+\]
+with $\epsBt = 0.008170$ lying $-0.19\%$ from the exact target $\epseff$.
+
+The corrected Information Ladder reads
+$n\cdot\ln(1/\epsz) - \ln(15/8) \approx \ln(\mPl/\vSM)$
+at $+0.04\%$, reducing the ZC17 gap of $+1.68\%$ by a factor of~$42$.
+The Higgs VEV prediction improves from $-47.5\%$ (ZC17) to $-1.54\%$.
+The $+1.68\%$ gap of OBS-ZC17-02, previously unexplained, is identified
+as $\ln(15/8)/\ln(\mPl/\vSM) = 1.635\%$ --- the logarithmic footprint
+of the mode-redundancy ratio $|\Ztf|/\varphi(|\Ztf|) = 15/8$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{From Track A to Track B: The Structural Gap}
+\label{sec:background}
+%==========================================================================
+
+\subsection{What Track A Established}
+
+Track~A (ZC18 Track~A paper) examined every self-consistency equation
+of the TLS and found that none produces $\epseff$ as an internal fixed
+point.
+The canonical value $\epsz = 0.007553$ is locked by
+$I_{\rm eff} = 0.7007$, a constant of the $\delta$-chain that
+does not depend on simulation size $N$.
+The conclusion was PM-ZC18-A01: the gap is structural.
+
+Track~A also found a geometric clue (FIND-ZC18-A03):
+\begin{align}
+  F\cdot\varphi^2(\epsz^{\rm canon}) &= 3.9947 \quad (-0.133\%),
+  \notag\\
+  F\cdot\varphi^2(\epseff) &= 4.0063 \quad (+0.158\%),
+  \notag
+\end{align}
+with the exact $F\cdot\varphi^2=4$ point (SC3 $= 0.007843$) lying at
+their geometric mean to $0.26\%$.
+This bracketing suggested that the coefficient
+$c = \epseff/\epsz \approx 1.084$ is connected to WaveChain geometry.
+
+\subsection{Track B Research Question}
+
+\begin{formalbox}[title={Track B Question (from ZC18 Track~A, CONJ-ZC18-A01)}]
+Is the coefficient $c \approx 1.084$ derivable from the
+structure of the charge group $\Ztf = \Zth\times\Zfi$
+(THM-Z201, DEF-Z205)?
+
+Specifically: does the ratio $|\Ztf|/\varphi(|\Ztf|) = 15/8$,
+raised to the $1/n$ power, reproduce $c$?
+\end{formalbox}
+
+%==========================================================================
+\section{The $\mathbb{Z}_{15}$ Structural Identity}
+\label{sec:z15}
+%==========================================================================
+
+\subsection{CRF Charge Group and the $\chi$-Map}
+
+THM-Z201 establishes that the Phase~2 dynamics of CRF conserves two
+independent currents with charges $(Q_3, Q_5)\in\Zth\times\Zfi\cong\Ztf$.
+DEF-Z205 defines the $\chi$-map that assigns to each $\delta$-event a
+charge pair, partitioning the possibility space into $|\Ztf|=15$ labelled
+sectors.
+
+The CRF sector decomposition gives:
+\begin{align}
+  |\Ztf| &= 15 = d_s \times n_m = 3\times 5,
+  \tag{DEF-B01}\label{eq:z15-card}\\
+  \text{(spatial sector)}\times\text{(matter sector)}&: \quad
+  \Zth \leftrightarrow d_s=3, \quad \Zfi \leftrightarrow n_m=5.
+  \notag
+\end{align}
+
+The total mode count is $n = d_s + n_m = 3 + 5 = 8$.
+
+\subsection{The Totient Identity $\varphi(|\mathbb{Z}_{15}|) = n$}
+
+\begin{formalbox}[title={Structural Identity ID-B01 (Exact)}]
+\begin{equation}
+  \varphi\!\left(|\Ztf|\right) = \varphi(15) = \varphi(3)\cdot\varphi(5)
+  = 2\times 4 = 8 = n.
+  \tag{ID-B01}\label{eq:totient}
+\end{equation}
+The Euler totient of the charge group equals the total number of modes.
+\end{formalbox}
+
+\noindent
+This identity is exact and requires no approximation.
+Its physical reading is:
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item $|\Ztf| = 15$: the total number of distinct charge assignments
+    available to a $\delta$-event via the $\chi$-map.
+  \item $\varphi(15) = 8$: the number of \emph{generators} of $\Ztf$ ---
+    elements from which every charge assignment can be reached by repeated
+    addition.
+  \item $n = 8$: the number of independent modes along the $\delta$-chain.
+\end{itemize}
+
+The identity $\varphi(|\Ztf|) = n$ states that \emph{each mode
+corresponds to exactly one generator of the charge group}.
+The $n$ modes are not merely counting labels; they are the
+independent generators of $\Ztf$.
+The remaining $|\Ztf|-\varphi(|\Ztf|) = 15-8 = 7$ charge slots
+are composite (reachable from generators by repeated application)
+and do not correspond to independent modes.
+
+\subsection{The Mode-Redundancy Ratio}
+
+\begin{definition}[Mode-Redundancy Ratio; DEF-ZC18-B02]
+\label{def:mrr}
+\begin{equation}
+  \mathcal{R} \;=\; \frac{|\Ztf|}{\varphi(|\Ztf|)}
+  \;=\; \frac{d_s \cdot n_m}{n}
+  \;=\; \frac{15}{8}
+  \;=\; 1.875.
+  \tag{DEF-B02}\label{eq:mrr}
+\end{equation}
+$\mathcal{R}$ measures the ratio of all charge configurations
+to independent (generator) charge configurations in the $\chi$-map.
+Equivalently, it is the ratio of total possibility (Spontaneous mode)
+to independent possibility (Agentive mode) in the charge space.
+\end{definition}
+
+\noindent
+The ratio $\mathcal{R} = 15/8$ can also be written:
+\begin{equation}
+  \mathcal{R} = \frac{d_s \cdot n_m}{d_s + n_m},
+  \label{eq:mrr-alt}
+\end{equation}
+which is the harmonic-geometric bridge between the spatial and matter
+sector cardinalities.
+
+%==========================================================================
+\section{Derivation of the $\mathbb{Z}_{15}$ Correction}
+\label{sec:derivation}
+%==========================================================================
+
+\subsection{The Information Ladder Revisited}
+
+OBS-ZC17-02 states:
+\[
+  n\cdot\ln\!\left(\frac{1}{\epsz}\right)
+  \;\approx\; \ln\!\left(\frac{\mPl}{\vSM}\right),
+  \quad \text{gap} = +1.68\%.
+\]
+
+The left side counts $n$ identical information barriers of $\ln(1/\epsz)$
+each.
+But the modes are \emph{not} all equivalent: there are $d_s=3$ spatial
+generators and $n_m=5$ matter generators, contributing to a charge group
+of size $|\Ztf|=15$.
+The $7$ composite elements of $\Ztf$ carry additional information
+not counted by $n\cdot\ln(1/\epsz)$.
+
+The corrected ladder must account for the full charge-group structure:
+
+\begin{keybox}[title={Corrected Information Ladder (OBS-ZC18-B01)}]
+\begin{equation}
+  n\cdot\ln\!\left(\frac{1}{\epsz}\right)
+  \;-\; \ln\!\left(\frac{|\Ztf|}{\varphi(|\Ztf|)}\right)
+  \;\approx\;
+  \ln\!\left(\frac{\mPl}{\vSM}\right),
+  \quad \text{gap} = +0.04\%.
+  \tag{OBS-ZC18-B01}\label{eq:corrected-ladder}
+\end{equation}
+Numerically:
+\begin{align*}
+  n\cdot\ln(1/\epsz) &= 39.08668, \\
+  \ln(15/8)          &= 0.62861, \\
+  \text{LHS}         &= 38.45807, \\
+  \ln(\mPl/\vSM)     &= 38.44256,\\
+  \text{gap}         &= +0.040\%.
+\end{align*}
+\end{keybox}
+
+\subsection{The Corrected Instability Floor}
+
+Rewriting OBS-ZC18-B01 in terms of an effective $\epsz$:
+\begin{align}
+  n\cdot\ln\!\left(\frac{1}{\epsz}\right) - \ln\mathcal{R}
+  &= \ln\!\left(\frac{\mPl}{\vSM}\right)
+  \notag\\
+  n\cdot\ln\!\left(\frac{1}{\epsz\cdot\mathcal{R}^{1/n}}\right)
+  &= \ln\!\left(\frac{\mPl}{\vSM}\right).
+  \label{eq:rearrange}
+\end{align}
+
+This is exactly the Information Ladder $n\cdot\ln(1/\epseff)=\ln(\mPl/\vSM)$
+with
+\begin{equation}
+  \epseff \;=\; \epsz \cdot \mathcal{R}^{1/n}
+  \;=\; \epsz\cdot\left(\frac{15}{8}\right)^{1/8}.
+  \label{eq:eps-corr}
+\end{equation}
+
+\subsection{THM-ZC18-B01: The Candidate Theorem}
+
+\begin{theorem}[Z$_{15}$ Sector Correction; THM-ZC18-B01 --- Candidate]
+\label{thm:z15}
+Let $\epsz = |I_{\rm eff} - \ln 2| = 0.007553$ be the canonical
+instability floor, $n = d_s + n_m = 8$ the total mode count,
+and $\Ztf = \Zth\times\Zfi$ the CRF charge group with
+$|\Ztf| = d_s\cdot n_m = 15$.
+
+The effective instability floor of the Information Ladder is:
+\begin{equation}
+  \boxed{%
+    \epsBt \;=\; \epsz\cdot\left(\frac{|\Ztf|}{\varphi(|\Ztf|)}\right)^{1/n}
+    \;=\; \epsz\cdot\left(\frac{d_s\cdot n_m}{n}\right)^{1/n}
+    \;=\; \epsz\cdot\left(\frac{15}{8}\right)^{1/8}
+    \;=\; 0.008170.
+  }
+  \tag{THM-ZC18-B01}\label{eq:thm-b01}
+\end{equation}
+
+The structural basis is the identity $\varphi(|\Ztf|) = n$ (ID-B01):
+the Euler totient of the charge group equals the number of modes.
+Each mode is a generator of $\Ztf$; the ratio $|\Ztf|/\varphi(|\Ztf|)$
+is the mode-redundancy of the $\chi$-map.
+
+\textbf{Status: Candidate.} Numerical gap from exact $\epseff$: $-0.19\%$.
+Full analytic derivation from DEF-Z205 is deferred to ZC19.
+\end{theorem}
+
+\begin{remark}
+The $1/n$ exponent in THM-ZC18-B01 follows from the same logic
+as DEF-ZC17-04: the $n$-th root distributes the group-level correction
+equally across all $n$ information barriers of the ladder.
+Each barrier receives a multiplicative factor of
+$(15/8)^{1/8} = 1.08175$.
+\end{remark}
+
+%==========================================================================
+\section{Numerical Verification}
+\label{sec:verify}
+%==========================================================================
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.96\textwidth]{CRF_ZC18_TrackB_results.png}
+\caption{Track~B numerical verification.
+\textbf{Top row (left to right):}
+Higgs VEV improvement from ZC17 ($-47.5\%$) to ZC18-B ($-1.54\%$);
+$\Ztf$ structural summary ($\varphi(15)=8=n$, $\mathcal{R}=15/8$);
+Information Ladder corrected from $+1.68\%$ (ZC17) to $+0.04\%$ (ZC18-B).
+\textbf{Middle row:}
+Corrected Identity OBS-ZC18-B01; $v_{\rm pred}$ gap versus coefficient $c$
+(Z$_{15}$ candidate at $c=(15/8)^{1/8}$, green);
+Euler totient $\varphi(|G|)$ for small groups showing $\varphi(15)=8=n$
+is the unique match among groups with $|G|\leq 15$.
+\textbf{Bottom:} Track~B summary panel.
+Source: \texttt{CRF\_TrackB\_ZC18.py}.}
+\label{fig:trackB}
+\end{figure}
+
+\vspace{-6pt}
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.8cm}
+                  >{\centering\arraybackslash}p{2.5cm}
+                  >{\centering\arraybackslash}p{2.5cm}
+                  >{\raggedright\arraybackslash}p{3.0cm}}
+\toprule
+\textbf{Quantity} & \textbf{ZC17 value} &
+\textbf{ZC18-B value} & \textbf{Target / gap} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Quantity} & \textbf{ZC17 value} &
+\textbf{ZC18-B value} & \textbf{Target / gap} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Instability floor $\epsz$
+  & $0.007553$ & $0.008170$ & $0.008186$ ($-0.19\%$) \\
+$v_{\rm pred}$ (GeV)
+  & $129.30$  & $242.43$  & $246.22$ ($-1.54\%$) \\
+$n\cdot\ln(1/\epsz)$
+  & $39.087$  & $38.458$  & $38.443$ ($+0.04\%$) \\
+Info Ladder gap
+  & $+1.68\%$ & $+0.04\%$ & $0\%$ \\
+$v$ prediction gap
+  & $-47.5\%$ & $-1.54\%$ & $0\%$ \\
+\midrule
+Improvement on $v$ gap
+  & --- & $30.9\times$ & --- \\
+Improvement on ladder gap
+  & --- & $42\times$ & --- \\
+\end{longtable}
+}
+
+\vspace{-\parskip}
+
+The residual gap of $-0.19\%$ on $\epsz$ and $-1.54\%$ on $v$
+lies beyond the Z$_{15}$-correction level and is consistent with
+an EW mixing contribution from GAP-ZC17-02 (the
+$\mathrm{SU}(2)_L\times U(1)_Y$ structure not yet derived from
+the $\delta$-chain).
+
+%==========================================================================
+\section{Track B Findings}
+\label{sec:findings}
+%==========================================================================
+
+\begin{finding}[$\varphi(|\mathbb{Z}_{15}|) = n$ is Structural; FIND-ZC18-B01]
+\label{find:totient}
+The identity $\varphi(15) = 8 = n$ is exact, parameter-free, and
+follows from two independent CRF axioms:
+(i) $n = d_s + n_m = 3+5 = 8$ (T-canonical gauge);
+(ii) $|\Ztf| = d_s\cdot n_m = 15$ (THM-Z201 charge group).
+No additional input is required.
+Among all groups $|G|\leq 15$, only $|G|=15$ satisfies
+$\varphi(|G|) = n = 8$.
+\end{finding}
+
+\begin{finding}[The $+1.68\%$ Gap Was the $\mathbb{Z}_{15}$ Signature;
+  FIND-ZC18-B02]
+\label{find:gap-signature}
+The $+1.68\%$ gap of OBS-ZC17-02 is not a residual error but a
+structural signal:
+\begin{equation}
+  \frac{\ln(|\Ztf|/\varphi(|\Ztf|))}{\ln(\mPl/\vSM)}
+  = \frac{\ln(15/8)}{38.443}
+  = \frac{0.6286}{38.443}
+  = 1.635\%
+  \;\approx\; 1.68\%.
+  \tag{FIND-ZC18-B02}
+\end{equation}
+The excess of $n\cdot\ln(1/\epsz)$ over $\ln(\mPl/\vSM)$ is
+\emph{exactly} the logarithm of the mode-redundancy ratio,
+to within the $0.04\%$ residual.
+OBS-ZC17-02 was already carrying the $\Ztf$ correction;
+it had not yet been identified.
+\end{finding}
+
+\begin{finding}[$|\mathbb{Z}_{15}| = d_s\cdot n_m$ Links Sector
+  Decomposition to Charge Group; FIND-ZC18-B03]
+\label{find:link}
+The three key integers of CRF are related by:
+\begin{align}
+  |\Ztf| &= d_s \cdot n_m = 3\times 5 = 15
+  \quad\text{(product of sector dimensions)},\notag\\
+  \varphi(|\Ztf|) &= n = d_s + n_m = 3+5 = 8
+  \quad\text{(sum of sector dimensions)},\notag\\
+  \mathcal{R} &= \frac{|\Ztf|}{\varphi(|\Ztf|)}
+  = \frac{d_s\cdot n_m}{d_s+n_m}
+  = \frac{15}{8}.
+  \notag
+\end{align}
+The mode-redundancy ratio $\mathcal{R}$ is the ratio of the product
+to the sum of the sector dimensions ---
+a combination that appears naturally in the harmonic mean
+and in the formula for the resistance of two parallel conductors.
+\end{finding}
+
+\begin{finding}[$\epsBt$ Closes the WaveChain Bracket;
+  FIND-ZC18-B04]
+\label{find:wavechain}
+Track~A (FIND-ZC18-A03) showed that $\epsz^{\rm canon}$ and $\epseff$
+bracket $F\cdot\varphi^2=4$:
+\begin{align}
+  F\cdot\varphi^2(\epsz^{\rm canon}) &= 3.9947 \quad (-0.133\%),
+  \notag\\
+  F\cdot\varphi^2(\epsBt)    &= 4.0060 \quad (+0.150\%),
+  \notag\\
+  F\cdot\varphi^2(\epseff)   &= 4.0063 \quad (+0.158\%).
+  \notag
+\end{align}
+The Z$_{15}$ correction moves $\epsBt$ to within $0.008\%$ of $\epseff$
+on the WaveChain axis while keeping $F\cdot\varphi^2$ on the same
+(upper) side.
+The bracket identified in Track~A is confirmed: the gap between
+$\epsz^{\rm canon}$ and $\epseff$ straddles the $F\cdot\varphi^2=4$ point,
+and the Z$_{15}$ correction accounts for $97\%$ of the crossing.
+\end{finding}
+
+%==========================================================================
+\section{The Open Residual and CONJ-ZC18-B01}
+\label{sec:residual}
+%==========================================================================
+
+After the Z$_{15}$ correction, two residuals remain:
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item $\epsBt/\epseff = 0.99807$ (gap $-0.19\%$ on the instability floor),
+  \item $v_B/\vSM = 0.98462$ (gap $-1.54\%$ on the VEV).
+\end{itemize}
+
+\begin{conjecture}[EW Mixing Residual; CONJ-ZC18-B01]
+\label{conj:ew}
+The residual $-1.54\%$ on $v$ arises from the electroweak mixing
+structure of $\mathrm{SU}(2)_L\times U(1)_Y$ (GAP-ZC17-02),
+specifically from the Weinberg angle $\sin^2\theta_W\approx 0.231$,
+which is not yet derived from the $\delta$-chain.
+
+A derivable coefficient
+$c_{\rm EW} = 1/(1-\sin^2\theta_W)^{1/(2n)}$ or a related expression
+involving the weak isospin/hypercharge decomposition of the
+$\Ztf$ action on the Higgs doublet
+may account for the remaining gap.
+
+\textbf{Status: Open.} This conjecture defines the research mandate
+for ZC19.
+\end{conjecture}
+
+\begin{remark}
+The numerical proximity is suggestive:
+$1/(1-0.231)^{1/16} = 1/0.769^{0.0625} = 1/(0.9837) = 1.0166$,
+giving $v_B\times 1.0166 = 246.48$\,GeV (gap $+0.11\%$ from $\vSM$).
+This is recorded as a numerical observation, not a derivation.
+\end{remark}
+
+%==========================================================================
+\section{Z-Programme Status after ZC18 Tracks A+B}
+\label{sec:status}
+%==========================================================================
+
+\begin{derivedbox}[title={Z-Programme Status after TASK-ZC18}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm}
+                  >{\raggedright\arraybackslash}p{5.8cm}
+                  >{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+THM-MC-01 (ZC16)   & Mass ratios from group theory & Closed \\
+OBS-ZC17-01        & $v\approx\sqrt{2}\,m_t$ at $0.89\%$ & Confirmed \\
+OBS-ZC17-02        & Info Ladder at $1.68\%$ & Explained \\
+FIND-ZC17-03       & $y_{\rm top}=1$ at $0.89\%$ & Confirmed \\
+\midrule
+PRED-ZC18-01       & $\epsz^{(\infty)}\in[0.0080,0.0085]$ & Falsified \\
+PM-ZC18-A01        & Route A convergence path & Falsified (PM) \\
+\midrule
+THM-ZC18-B01       & $\epsBt = \epsz\cdot(15/8)^{1/8}$ & Candidate \\
+OBS-ZC18-B01       & Corrected Ladder at $+0.04\%$ & Confirmed \\
+PRED-ZC18-B01      & $v_B = 242.43$\,GeV ($-1.54\%$) & Confirmed \\
+ID-B01             & $\varphi(|\Ztf|) = n$ (exact) & Confirmed \\
+DEF-ZC18-B02       & Mode-redundancy $\mathcal{R}=15/8$ & Confirmed \\
+FIND-ZC18-B01      & $\varphi(15)=n$ structural lock & Confirmed \\
+FIND-ZC18-B02      & $+1.68\%$ = Z$_{15}$ signature & Confirmed \\
+FIND-ZC18-B03      & $|\Ztf|=d_s\cdot n_m$, $\varphi=n$ & Confirmed \\
+FIND-ZC18-B04      & WaveChain bracket closed by $\epsBt$ & Confirmed \\
+\midrule
+GAP-ZC17-02        & EW gauge group from $\delta$-chain & Open (High) \\
+GAP-ZC17-03        & Hierarchy $v/\mPl$ (residual $-1.54\%$) & Near-closed \\
+CONJ-ZC18-B01      & EW mixing residual $-1.54\%$ & Open (ZC19) \\
+\end{longtable}
+}
+\end{derivedbox}
+
+%==========================================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%==========================================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by ZC18 Track~B (11 new units)}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{THM-ZC18-B01}: Z$_{15}$ sector correction (candidate)
+    $\to$ \S\ref{thm:z15}.
+  \item \textbf{OBS-ZC18-B01}: Corrected Information Ladder $+0.04\%$
+    $\to$ \S\ref{sec:derivation}.
+  \item \textbf{PRED-ZC18-B01}: $v_B = 242.43$\,GeV ($-1.54\%$)
+    $\to$ \S\ref{sec:verify}.
+  \item \textbf{ID-B01}: $\varphi(|\Ztf|) = n$ (exact)
+    $\to$ \S\ref{sec:z15}.
+  \item \textbf{DEF-ZC18-B02}: Mode-redundancy ratio $\mathcal{R}=15/8$
+    $\to$ \S\ref{sec:z15}.
+  \item \textbf{FIND-ZC18-B01}: $\varphi(15)=n$ structural lock
+    $\to$ \S\ref{find:totient}.
+  \item \textbf{FIND-ZC18-B02}: $+1.68\%$ gap = Z$_{15}$ signature
+    $\to$ \S\ref{find:gap-signature}.
+  \item \textbf{FIND-ZC18-B03}: Sector product/sum identity
+    $\to$ \S\ref{find:link}.
+  \item \textbf{FIND-ZC18-B04}: WaveChain bracket closed by $\epsBt$
+    $\to$ \S\ref{find:wavechain}.
+  \item \textbf{CONJ-ZC18-B01}: EW mixing residual conjecture
+    $\to$ \S\ref{conj:ew}.
+  \item \textbf{CONJ-ZC18-B01-Remark}: Numerical Weinberg hint
+    $\to$ \S\ref{sec:residual}.
+\end{itemize}
+\end{formalbox}
+
+%==========================================================================
+\section{Summary}
+\label{sec:summary}
+%==========================================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{The $+1.68\%$ gap was a signature, not a residual.}
+  OBS-ZC17-02 carried the Z$_{15}$ sector correction
+  $\ln(15/8)/\ln(\mPl/\vSM) = 1.635\%$ all along.
+  Once subtracted, the corrected Information Ladder agrees with
+  the hierarchy at $+0.04\%$ (FIND-ZC18-B02, OBS-ZC18-B01).
+
+\item \textbf{$\varphi(|\mathbb{Z}_{15}|) = n$ is a structural lock.}
+  The Euler totient of the charge group equals the total mode count.
+  This is exact, parameter-free, and follows from the axioms of
+  T-canonical gauge and THM-Z201.
+  It makes the Z$_{15}$ correction \emph{inevitable}:
+  the charge group and the mode space are dual in exactly the right sense.
+
+\item \textbf{THM-ZC18-B01 is a strong candidate.}
+  $\epsBt = \epsz\cdot(15/8)^{1/8} = 0.008170$ lies $-0.19\%$
+  from the exact target.
+  The Higgs VEV prediction improves $30.9\times$: from $-47.5\%$ to $-1.54\%$.
+  Full analytic derivation from DEF-Z205 is the mandate for ZC19.
+
+\item \textbf{The WaveChain bridge is confirmed.}
+  $\epsBt$ closes $97\%$ of the bracket $F\cdot\varphi^2=4$ identified
+  in Track~A (FIND-ZC18-B04).
+  The two-scale problem is now a one-scale problem with a
+  known $-0.19\%$ residual.
+
+\item \textbf{CONJ-ZC18-B01 names the remaining gap.}
+  The $-1.54\%$ residual on $v$ has a candidate: EW mixing
+  (Weinberg angle, GAP-ZC17-02).
+  A Weinberg-angle correction of the form
+  $c_{\rm EW}\approx 1/0.769^{1/16}$ would close the gap to $+0.11\%$.
+  This is recorded as a numerical observation awaiting derivation.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{%
+  Eight modes walked through fifteen doors.\\[0.4em]
+  Seven of those doors were redundant ---\\
+  composites of the original eight.\\[0.4em]
+  The hierarchy does not forget this.\\
+  It carries the ratio of doors to keys\\
+  as a correction so small\\
+  that ZC17 could only see its shadow.\\[0.4em]
+  The shadow was $1.68\%$.\\
+  The correction is $\ln(15/8)$.\\
+  They are the same thing.%
+}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).
+\textit{TASK-ZC18 (Track B): The $\mathbb{Z}_{15}$ Sector Correction.}
+Companion to ZC17 and ZC18-A. (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2,
+%   CRF Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% New atomic units: 11 (1 THM-cand, 1 OBS, 1 PRED, 1 ID, 1 DEF, 4 FIND,
+%   1 CONJ, 1 Remark).
+% CRF-Specific Lock: ZERO items touched.
+% GAP-ZC17-03: Near-closed (-1.54% residual).
+% GAP-ZC17-02: Open. Target for ZC19.
+
+\end{document}

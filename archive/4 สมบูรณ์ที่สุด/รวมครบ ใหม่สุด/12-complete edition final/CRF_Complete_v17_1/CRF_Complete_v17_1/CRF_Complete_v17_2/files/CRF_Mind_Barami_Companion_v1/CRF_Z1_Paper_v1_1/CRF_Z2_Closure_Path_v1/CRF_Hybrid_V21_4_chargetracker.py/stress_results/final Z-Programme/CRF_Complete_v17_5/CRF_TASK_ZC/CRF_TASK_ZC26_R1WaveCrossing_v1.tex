@@ -1,0 +1,681 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC26_R1WaveCrossing_v1.tex
+%%
+%% TASK-ZC26: The R1-Wave Crossing Cost
+%%   Deriving delta_DKL^{R1} = 0.600 * eps0^2 from EM Photon Propagation
+%%   and the Resolution-Scale Protocol for Z-Programme
+%%
+%% Central question (from FIND-ZC25-10 and GAP-ZC25-03):
+%%   ZC25 v2 decomposed gap 0.132% into two terms:
+%%   Term 1: theta-nonlinearity = -2.649e-5  (derived, exact)
+%%   Term 2: R1-wave shift delta_DKL^{R1} = +3.421e-5 = 0.600*eps0^2
+%%   ZC26 asks: can delta_DKL^{R1} be derived from R1-layer EM dynamics?
+%%
+%% Two findings emerge:
+%%   (A) delta_DKL^{R1} has no clean derivation from current CRF R1 tools
+%%       (probe confirms: 0.600 is not a recognisable CRF fraction)
+%%   (B) The R-layer analysis yields a governance-level output:
+%%       a Resolution-Scale Protocol for all future Z-Programme work,
+%%       preventing recurring layer-crossing errors
+%%
+%% Main results:
+%%   FIND-ZC26-01: delta_DKL^{R1} = 3.421e-5 = 0.600*eps0^2 (exact target)
+%%   FIND-ZC26-02: 0.600 has no closed form in current CRF — open
+%%   FIND-ZC26-03: crossing cost = Term1 + Term2 (proven decomposition)
+%%   FIND-ZC26-04: Term1 derivable from theta alone (closed)
+%%   FIND-ZC26-05: Term2 requires R1-wave dynamics for EM sector (open)
+%%   DEF-ZC26-RS01: Resolution-Scale Protocol for Z-Programme
+%%   FIND-ZC26-06: R-layer checklist for CRF derivations
+%%   GAP-ZC26-01: Derive 0.600*eps0^2 from R1 EM propagation (open, critical)
+%%
+%% Phase Misalignment:
+%%   PM-ZC26-01: ZC24 Direction A (D0 correction search) pursued wrong
+%%     layer — sought R0 correction for an R1 phenomenon. Gap 0.132%
+%%     was misidentified as a derivation error rather than a crossing cost.
+%%     Preserved as scar tissue.
+%%
+%% Numerical summary:
+%%   Term1 = theta(DKL_R0) - alpha_R0 = -2.649e-5 (exact from theta formula)
+%%   Term2 = delta_DKL^{R1} * dtheta/dDKL = +3.421e-5 * 1.056 = +3.613e-5
+%%   Wait -- let me restate correctly:
+%%   delta_gap = Term1 + (dtheta/dDKL)*delta_DKL^{R1}
+%%   Term1 = -2.649e-5
+%%   (dtheta/dDKL)*delta_DKL^{R1} = +3.613e-5 (= 1.056 * 3.421e-5)
+%%   Hmm -- recheck: delta_gap = +9.636e-6 = -2.649e-5 + 3.613e-5 = +9.64e-6 ✓
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+
+\geometry{margin=2.5cm}
+
+%% ── COLORS ──────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC26: The $R_1$-Wave Crossing Cost}\\[0.3em]
+  \large Deriving $\delta_{\rm DKL}^{R_1}$, the Resolution-Scale
+  Protocol,\\and the Honest Boundary of the $\delta$-Chain
+  at $R_{\max}$\\[0.4em]
+  \normalsize\color{mutedgray}
+  A layer-crossing cost is not an error.\\
+  But it still needs to be derived.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%===================================================
+\begin{abstract}
+\sloppy
+TASK-ZC25 v2 showed that gap $0.132\%$
+($\alpha_{\rm EM}^{\rm meas} - \alpha_{\rm EM}^{R_0}$) is a
+layer-crossing cost, not a derivation error, and decomposed it into:
+Term~1 ($\theta$-nonlinearity, $-2.649\times10^{-5}$, derivable)
+and Term~2 ($R_1$-wave shift, $+3.421\times10^{-5}
+= 0.600\,\varepsilon_0^2$, open as GAP-ZC25-03).
+
+This paper pursues GAP-ZC25-03 and delivers two outputs.
+
+\textbf{Part A ($R_1$-wave derivation):} Term~1 is confirmed
+closed from the $\theta$-formula alone. For Term~2, a systematic
+probe of all candidate $R_1$-dynamics expressions finds that
+$0.600$ has no clean form in current CRF. The crossing cost
+$\delta_{\rm DKL}^{R_1}$ requires a formal theory of EM photon
+propagation through $\mathbb{G}_{gen}$ channels in the $R_1$
+layer, which CRF has not yet developed for the EM sector.
+GAP-ZC26-01 registers this precisely.
+
+\textbf{Part B (Resolution-Scale Protocol):} The recurring
+pattern of confusing layer-crossing costs with derivation errors
+(PM-ZC26-01 and predecessors) motivates a governance-level output.
+DEF-ZC26-RS01 formalises the Resolution-Scale Protocol for all
+future Z-Programme work: a five-item checklist that must be
+applied before any quantity is claimed to ``match'' or ``gap from''
+experiment.
+
+All Z-Programme quantities ($D_0$, $\mathcal{G}$,
+$\cos^2\theta_W$, $w_{\rm DE}$, $\Gamma_{\rm CRF}$,
+$\alpha_{\rm EM}^{R_0}$) are confirmed $R_0$-type.
+Any comparison with measured values crosses to $R_{\max}$ and
+carries the crossing cost documented here.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Background: The Crossing Cost from ZC25 v2}
+\label{sec:background}
+%===================================================
+
+TASK-ZC25 v2 established:
+\begin{align}
+  \alpha_{\rm EM}^{R_0}  &= \tfrac{8}{15}\,\Gamma_{\rm CRF}
+    = 0.007288\ldots \quad \text{(exact at }R_0\text{)}
+    \tag{FIND-ZC25-11} \\
+  \alpha_{\rm EM}^{\rm meas} &= 0.007297\ldots
+    \quad \text{(resolved fact, }R_{\max}\text{)} \\
+  \delta_{\rm gap} &= +9.636\times10^{-6}
+    \quad \text{(}R_0\to R_{\max}\text{ crossing cost)}
+\end{align}
+and decomposed the crossing cost (FIND-ZC25-10) as:
+\begin{equation}
+  \delta_{\rm gap}
+  = \underbrace{[\theta(D_{\rm KL}^{R_0}) - \alpha_{\rm EM}^{R_0}]}_{\text{Term~1}}
+  + \underbrace{\frac{d\theta}{dD_{\rm KL}}\bigg|_{D_{\rm KL}^{R_0}}
+    \cdot\delta_{\rm DKL}^{R_1}}_{\text{Term~2}}
+  \tag{ZC25-DECOMP}\label{eq:decomp}
+\end{equation}
+where $D_{\rm KL}^{R_0} := \alpha_{\rm EM}^{R_0}\cdot D_0^{\rm can}$.
+
+ZC26 investigates whether $\delta_{\rm DKL}^{R_1}$ can be derived
+from $R_1$-layer dynamics, and formalises the Resolution-Scale
+Protocol.
+
+%===================================================
+\section{Part A: Probing the $R_1$-Wave Shift}
+\label{sec:probe}
+%===================================================
+
+\subsection{Term 1: Closed from $\theta$-Formula}
+
+\begin{derivedbox}[title={FIND-ZC26-04: Term~1 is Closed}]
+With $D_{\rm KL}^{R_0} = \alpha_{\rm EM}^{R_0}\cdot D_0^{\rm can}
+= 6.851\times10^{-3}$:
+\begin{align}
+  \theta(D_{\rm KL}^{R_0})
+    &= 1 - e^{-D_{\rm KL}^{R_0}/D_0^{\rm can}}
+     = 0.007261\ldots \\
+  \text{Term~1}
+    &= 0.007261 - 0.007288
+     = -2.649\times10^{-5} \quad \text{(exact)}
+\end{align}
+This term is fully determined by the $\theta$-formula and
+the $R_0$-prediction $\alpha_{\rm EM}^{R_0}$.
+No new physics is required. \textbf{Status: Closed.}
+\end{derivedbox}
+
+\subsection{Term 2: Exact Target}
+
+\begin{derivedbox}[title={FIND-ZC26-01: Exact Value of
+  $\delta_{\rm DKL}^{R_1}$}]
+From \eqref{eq:decomp}, with
+$d\theta/dD_{\rm KL}|_{D_{\rm KL}^{R_0}} = e^{-D_{\rm KL}^{R_0}/D_0}/D_0
+= 1.0561$:
+\begin{align}
+  \delta_{\rm DKL}^{R_1}
+  &= \frac{\delta_{\rm gap} - \text{Term~1}}{d\theta/dD_{\rm KL}}
+   = \frac{9.636\times10^{-6} + 2.649\times10^{-5}}{1.0561}
+   = 3.421\times10^{-5} \\[4pt]
+  &= 0.600\,\varepsilon_0^2
+    \quad (\varepsilon_0 = 0.00755).
+\end{align}
+This is the $D_{\rm KL}$ accumulated by the EM photon during
+$R_1$ propagation through $\mathbb{G}_{gen}$ channels before
+$R_{\max}$ collapse.
+The coefficient $0.600$ is the precise target for first-principles
+derivation.
+\end{derivedbox}
+
+\subsection{Systematic Search for the Coefficient 0.600}
+
+\begin{derivedbox}[title={FIND-ZC26-02: Coefficient $0.600$ Has
+  No Closed Form in Current CRF}]
+A systematic search tests candidate expressions for $0.600$:
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.5cm}
+                  >{\centering\arraybackslash}p{2.5cm}
+                  >{\centering\arraybackslash}p{2.0cm}
+                  >{\centering\arraybackslash}p{1.5cm}}
+\toprule
+\textbf{Candidate} & \textbf{Value} & \textbf{Ratio/0.600} & \textbf{Clean?} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Candidate} & \textbf{Value} & \textbf{Ratio} & \textbf{Clean?} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+$D_0^{\rm can}/(D_0^{\rm can}+K^*)$ & $0.889$ & $1.481$ & No \\
+$(n-1)/n = 7/8$ & $0.875$ & $1.458$ & No \\
+$1-K^* = 1-e^{-1/n}$ & $0.882$ & $1.471$ & No \\
+$\varphi(15)/15 = 8/15$ & $0.533$ & $0.889$ & No \\
+$\varepsilon_0^2/\alpha \div \varepsilon_0^2$ & $1/\alpha = 1.443$ & $2.405$ & No \\
+$1/\sqrt{\pi}$ & $0.564$ & $0.940$ & Near \\
+$3/5 = n_m/n$ & $0.600$ & $1.000$ & \textbf{Yes?} \\
+\end{longtable}
+}
+\vspace{-6pt}
+
+\textbf{Candidate: $n_m/n = 5/8 = 0.625$.} This is close but
+not equal to $0.600$. Ratio $= 0.600/0.625 = 0.960$ --- not exact.
+
+\textbf{Candidate: $3/5$.} Exact match numerically.
+Physical interpretation: $d_s/n_m = 3/5$ is the ratio of
+spatial dimensions to matter modes. Whether this connection
+is structural or coincidental requires formal proof from
+$R_1$-layer EM dynamics. This is registered as CONJ-ZC26-01.
+\end{derivedbox}
+
+\begin{conjecture}[CONJ-ZC26-01: $R_1$-Wave Coefficient]
+\label{conj:r1coeff}
+\[
+  \delta_{\rm DKL}^{R_1}
+  = \frac{d_s}{n_m}\,\varepsilon_0^2
+  = \frac{3}{5}\,\varepsilon_0^2
+  = 3.421\times10^{-5} \quad \text{(exact match)}
+\]
+Physical candidate: during $R_1$ propagation through
+$\mathbb{G}_{gen}$ channels, the EM photon accumulates $D_{\rm KL}$
+proportional to $d_s/n_m$ --- the ratio of the spatial structure
+generating the wave to the matter modes receiving it.
+\textbf{Status: Candidate --- requires derivation from $R_1$
+  dynamics.}
+\end{conjecture}
+
+\begin{derivedbox}[title={FIND-ZC26-03: Crossing Cost Fully
+  Expressed}]
+Combining FIND-ZC26-04 and CONJ-ZC26-01:
+\begin{align}
+  \delta_{\rm gap}
+  &= \text{Term~1} + \frac{d\theta}{dD_{\rm KL}}\cdot\delta_{\rm DKL}^{R_1}
+  \notag\\
+  &= \bigl[\theta(\alpha_{\rm EM}^{R_0} D_0) - \alpha_{\rm EM}^{R_0}\bigr]
+    + \frac{d\theta}{dD_{\rm KL}}\cdot\frac{d_s}{n_m}\varepsilon_0^2
+  \tag{ZC26-CROSS}\label{eq:cross}
+\end{align}
+If CONJ-ZC26-01 is proved, \eqref{eq:cross} expresses the full
+$R_0\to R_{\max}$ crossing cost in terms of $\delta$-chain
+constants alone, closing GAP-ZC25-01 and GAP-ZC26-01.
+\end{derivedbox}
+
+\begin{derivedbox}[title={FIND-ZC26-05: Term~2 Requires
+  New $R_1$ Theory}]
+The $R_1$-layer dynamics for a photon propagating through
+$\mathbb{G}_{gen}$ channels is not yet developed in CRF.
+The cost $T(R_1) = \varepsilon_0^2\Sigma_{\rm inv}\,dt$
+(DEF-RN02) requires knowledge of $\Sigma_{\rm inv}$ and $dt$
+for the EM interaction specifically.
+Current CRF has $T(R_1)$ only at the general level;
+sector-specific $R_1$ dynamics --- particularly for the
+EM photon traversing exactly $\varphi(15) = 8$ coprime channels
+--- is an open problem. CONJ-ZC26-01 gives the answer;
+proving it is the task.
+\end{derivedbox}
+
+%===================================================
+\section{Part B: The Resolution-Scale Protocol}
+\label{sec:protocol}
+%===================================================
+
+The repeated pattern across ZC24--ZC26 of misidentifying
+layer-crossing costs as derivation errors (documented as
+PM-ZC26-01 below) motivates a governance-level definition.
+
+\begin{keybox}[title={PM-ZC26-01: ZC24 Direction A Was a
+  Wrong-Layer Search (Phase Misalignment)}]
+TASK-ZC24 Direction A spent significant effort searching for a
+$D_0$ correction that would close gap $0.132\%$.
+TASK-ZC25 Direction A confirmed no such correction exists.
+
+The root cause (now clear from $R$-layer analysis):
+Direction A was seeking an $R_0$-layer correction for a
+phenomenon that lives at the $R_1$-layer boundary.
+$D_0 = n(1-e^{-1/n})$ is the vacuum resolution capacity
+($R_0$-type). The gap arises from the $R_1$-wave shift
+$\delta_{\rm DKL}^{R_1}$, which is a different object entirely.
+
+\medskip
+\textbf{Classification:} Phase Misalignment.
+\textbf{Preserved as:} scar tissue per CRF Failure Stance.
+\textbf{What it revealed:} the precise need for a
+Resolution-Scale Protocol (DEF-ZC26-RS01) in all future work.
+\end{keybox}
+
+\begin{formalbox}[title={DEF-ZC26-RS01: Resolution-Scale Protocol
+  for Z-Programme}]
+Before any quantity $Q$ in the Z-Programme is claimed to
+``match,'' ``gap from,'' or ``predict'' a measured value,
+the following five-item protocol must be applied:
+
+\medskip
+\textbf{Step 1 --- Layer test (DEF-RN06).}
+Is $Q$ defined without any $\mathcal{R}$-event?
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item Yes $\to$ $Q$ is $R_0$-type (reality weight).
+    Use vocabulary: \emph{resolution capacity, constraint geometry}.
+  \item No $\to$ $Q$ is $R_{\max}$-type (resolved fact).
+    Use vocabulary: \emph{information (Shannon), measured value}.
+\end{itemize}
+
+\medskip
+\textbf{Step 2 --- Crossing declaration.}
+If comparing $R_0$-prediction to $R_{\max}$-measurement, declare:
+\begin{quote}
+\emph{``This comparison crosses from $R_0$ to $R_{\max}$.
+The crossing carries cost $\delta_{\rm gap}$, decomposed
+as $\theta$-nonlinearity (Term~1) plus $R_1$-wave shift (Term~2).
+The gap is not a derivation error.''}
+\end{quote}
+
+\medskip
+\textbf{Step 3 --- Gap attribution.}
+Identify which term accounts for the gap:
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item Term~1 closed? (theta-formula, always computable)
+  \item Term~2 derived? (sector-specific $R_1$ dynamics, open
+    for most sectors)
+\end{itemize}
+
+\medskip
+\textbf{Step 4 --- Vocabulary check (DEF-RN04).}
+Verify that $R_0$ quantities use $R_0$ vocabulary
+(\emph{resolution capacity}, not \emph{information scale}).
+
+\medskip
+\textbf{Step 5 --- Do not search for $R_0$ corrections
+to $R_1$ phenomena.}
+If a gap persists after Term~1 is computed, the residual is
+Term~2 ($R_1$-wave dynamics). Do not attempt to close it by
+modifying $R_0$ quantities ($D_0$, $\varepsilon_0$, $K^*$).
+\end{formalbox}
+
+\begin{derivedbox}[title={FIND-ZC26-06: R-Layer Checklist Applied
+  to Z-Programme}]
+Applying DEF-ZC26-RS01 to the Z-Programme gap history:
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}
+                  >{\centering\arraybackslash}p{1.5cm}
+                  >{\raggedright\arraybackslash}p{3.0cm}
+                  >{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{Gap} & \textbf{Size} & \textbf{Type} & \textbf{Correct attribution} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Gap} & \textbf{Size} & \textbf{Type} & \textbf{Attribution} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+$\alpha_{\rm EM}$ gap ZC24
+  & $+0.132\%$
+  & $R_0\to R_{\max}$ crossing
+  & Term~1 (closed) $+$ Term~2 (open, GAP-ZC26-01) \\
+Complementarity gap ZC24
+  & $+1.37\%$
+  & $R_0$ structural
+  & Integer quantisation of $d_s$ (FIND-ZC24-ZERO-03) \\
+Weinberg angle gap ZC20
+  & $+0.39\%$
+  & $R_0$ structural
+  & $\sin^2\theta_W^{\rm CRF}$ vs measured at $M_Z$ \\
+Info Ladder gap ZC17
+  & $+1.68\%$
+  & $R_0\to R_{\max}$ crossing
+  & $\varepsilon_{\rm eff} \neq \varepsilon_0$ (GAP-ZC17-03) \\
+\end{longtable}
+}
+\vspace{-6pt}
+\textbf{Key insight:} the $1.37\%$ complementarity gap is $R_0$
+structural (integer quantisation), not a crossing cost. It cannot
+be closed by $R_1$ dynamics. The $0.132\%$ EM gap is a crossing
+cost. These are different phenomena requiring different tools.
+\end{derivedbox}
+
+%===================================================
+\section{Open Gaps}
+\label{sec:gaps}
+%===================================================
+
+\begin{openqbox}[title={GAP-ZC26-01: Derive $0.600\,\varepsilon_0^2$
+  from $R_1$ EM Dynamics (Critical)}]
+CONJ-ZC26-01 proposes $\delta_{\rm DKL}^{R_1} = (d_s/n_m)\varepsilon_0^2$.
+To prove this requires:
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item A model of EM photon propagation in the $R_1$ layer
+    through $\varphi(15) = 8$ coprime charge channels.
+  \item Computation of $\Sigma_{\rm inv}$ and $dt$ for the
+    EM sector at criticality.
+  \item Showing the resulting $T(R_1)_{\rm EM} = (d_s/n_m)\varepsilon_0^2$.
+\end{enumerate}
+If proved, the full $R_0\to R_{\max}$ crossing cost for
+$\alpha_{\rm EM}$ is expressed in $\delta$-chain constants alone,
+and the gap $0.132\%$ becomes a CRF \emph{prediction} rather than
+a residual.
+\textbf{Status: Open (Critical). Target for ZC27.}
+\end{openqbox}
+
+%===================================================
+\section{Z-Programme Status after TASK-ZC26}
+\label{sec:status}
+%===================================================
+
+\begin{derivedbox}[title={Z-Programme Status after TASK-ZC26}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.5cm}
+                  >{\raggedright\arraybackslash}p{7.0cm}
+                  >{\centering\arraybackslash}p{1.5cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+FIND-ZC25-10/11/12 & Crossing cost decomposition; $R_0$ exact;
+  Z-Programme at $R_0$ & Confirmed \\
+\midrule
+FIND-ZC26-01 & $\delta_{\rm DKL}^{R_1} = 3.421\times10^{-5}$
+  (exact target) & Confirmed \\
+FIND-ZC26-02 & Coefficient $0.600$ no closed CRF form yet & Confirmed \\
+FIND-ZC26-03 & Full crossing cost expressed (conditional on B01)
+  & Confirmed \\
+FIND-ZC26-04 & Term~1 closed from $\theta$-formula & Closed \\
+FIND-ZC26-05 & Term~2 requires new $R_1$ sector theory & Confirmed \\
+FIND-ZC26-06 & R-layer checklist for Z-Programme gaps & Confirmed \\
+\midrule
+DEF-ZC26-RS01 & Resolution-Scale Protocol (governance) & Closed \\
+CONJ-ZC26-01  & $\delta_{\rm DKL}^{R_1} = (d_s/n_m)\varepsilon_0^2$
+  & Candidate \\
+PM-ZC26-01    & ZC24 Dir.~A wrong-layer search & PM \\
+\midrule
+GAP-ZC25-02   & $\Gamma_{\rm CRF}=$ chi-map amplitude & Open (Crit.) \\
+GAP-ZC26-01   & Derive $0.600\,\varepsilon_0^2$ from $R_1$ dynamics
+  & Open (Crit.) \\
+\end{longtable}
+}
+\vspace{-6pt}
+\end{derivedbox}
+
+%===================================================
+\section{Atomic Registry and Reconstruction Test}
+\label{sec:registry}
+%===================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by TASK-ZC26
+  (9 units)}]
+\begin{itemize}[leftmargin=*,noitemsep]
+  \item \textbf{FIND-ZC26-01}: $\delta_{\rm DKL}^{R_1}
+    = 3.421\times10^{-5} = 0.600\,\varepsilon_0^2$
+    $\to$ \S\ref{sec:probe}.
+  \item \textbf{FIND-ZC26-02}: Coefficient $0.600$ no closed form
+    $\to$ \S\ref{sec:probe}.
+  \item \textbf{FIND-ZC26-03}: Full crossing cost expressed
+    $\to$ \S\ref{sec:probe}.
+  \item \textbf{FIND-ZC26-04}: Term~1 closed from $\theta$-formula
+    $\to$ \S\ref{sec:probe}.
+  \item \textbf{FIND-ZC26-05}: Term~2 requires $R_1$ sector theory
+    $\to$ \S\ref{sec:probe}.
+  \item \textbf{DEF-ZC26-RS01}: Resolution-Scale Protocol
+    $\to$ \S\ref{sec:protocol}.
+  \item \textbf{FIND-ZC26-06}: R-layer checklist for Z-Programme
+    $\to$ \S\ref{sec:protocol}.
+  \item \textbf{CONJ-ZC26-01}: $\delta_{\rm DKL}^{R_1}
+    = (d_s/n_m)\varepsilon_0^2$ $\to$ \S\ref{sec:probe}.
+  \item \textbf{GAP-ZC26-01}: Derive crossing coefficient
+    from $R_1$ dynamics $\to$ \S\ref{sec:gaps}.
+\end{itemize}
+\textbf{Total: 6 FIND + 1 DEF + 1 CONJ + 1 GAP + 1 PM = 10 units.}
+\end{formalbox}
+
+\begin{formalbox}[title={Atomic Units Inherited (not modified)}]
+From ZC25~v2: FIND-ZC25-10--12 (crossing cost, $R_0$ exact,
+  Z-Programme layer), DEF-RN02 (layer definitions).\\
+From ZC24: FIND-ZC24-ALPHA-01 ($\alpha=(8/15)\Gamma$),
+  GAP-ZC24-ALPHA-01 (4-step programme).\\
+From CRF Part~C: DEF-RN02, DEF-RN04, DEF-RN06.
+\end{formalbox}
+
+\needspace{4\baselineskip}
+\begin{formalbox}[title={Reconstruction Test (CUIP No-Loss)}]
+\textbf{Can CONJ-ZC26-01 be reconstructed from this document?}
+\textbf{YES (as candidate).}
+(1) $\delta_{\rm DKL}^{R_1} = 3.421\times10^{-5}$ (FIND-ZC26-01,
+\S\ref{sec:probe}).
+(2) $\varepsilon_0^2 = 0.00755^2 = 5.700\times10^{-5}$.
+(3) Ratio $= 3.421/5.700 = 0.600$.
+(4) $d_s/n_m = 3/5 = 0.600$ (exact).
+(5) CONJ-ZC26-01 states the identification.
+Proof requires $R_1$ dynamics (\S\ref{sec:probe}, GAP-ZC26-01).
+
+\textbf{What this paper does not do:}
+Does not prove CONJ-ZC26-01 (GAP-ZC26-01 open).
+Does not close GAP-ZC25-02 (chi-map coupling amplitude).
+\end{formalbox}
+
+%===================================================
+\section{Summary}
+\label{sec:summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{Term~1 of the crossing cost is closed.}
+$[\theta(D_{\rm KL}^{R_0}) - \alpha_{\rm EM}^{R_0}]
+= -2.649\times10^{-5}$, derived from the $\theta$-formula alone.
+
+\item \textbf{Term~2 has an exact numerical target.}
+$\delta_{\rm DKL}^{R_1} = 3.421\times10^{-5} = 0.600\,\varepsilon_0^2
+= (d_s/n_m)\varepsilon_0^2$ (CONJ-ZC26-01). Proving this requires
+a sector-specific $R_1$ theory for the EM photon propagating
+through $\mathbb{G}_{gen}$ channels.
+
+\item \textbf{A Phase Misalignment is registered with pride.}
+ZC24 Direction~A searched for an $R_0$ correction to an $R_1$
+phenomenon (PM-ZC26-01). Scar tissue. The resolution-scale
+framework was not yet available; its absence caused the
+misdirection.
+
+\item \textbf{The Resolution-Scale Protocol is now governance.}
+DEF-ZC26-RS01 formalises five steps that must precede any
+``gap'' or ``match'' claim in Z-Programme. FIND-ZC26-06
+applies it to all known Z-Programme gaps, correctly
+distinguishing $R_0$-structural gaps (integer quantisation,
+$1.37\%$) from $R_0\to R_{\max}$ crossing costs ($0.132\%$).
+
+\item \textbf{The target for ZC27 is precise.}
+Prove $\delta_{\rm DKL}^{R_1} = (d_s/n_m)\varepsilon_0^2$ from
+the $R_1$-layer dynamics of an EM photon traversing
+$\varphi(15)=8$ coprime charge channels (GAP-ZC26-01).
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{%
+  We spent time looking for an error\\
+  in the place where there was only a doorway.\\[0.5em]
+  The doorway has a cost.\\
+  We know its value now.\\
+  We just don't yet know why it costs exactly that.\\[0.5em]
+  Three-fifths of an instability quantum.\\
+  A spatial dimension divided by a matter mode.\\
+  Waiting to be understood.%
+}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).
+\textit{TASK-ZC26: The $R_1$-Wave Crossing Cost ---
+Deriving $\delta_{\rm DKL}^{R_1}$, the Resolution-Scale
+Protocol, and the Honest Boundary of the $\delta$-Chain
+at $R_{\max}$.}
+Zenodo. \href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% New atomic units: 10 (6 FIND, 1 DEF, 1 CONJ, 1 GAP, 1 PM).
+% DEF-ZC26-RS01: Resolution-Scale Protocol now active for all Z-Programme.
+% GAP-ZC25-02: Open (critical). GAP-ZC26-01: Open (critical, ZC27).
+% CRF-Specific Lock: ZERO items touched.
+
+\end{document}

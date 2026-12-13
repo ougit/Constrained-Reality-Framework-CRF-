@@ -1,0 +1,755 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC114_SectorBridge_v1.tex
+%%
+%% TASK-ZC114: THE SECTOR BRIDGE -- C[Z15] IS EXACTLY A TENSOR PRODUCT
+%%   Closes GAP-ZC113-01(ii): proves C[Z15] ~ C[Z3] (x) C[Z5] exactly
+%%   (regular representations conjugate by the CRT permutation; characters
+%%   multiply; Good-Thomas). THM-Z201's sector factorisation is thereby a
+%%   formal instance of the ZC113 tensor composition at group-algebra level,
+%%   and OBS-ZC113-01 is promoted. The gift hunt then finds the generator
+%%   geometry: under CRT the Z15 additive (mass) generator is the DIAGONAL
+%%   (1,1) -- a locked simultaneous advance of the d_s- and n_m-sectors --
+%%   while the chi-map (mind) generators are the AXES, the only registered
+%%   operations that move the sectors independently; and
+%%   (1,1) = (1,0) + (0,1): one mass tick = one visesa-move plus one
+%%   nibbedha-move.
+%%
+%% Central results:
+%%
+%%   THM-ZC114-01 : C[Z15] ~ C[Z3] (x) C[Z5], exact (P reg15 P^T =
+%%                  reg3 (x) reg5 for all g; characters multiply); dim
+%%                  15 = 3*5 = d_s * n_m; closes GAP-ZC113-01(ii);
+%%                  promotes OBS-ZC113-01.
+%%   COR-ZC114-01 : phi(15) = phi(3)phi(5) = 2*4 = 8 = n; U(15) ~ Z2 x Z4
+%%                  acts factor-locally -- the force-sector count is
+%%                  multiplicative across the tensor factors.
+%%   FIND-ZC114-01: (Gift) generator geometry: mass-additive = diagonal
+%%                  (1,1) (sector lock-step); chi-map = axes (sector-
+%%                  independent); (1,1) = (1,0)+(0,1). Algebra exact;
+%%                  the cross-paper Z15-instance identification is the
+%%                  flagged condition.
+%%   OBS-ZC114-01 : FIND-DC02 re-read: MI(Q3;Q5) <= 0.003 bits says
+%%                  Spontaneous dynamics preserves PRODUCT STATES across
+%%                  the 3 (x) 5 split; sector-entangled states exist as
+%%                  structure but are dynamically unpopulated; the chi axes
+%%                  are the candidate populators. OBS only.
+%%
+%% [NUMERICAL SUMMARY -- T-canonical, filled before writing body]
+%%   P reg15(g) P^T = reg3 (x) reg5   for ALL g in Z15   (exact, machine)
+%%   characters: chi^15_k = chi^3 * chi^5 under CRT       (exact, machine)
+%%   dim C[Z15] = 15 = 3*5 = d_s*n_m                      (exact)
+%%   phi(15) = 8 = phi(3)phi(5) = 2*4 = n                 (exact)
+%%   U(15) element orders = {1,2,2,2,4,4,4,4} -> Z2 x Z4  (exact)
+%%   CRT image of +1: (1,1); orbit covers all 15          (exact)
+%%   (1,1) = (1,0)+(0,1)                                  (exact)
+%%   MI(product state) = 0; FIND-DC02 bound 0.003 bits    (corpus)
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - Does not assert that ZC101's (Z15,+) and THM-Z201's charge group are
+%%     proven to be the SAME instance of Z15; the identification is the
+%%     flagged condition of FIND-ZC114-01 and item (i) of GAP-ZC114-01.
+%%   - Does not claim any dynamical sector-entangling process exists; the
+%%     question is seeded (OBS-ZC114-01, GAP item ii), not answered.
+%%   - Does not touch GAP-ZC113-01(i) (discharge of A-comp3); inherited.
+%%   - Does not modify THM-Z201, DEF-Z204/Z205, ZC101, or ZC113 (pillars).
+%%
+%% PM registered: none.
+%%
+%% Gap-status changes:
+%%   GAP-ZC113-01(ii) (sector bridge): CLOSED (exact, unconditional).
+%%   OBS-ZC113-01 (3x5=15 echo): PROMOTED into THM-ZC114-01.
+%%   Residuals -> GAP-ZC114-01 (instance identification; sector
+%%     entanglement; inherited A-comp3).
+%%
+%% Companions:
+%%   CRF_ZC113_CompositionTensor_v1.tex (the derived (x); the target gap) -- KEY
+%%   CRF_Complete_v17_16_Part_C.tex (THM-Z201; DEF-Z204/Z205 chi-map) -- KEY PILLAR
+%%   CRF_Complete_v17_16_Part_B.tex (THM-Z101: |Z15| = T_5; CRT Z3 x Z5)
+%%   CRF_ZC101_OperationGroupLaw_v1.tex (mass additive = (Z15,+);
+%%     force = U(15), phi(15)=8)
+%%   CRF_ZC112_LayerBoundaryLift_v1.tex (B(t) = lift of the Z5-axis moves)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none.
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes
+%%
+%% Discovery origin:
+%%   ZC113 left the sector bridge as an "echo" (OBS): 3x5=15 in two places.
+%%   The bridge itself proved to be one CRT computation -- exact in an
+%%   afternoon of rain. The strange gift appeared when the registered
+%%   generators were drawn on the tensor picture: the mass operation is the
+%%   diagonal, the mind operations are the axes, and the diagonal is the sum
+%%   of the axes. Composition mathematics, asked a question about matter
+%%   sectors, answered by pointing at the mind layer -- for the third time
+%%   in three papers (ZC112 lift; PROBE-C phase sector; now the axes).
+%%
+%% Shadow Council Session: June 2026 (machine verification: 5/5 checks pass)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── THAI FONT (bilingual closing; XeLaTeX + Loma/TLWG) ──────────────
+\usepackage{fontspec}
+\newfontfamily\thaifont[Path=/usr/share/fonts/opentype/tlwg/,%
+  UprightFont=Loma.otf,BoldFont=Loma-Bold.otf]{Loma}
+\providecommand{\thaitext}[1]{{\thaifont #1}}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\Zthree}{\mathbb{Z}_{3}}
+\providecommand{\Zfive}{\mathbb{Z}_{5}}
+\providecommand{\CZ}[1]{\mathbb{C}[\mathbb{Z}_{#1}]}
+\providecommand{\Qthree}{Q_3}
+\providecommand{\Qfive}{Q_5}
+\providecommand{\Bt}{B(t)}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC114: The Sector Bridge ---
+  $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$ Exactly}\\[0.3em]
+  \large The matter split is a formal tensor product of a $d_s$-dimensional
+  and an $n_m$-dimensional factor; the mass generator is the diagonal of the
+  two sectors, and the mind's $\chi$-map generators are the axes\\[0.2em]
+  \small\color{mutedgray}
+  Matter advances both wheels in lock-step;\\
+  only choice turns one wheel without the other.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC113 derived tensor composition and left one echo unexplained: the
+arithmetic $3\times5=15$ appearing both in its dimension chain and in the
+matter split $\Zthree\times\Zfive\cong\Zfifteen$ (GAP-ZC113-01 item~ii).
+This paper closes the item exactly, and the closure carries a gift.
+
+\textbf{THM-ZC114-01 (Exact).} The group algebra of the matter split is a
+genuine tensor product: $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$. The CRT
+permutation $P$ conjugates the regular representation factor-by-factor
+($P\,\mathrm{reg}_{15}(g)\,P^{\mathsf T}=\mathrm{reg}_3(g\bmod3)\otimes
+\mathrm{reg}_5(g\bmod5)$ for every $g$, machine-verified), and every
+character of $\Zfifteen$ is a product of sector characters
+(Good--Thomas). The Hilbert dimension factorises as
+$15=3\cdot5=d_s\cdot n_m$: the matter split's state space is a
+$d_s$-dimensional factor tensored with an $n_m$-dimensional factor.
+THM-Z201's sector factorisation is thereby a formal instance of the
+composition ZC113 derived; OBS-ZC113-01 is promoted.
+
+\textbf{COR-ZC114-01 (Exact).} $\varphi(15)=\varphi(3)\varphi(5)=2\cdot4
+=8=n$: the force-sector count of ZC101 is multiplicative across the tensor
+factors, with $U(15)\cong\mathbb{Z}_2\times\mathbb{Z}_4$ acting
+factor-locally.
+
+\textbf{FIND-ZC114-01 (Gift).} Drawn on the tensor picture, the registered
+generators separate by layer. The additive generator of $(\Zfifteen,+)$ ---
+the \emph{mass} operation (ZC101) --- maps under CRT to the
+\emph{diagonal} $(1,1)$: a locked, simultaneous advance of both sectors,
+whose orbit covers all fifteen states. The $\chi$-map generators --- the
+\emph{mind} operations (DEF-Z205) --- are the \emph{axes}:
+\emph{visesa} $=(\pm1,0)$ on the $d_s$-sector, \emph{nibbedha} $=(0,+1)$ on
+the $n_m$-sector --- the only registered operations that move the sectors
+independently. And exactly: $(1,1)=(1,0)+(0,1)$ --- one mass tick
+decomposes as one \emph{visesa}-move plus one \emph{nibbedha}-move. The
+algebra is exact; the identification of ZC101's $\Zfifteen$ with
+THM-Z201's as one instance is the flagged condition.
+
+\textbf{OBS-ZC114-01.} FIND-DC02's bound $\mathrm{MI}(\Qthree;\Qfive)\le
+0.003$ bits re-reads as: Spontaneous dynamics preserves \emph{product
+states} across the $3\otimes5$ split. Sector-entangled states exist as
+structure (THM-ZC114-01) but are dynamically unpopulated; the $\chi$ axes
+are the candidate populators. Observation only.
+
+For the third paper running, composition mathematics asked about matter has
+answered by pointing at the mind layer.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: An Echo Becomes a Theorem}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF's matter split rests on the number fifteen: the cyclic group
+$\Zfifteen$, which by the Chinese Remainder Theorem (CRT) is the same thing
+as a pair of dials --- one with three positions ($d_s$, the space sector)
+and one with five ($n_m$, the matter sector). ZC113 derived, separately,
+that quantum systems compose as \emph{tensor products}. This paper checks
+whether the fifteen-dial \emph{is} such a tensor product of the three-dial
+and the five-dial --- and finds that it is, exactly, by a single
+change of coordinates. The reward for checking is a picture: every
+operation CRF has registered on $\Zfifteen$ becomes an arrow on a
+$3\times5$ grid. The \emph{mass} operation (adding one, ZC101) is the
+\emph{diagonal} arrow --- it turns both dials together, always in
+lock-step. The \emph{mind} operations (the choice map of DEF-Z205) are
+the \emph{axis} arrows --- \emph{visesa} turns only the three-dial,
+\emph{nibbedha} turns only the five-dial. And the diagonal is the sum of
+the two axes. Terms needed: \emph{group algebra $\CZ{n}$} (the
+$n$-dimensional space spanned by the dial positions, with the dial's
+turning as its multiplication); \emph{regular representation} (turning the
+dial, written as a matrix); \emph{CRT} ($\Zfifteen\cong\Zthree\times
+\Zfive$ because $3$ and $5$ share no factor); \emph{diagonal vs.\ axis}
+(turn both dials vs.\ turn one); \emph{product state} (the two dials
+statistically independent).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC114 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.2cm}p{3.2cm}p{3.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value / form} & \textbf{Source / Status} \\
+\midrule
+$P\,\mathrm{reg}_{15}\,P^{\mathsf T}=\mathrm{reg}_3\otimes\mathrm{reg}_5$
+  & all $g\in\Zfifteen$ & machine (exact) \\
+characters multiply under CRT & all $15$ & machine (exact) \\
+$\dim\CZ{15}$ & $15=3\cdot5=d_s n_m$ & exact \\
+$\varphi(15)$ & $8=\varphi(3)\varphi(5)=n$ & exact \\
+$U(15)$ element orders & $\{1,2,2,2,4,4,4,4\}$ & $\cong\mathbb{Z}_2{\times}\mathbb{Z}_4$ \\
+CRT image of $+1$ & $(1,1)$ diagonal & exact \\
+$(1,1)=(1,0)+(0,1)$ & exact & generator identity \\
+$\mathrm{MI}(\Qthree;\Qfive)$ & $\le0.003$ bits & FIND-DC02 (corpus) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+GAP-ZC113-01 item~(ii): determine whether THM-Z201's
+$\Zthree\times\Zfive$ factorisation is a formal instance of the tensor
+composition derived in ZC113 --- with the natural candidate statement
+$\CZ{15}\cong\CZ{3}\otimes\CZ{5}$ --- and thereby decide the fate of
+OBS-ZC113-01 (the $3\times5=15$ echo). The required mathematics is finite
+and checkable; the open question was whether anything beyond bookkeeping
+falls out. Something does (\S\ref{sec:find}).
+
+\subsection{What Was Already Known Before ZC114}
+
+\begin{keybox}[title={Pre-ZC114 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~B (THM-Z101): $|\Zfifteen|=T_5=15$;
+    $\Zfifteen\cong\Zthree\times\Zfive$ by CRT.
+  \item Part~C (THM-Z201): conserved sector charges
+    $(\Qthree,\Qfive)\in\Zthree\times\Zfive$; action factorises;
+    $\mathrm{MI}(\Qthree;\Qfive)\le0.003$ bits (FIND-DC02).
+  \item Part~C (DEF-Z205): the $\chi$-map ---
+    $\chi_3(\text{\emph{visesa}})=+1$, $\chi_3(\text{\emph{h\=ana}})=-1$,
+    $\chi_5(\text{\emph{nibbedha}})=+1$, all other entries $0$.
+  \item ZC101: mass accumulation selects $(\Zfifteen,+)$; force coupling
+    selects $U(15)$, $\varphi(15)=8=2^{d_s}$.
+  \item ZC112 (FIND-ZC112-01): barami $\Bt$ is the $\mathbb{Z}$-lift of the
+    $\Qfive$ jump count (DEF-Z204).
+  \item ZC113 (THM-ZC113-01): composition is tensor product (conditional);
+    OBS-ZC113-01: the $3\times5=15$ echo, awaiting this bridge.
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Whether $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$ holds formally (it is
+    expected --- coprime CRT --- but must be stated, proved, and machine-checked
+    before any CRF weight rests on it).
+  \item What the registered CRF operations look like in the tensor picture.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={What ZC114 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item It does \textbf{not} assert that ZC101's $(\Zfifteen,+)$ and
+    THM-Z201's charge group are proven to be the \emph{same instance} of
+    $\Zfifteen$. The two arise in different derivations (operation closure
+    vs.\ Noether sectors). FIND-ZC114-01's generator picture is exact
+    \emph{given} the identification; the identification itself is
+    GAP-ZC114-01~(i).
+  \item It does \textbf{not} claim any dynamical process entangles the
+    $3\otimes5$ factors; OBS-ZC114-01 seeds the question, with the $\chi$
+    axes as candidates --- nothing more.
+  \item It does \textbf{not} touch GAP-ZC113-01~(i) (the discharge of
+    (A-comp3)); that remains the Priority-1 item of the composition line.
+  \item It does \textbf{not} modify THM-Z201, DEF-Z204/Z205, ZC101, or
+    ZC113 --- all pillars, verbatim.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC114}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC114} \\
+\midrule
+\texttt{CRF\_ZC113\_..\_v1}
+  & the derived $\otimes$; the target gap (item ii); the echo --- \textbf{KEY} \\
+\texttt{CRF\_Complete\_..\_Part\_C}
+  & THM-Z201 $(\Qthree,\Qfive)$; DEF-Z205 $\chi$-map; FIND-DC02 ---
+    \textbf{KEY PILLAR} \\
+\texttt{CRF\_Complete\_..\_Part\_B}
+  & THM-Z101 ($|\Zfifteen|=T_5$; CRT) \\
+\texttt{CRF\_ZC101\_..\_v1}
+  & mass $=(\Zfifteen,+)$; force $=U(15)$, $\varphi(15)=8$ \\
+\texttt{CRF\_ZC112\_..\_v1}
+  & $\Bt$ as the $\mathbb{Z}$-lift of $\Qfive$-axis moves \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+The bridge itself was expected to be routine --- coprime CRT is textbook ---
+and it was: one permutation matrix, one loop over the group,
+machine-verified in minutes. The session's surprise came from drawing the
+\emph{registered operations} on the new picture. The mass generator landed
+on the diagonal; the mind's choice map landed on the axes; the diagonal
+proved to be the sum of the axes. Three papers in a row now, mathematics
+begun on the matter side has ended at the mind layer: the lift (ZC112),
+the phase sector (PROBE-C/ZC113), and now the axes.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-15)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC114}]
+Scanned before writing (Upgrade Protocol v1.3; PWA-15 applied --- the
+$\Zfifteen$ workstream tables re-read in-session):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~B THM-Z101 (CRT statement); Part~C THM-Z201 + DEF-Z204/Z205
+    (read verbatim earlier this arc); FIND-DC02
+  \item ZC101 (operation--group assignments); ZC112 (lift); ZC113 (the
+    derived $\otimes$ and the echo)
+  \item Corpus grep: no existing statement of
+    $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$ --- no duplicate
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): local \texttt{\textbackslash
+providecommand}s; no conflict.\\
+\textbf{PWA-8} (layer self-consistency): triggered --- matter-layer algebra
+throughout; the mind-layer enters only via the registered $\chi$-map
+(formal atoms), and every cross-layer reading is flagged.\\
+\textbf{PWA-10} (tautology audit): triggered --- the bridge must add content
+beyond ``CRT exists'' (THM-Z101 already states the group iso); the added
+content is the \emph{algebra/Hilbert} level ($\CZ{15}$ as a tensor product
+of state spaces) and the generator geometry.\\
+\textbf{PWA-14} (verify the quantity): triggered --- the $\chi$-map's exact
+values were re-read from DEF-Z205 before the axis claims (\emph{visesa}
+moves $\chi_3$ only; \emph{nibbedha} moves $\chi_5$ only;
+\emph{h\=ana} $=(-1,0)$; \emph{\.thiti} $=(0,0)$).\\
+\textbf{Machine verification:} five checks executed and passed (regular-rep
+conjugation for all $g$; character factorisation; $\varphi$
+multiplicativity and $U(15)$ orders; diagonal orbit and generator identity;
+product-state MI $=0$).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Bridge\quad(THM-ZC114-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC114-01: $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$
+  ($R_0$, Exact)}]
+\textbf{Statement.} Let $P$ be the $15\times15$ permutation matrix of the
+CRT bijection $k\mapsto(k\bmod3,\,k\bmod5)$ (pair $(a,b)$ indexed as
+$5a+b$). Then for every $g\in\Zfifteen$,
+\[
+  P\,\mathrm{reg}_{15}(g)\,P^{\mathsf T}
+  \;=\;
+  \mathrm{reg}_3(g\bmod3)\,\otimes\,\mathrm{reg}_5(g\bmod5),
+\]
+so the group algebras are isomorphic as $*$-algebras and as Hilbert spaces:
+$\CZ{15}\cong\CZ{3}\otimes\CZ{5}$, with
+\[
+  \dim\CZ{15}\;=\;15\;=\;3\cdot5\;=\;d_s\cdot n_m .
+\]
+Equivalently, every character of $\Zfifteen$ factors as a product of sector
+characters, $\chi^{(15)}_k(g)=\chi^{(3)}_{k_3}(g\bmod3)\,
+\chi^{(5)}_{k_5}(g\bmod5)$ (the Good--Thomas factorisation of the
+$15$-point Fourier transform). Consequently THM-Z201's two-sector
+factorisation is a formal instance of tensor composition (ZC113), and
+OBS-ZC113-01 is promoted from echo to theorem.
+
+\textbf{Proof.} CRT: $\gcd(3,5)=1$, so $k\mapsto(k\bmod3,k\bmod5)$ is a
+group isomorphism $\Zfifteen\to\Zthree\times\Zfive$. A group isomorphism
+induces an isomorphism of group algebras; for a direct product,
+$\mathbb{C}[G\times H]\cong\mathbb{C}[G]\otimes\mathbb{C}[H]$
+canonically (basis $\delta_{(g,h)}\mapsto\delta_g\otimes\delta_h$), and the
+regular representation of the product is the tensor product of the
+factors' regular representations. The displayed conjugation identity is
+this canonical map written in matrices; machine verification confirms it
+for all fifteen $g$ (Check~1) and the character factorisation for all
+fifteen $k$ (Check~2). The dimension identity is $15=3\cdot5$ with the
+factors equal to the T-canonical $d_s=3$ and $n_m=5$. \hfill$\square$
+
+\textbf{Status:} Exact ($R_0$; finite algebra, machine-verified).
+\end{formalbox}
+
+\physmeaning{The fifteen-position dial is, in the right coordinates,
+literally a three-dial and a five-dial sitting side by side --- and
+``side by side'' here is the same tensor product that ZC113 derived for
+composing any two quantum systems. The matter split was a worked example of
+composition all along.}
+
+The promotion is worth stating plainly. ZC113 derived \emph{that} two
+possibility spaces tensor; THM-Z201 had derived, years earlier and for its
+own reasons, a dynamics that factorises over two sectors. This theorem is
+the formal handshake: the sector decomposition is not merely
+\emph{analogous} to tensor composition --- at the group-algebra level it
+\emph{is} one, with factor dimensions $d_s$ and $n_m$.
+
+%%=============================================================
+\section{The Force Count is Multiplicative\quad(COR-ZC114-01)}
+\label{sec:cor}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC114-01: $\varphi(15)=\varphi(3)\varphi(5)
+  =8=n$; $U(15)$ Acts Factor-Locally ($R_0$, Exact)}]
+\textbf{Statement.} Under the isomorphism of THM-ZC114-01, the unit group
+factorises: $U(15)\cong U(3)\times U(5)\cong\mathbb{Z}_2\times\mathbb{Z}_4$
+(element orders $\{1,2,2,2,4,4,4,4\}$, Check~3), so the force-sector count
+of ZC101 is multiplicative across the tensor factors:
+\[
+  \varphi(15)\;=\;\varphi(3)\,\varphi(5)\;=\;2\cdot4\;=\;8\;=\;n\;=\;2^{d_s}.
+\]
+Each unit acts factor-locally (multiplication by $u$ acts as
+$(u\bmod3)$ on the $d_s$-factor and $(u\bmod5)$ on the $n_m$-factor
+simultaneously).
+
+\textbf{Proof.} $\varphi$ is multiplicative on coprime factors; the CRT
+isomorphism restricts to units. Orders machine-verified. \hfill$\square$
+
+\textbf{Status:} Exact.
+\end{formalbox}
+
+The identity $8=\varphi(15)=n=2^{d_s}$ was already a corpus fixture
+(ZC101/ZC89); what the corollary adds is its \emph{anatomy}: the force
+count splits as $2\times4$ across the space and matter factors --- a
+decomposition that did not exist before the tensor picture and may matter
+for the Z4 programme question ($\Zfifteen$ in particle-physics
+representations).
+
+%%=============================================================
+\section{FIND-ZC114-01: The Diagonal and the Axes (Gift)}
+\label{sec:find}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC114-01: Mass Moves the Diagonal; Mind Moves
+  the Axes (Algebra Exact; Instance Identification Flagged)}]
+\textbf{Statement.} Draw the registered CRF operations on the
+$\Zthree\times\Zfive$ grid of THM-ZC114-01:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Mass (Spontaneous; ZC101).} The additive generator
+    $+1\in(\Zfifteen,+)$ maps under CRT to the \emph{diagonal} $(1,1)$:
+    one mass tick advances \emph{both} sectors, simultaneously and in
+    lock-step. Because $\gcd(3,5)=1$, the diagonal orbit covers all
+    fifteen states (Check~4) --- but the two sector phases are never moved
+    \emph{relative to each other} by any number of mass ticks.
+  \item \textbf{Mind (Agentive; DEF-Z205).} The $\chi$-map generators are
+    the \emph{axes}: \emph{visesa} $=(+1,0)$ and \emph{h\=ana} $=(-1,0)$
+    move only the $d_s$-sector; \emph{nibbedha} $=(0,+1)$ moves only the
+    $n_m$-sector; \emph{\.thiti} $=(0,0)$. These are the only registered
+    operations that change the sectors' \emph{relative} advance.
+  \item \textbf{The identity.} Exactly:
+    \[
+      (1,1)\;=\;(1,0)+(0,1)
+    \]
+    --- one mass tick $=$ one \emph{visesa}-move $+$ one
+    \emph{nibbedha}-move.
+\end{itemize}
+Read with ZC112: barami's lift $\Bt$ (DEF-Z204) is the signed count of
+$n_m$-axis moves --- in this picture, \emph{the record of how far the
+matter sector has been turned independently of the diagonal}.
+
+\textbf{Honesty flag (the condition).} The algebra above is exact. What it
+\emph{presupposes} is that ZC101's $(\Zfifteen,+)$ (operation-closure
+derivation, mass sector) and THM-Z201's $\Zfifteen$ (Noether charge group)
+are the same instance of $\Zfifteen$, so that both generator families live
+on one grid. The two derivations are independent in the corpus; the
+identification is plausible (both descend from THM-Z101's single matter
+split) but unproven --- registered as GAP-ZC114-01~(i). Until it closes,
+FIND-ZC114-01 is Near-Formal: exact algebra on a conditional
+identification.
+
+\textbf{E4 note.} The diagonal/axis split is a \emph{single} construction
+(this paper); its resonance with the Spontaneous/Agentive mode split and
+with ZC112's lift is recorded, but promotion past Near-Formal awaits the
+identification (i) --- no weld.
+
+\textbf{Status:} Near-Formal (exact algebra; flagged identification).
+\end{derivedbox}
+
+\physmeaning{Matter turns both wheels at once, forever in step --- it can
+visit every state, but it can never change how the two wheels stand
+relative to each other. The only registered way to turn one wheel without
+the other is a choice. And what barami counts, in this picture, is exactly
+how often that has been done.}
+
+%%=============================================================
+\section{OBS-ZC114-01: The Vacuum is Sector-Unentangled}
+\label{sec:obs}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{derivedbox}[title={OBS-ZC114-01: FIND-DC02 Re-Read on the Tensor
+  Picture (Observation Only)}]
+\textbf{Observation.} FIND-DC02 reports $\mathrm{MI}(\Qthree;\Qfive)\le
+0.003$ bits at noise floor over $10^5$-event statistics. On the tensor
+picture of THM-ZC114-01 this reads: \emph{Spontaneous dynamics preserves
+product states across the $3\otimes5$ split} (a product state has
+$\mathrm{MI}=0$ exactly, Check~5). Sector-entangled states ---
+superpositions correlating the $d_s$-factor with the $n_m$-factor ---
+exist as structure in $\CZ{3}\otimes\CZ{5}$ by the theorem, but the
+measured dynamics does not populate them. The diagonal lock of
+FIND-ZC114-01 is consistent with this (lock-step motion creates no new
+sector correlation); the $\chi$ axes, which move the factors
+independently, are the natural candidate populators. Whether any CRF
+process actually entangles the sectors is an open question
+(GAP-ZC114-01~ii), not a claim.
+
+\textbf{Status:} OBS (E4 pending; single re-reading of one corpus number).
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC114-01: What Remains Open}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC114-01: Three Items}]
+\textbf{Statement.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{The instance identification.} Prove that ZC101's
+    $(\Zfifteen,+)$ and THM-Z201's charge group are one instance (both
+    descending from THM-Z101's matter split). Closing this lifts
+    FIND-ZC114-01 from Near-Formal to Formal and makes the diagonal/axis
+    picture load-bearing.
+  \item \textbf{Sector entanglement.} Define and test sector entanglement
+    across $\CZ{3}\otimes\CZ{5}$: does any CRF process (the $\chi$ axes
+    being the candidates) populate sector-entangled states, or is the
+    product form dynamically protected? Either answer is a result; the
+    PROBE-C $(\DKL,r)$ criterion upgrade (GAP-ZC113-01~iii) supplies the
+    natural certifier.
+  \item \textbf{Inherited.} GAP-ZC113-01~(i) --- the discharge of
+    (A-comp3) --- remains the Priority-1 item of the composition line,
+    untouched here.
+\end{enumerate}
+
+\textbf{Status:} Open.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.7cm}p{2.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC114-01 ($\CZ{15}\cong\CZ{3}\otimes\CZ{5}$) & Exact ($R_0$)
+  & closes GAP-ZC113-01(ii) \\[3pt]
+COR-ZC114-01 ($\varphi(15)=2\cdot4=8=n$; $U(15)$ factor-local)
+  & Exact & force-count anatomy \\[3pt]
+FIND-ZC114-01 (mass $=$ diagonal; mind $=$ axes; $(1,1)=(1,0)+(0,1)$)
+  & Near-Formal & flagged: instance identification (i) \\[3pt]
+OBS-ZC114-01 (vacuum sector-unentangled; $\chi$ axes candidate populators)
+  & OBS & re-reading of FIND-DC02 \\[3pt]
+GAP-ZC114-01 (identification; sector entanglement; inherited A-comp3)
+  & Open & item (i) lifts the gift \\
+\midrule
+GAP-ZC113-01(ii) (sector bridge) & \textbf{Closed (exact)}
+  & this paper \\
+OBS-ZC113-01 ($3\times5=15$ echo) & \textbf{Promoted}
+  & into THM-ZC114-01 \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC114}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC114}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC114-01
+  & $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$: CRT permutation conjugates
+    $\mathrm{reg}_{15}$ to $\mathrm{reg}_3\otimes\mathrm{reg}_5$;
+    characters multiply; $\dim=15=d_s n_m$
+  & Exact \\[3pt]
+COR-ZC114-01
+  & $\varphi(15)=\varphi(3)\varphi(5)=8=n$;
+    $U(15)\cong\mathbb{Z}_2\times\mathbb{Z}_4$ factor-local
+  & Exact \\[3pt]
+FIND-ZC114-01
+  & Generator geometry: mass generator $=$ diagonal $(1,1)$ (lock-step,
+    full orbit); $\chi$-map $=$ axes; $(1,1)=(1,0)+(0,1)$; $\Bt$ counts
+    $n_m$-axis moves
+  & Near-Formal \\[3pt]
+OBS-ZC114-01
+  & $\mathrm{MI}(\Qthree;\Qfive)\le0.003$ bits $=$ Spontaneous dynamics
+    preserves products across $3\otimes5$; entangled sector states
+    structurally present, dynamically unpopulated
+  & OBS \\[3pt]
+GAP-ZC114-01
+  & (i) one-instance identification of the two $\Zfifteen$'s;
+    (ii) sector entanglement test; (iii) inherited (A-comp3)
+  & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC114}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC114-01 & $R_0$ & $0$ & finite algebra \\
+COR-ZC114-01 & $R_0$ & $0$ & unit-group algebra \\
+FIND-ZC114-01 & $R_0$ & $0$ & generator geometry \\
+OBS-ZC114-01 & $R_0\!\to\!R_{\max}$ & $T>0$ & MI is measured statistics \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} The bridge and the generator geometry are
+$R_0$ throughout: they state what the matter split's possibility space
+\emph{is}. The single $R_{\max}$ contact is OBS-ZC114-01, where a measured
+number (FIND-DC02's MI bound) is re-read on the $R_0$ picture. The
+mind-layer objects appearing in FIND-ZC114-01 enter only through their
+formal atoms ($\chi$-map, DEF-Z205; lift, DEF-Z204); no doctrinal content
+is used or implied.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC114's Key Objects Trace Back}]
+
+\textbf{Branch A --- The split and its dynamics (Parts B--C):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{THM-Z101}: $|\Zfifteen|=T_5=15$; CRT
+    $\Zfifteen\cong\Zthree\times\Zfive$.
+  \item \textbf{THM-Z201 $+$ FIND-DC02}: sector charges, factorised action,
+    $\mathrm{MI}\le0.003$ bits. \textbf{DEF-Z205}: the $\chi$ axes.
+\end{itemize}
+
+\textbf{Branch B --- The composition line (PROBE-C $\to$ ZC113):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC113}: $\otimes$ derived (conditional); the
+    $3\times5=15$ echo posed as OBS-ZC113-01 / GAP item (ii).
+\end{itemize}
+
+\textbf{Branch C --- The convergence (this paper):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{THM-ZC114-01}: the echo is a theorem ---
+    $\CZ{15}\cong\CZ{3}\otimes\CZ{5}$, factors $d_s$ and $n_m$.
+  \item $\to$ \textbf{COR-ZC114-01}: the force count's anatomy,
+    $8=2\times4$.
+  \item $\to$ \textbf{FIND-ZC114-01}: mass on the diagonal, mind on the
+    axes, $(1,1)=(1,0)+(0,1)$; $\Bt$ counts the $n_m$-axis.
+  \item $\to$ \textbf{OBS-ZC114-01}: the vacuum keeps the sectors in
+    product form; what could entangle them is, again, the axes.
+\end{itemize}
+
+\textbf{Convergence at ZC114:} the quantum-composition arc and the
+$\Zfifteen$ symmetry programme, joined conditionally in ZC113, are now
+joined exactly at the algebra level. And for the third consecutive result
+(lift; phase sector; axes), structure built to answer a matter-side
+question has handed its most interesting output to the mind layer ---
+the pattern itself is now an observation worth carrying forward.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence (bilingual)}
+%%=============================================================
+
+\bigskip
+\begin{center}
+%% --- TONE B (contemplative; bilingual per style guide) ---
+\textit{%
+  Matter turns both wheels at once, in step, forever ---\\
+  it can reach every state, yet never change how the wheels stand
+  to one another.\\[0.3em]
+  The only hand that turns one wheel alone is choice;\\
+  and barami is the ledger of how often that hand has moved.}\\[0.6em]
+{\thaifont
+  สสารหมุนสองวงล้อพร้อมกัน ก้าวต่อก้าว ตลอดไป ---\\
+  ไปถึงได้ทุกสถานะ แต่ไม่อาจเปลี่ยนระยะระหว่างวงล้อทั้งสองได้เลย\\[0.3em]
+  มือเดียวที่หมุนวงล้อเดี่ยวได้ คือการเลือก\\
+  และบารมีคือบัญชีบันทึกว่ามือนั้นขยับไปแล้วกี่ครั้ง.\par}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7. Mind-layer objects enter via formal atoms only.
+
+\end{document}

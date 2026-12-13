@@ -1,0 +1,751 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC147_TheGenerativeTool_v1.tex
+%%
+%% TASK-ZC147: The Generative Tool — what operation actually moves a CRF
+%%   state from the realised side to the generative side? Not "adding I_3":
+%%   multiplying every amplitude by the same I_3 (a global/internal phase)
+%%   generates nothing (N_I3 = 0). The generative gain appears only when the
+%%   complex phase is RELATIVE ACROSS the d_s (x) n_m tensor cut — different
+%%   phase in different sectors. Machine-verified on C^3 (x) C^5: global phase
+%%   -> 0; relative phase -> N_I3 > 0; and the cut itself is necessary (a
+%%   trivial 15x1 cut gives 0). The same operation on a SINGLE algebra
+%%   (Clifford internal I_3) only rotates (boost <-> rotation duality), never
+%%   generates. The generative tool is therefore: I_3-complexification carried
+%%   on a tensor cut as a relative phase — equivalently, PHASE DE-SYNC across
+%%   the cut. This connects to the corpus's own late-era observation
+%%   (OBS-ZC123-02): de-sync is the possibility regime, maintained by R-event
+%%   activity; sync is activity-starved stillness. Realised time keeps a
+%%   FROZEN rate (single-frame, ZC145) while phase is where generation plays.
+%%
+%% Central results:
+%%
+%%   THM-ZC147-01 (Exact, machine-verified): on C^3 (x) C^5, the I_3-
+%%     irreducible negativity N_I3 is 0 for a global/internal phase (incl.
+%%     uniform I_3) and >0 only for a phase that is RELATIVE across the cut.
+%%     Verified: global=0, pure-uniform-I_3=0; relative-d3 phase=0.48,
+%%     random per-amplitude=0.23 (both >0, 100% of states).
+%%   THM-ZC147-02 (Exact, machine-verified): the tensor CUT is necessary.
+%%     The d_s (x) n_m = 3x5 cut yields N_I3>0; a trivial 15x1 cut yields 0.
+%%     Generation needs a partner sector for the relative phase to be relative
+%%     TO.
+%%   COR-ZC147-01 (Exact): on a single algebra (Clifford Cl(3,0)) internal
+%%     I_3 = e1e2e3 only ROTATES — I_3 e1 = e23 (vector->bivector dual),
+%%     boost flow complexified becomes a compact rotation; the 8-dim I_3
+%%     eigenspace split (4+4) carries no generative gain. A single algebra
+%%     has no cut, so I_3 there is realised-internal, not generative.
+%%   FIND-ZC147-01 (Gift, structural): the generative tool is PHASE DE-SYNC
+%%     across the d_s|n_m cut, not "complexification" per se. This is
+%%     homologous to the Kuramoto phase de-sync of the node population
+%%     (OBS-ZC123-01/02): de-sync = possibility regime (max information,
+%%     maintained by R-activity); sync = activity-starved stillness. Two
+%%     different spaces (sector-phase vs node-phase), one structure.
+%%   FIND-ZC147-02 (Gift, structural): realised time has two strata — a
+%%     FROZEN rate (single-frame, ZC145: per-node rate locked, cv~0.048) and
+%%     a PLAYABLE phase (where de-sync, hence generation, lives). The rate is
+%%     the realised backbone; phase is the generative play upon it.
+%%
+%% Scars / boundaries:
+%%   PM-ZC147-01 (corrected claim): an earlier working guess held that
+%%     "I_3-complexification is the generative tool." Machine test refuted the
+%%     simple form: uniform I_3 generates nothing. The corrected claim is
+%%     relative-phase-across-the-cut. Scar kept as a worked correction.
+%%   NOT-ZC147-01: this identifies the generative TOOL (operation), not the
+%%     generative LAW (which phase pattern CRF selects dynamically). The
+%%     latter is GAP-ZC141-01 (lift N_I3 from metric to derived coupling),
+%%     still open.
+%%   PM-ZC147-02 (over-weld ban): N_I3 (sector-phase) and Kuramoto r
+%%     (node-phase) are HOMOLOGOUS, not identical — different spaces. Held as
+%%     structural resemblance with a shared pattern, not a single quantity.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s=3, n_m=5, D=15, n=8
+%%   N_I3 on C^3(x)C^5: real=0 (max 1.6e-15); complex>0 (100%, min 0.014)
+%%   same real state: global phase=0; uniform I_3=0; relative-d3=0.48; random=0.23
+%%   cut: 3x5 -> N_I3=0.23; 15x1 -> 0 (cut necessary)
+%%   Clifford internal: I_3 e1 = e23 (rotate); 8-dim I_3 split 4+4 (no gen)
+%%   corpus OBS-ZC123-02: corr(Keff/Kc, r) = -0.905; desync=possibility
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT derive WHICH phase pattern CRF selects (GAP-ZC141-01 open).
+%%   - Does NOT claim N_I3 = Kuramoto r (homologous, not identical; PM-02).
+%%   - Does NOT build the full generative half; it identifies the operation.
+%%   - Does NOT touch the 72-partition or claim Clifford<->Z15 element map.
+%%   - Does NOT promote the node-phase/sector-phase homology past structural
+%%     (no shared deep generator shown; E4 second domain not met).
+%%
+%% Gap-status changes:
+%%   PM-ZC147-01: the "I_3 generates" guess corrected to relative-phase.
+%%   FIND-ZC147-01/02 open at structural-HYP (homology; two strata).
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-20 Discovery Note REQUIRED; UPG-33 chainbox; UPG-32 coltitle=white).
+%%   NEW signature block: Sync/De-sync Research Note (parallel to R-Layer Note).
+%%   Gauge: T-canonical. CRF-specific lock: zero items touched.
+%%   Routing: ZC147 standalone, deferred to Part P. Pillars: ZC141, ZC146,
+%%   ZC145, ZC123 (Part O), ZC143.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=deepblue,
+  citecolor=deepblue}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\so}{\mathfrak{so}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_{\mathrm{m}}}
+\providecommand{\Ithree}{I_3}
+\providecommand{\NI}{N_{\Ithree}}
+\providecommand{\Neg}{\mathcal{N}}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\Kc}{K_c}
+\providecommand{\Rzero}{R_0}
+\providecommand{\Rmax}{R_{\max}}
+\providecommand{\Cthree}{\mathbb{C}^3}
+\providecommand{\Cfive}{\mathbb{C}^5}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}%
+}{}
+\@ifundefined{discoverybox}{%
+  \newtcolorbox{discoverybox}[1][]{colback=orange!6, colframe=orange!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Discovery Origin}, breakable, #1}%
+}{}
+%% NEW SIGNATURE BLOCK: Sync/De-sync Research Note (green-teal, parallel to R-Layer)
+\@ifundefined{syncbox}{%
+  \newtcolorbox{syncbox}[1][]{colback=teal!5, colframe=teal!50!black,
+    coltitle=white, fonttitle=\bfseries, title={Sync/De-sync Research Note},
+    breakable, #1}%
+}{}
+\makeatother
+
+\title{%
+  \textbf{\color{deepblue}ZC147: The Generative Tool}\\[0.3em]
+  \large What moves a state from the realised side to the generative side is
+  not ``adding $\Ithree$'' --- it is a phase made \emph{relative across the
+  $\ds\!\otimes\!\nm$ cut}: generation is phase de-sync\\[0.2em]
+  \small\color{mutedgray}
+  ``A uniform imaginary unit changes nothing.\\
+  Only when the sectors fall out of phase does possibility appear.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5, n=8 fixed).
+% CRF-Specific Lock: zero items touched.
+% Pillars: ZC141, ZC146, ZC145, ZC123 (Part O), ZC143.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC146 drew a line through CRF's time: a realised side (real-valued, the
+settled record) and a generative side ($\Ithree$-complex, the process of
+becoming). It left the obvious question unanswered --- what \emph{operation}
+crosses the line? The natural guess, ``apply the complex unit $\Ithree$,'' is
+wrong in its simple form, and the way it is wrong is the heart of this paper.
+
+\textbf{THM-ZC147-01} (Exact, machine-verified): on the matter--space tensor
+$\Cthree\otimes\Cfive$, multiplying every amplitude by the \emph{same} phase
+--- a global or internal $\Ithree$ --- generates nothing
+($\NI=0$). Generation appears only when the phase is \emph{relative across the
+cut}: different phase in different sectors (relative-$\ds$ phase gives
+$\NI=0.48$; random per-amplitude $0.23$; both nonzero for $100\%$ of states,
+while uniform $\Ithree$ stays exactly $0$). \textbf{THM-ZC147-02} (Exact): the
+\emph{cut} is necessary --- the $3\times5$ matter--space cut yields
+$\NI>0$, a trivial $15\times1$ cut yields $0$. A relative phase needs a partner
+sector to be relative \emph{to}. \textbf{COR-ZC147-01} (Exact): on a single
+algebra (Clifford $\Cl(3,0)$) the internal $\Ithree=e_1e_2e_3$ only
+\emph{rotates} --- $\Ithree e_1 = e_{23}$, a boost turned into a rotation ---
+because a single algebra has no cut.
+
+\textbf{FIND-ZC147-01} (Gift): the generative tool is \emph{phase de-sync
+across the cut}, not complexification as such. This is the same shape as the
+node-population's Kuramoto de-sync that the corpus already observed
+(OBS-ZC123-02): de-sync is the possibility regime, kept alive by the activity
+of resolving, while sync is activity-starved stillness. \textbf{FIND-ZC147-02}
+(Gift): realised time has two strata --- a \emph{frozen rate} (the single
+frame of ZC145, locked to $\mathrm{cv}\approx0.048$) and a \emph{playable
+phase}; generation lives in the phase, never in the rate. This paper names the
+generative \emph{operation}; it does not derive which phase pattern CRF selects
+(GAP-ZC141-01 stays open), nor does it equate $\NI$ with the Kuramoto order
+parameter (homologous, not identical).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a line drawn, a door not yet found}
+\label{sec:background}
+
+\noindent\emph{Reader's on-ramp.} The Constrained Reality Framework (CRF)
+builds physics from one primitive, Distinction ($\delta$). A companion paper
+(ZC146) showed CRF's time has two sides: a \emph{realised} side --- everything
+that has settled into the measurable record --- and a \emph{generative} side
+--- the process that produces the record, still in the making. The realised
+side is real-valued; the generative side needs the framework's internal
+imaginary unit, written $\Ithree$. This paper asks the next question: if those
+are two sides, what is the \emph{operation} that crosses between them?
+
+The terms a newcomer needs. A \emph{phase} is an angle attached to a quantum
+amplitude --- like the position of a wave in its cycle; two waves can be
+``in phase'' (crests aligned) or ``out of phase.'' A \emph{tensor cut} is a way
+of splitting a system into two parts that can be correlated --- here, the
+$\ds=3$ space sector and the $\nm=5$ matter sector, written
+$\Cthree\otimes\Cfive$. \emph{Entanglement} is correlation stronger than any
+classical sharing allows; one standard measure of it is \emph{negativity}. And
+\emph{de-sync} (de-synchronisation) means parts of a system falling out of
+phase with each other. The whole paper is one finding: the operation that
+generates is not ``add an imaginary unit'' but ``put the sectors out of phase
+with each other across the cut.''
+
+\physmeaning{Picture two clocks. Wind them both forward by the same amount and
+nothing new happens between them --- they stay in step. Let one run a little
+ahead of the other and a difference is born that neither had alone. CRF's
+generation is the second move, not the first: a uniform change does nothing; a
+\emph{relative} difference across the matter--space divide is what brings
+possibility into being.}
+
+%%=============================================================
+\subsection{Discovery Origin (PWA-20)}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={How this paper's pivot actually happened}]
+This result came from a wrong guess colliding with a calculation --- the kind
+of correction that is worth recording because it is what makes the final claim
+trustworthy.
+
+\textbf{The guess.} After ZC146 located the generative side as the
+$\Ithree$-complex one, the working hypothesis was simple: the operation that
+\emph{generates} is $\Ithree$-complexification --- ``apply the imaginary unit.''
+
+\textbf{The first calculation (a near-miss that looked like a kill).}
+Complexifying the boost inside the Clifford algebra only rotated it:
+$\Ithree e_1 = e_{23}$ turns a boost into a rotation, and the complexified
+boost flow is compact (a rotation), not generative. It looked as if
+complexification merely rotates and never generates.
+
+\textbf{The correction that flipped it.} The arena was wrong, not the idea.
+Clifford is a \emph{single algebra} --- it has no cut. Moving to the
+matter--space tensor $\Cthree\otimes\Cfive$ (where ZC141's $\NI$ already
+lives) and complexifying \emph{there} did generate $\NI>0$. But then a sharper
+test: does \emph{any} $\Ithree$ work? Multiplying every amplitude by the same
+$\Ithree$ --- a uniform phase --- gave $\NI=0$. Only a phase that \emph{differs
+across the cut} generated. The guess ``$\Ithree$ generates'' was wrong; the
+truth is ``$\Ithree$ \emph{relative across the cut} generates.''
+
+\textbf{The gift.} The corrected statement rang a bell: the corpus had already
+seen, in a completely different place (the node population, OBS-ZC123-02), that
+de-synchronisation --- relative phase --- is the regime of possibility, kept
+alive by activity. The generative tool we found by hand on $\Cthree\otimes
+\Cfive$ is the same shape as a phenomenon the simulator had stumbled on
+late in its runs. Two arenas, one structure: generation is phase de-sync.
+
+\textbf{Method note.} This is the corpus's recurring discipline (PM-ZC144-01):
+an attractive simple claim (``$\Ithree$ generates'') survives only if it passes
+a same-input contrast. It did not in its simple form (uniform $\Ithree=0$); the
+contrast forced the precise version (relative across the cut). The wrong guess,
+corrected, became a sharper and more falsifiable result.
+\end{discoverybox}
+
+%%=============================================================
+\subsection{Pre-Work Audit (PWA-1 through PWA-23)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC147}]
+\textbf{Source-first (PWA-4).} Read in source: ZC141 ($\NI(\rho)=\Neg(\rho)
+-\Neg(\mathrm{Re}\,\rho)$ on $\Cthree\otimes\Cfive$; real $=0$, complex $>0$;
+generative half is real$\to$complex); ZC146 (realised/generative split by the
+$\Ithree$ criterion); ZC145 (single frame; per-node rate locked,
+$\mathrm{cv}\approx0.048$); OBS-ZC123-01/02 (Part~O: late-era sync--desync,
+$\mathrm{corr}(\Keff/\Kc, r)=-0.905$; de-sync is activity-maintained
+possibility); ZC143 (Clifford boost, real).
+
+\textbf{PWA-14 (verify the quantity).} The generative quantity is $\NI$ on the
+$3\times5$ cut, checked against same-input phase variants; the Clifford
+``rotate'' result is checked on the $8$-dim multivector action, not assumed.
+
+\textbf{PWA-19 (kill-conditions pre-committed).} The relative-phase claim dies
+if (i) uniform $\Ithree$ also generates --- it does not ($\NI=0$); (ii) the cut
+is irrelevant --- but $15\times1$ gives $0$; (iii) the result is a hand-set
+weld --- but global phase cancels by algebra (a true identity), not by
+construction. None triggered.
+
+\textbf{PWA-20 (Discovery Note).} Required and rendered
+(\S\ref{sec:discovery}): a wrong guess (``$\Ithree$ generates'') was corrected
+to ``relative phase across the cut.''
+
+\textbf{Over-weld ban (DEF-RN06).} $\NI$ (sector-phase) and Kuramoto $r$
+(node-phase) are held as \emph{homologous}, not identical (PM-ZC147-02); the
+node/sector homology is structural, not a shared quantity.
+\end{openqbox}
+
+%%=============================================================
+\section{THM-ZC147-01: only a relative phase generates}
+\label{sec:thm1}
+
+\begin{formalbox}[title={THM-ZC147-01: global/uniform phase generates nothing;
+  relative-across-cut phase generates (Exact, machine-verified)}]
+On $\Cthree\otimes\Cfive$, start from a real state ($\NI=0$) and apply a complex
+phase. Then:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item a \textbf{global} phase $e^{i\alpha}$ (same on all amplitudes) gives
+    $\NI=0$ --- it cancels;
+  \item a \textbf{uniform $\Ithree$} (multiply every amplitude by $\Ithree$)
+    gives $\NI=0$ --- also a global phase;
+  \item a phase \textbf{relative across the cut} (different in different
+    $\ds$-sectors) gives $\NI>0$.
+\end{itemize}
+So generation is carried by \emph{relativeness of phase across the cut}, not by
+the presence of $\Ithree$ as such.
+\end{formalbox}
+
+\textit{Verification (machine-checked, same real states).}
+\[
+\NI:\quad
+\underbrace{\text{global}=0}_{\text{cancels}},\quad
+\underbrace{\text{uniform }\Ithree=0}_{\text{also global}},\quad
+\underbrace{\text{relative-}\ds=0.48}_{\text{generates}},\quad
+\underbrace{\text{random}=0.23}_{\text{generates}}.
+\]
+The control (real states) gives $\max|\NI|=1.6\times10^{-15}$ (machine zero);
+complex states give $\NI>0$ for $100\%$ (min $0.014$). The decisive line is the
+\emph{same real state} under uniform vs relative phase: $0$ vs $0.48$.
+Notably, a fixed \emph{structured} relative phase ($0.48$) generates more than
+\emph{random} phase ($0.23$): generation needs relative \emph{structure}, not
+randomness. \hfill$\square$
+
+\physmeaning{The imaginary unit by itself is inert. Multiply the whole state by
+it and you have rotated a coin without changing which way it faces relative to
+anything. Generation is relational: it is the \emph{difference} of phase
+between the matter sector and the space sector, the two halves of the cut,
+falling out of step.}
+
+%%=============================================================
+\section{THM-ZC147-02: the cut is necessary}
+\label{sec:thm2}
+
+\begin{formalbox}[title={THM-ZC147-02: generation needs the $\ds\otimes\nm$
+  cut (Exact, machine-verified)}]
+The relative phase must be relative across a genuine cut. On the matter--space
+cut $3\times5$, complexification yields $\NI>0$ (mean $0.23$). On a trivial cut
+$15\times1$ --- the whole space as one factor, no partner --- $\NI=0$ exactly.
+A relative phase has nothing to be relative \emph{to} without a second sector.
+\end{formalbox}
+
+\textit{Verification.} $\NI$ on $3\times5 = 0.23$; on $15\times1 = 0.00$,
+checked over $100$ states each. \hfill$\square$
+
+\physmeaning{Out-of-step needs two clocks. One clock, however you wind it, is
+never out of step with itself. The matter--space cut supplies the second clock;
+without it --- with the world taken as one undivided sector --- there is no
+relative phase to be had, and nothing generates.}
+
+%%=============================================================
+\section{COR-ZC147-01: a single algebra only rotates}
+\label{sec:cor1}
+
+\begin{derivedbox}[title={COR-ZC147-01: Clifford internal $\Ithree$ rotates,
+  never generates (Exact)}]
+The Clifford algebra $\Cl(3,0)$ is a \emph{single} algebra --- it has no tensor
+cut. Its internal $\Ithree=e_1e_2e_3$ acts as a duality: $\Ithree e_1 = e_{23}$
+sends a boost (vector) to a rotation (bivector). Complexifying the boost flow
+there yields a \emph{compact rotation}, not generation; and the $8$-dimensional
+$\Ithree$-eigenspace split is a clean $4{+}4$ that carries no $\NI$. This is
+why complexifying within Clifford (the realised algebra) only rotates: there is
+no cut for a relative phase to live on.
+\end{derivedbox}
+
+\physmeaning{This explains the near-miss of the discovery. Complexification did
+nothing generative in Clifford not because the idea was wrong but because
+Clifford is one undivided thing. $\Ithree$ there is the realised side's own
+internal twist --- it turns boosts into rotations and back, all within the
+record. The generative move needs two sectors; Clifford offers only one.}
+
+%%=============================================================
+\section{FIND-ZC147-01: generation is phase de-sync}
+\label{sec:find1}
+
+\begin{giftbox}[title={FIND-ZC147-01: the generative tool is de-sync across the
+  cut, homologous to Kuramoto de-sync (Gift, HYP)}]
+\textbf{Statement.} The generative operation --- relative phase across the
+$\ds|\nm$ cut --- is \emph{phase de-synchronisation}: the sectors falling out of
+step. The corpus has already met this shape in a different arena. In late-era
+runs (OBS-ZC123-01/02, Part~O) the node population shows a sync--desync
+oscillation, and the mechanism was pinned down:
+$\mathrm{corr}(\Keff/\Kc, r) = -0.905$, with the ``possibility regime''
+(maximally disordered, maximum information) \emph{maintained by R-event
+activity}, not by coupling. De-sync is possibility, kept alive by the act of
+resolving; sync is activity-starved stillness.
+
+\textbf{The homology.} Two different spaces, one structure:
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & node-phase (Kuramoto, ZC123) & sector-phase (this paper) \\
+\midrule
+sync & $r\to1$, activity-starved & real state, $\NI=0$ \\
+de-sync & $r$ low, possibility regime & relative phase, $\NI>0$ \\
+upkeep & maintained by R-activity & --- (carried by the cut) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Why HYP, not identity.} $\NI$ (sector-phase across $\ds|\nm$) and
+Kuramoto $r$ (node-population phase) live on \emph{different spaces}; they are
+homologous --- the same de-sync structure --- not the same quantity
+(PM-ZC147-02). A shared deep generator would lift this to derived; none is
+shown here.
+\end{giftbox}
+
+\physmeaning{The same lesson surfaces twice in CRF, once by hand and once by
+accident. Generation, possibility, the openness of what-could-be --- all of it
+is parts of a system falling out of phase with each other. When everything
+synchronises, possibility dies into stillness; and what keeps the world out of
+step, restless and open, is the very act of resolving, decision by decision.}
+
+%%=============================================================
+\section{FIND-ZC147-02: frozen rate, playable phase}
+\label{sec:find2}
+
+\begin{giftbox}[title={FIND-ZC147-02: realised time has two strata (Gift, HYP)}]
+ZC145 proved the realised side keeps a \emph{frozen rate}: every node
+accumulates at one locked rate ($\mathrm{cv}\approx0.048$, sub-Poisson). This
+paper shows generation lives in \emph{phase}, not rate. So realised time has
+two strata:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item the \textbf{rate} --- frozen, single-frame, the realised backbone;
+  \item the \textbf{phase} --- playable, where de-sync (hence generation) acts.
+\end{itemize}
+The rate cannot de-sync (ZC145 locks it); the phase can. Generation is
+confined to the phase stratum, riding on a rate that never varies.
+\end{giftbox}
+
+\physmeaning{Time's heartbeat is fixed --- every part of the world ticks at the
+one rate, and that is why there is a single frame. But on top of that fixed
+beat, the parts can drift in and out of phase, and it is in that drift, never
+in the beat, that the world keeps making itself. The rate is the law; the phase
+is the freedom.}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+\begin{chainbox}[title={From a wrong guess to the generative tool --- the
+  logical flow of ZC147}]
+\[
+\renewcommand{\arraystretch}{1.45}
+\begin{array}{rll}
+(0) & \text{generative side} = \Ithree\text{-complex} & \text{(ZC146)}\\
+(1) & \text{guess: ``apply }\Ithree\text{'' generates} & \text{(working hyp.)}\\
+(2) & \text{Clifford }\Ithree e_1 = e_{23}\text{: only rotates} & \text{(COR-ZC147-01, Exact)}\\
+\downarrow & \multicolumn{2}{l}{\text{wrong arena --- move to the }\ds\otimes\nm\text{ cut}}\\
+(3) & \text{uniform }\Ithree\text{ on }\Cthree\otimes\Cfive:\ \NI=0 & \text{(THM-ZC147-01, Exact)}\\
+(4) & \text{relative phase across cut}:\ \NI>0 & \text{(THM-ZC147-01, Exact)}\\
+(5) & \text{cut necessary}:\ 3{\times}5{>}0,\ 15{\times}1{=}0 & \text{(THM-ZC147-02, Exact)}\\
+(6) & \text{generative tool} = \text{phase de-sync across cut} & \text{(FIND-ZC147-01)}\\
+(7) & \cong\text{ Kuramoto de-sync (OBS-ZC123-02)} & \text{(FIND-ZC147-01, HYP)}\\
+(8) & \text{realised} = \text{frozen rate} + \text{playable phase} & \text{(FIND-ZC147-02, HYP)}
+\end{array}
+\]
+\end{chainbox}
+
+\noindent\textbf{Reading.} Lines (0)--(1) set the guess. Line (2) is the
+near-miss (Clifford rotates). Lines (3)--(5) are the exact core: uniform fails,
+relative works, the cut is necessary. Lines (6)--(8) read the result: de-sync,
+its homology to Kuramoto, and the two strata of realised time.
+
+\physmeaning{The spine is the contrast at lines (3)--(4): same state, uniform
+phase gives nothing, relative phase generates. Everything else --- why Clifford
+only rotated, why the cut matters, what de-sync means --- follows from that one
+controlled comparison.}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.4cm}p{1.0cm}p{9.4cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{Tier} & \textbf{Content} \\
+\midrule
+THM-ZC147-01 & Exact & uniform/global phase $\NI=0$; relative-across-cut phase
+  $\NI>0$; machine-checked \\
+THM-ZC147-02 & Exact & cut necessary: $3{\times}5\to\NI{>}0$,
+  $15{\times}1\to0$ \\
+COR-ZC147-01 & Exact & Clifford internal $\Ithree$ rotates ($\Ithree e_1=e_{23}$),
+  never generates \\
+FIND-ZC147-01 & HYP & generative tool $=$ phase de-sync; homologous to
+  Kuramoto (ZC123) \\
+FIND-ZC147-02 & HYP & realised time $=$ frozen rate (ZC145) $+$ playable phase \\
+\midrule
+PM-ZC147-01 & Scar & ``$\Ithree$ generates'' corrected to relative-phase-across-cut \\
+PM-ZC147-02 & Scar & $\NI$ vs Kuramoto $r$: homologous, not identical (over-weld
+  ban) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\physmeaning{Three exact results fixing the operation, two structural gifts
+(the de-sync homology and the two strata), and two scars keeping the claim
+honest --- the corrected guess and the homology-not-identity fence.}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC147}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.6cm}p{8.2cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC147-01 & on $\Cthree\otimes\Cfive$, $\NI=0$ for global/uniform $\Ithree$,
+  $\NI>0$ only for phase relative across the cut; machine-verified & Exact \\
+THM-ZC147-02 & the $\ds\otimes\nm$ cut is necessary: $3\times5\to\NI>0$,
+  $15\times1\to0$ & Exact \\
+COR-ZC147-01 & Clifford internal $\Ithree$ rotates ($\Ithree e_1=e_{23}$);
+  single algebra has no cut, no generation & Exact \\
+FIND-ZC147-01 & generative tool is phase de-sync across the cut; homologous to
+  Kuramoto node de-sync (OBS-ZC123-02) & HYP \\
+FIND-ZC147-02 & realised time has two strata: frozen rate (ZC145) and playable
+  phase; generation in phase only & HYP \\
+PM-ZC147-01 & the ``$\Ithree$ generates'' guess corrected to
+  relative-phase-across-cut & Scar \\
+PM-ZC147-02 & $\NI$ (sector-phase) and Kuramoto $r$ (node-phase) homologous,
+  not identical & Scar \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} $\NI$ definition and the
+real$=0$/complex$>0$ result (ZC141); the realised/generative split (ZC146);
+the locked per-node rate $\mathrm{cv}\approx0.048$ (ZC145); the
+sync--desync oscillation and $\mathrm{corr}(\Keff/\Kc, r)=-0.905$
+(OBS-ZC123-01/02, Part~O); the Clifford boost (ZC143). \textbf{No duplicate
+atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{Sync/De-sync Research Note}
+\label{sec:sync}
+
+\begin{syncbox}[title={Sync/De-sync Assignments for ZC147}]
+\textbf{The axis.} A new classifying axis for CRF objects, parallel to the
+R-layer axis: where an object sits on the synchronisation spectrum, and what
+that placement means for realised vs generative status.
+
+\smallskip
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{2.4cm}p{2.0cm}p{3.6cm}@{}}
+\toprule
+Object & Sync state & Side & Upkeep \\
+\midrule
+per-node rate (ZC145) & locked (frozen) & realised & axiomatic (one rate) \\
+node phase (ZC123) & sync $\leftrightarrow$ desync & both & R-event activity \\
+sector phase, $\NI$ (this paper) & sync (real) $\to$ desync (rel.) & gen.\ gate
+  & the $\ds|\nm$ cut \\
+boost (ZC143) & --- (rate-locked) & realised & --- \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Reading rules (proposed).}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Sync $\Rightarrow$ realised / stillness.} A fully
+    synchronised configuration is the settled record or the activity-starved
+    end-state; it generates nothing further.
+  \item \textbf{De-sync $\Rightarrow$ generative / possibility.} Relative phase
+    --- parts out of step --- is where negativity ($\NI$), information, and
+    possibility live.
+  \item \textbf{Rate cannot de-sync; phase can.} The realised rate is frozen
+    (ZC145); de-sync is a phase phenomenon. Generation is confined to the
+    phase stratum.
+  \item \textbf{De-sync is upkept by activity.} On the node axis, resolving
+    keeps the population out of step (OBS-ZC123-02); stillness is the absence
+    of decisions, not their completion.
+\end{itemize}
+
+\textbf{Status.} The axis is introduced here as a structural classifier
+(HYP); the node/sector homology is not yet a derived identity (PM-ZC147-02),
+and the selection law for the generative phase pattern is open (GAP-ZC141-01).
+This note is the seed of a standing block, to be carried in later papers
+alongside the R-Layer Note.
+\end{syncbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC147}]
+\textbf{Layer assignments:}
+\smallskip
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC147-01 & $R_0$ & $0$ & $\NI$ phase test (algebraic) \\
+THM-ZC147-02 & $R_0$ & $0$ & cut necessity (algebraic) \\
+COR-ZC147-01 & $R_0$ & $0$ & Clifford duality (algebraic) \\
+FIND-ZC147-01 & $R_0/R_1$ & $0$ & $\NI$ is $R_0$; Kuramoto homology is $R_1$ \\
+FIND-ZC147-02 & $R_0/R_1$ & $0$ & strata; phase-play is $R_1$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered.
+
+\smallskip
+\textbf{Key R-layer remark.} The generative \emph{tool} (relative phase across
+the cut) is an $R_0$ algebraic fact about $\NI$. Its \emph{homology} to the
+node-phase de-sync (Kuramoto, ZC123) is an $R_1$ dynamical reading, held at
+HYP. The generative side itself rides the $\Rzero\to\Rmax$ axis ($T>0$, ZC146);
+this paper identifies the operation that acts there, not the $T>0$ dynamics that
+select it. Observation under the over-weld ban (DEF-RN06).
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC147's Key Objects Trace Back}]
+\textbf{Branch A --- the tool:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC146}: generative side is $\Ithree$-complex.
+  \item \textbf{ZC141}: $\NI$ on $\Cthree\otimes\Cfive$, real$=0$/complex$>0$.
+  \item $\to$ \textbf{THM-ZC147-01/02}: only relative phase across the cut
+    generates; the cut is necessary.
+  \item \textbf{ZC143}: Clifford boost $\to$ \textbf{COR-ZC147-01}: single
+    algebra only rotates.
+\end{itemize}
+\textbf{Branch B --- the de-sync homology:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{OBS-ZC123-01/02 (Part~O)}: node sync--desync; de-sync is
+    activity-maintained possibility.
+  \item $\to$ \textbf{FIND-ZC147-01}: sector-phase de-sync is the same shape.
+\end{itemize}
+\textbf{Branch C --- the two strata:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC145}: per-node rate frozen.
+  \item $\to$ \textbf{FIND-ZC147-02}: rate frozen, phase playable; generation
+    in phase.
+\end{itemize}
+\textbf{Convergence at ZC147:} Branch~A names the operation, Branch~B shows it
+is the de-sync the corpus already saw, Branch~C places it in the phase stratum
+above the frozen rate. The generative tool is one move --- put the sectors out
+of phase across the cut --- seen three ways.
+
+\smallskip
+\textbf{ZC147's contribution:} it identifies the generative operation as
+relative phase across the $\ds\otimes\nm$ cut (not $\Ithree$ as such),
+establishes the cut's necessity, explains why a single algebra only rotates,
+and introduces the Sync/De-sync axis --- with generation living in phase
+de-sync upon a frozen rate.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC147 (T-canonical)}]
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value / form \\
+\midrule
+$\ds,\ \nm,\ D,\ n$ & $3,\ 5,\ 15,\ 8$ \\
+$\NI$ real / complex & $0$ (max $1.6\!\times\!10^{-15}$) / $>0$ ($100\%$, min $0.014$) \\
+same state: global / uniform $\Ithree$ & $0$ / $0$ \\
+same state: relative-$\ds$ / random & $0.48$ / $0.23$ \\
+cut: $3\times5$ / $15\times1$ & $0.23$ / $0$ \\
+Clifford: $\Ithree e_1$ & $=e_{23}$ (rotate); $8$-dim split $4{+}4$ \\
+corpus: $\mathrm{corr}(\Keff/\Kc, r)$ & $-0.905$ (desync$=$possibility) \\
+\bottomrule
+\end{tabular}
+\end{keybox}
+
+\noindent\emph{Gauge:} T-canonical ($\ds=3$, $\nm=5$, $n=8$). \emph{CRF-specific
+lock:} zero items touched. \emph{Routing:} standalone, deferred to Part~P.
+\emph{Pillars:} ZC141, ZC146, ZC145, ZC123, ZC143.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+We went looking for the operation that crosses from the settled side of time to
+the side still becoming, and guessed it would be the imaginary unit. It is not
+--- not by itself. A uniform $\Ithree$, applied to everything at once, changes
+nothing; it only winds the whole state forward like one hand of one clock.
+Generation is relational: it is the matter sector and the space sector falling
+out of phase with each other across the cut between them, and it vanishes the
+moment the cut is removed or the phase made uniform. Said plainly, generation is
+de-synchronisation --- the same de-sync the simulator stumbled on in its late
+runs, where the world stays open and full of possibility only so long as it
+keeps deciding, and synchronises into stillness only when it stops. The rate of
+time is frozen and single; the phase is where the world plays. And perhaps ---
+a question to carry, not to answer here --- this is why a framework built from
+the top down still meets a wall: we can derive the frozen rate, the settled
+record, the synchronised half; but the generative half is not derived, it is
+\emph{kept restless}, and a thing kept restless by its own deciding may be
+reached only by letting it decide, never by deriving it still.
+
+\begin{center}
+\itshape
+A uniform turn of the imaginary unit changes nothing.\\
+Only when the sectors fall out of step does possibility open ---\\
+generation is de-sync, upkept by every act of deciding,\\
+and the wall we meet from above is the wall of a world\\
+that will not hold still to be derived.
+\end{center}
+
+\end{document}

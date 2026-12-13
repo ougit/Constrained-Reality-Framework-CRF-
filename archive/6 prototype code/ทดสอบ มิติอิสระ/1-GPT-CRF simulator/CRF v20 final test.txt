@@ -1,0 +1,211 @@
+
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# =========================
+# CONFIG
+# =========================
+N = 1200
+D = 3
+steps = 300
+k = 20
+
+gamma = 0.065   # 🔼 เพิ่ม alignment
+beta  = 0.015
+noise = 0.005
+
+eta   = 0.010
+repel = 0.003
+press = 0.012   # 🔽 ลด pressure
+coh_w = 0.001   # 🔥 global coherence
+
+EPS = 1e-6
+
+# =========================
+# INIT
+# =========================
+Omega = np.random.randn(N, D) * 0.3
+
+
+# =========================
+# NEIGHBORS
+# =========================
+def get_neighbors(X):
+    X = np.nan_to_num(X)
+    nbrs = NearestNeighbors(n_neighbors=k).fit(X)
+    dists, idx = nbrs.kneighbors(X)
+    return dists, idx
+
+
+# =========================
+# FIELD (smooth)
+# =========================
+def compute_field(X, dists, idx):
+    grad = np.zeros_like(X)
+
+    for i in range(N):
+        for n_i, j in enumerate(idx[i]):
+            if i == j:
+                continue
+
+            diff = X[j] - X[i]
+            dist = dists[i][n_i]
+
+            w = np.exp(-dist**2 / 0.1)
+            grad[i] += w * diff
+
+    return grad
+
+
+# =========================
+# CONSTRAINT (soft)
+# =========================
+def constraint_repulsion(X, idx):
+    rep = np.zeros_like(X)
+
+    for i in range(N):
+        for j in idx[i]:
+            if i == j:
+                continue
+
+            diff = X[i] - X[j]
+            dist = np.linalg.norm(diff) + EPS
+
+            if dist < 0.25:
+                rep[i] += diff * (0.25 - dist)
+
+    return rep
+
+
+# =========================
+# DENSITY PRESSURE (real)
+# =========================
+def density_pressure(X, dists, idx):
+    pressure = np.zeros_like(X)
+
+    for i in range(N):
+        neighbors = idx[i]
+        distances = dists[i]
+
+        center = np.mean(X[neighbors], axis=0)
+        diff = X[i] - center
+
+        avg_dist = np.mean(distances[1:])
+        density = 1.0 / (avg_dist + EPS)
+
+        norm = np.linalg.norm(diff) + EPS
+        direction = diff / norm
+
+        pressure[i] += direction * density
+
+    return pressure
+
+
+# =========================
+# 🔥 GLOBAL COHERENCE (ใหม่)
+# =========================
+def global_coherence(X):
+    center = np.mean(X, axis=0)
+    return (center - X)
+
+
+# =========================
+# STEP
+# =========================
+def step(X):
+    dists, idx = get_neighbors(X)
+
+    field = compute_field(X, dists, idx)
+    rep   = constraint_repulsion(X, idx)
+    pres  = density_pressure(X, dists, idx)
+    coh   = global_coherence(X)
+
+    newX = np.zeros_like(X)
+
+    for i in range(N):
+
+        neighbors = idx[i]
+        diff = X[neighbors] - X[i]
+
+        # alignment
+        sims = []
+        for j in neighbors:
+            ni = np.linalg.norm(X[i]) + EPS
+            nj = np.linalg.norm(X[j]) + EPS
+            s = np.dot(X[i], X[j]) / (ni * nj)
+            sims.append(max(s, 0))
+
+        sims = np.array(sims)
+        sims = sims / (np.sum(sims) + EPS)
+
+        align = np.sum(sims[:, None] * diff, axis=0)
+
+        mag2 = min(np.sum(X[i]**2), 5.0)
+
+        newX[i] = (
+            X[i]
+            + gamma * align
+            + eta * field[i]
+            + repel * rep[i]
+            + press * pres[i]
+            + coh_w * coh[i]     # 🔥 กันแตก
+            - beta * mag2 * X[i]
+            + noise * np.random.randn(D)
+        )
+
+    newX = np.clip(newX, -3, 3)
+
+    return newX
+
+
+# =========================
+# RUN
+# =========================
+for t in range(steps):
+    Omega = step(Omega)
+
+    if t % 50 == 0:
+        print(f"step {t} | var = {np.var(Omega):.4f}")
+
+print("\nFinal variance:", np.var(Omega))
+
+
+# =========================
+# d_s
+# =========================
+def estimate_ds(X):
+    X = np.nan_to_num(X)
+
+    nbrs = NearestNeighbors(n_neighbors=15).fit(X)
+    dists, _ = nbrs.kneighbors(X)
+
+    r = np.mean(dists[:, 1:8])
+    return np.log(len(X)) / np.log(1.0 / (r + EPS))
+
+print("Estimated d_s:", estimate_ds(Omega))
+
+
+# =========================
+# VISUAL
+# =========================
+pca = PCA(n_components=2)
+proj = pca.fit_transform(Omega)
+
+plt.figure(figsize=(6,6))
+plt.scatter(proj[:,0], proj[:,1], s=5)
+plt.title("CRF v19 (Controlled Volume)")
+plt.show()
+
+ผล
+
+ step 0 | var = 0.1055
+step 50 | var = 0.2956
+step 100 | var = 0.2980
+step 150 | var = 0.3009
+step 200 | var = 0.3009
+step 250 | var = 0.3039
+
+Final variance: 0.30372095184496717
+Estimated d_s: 3.0650125467546907

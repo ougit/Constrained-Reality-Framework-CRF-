@@ -1,0 +1,745 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC109_NoMassGap_v1.tex
+%%
+%% TASK-ZC109: Why the Unitary Half is Structurally Absent --- R1 Wave and
+%%   the Missing Mass Gap
+%%   Test the R1 (Wave) layer as the source of the confining Hamiltonian ZC108
+%%   found missing. Result: R1 is the right layer (the only oscillatory one)
+%%   but it is GAPLESS; both CRF dynamical fields (Phi, Psi) are first-order
+%%   dissipative and statistically independent, so no conservative oscillator
+%%   (mass gap, omega^2>0 at k=0) is latent. The unitary half is structurally
+%%   absent from the current axiom set. A no-go (boundary) theorem.
+%%
+%% Central results:
+%%
+%%   LEM-ZC109-01 : the Psi-field (identity) is an AR(1)/Ornstein-Uhlenbeck
+%%                  process -> first-order, dissipative; persistence
+%%                  p=(n+1)/(n+2)=0.9, relaxation rate (1-p)=0.1.
+%%   THM-ZC109-01 : (no-go) every dynamical field in CRF (Phi gradient flow,
+%%                  Psi OU relaxation) is first-order and dissipative, and the
+%%                  two are statistically independent (MI<3.5%); hence no
+%%                  conservative oscillator / mass gap (omega^2>0 at k=0) is
+%%                  latent. The unitary half is structurally absent.
+%%   FIND-ZC109-01: R1 (Wave) is the unique oscillatory layer but it is GAPLESS
+%%                  (massless): a genuine wave gives omega^2>0 only for spatial
+%%                  k>0, never the homogeneous (two-level) mode; the curvature
+%%                  sources rho_R and theta are concave/tachyonic at the vacuum.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   n         = 8
+%%   p_AR      = (n+1)/(n+2) = 0.9000     (Psi AR(1) persistence)
+%%   1 - p_AR  = 0.1000                    (Psi relaxation rate; first-order)
+%%   sigma_Psi = eps0(n+2)/sqrt(2n+3) = 0.01732
+%%   omega^2(k=0) = 0                      (wave layer gapless)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT close the unitary half; it proves the obstruction is STRUCTURAL
+%%     (not merely unbuilt) within the present axiom set.
+%%   - Does NOT modify ZC107/ZC108 (both stand; this extends ZC108's FIND).
+%%   - Does NOT claim CRF is wrong: a framework boundary is not a refutation.
+%%   - Does NOT introduce a mass term / conservative sector (new axiom).
+%%
+%% PM registered:
+%%   PM-ZC109-01: the Phi/Psi product in F = (1+phi_var)(1+psi_grad) tempts one
+%%     to read a DYNAMICAL Phi-Psi coupling (which could open a gap). It is a
+%%     STATIC product of equilibrium values, and Phi,Psi are proved independent
+%%     (MI<3.5%). Scar: do not read a static product as a dynamical coupling.
+%%     (probe malformed / sector assignment.)
+%%
+%% Gap-status changes:
+%%   GAP-ZC108-01 (confining H missing): ESCALATED to structural.
+%%     -> Phi/Psi candidate: excluded (LEM-ZC109-01 + THM-ZC109-01)
+%%     -> R1 Wave candidate: excluded as gapless (FIND-ZC109-01)
+%%     -> remaining: a genuinely NEW delta-derived mass gap (GAP-ZC109-01)
+%%   GAP-ZC107-01 item 1 (unitary half): now characterized as structurally
+%%     absent, not unbuilt.
+%%
+%% Companions:
+%%   CRF_ZC108_UnitaryHalf_v1.tex (confining-H obstruction; the bridge)
+%%   CRF_ZC107_CoherenceDynamics_v1.tex (dissipative half)
+%%   CRF_Complete_v17_16_Part_A.tex (R0/R1/Rmax scales; R1 Wave; F; phi_var
+%%     independence MI<3.5%)
+%%   CRF_Complete_v17_16_Part_B.tex (Phi,Psi fields; Psi AR(1); sigma_Psi)
+%%   CRF_NotResult_Note_Mixing_v1.md / ZC105 (precedent: structural no-go style)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none.
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes (quantum-foundations reader)
+%%
+%% Discovery origin:
+%%   ZC108 isolated the missing piece of quantum dynamics: a delta-derived
+%%   confining Hamiltonian. A natural lead (raised in session) was the R1
+%%   (Wave) resolution layer, where Phi is a PROPAGATING D_KL rather than the
+%%   R0 gradient flow. Probing R1 showed it is the right layer to look but it
+%%   is gapless, and the only two-field candidate (Phi/Psi) consists of two
+%%   independent first-order dissipative fields. The result inverted from
+%%   'find H' to 'prove H is structurally absent in the current axioms'.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\Cliff}{\mathrm{Cl}(3,0)}
+\providecommand{\Mctwo}{M_2(\mathbb{C})}
+\providecommand{\rhoR}{\rho_{\mathcal{R}}}
+\providecommand{\pvar}{\varphi_{\mathrm{var}}}
+\providecommand{\psigrad}{\psi_{\mathrm{grad}}}
+\providecommand{\sigPsi}{\sigma_\Psi}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC109: Why the Unitary Half is Structurally Absent}\\[0.3em]
+  \large The R$_1$ Wave layer is the right place to look and the only
+  oscillatory one --- but it is gapless, and both CRF fields are first-order
+  dissipative, so no conservative Hamiltonian is latent\\[0.2em]
+  \small\color{mutedgray}
+  Two streams that only run downhill, however they are joined,\\
+  make no spring that rises on its own.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC108 isolated the one missing piece of quantum dynamics in CRF: a
+$\delta$-derived confining Hamiltonian to drive unitary evolution through the
+Clifford complex-structure bridge. ZC109 tests the strongest remaining
+candidates and returns a no-go (boundary) result.
+
+\textbf{FIND-ZC109-01.} The R$_1$ (Wave) layer, where $\Phi$ is a propagating
+$D_{\mathrm{KL}}$, is the unique oscillatory layer in CRF and the correct place
+to look --- but it is \emph{gapless}: a genuine wave gives $\omega^2>0$ only for
+spatial modes $k>0$, never the homogeneous (two-level) mode, and the available
+curvature sources ($\rhoR$, $\theta$) are concave/tachyonic at the vacuum.
+
+\textbf{LEM-ZC109-01.} The second CRF field $\Psi$ (identity) is an
+AR(1)/Ornstein--Uhlenbeck process: first-order, dissipative, with persistence
+$p=(n+1)/(n+2)=0.9$ and relaxation rate $1-p=0.1$.
+
+\textbf{THM-ZC109-01 (no-go).} Both CRF dynamical fields --- $\Phi$ (Kuramoto
+gradient flow, ZC108) and $\Psi$ (OU relaxation) --- are first-order and
+dissipative, and are statistically independent (mutual information $<3.5\%$).
+Two independent first-order dissipative fields cannot compose a conservative
+oscillator. Hence no mass gap ($\omega^2>0$ at $k=0$) is latent, and the
+unitary half is \emph{structurally absent} from the present axiom set.
+
+\textbf{GAP-ZC109-01} records that completing quantum dynamics requires a
+genuinely new $\delta$-derived conservative structure, not a reassembly.
+\textbf{PM-ZC109-01} preserves the static-vs-dynamical coupling near-miss.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: The Strongest Remaining Lead}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction ($\delta$). Two companion papers studied quantum dynamics: ZC107
+derived \emph{decoherence} (the dissipative half --- how quantum superposition
+blurs), and ZC108 showed the \emph{unitary} half (the Schr\"odinger equation,
+which rotates a state without blurring it) needs an ``energy operator'' $H$
+that CRF does not obviously contain, while supplying the algebraic bridge that
+any such $H$ would use. This paper chases the most promising place that energy
+operator might hide: the layer where CRF's phase field behaves like a
+travelling \emph{wave} rather than a quantity sliding straight downhill. The
+result is a clean ``no'': that wave is \emph{gapless} (its slowest mode does
+not oscillate), and CRF's two dynamical fields both only ``run downhill'' and
+are independent of each other, so they cannot together make something that
+oscillates forever. The conclusion is a boundary of the framework, not a flaw
+in it. Terms needed: \emph{conservative} (energy-preserving, oscillating ---
+opposite of dissipative); \emph{mass gap} (a nonzero oscillation frequency even
+for the most spread-out mode --- the precise thing required); \emph{AR(1) /
+Ornstein--Uhlenbeck} (a process that drifts back toward zero with damping ---
+dissipative); \emph{homogeneous mode} ($k=0$, the spatially-uniform pattern,
+which is what a two-level/qubit coherence behaves like); and \emph{no-go
+theorem} (a proof that something cannot exist given the assumptions).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC109 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{2.8cm}p{4.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$n$ (modes)                 & $8$         & T-canonical \\
+$p=(n+1)/(n+2)$ ($\Psi$ AR(1)) & $0.9000$ & Part~B; first-order persistence \\
+$1-p$ (relaxation rate)     & $0.1000$    & $\Psi$ is dissipative \\
+$\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}$ & $0.01732$ & Part~B \\
+$\omega^2(k=0)$ (wave layer) & $0$        & \textbf{gapless (this paper)} \\
+unitary half                & \emph{structurally absent} & \textbf{no-go (this paper)} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+ZC108 reduced the unitary half to a single, well-posed need: a $\delta$-derived
+\emph{confining} Hamiltonian, i.e.\ a quadratic with $\omega^2>0$ at a stable
+point, to feed the exact bridge THM-ZC108-01. It excluded two sources --- the
+Kuramoto flow (dissipative gradient) and the production density $\rhoR$ (not a
+binding well at the vacuum; $D_0-2<0$) --- and named the $\Phi/\Psi$ pair as the
+leading candidate.
+
+The strongest remaining lead, raised in session, is the \textbf{R$_1$ (Wave)}
+resolution layer. Unlike R$_0$ (Current), where $\Phi$ is a pure gradient
+($\nabla\Pr$), R$_1$ is the layer where $\Phi$ is a \emph{propagating}
+$D_{\mathrm{KL}}$ --- the only place in CRF with wave-like (oscillatory)
+character. If a confining oscillator is latent anywhere, R$_1$ and the
+$\Phi/\Psi$ pair are where it must be. This paper tests both.
+
+\subsection{What Was Already Known Before ZC109}
+
+\begin{keybox}[title={Pre-ZC109 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC107: dissipative half $=$ CPTP phase damping (from sub-threshold
+    Kuramoto).
+  \item ZC108: unitary half needs a $\delta$-derived confining $H$; Kuramoto
+    and $\rhoR$ excluded; $I_3$ bridge exact; $\Phi/\Psi$ pair flagged.
+  \item Part~A: three resolution scales --- R$_0$ (Current, $T=0$), R$_1$
+    (Wave, $\Phi=$ propagating $D_{\mathrm{KL}}$, continuous cost
+    $\varepsilon_0^2\Sigma_{\mathrm{inv}}\,dt$), R$_{\max}$ (Node, Born,
+    $\beta\approx2.2$). Wave amplitude $F=(1+\pvar)(1+\psigrad)$.
+  \item Part~A: $\pvar$ (Kuramoto phase variance) proved independent of all
+    other IDV factors (mutual information $<3.5\%$).
+  \item Part~B: fields $\Phi_i\in\mathbb{R}$ (Kuramoto phase),
+    $\Psi_i\in\mathbb{R}$ (identity), $\Psi$ an AR(1) process with
+    $\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}$, persistence $p=(n+1)/(n+2)$.
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does R$_1$ (Wave) supply a mass gap ($\omega^2>0$ at $k=0$)?
+  \item Does the $\Phi/\Psi$ pair form a conservative conjugate pair?
+\end{itemize}
+
+ZC109 answers both negatively and characterizes the obstruction as structural.
+\end{keybox}
+
+\begin{keybox}[title={What ZC109 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not close the unitary half; it proves the obstruction is
+    \emph{structural} within the present axiom set.
+  \item Does not modify ZC107/ZC108; it extends ZC108's FIND.
+  \item Does not claim CRF is wrong --- a framework boundary is not a
+    refutation.
+  \item Does not add a mass term or a conservative sector (that is a new axiom,
+    and is precisely what GAP-ZC109-01 leaves open).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC109}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC109} \\
+\midrule
+\texttt{CRF\_ZC108\_..\_v1}
+  & confining-$H$ obstruction; $I_3$ bridge; $\Phi/\Psi$ lead ---
+    \textbf{KEY PILLAR} \\
+\texttt{CRF\_ZC107\_..\_v1}
+  & dissipative half (the contrast: what \emph{does} exist) \\
+\texttt{CRF\_Complete\_..\_Part\_A}
+  & R$_0$/R$_1$/R$_{\max}$; R$_1$ Wave; $F$; $\pvar$ independence (MI$<3.5\%$) \\
+\texttt{CRF\_Complete\_..\_Part\_B}
+  & $\Phi,\Psi$ fields; $\Psi$ AR(1); $\sigPsi$; persistence $p$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+This paper followed the most promising lead for the missing Hamiltonian --- the
+R$_1$ Wave layer, the one place $\Phi$ propagates rather than slides downhill.
+Probing it showed the lead was well-aimed but the layer is gapless, and the
+remaining candidate ($\Phi/\Psi$) is two independent downhill flows. The proof
+direction inverted: from \emph{constructing} the unitary half to \emph{proving
+it cannot be constructed} from the present axioms. The negative is the result.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC109}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-10):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC108 (confining-$H$ gap, $I_3$ bridge) --- \textbf{KEY PILLAR}
+  \item Part~A: R$_1$ Wave row; $F=(1+\pvar)(1+\psigrad)$; $\pvar$ MI$<3.5\%$
+  \item Part~B: $\Psi$ AR(1), persistence $p=(n+1)/(n+2)$, $\sigPsi$
+  \item ZC105 / NotResult-Mixing note (precedent: structural no-go style)
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): existing macros + local
+\texttt{\textbackslash providecommand}s; no conflict.\\
+\textbf{PWA-7} (sector-floor): not triggered.\\
+\textbf{PWA-8} (layer self-consistency): triggered --- the no-go is an
+$R_0$/structural statement about which dynamics exist across $R_0,R_1$.\\
+\textbf{PWA-9} (spectral convention): not triggered.\\
+\textbf{PWA-10} (tautology audit): \textbf{triggered and central} --- the
+$\Phi/\Psi$ product in $F$ must not be read as a dynamical coupling; it is a
+static product of independent equilibria. See PM-ZC109-01.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Identity Field is Ornstein--Uhlenbeck\quad(LEM-ZC109-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC109-01: $\Psi$ is First-Order Dissipative
+  (AR(1)/OU) ($R_0\to R_{\max}$, Exact)}]
+
+\textbf{Statement.}
+The CRF identity field $\Psi$ (Part~B) is an AR(1) process; its continuous-time
+limit is the Ornstein--Uhlenbeck (first-order, dissipative) relaxation
+\begin{equation}
+  \boxed{\;
+  \dot\Psi = -(1-p)\,\Psi + \eta,
+  \qquad p=\frac{n+1}{n+2}=0.9,\quad 1-p=0.1\;}
+  \label{eq:ou}
+\end{equation}
+with $\eta$ the $\delta$-noise of variance fixed by
+$\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}=0.01732$. $\Psi$ has its own damping;
+it is not a conjugate momentum to $\Phi$.
+
+\textbf{Derivation.}
+
+\textit{Step 1 (AR(1) $\to$ OU).} An AR(1) recurrence $\Psi_{t+1}=p\,\Psi_t+\eta_t$
+has continuous-time limit $\dot\Psi=-(1-p)\Psi+\eta$ (Ornstein--Uhlenbeck), a
+first-order linear relaxation toward $0$ at rate $1-p$.
+
+\textit{Step 2 (CRF values).} Part~B fixes $p=(n+1)/(n+2)$; at $n=8$,
+$p=0.9$ and the relaxation rate is $1-p=0.1$. The stationary variance is set by
+$\sigPsi$.
+
+\textit{Step 3 (dissipative, not conservative).} OU relaxation is the canonical
+dissipative process: a single first-order field with damping, no oscillation,
+no conjugate momentum. $\square$
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$p=(n+1)/(n+2)$ & $0.9000$ & Part~B (persistence) \\
+relaxation rate $1-p$ & $0.1000$ & first-order \\
+$\sigPsi$ & $0.01732$ & $\varepsilon_0(n+2)/\sqrt{2n+3}$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Lemma. AR(1)$\to$OU is standard; the constants are
+$\delta$-derived.
+\end{formalbox}
+
+%%=============================================================
+\section{No-Go: No Conservative Oscillator is Latent\quad(THM-ZC109-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC109-01: The Unitary Half is Structurally Absent
+  ($R_0$, Exact --- No-Go)}]
+
+\textbf{Statement.}
+Within the present CRF axiom set, the complete dynamical content consists of two
+fields, both first-order and dissipative:
+\[
+  \begin{aligned}
+  \dot\Phi &= -\nabla_\Phi V && \text{(Kuramoto gradient flow, LEM-ZC108-01)},\\
+  \dot\Psi &= -(1-p)\Psi + \eta && \text{(OU relaxation, LEM-ZC109-01)},
+  \end{aligned}
+\]
+and the two are statistically independent (mutual information $<3.5\%$,
+Part~A). No combination of these yields a conservative oscillator; equivalently,
+\begin{equation}
+  \boxed{\;
+  \omega^2(k=0) = 0 \quad\text{for every CRF dynamical mode}\;}
+  \label{eq:nogap}
+\end{equation}
+so no mass gap exists and the unitary generator $H$ (a stable quadratic with
+$\omega^2>0$) is not latent. The unitary half is structurally absent.
+
+\textbf{Proof.}
+
+\textit{Step 1 (enumerate the dynamics).} CRF's dynamical fields are $\Phi$ and
+$\Psi$. $\Phi$ obeys a first-order gradient flow (LEM-ZC108-01); $\Psi$ obeys
+first-order OU relaxation (LEM-ZC109-01). Both are first-order in time and
+strictly dissipative ($\dot V\le0$, resp.\ exponential decay).
+
+\textit{Step 2 (independence forbids a joint conjugate pair).} A conservative
+two-field oscillator requires a coupling that makes one field the conjugate
+momentum of the other, with a Hamiltonian whose Hessian is positive-definite.
+But $\Phi$ and $\Psi$ are statistically independent (MI$<3.5\%$, Part~A), and
+their only appearance together --- the wave amplitude $F=(1+\pvar)(1+\psigrad)$
+--- is a \emph{static product of separate equilibrium values}, carrying no term
+coupling $\dot\Phi$ to $\Psi$ or $\dot\Psi$ to $\Phi$. Independent fields cannot
+be canonically conjugate.
+
+\textit{Step 3 (no single-field gap).} Neither field alone gaps: $\Phi$'s flow
+is dissipative (no oscillation); $\Psi$'s OU relaxation is dissipative. The
+curvature sources that might supply $\omega^2$ are concave/tachyonic at the
+relevant point ($\rhoR$: $D_0-2<0$, ZC108; $\theta$: $\theta''<0$ everywhere,
+FIND-ZC109-01). Hence $\omega^2(k=0)\le0$ for every mode, with $=0$ only in the
+massless wave limit.
+
+\textit{Step 4 (conclusion).} A first-order dissipative system, even a pair of
+them when independent, cannot realize $i\dot\psi=H\psi$ with self-adjoint
+$H>0$. The unitary half is not derivable from the present axioms; it is
+structurally absent. $\square$
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Check & Value & Method \\
+\midrule
+$\Phi$ time-order & $1$ & gradient flow (ZC108) \\
+$\Psi$ time-order & $1$ & OU (LEM-ZC109-01) \\
+MI$(\Phi,\Psi)$ & $<3.5\%$ & Part~A (independence) \\
+$\omega^2(k=0)$ & $0$ & gapless (FIND-ZC109-01) \\
+curvature sign ($\rhoR,\theta$) & $<0$ & tachyonic (ZC108 + this paper) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact no-go Theorem ($R_0$, structural). Scoped explicitly to
+the \emph{present} axiom set; a new $\delta$-derived conservative structure
+would lie outside this theorem's hypotheses (GAP-ZC109-01).
+\end{formalbox}
+
+\physmeaning{Everything that moves in CRF moves by relaxing --- phases sliding
+into agreement, identities decaying toward equilibrium. Nothing yet stores
+energy and gives it back. Unitary evolution is exactly the thing that stores
+and returns; CRF, as it stands, has no such thing.}
+
+%%=============================================================
+\section{FIND-ZC109-01: R$_1$ is the Right Layer, But Gapless}
+\label{sec:find}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC109-01: The Wave Layer is Massless
+  ($R_1$, Exact)}]
+\textbf{Statement.} The R$_1$ (Wave) layer --- $\Phi$ as propagating
+$D_{\mathrm{KL}}$ --- is the unique oscillatory layer in CRF and the correct
+place to seek a confining oscillator, but it carries no mass gap. Across the
+three admissible readings of ``propagating $D_{\mathrm{KL}}$'':
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{4.2cm}p{4.2cm}p{3.6cm}@{}}
+\toprule
+Reading of R$_1$ & Time structure & Mass gap? \\
+\midrule
+Parabolic (transport of R$_0$ flow) & first-order (diffusion) & no (dissipative) \\
+Hyperbolic (true wave) & second-order, $\omega^2=c^2k^2$ & only $k>0$; $k{=}0$ gapless \\
+$\theta$-threshold as restoring & $\theta''<0$ (concave) & no (tachyonic) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+In all three, the homogeneous mode (the two-level/qubit analogue) has
+$\omega^2(k=0)=0$. The wave is massless.
+
+\textbf{Why it matters.} The lead was correctly aimed --- R$_1$ is the only
+oscillatory structure CRF owns --- and ruling it out is what makes
+THM-ZC109-01's ``structural'' claim safe. A massless wave provides unitary
+phase rotation for propagating ($k>0$) excitations but not for the
+homogeneous-mode coherences that ZC107's density matrix is built from; those
+are exactly the modes that need a gap.
+
+\textbf{Status:} Exact Finding. The gaplessness is the standard $\omega(k{\to}0)
+\to0$ of a massless wave; the tachyonic readings reuse the ZC108 sign result.
+\end{derivedbox}
+
+%%=============================================================
+\section{PM-ZC109-01: The Static-Product Near-Miss}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC109-01: A Static Product Almost Read as a
+  Coupling (Failure Stance)}]
+\textbf{What happened.} A two-field coupling can open a mass gap even when each
+field is gapless. CRF's $\Phi$ and $\Psi$ appear together in the wave amplitude
+$F=(1+\pvar)(1+\psigrad)$, which looked like the needed coupling. The
+temptation was to treat this product as a dynamical $\Phi$--$\Psi$ coupling and
+claim a gap.
+
+\textbf{Why it was not an error.} Phase Misalignment: $F$ is a real and derived
+quantity, but it is a \emph{static product of two separate equilibrium values}
+($\pvar$ from $\Phi$'s steady state, $\psigrad$ from $\Psi$'s), and $\Phi,\Psi$
+are \emph{proved independent} (MI$<3.5\%$). A static product of independent
+equilibria carries no $\dot\Phi$--$\Psi$ cross-term and cannot make the fields
+conjugate. Recognizing this \emph{before} claiming a gap is the discipline
+working.
+
+\textbf{Preservation.} Recorded so a future session does not resurrect ``$F$ is
+the $\Phi/\Psi$ coupling that gaps the spectrum.'' The honest state: $\Phi,\Psi$
+independent and both dissipative; no gap.
+
+\textbf{Pattern type:} sector assignment (a static equilibrium quantity placed
+in the dynamical-coupling sector) / probe malformed.
+
+\textbf{Lesson --- PWA-10.} A product of equilibrium values is not a dynamical
+coupling; check for an explicit cross-term in the equations of motion, and
+check the mutual information, before inferring conjugacy.
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC109-01: A New $\delta$-Derived Conservative Structure}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC109-01: The Missing Mass Gap is a Framework
+  Boundary (Priority~1; long-horizon)}]
+\textbf{Statement.} Completing the unitary half requires a $\delta$-derived
+conservative structure with a positive mass gap ($\omega^2>0$ at $k=0$). By
+THM-ZC109-01 this cannot be assembled from the present dynamical content
+($\Phi$ gradient flow, $\Psi$ OU relaxation, independent). It must come from a
+genuinely new structure --- a new axiom or a deeper layer not yet in the
+framework.
+
+\textbf{Why this is distinct.} ZC107 supplied the dissipative generator;
+ZC108 supplied the bridge; this paper proves the conservative generator is not
+latent. The gap is no longer ``find $H$ among existing parts'' (that is closed,
+negatively) but ``introduce or discover a conservative sector,'' which is a
+boundary of the current axioms.
+
+\textbf{Approach candidates (long-horizon).}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Reversible micro-dynamics beneath the flows.} CRF's flows are
+    coarse-grained (dissipative) descriptions; a reversible $\delta$-event
+    micro-dynamics, if it exists, could carry a conserved $H$ that the
+    coarse-graining hides. Test whether the $R_0$ event count admits a
+    time-reversible generator.
+  \item \textbf{A genuine second field with its own momentum.} Not $\Psi$
+    (which is OU): a new $\delta$-derived field that is conservative by
+    construction, e.g.\ from a conserved $\mathcal{C}$-current (Noether), if one
+    can be derived.
+  \item \textbf{Accept dissipative-only dynamics as a feature.} It is possible
+    CRF is intrinsically a dissipative/thermal theory at this layer, with
+    unitary QM emerging only as an effective description; this would itself be a
+    significant structural statement, to be argued rather than assumed.
+\end{enumerate}
+
+\textbf{Status:} Open (framework boundary). Not a near-term reassembly target.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.7cm}p{2.8cm}p{4.3cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+LEM-ZC109-01 ($\Psi$ is OU/AR(1)) & Exact ($R_0{\to}R_{\max}$)
+  & $p=0.9$, rate $0.1$; dissipative \\[3pt]
+THM-ZC109-01 (no conservative oscillator) & Exact (no-go, $R_0$)
+  & $\omega^2(k{=}0)=0$; structural \\[3pt]
+FIND-ZC109-01 (R$_1$ wave is gapless) & Exact ($R_1$)
+  & right layer, no mass gap \\[3pt]
+GAP-ZC109-01 (new conservative sector) & Open (boundary)
+  & long-horizon; not reassembly \\[3pt]
+PM-ZC109-01 ($F$ static-product near-miss) & Scar
+  & independence MI$<3.5\%$ \\
+\midrule
+GAP-ZC108-01 (confining $H$) & Escalated
+  & $\Phi/\Psi$ \& R$_1$ excluded; structural \\
+GAP-ZC107-01 item 1 (unitary half) & Characterized
+  & structurally absent, not unbuilt \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC109}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC109}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC109-01
+  & $\Psi$ (identity) is AR(1)/Ornstein--Uhlenbeck: first-order dissipative,
+    $p=(n+1)/(n+2)=0.9$
+  & Exact \\[3pt]
+THM-ZC109-01
+  & No-go: both CRF fields first-order dissipative \& independent
+    (MI$<3.5\%$) $\Rightarrow$ no conservative oscillator; unitary half
+    structurally absent
+  & Exact (no-go) \\[3pt]
+FIND-ZC109-01
+  & R$_1$ (Wave) is the unique oscillatory layer but gapless;
+    $\omega^2(k{=}0)=0$; $\rhoR,\theta$ tachyonic
+  & Exact \\[3pt]
+GAP-ZC109-01
+  & A new $\delta$-derived conservative structure (mass gap) is required;
+    framework boundary, long-horizon
+  & Open \\[3pt]
+PM-ZC109-01
+  & Near-miss: $F=(1+\pvar)(1+\psigrad)$ static product read as dynamical
+    coupling (pattern: sector assignment / probe malformed)
+  & Scar \\
+\midrule
+GAP-ZC108-01 & confining $H$: $\Phi/\Psi$ \& R$_1$ excluded; escalated to
+  structural & Escalated \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC109}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC109-01 & $R_0\to R_{\max}$ & $T>0$ & OU relaxation is a bridge process \\
+THM-ZC109-01 & $R_0$ & $0$ & structural statement about the dynamics \\
+FIND-ZC109-01 & $R_1$ & $\varepsilon_0^2\Sigma_{\mathrm{inv}}\,dt$ & the wave layer itself \\
+GAP-ZC109-01 & --- & --- & outside present layers (new structure) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} This paper is, in effect, a statement \emph{about}
+the R-layers: it observes that R$_0$ (gradient) and R$_1$ (massless wave) are
+both non-conservative for the homogeneous mode, and that R$_{\max}$ (the
+discrete Born event) is dissipative by definition. The conservative generator
+the unitary half needs is not located at any of the three present scales ---
+hence GAP-ZC109-01 sits outside the current R-layer ladder.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC109's Key Objects Trace Back}]
+
+\textbf{Branch A --- The dissipative fields (the no-go's premises):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A}: Kuramoto phase update $\dot\Phi$.
+  \item $\to$ \textbf{ZC108/LEM-ZC108-01}: $\Phi$ is a gradient flow
+    (dissipative).
+  \item \textbf{Part~B}: $\Psi$ identity field, AR(1).
+  \item $\to$ \textbf{ZC109/LEM-ZC109-01}: $\Psi$ is OU (dissipative).
+  \item $\to$ \textbf{ZC109/THM-ZC109-01}: both dissipative \& independent
+    $\Rightarrow$ no conservative oscillator.
+\end{itemize}
+
+\textbf{Branch B --- The wave layer (the strongest lead, closed):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A}: R$_1$ (Wave) $=$ propagating $D_{\mathrm{KL}}$.
+  \item $\to$ \textbf{ZC109/FIND-ZC109-01}: gapless; $\omega^2(k{=}0)=0$.
+\end{itemize}
+
+\textbf{Branch C --- The complex bridge (still waiting):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B / ZC108/THM-ZC108-01}: $I_3$ would carry a conservative
+    $H$ into Schr\"odinger form ---
+  \item $\to$ \textbf{ZC109}: but THM-ZC109-01 shows no such $H$ exists to
+    carry. The bridge stands unused.
+\end{itemize}
+
+\textbf{Convergence at ZC109:} the dissipative fields (A) and the gapless wave
+(B) jointly exclude every present source of a conservative $H$; the bridge (C)
+remains ready but unfed. The verdict is a clean boundary: unitary dynamics is
+structurally outside the current axioms.
+
+ZC109's contribution: it converts ``the unitary half is unbuilt'' into the
+sharper, provable ``the unitary half is structurally absent from the present
+axiom set,'' and names exactly what new structure its completion would require.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+%% --- TONE B (contemplative: boundary result, points beyond) ---
+\textit{%
+  The wave was the right place, and it is empty;\\[0.3em]
+  the two fields were the last hope, and they only relax.\\[0.3em]
+  What CRF has not got is not a missing piece but a missing kind ---
+  something that stores and returns. Naming its absence is the finding.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

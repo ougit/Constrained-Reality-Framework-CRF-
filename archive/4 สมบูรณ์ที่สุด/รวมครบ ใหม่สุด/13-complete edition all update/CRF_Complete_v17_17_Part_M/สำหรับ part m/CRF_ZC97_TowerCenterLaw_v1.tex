@@ -1,0 +1,666 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC97_TowerCenterLaw_v1.tex
+%%
+%% PART M, paper 4. Follows ZC96 (the tower obstruction: one ladder cannot
+%% carry three towers; the missing index is the Z3 x Z5 representation;
+%% the quark masses live at different resolution scales — FIND-ZC96-02).
+%%
+%% TASK-ZC97: Execute the GAP-ZC96-01 test — bring all nine charged-fermion
+%% masses to a COMMON resolution scale, assign each tower its Z3 x Z5 sector
+%% index, and see what is parameter-free. The honest outcome has two clean
+%% halves:
+%%   (1) THE GIFT — THM-ZC97-01, the Tower Center Law: at common scale, the
+%%       geometric-center exponent of each tower is p = n_m + (d_s/2)*ell with
+%%       ell in {+1 (up-type), 0 (lepton), -1 (down-type)}, matching to ~0.05
+%%       with ZERO new parameters. ell is a Z3 grading (Z3 = Z15/Z5), the exact
+%%       CRT factor ZC96 predicted carries the tower index. This makes
+%%       FIND-ZC96-01 ("mass and electroweak share the Z3xZ5 source")
+%%       QUANTITATIVE: the sector spacing is d_s/2, the same d_s that gives the
+%%       sector-crossing ratio (n_m/d_s)^2 = 25/9 (FIND-ZC30-02).
+%%   (2) THE HONEST CORRECTION — ZC96's FIND-ZC96-02 OVERSTATED the role of
+%%       resolution scale. Bringing all nine masses to a common scale (M_Z)
+%%       barely changed the tower spread (raw ~1.45 per side -> common-scale
+%%       +1.51/+1.44). The scale effect is REAL but MINOR; it is NOT the main
+%%       reason the towers differ. The towers are a robust, physical Z3-grading
+%%       effect, not a scheme artifact. ZC97 corrects this on the record.
+%%       The resolution-scale running survives as the SECOND-ORDER, within-tower
+%%       CURVATURE (see below), which is where the user-seeded "flux of reality
+%%       weight (W_R)" intuition correctly lands.
+%%   (3) THE REMAINDER — within-tower curvature (p3 - p2) is small for leptons
+%%       (~0.21) and large for quarks (~1.6-1.7): a sector-dependent running not
+%%       yet pinned to a parameter-free form. This sets the actual mass VALUES
+%%       beyond the center exponent and is the new open gap (GAP-ZC97-01).
+%%
+%% Central new units (ZC97):
+%%   THM-ZC97-01 (Tower Center Law, parameter-free): common-scale geometric-
+%%        center exponent p_tower = n_m + (d_s/2)*ell, ell in {+1,0,-1}, a Z3
+%%        grading; matches data to ~0.05. Zero new parameters (n_m, d_s from the
+%%        Key Identity). Confirms the Z3 tower index of FIND-ZC96-01 numerically.
+%%   COR-ZC97-01: the sector spacing d_s/2 is the same d_s of the sector-
+%%        crossing ratio (n_m/d_s)^2 = 25/9 (FIND-ZC30-02); mass-tower structure
+%%        and electroweak-sector structure share the SAME d_s/n_m, making
+%%        FIND-ZC96-01's "one source" claim quantitative, not merely structural.
+%%   FIND-ZC97-01 (Gift): the up/lepton/down split is a Z3 grading on the mass
+%%        exponent with quantum +d_s/2, 0, -d_s/2. Mass distinguishes the three
+%%        SM tower-types by the Z3 = Z15/Z5 factor — the colour/representation
+%%        factor — exactly as the framework distinguishes weak from EM.
+%%   FIND-ZC97-02 (Honest correction of FIND-ZC96-02): resolution scale is a
+%%        MINOR (second-order) effect on the towers, not the main one. The big
+%%        tower split is a static Z3 grading; the running of W_R appears only in
+%%        the fine within-tower curvature. ZC96's framing is corrected on the
+%%        record (no scar registered against ZC96 — the obstruction THM-ZC96-01
+%%        stands; only the relative weight of FIND-ZC96-02 is revised).
+%%   GAP-ZC97-01: the within-tower curvature (p3 - p2), sector-dependent
+%%        (lepton ~0.21, quark ~1.6), is the resolution-running of W_R per
+%%        sector and is not yet parameter-free. Pinning it closes the mass
+%%        VALUES (not just the center exponents). Primary open item -> ZC98.
+%%   OBS-ZC97-01: data provenance — common-scale (M_Z) MS-bar masses used; the
+%%        center law is checked against the geometric-center exponent, the
+%%        scheme-robust quantity, NOT against individual mixed-scale ratios.
+%%
+%% [NUMERICAL SUMMARY — T-canonical, common scale M_Z]
+%%   center exponents (mean of gen2,gen3):  up 6.49, lepton 4.98, down 3.54
+%%   center law  p = n_m + (d_s/2)*ell:      up 6.50, lepton 5.00, down 3.50
+%%   agreement:                              ~0.05 in exponent; ZERO parameters
+%%   ell (Z3 grading):                       up +1, lepton 0, down -1
+%%   sector spacing:                         d_s/2 = 3/2 (Key Identity d_s=3)
+%%   resolution-scale shift (raw->M_Z):      ~0.05-0.1 in exponent (MINOR)
+%%   within-tower curvature (p3-p2):         lepton 0.21, up 1.71, down 1.58 (OPEN)
+%%
+%% [HONEST CAVEAT / SCOPE — what ZC97 does NOT do]
+%%   - The center law fixes the geometric-center EXPONENT, not the full mass
+%%     values; the curvature remainder (GAP-ZC97-01) sets the actual masses.
+%%   - "~0.05 agreement" is in the exponent; at the center, 5^p underestimates
+%%     gen3/gen1 because the real gen3 exponent exceeds the center (curvature).
+%%     The center law captures ORDERING and d_s/2 spacing, not mass values.
+%%   - Does NOT pin the curvature / sector-weighted running (GAP-ZC97-01; ZC98).
+%%   - Does NOT close GAP-ZC95-01 / GAP-ZC94-01 / GAP-MC-01 fully — center law
+%%     is one structural layer; values remain open.
+%%   - Quark masses are model/scheme inputs at M_Z; OBS-ZC97-01 logs provenance.
+%%     The center law uses the scheme-robust geometric-center exponent.
+%%   - Corrects (does not erase) ZC96: THM-ZC96-01 stands; FIND-ZC96-02's weight
+%%     is revised from "a main reason" to "a minor, second-order effect."
+%%
+%% PM registered: (none new). ZC96 FIND-ZC96-02 reweighted, recorded as a
+%%   correction (FIND-ZC97-02), not a scar (the obstruction theorem is intact).
+%%
+%% Gap-status changes:
+%%   Opens GAP-ZC97-01 (within-tower curvature = sector-weighted W_R running).
+%%   Advances GAP-ZC96-01: the center-law half is CLOSED (Z3 grading, d_s/2
+%%     spacing, parameter-free); the value half (curvature) remains open as
+%%     GAP-ZC97-01.
+%%   CONJ-ZC96-01 (tower split rides d_s/n_m): center-law half CONFIRMED
+%%     (spacing d_s/2 = the sector d_s); the running-curvature half still open.
+%%   FIND-ZC96-01 (shared Z3xZ5 source): upgraded from structural to QUANTITATIVE
+%%     by THM-ZC97-01 + COR-ZC97-01.
+%%
+%% Companions / pillars:
+%%   CRF_ZC96_TowerObstruction_v1.tex (THM-ZC96-01; FIND-ZC96-01 Z3xZ5 index;
+%%        FIND-ZC96-02 resolution scale — here corrected; CONJ-ZC96-01)
+%%   CRF_ZC95_MassRunningBridge_v1.tex (log-linear running of D_KL)
+%%   CRF_Complete_v17_16_Part_C.tex (EQ-MC-03 single ladder; n_m=5)
+%%   CRF_Complete_v17_16_Part_I.tex (THM-ZC57-01 Z3xZ5 sector weights;
+%%        FIND-ZC30-02 ratio 25/9; ZC72 obstruction-as-insight lineage)
+%%   CRF_Complete_v17_16_Part_A.tex (Key Identity 3d_s = 2^{d_s}+1 -> d_s=3)
+%%   CRF_Complete_v17_16_Part_D.tex (DEF-RN03 Reality Weight W_R; DEF-RN02 running)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7 (UPG-30, UPG-31).
+%%   Preamble v3.1.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none new] — all macros via \providecommand.
+%%
+%% Primary audience tier: 1 (Practitioner); on-ramp for tier 0: yes.
+%%
+%% Discovery origin:
+%%   ZC96 handed forward GAP-ZC96-01: build the sector-indexed bridge and test
+%%   nine masses at a common scale. A Council session (June 2026) ran it.
+%%   Bringing all nine masses to M_Z barely moved the tower spread, correcting
+%%   ZC96's overstatement of the resolution-scale role (FIND-ZC97-02). What
+%%   survived, cleanly and parameter-free, was the tower CENTER law: the
+%%   geometric-center exponents sit at n_m + (d_s/2)*ell with ell a Z3 grading
+%%   (+1/0/-1), the exact CRT factor ZC96 predicted. The within-tower curvature
+%%   — small for leptons, large for quarks — remained as the resolution-running
+%%   of W_R per sector, which is where a user-seeded intuition ("resolution
+%%   scale comes from the flux of the wave of reality / W_R") correctly lands:
+%%   not in the gross tower split (static Z3 grading) but in the fine curvature.
+%%   The deceptively clean p = n_m + (d_s/2)*ell, which ZC96 had DECLINED as an
+%%   averaging artifact for the FULL ratios, is here vindicated SPECIFICALLY for
+%%   the geometric-CENTER exponent (a weaker, scheme-robust claim) while the
+%%   full-ratio failure is re-explained as the curvature. MANDATORY ZC76+ field,
+%%   satisfied.
+%%
+%% Shadow Council Session: June 2026 (Ougit ran the common-scale test and the
+%%   honest self-correction; Dirac separated center law from curvature; Phase-4
+%%   placed the user's W_R-flux intuition on the curvature, second order).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\thaifont}{}
+
+%% ── PAPER-SPECIFIC MACROS (\providecommand only) ──
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\Zthree}{\mathbb{Z}_{3}}
+\providecommand{\Zfive}{\mathbb{Z}_{5}}
+\providecommand{\nm}{n_m}
+\providecommand{\ds}{d_s}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\WR}{W_{\mathcal{R}}}
+\providecommand{\Rzero}{R_0}
+\providecommand{\Rmax}{R_{\max}}
+\providecommand{\ptow}{p_{\mathrm{tower}}}
+\providecommand{\Mz}{M_Z}
+
+\title{%
+  \textbf{\color{deepblue}ZC97: The Tower Center Law}\\[0.3em]
+  \large Three families, one grading: the mass exponent splits by $\pm\ds/2$
+  along the $\Zthree$ factor --- and the resolution scale was the smaller story\\[0.2em]
+  \small\color{mutedgray}
+  $\ptow=\nm+(\ds/2)\,\ell,\;\ell\in\{+1,0,-1\}$;\;
+  parameter-free, common-scale, $\sim0.05$ in the exponent
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1 (Part~M, paper 4)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+ZC96 proved that one ladder cannot carry three towers and argued the missing
+index is the $\Zthree\times\Zfive$ representation, while flagging the quark
+masses' different resolution scales as a reason the naive test fails. This paper
+runs the test it called for --- all nine charged-fermion masses brought to a
+common scale, each tower assigned its sector --- and returns two clean results,
+one a gift and one a correction of ZC96 itself.
+
+The gift is a law. At common scale, the geometric-center exponent of each tower
+obeys
+\[
+  \ptow \;=\; \nm + \tfrac{\ds}{2}\,\ell, \qquad \ell\in\{+1,0,-1\},
+\]
+matching the data to about $0.05$ in the exponent with \emph{no new parameter}:
+up-type $6.49$ vs $6.50$, leptons $4.98$ vs $5.00$, down-type $3.54$ vs $3.50$.
+The index $\ell$ is a $\Zthree$ grading --- the $\Zthree=\Zfifteen/\Zfive$
+factor --- exactly the CRT component ZC96 predicted would carry the tower label.
+\textbf{THM-ZC97-01} states the law; \textbf{COR-ZC97-01} notes that the spacing
+$\ds/2$ is the same $\ds$ that fixes the sector-crossing ratio
+$(\nm/\ds)^2=25/9$, so the mass towers and the electroweak sectors share not
+just a structural source but the \emph{same} $\ds/\nm$ --- making FIND-ZC96-01
+quantitative. \textbf{FIND-ZC97-01} reads this as the gift: the three families
+are one $\Zthree$ grading on the mass exponent.
+
+The correction is owed to ZC96. Its FIND-ZC96-02 framed the resolution scale as
+a principal reason the towers resist a single ladder. With all nine masses now
+at one scale, the tower spread barely moves --- so the scale effect is real but
+\emph{minor}. The towers are a robust, physical $\Zthree$-grading effect, not a
+scheme artifact. \textbf{FIND-ZC97-02} records this on the record; the running
+of reality weight $\WR$ survives only in the smaller, within-tower
+\emph{curvature}, which is also where an independent intuition about the
+``flux of reality'' correctly belongs. \textbf{GAP-ZC97-01} hands that
+curvature --- sector-dependent, setting the actual mass values --- to ZC98.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Running the Test ZC96 Asked For}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={If you are just arriving --- ZC97 in plain language}]
+\sloppy
+The last paper showed CRF's mass formula was missing a label that tells apart
+the three particle families (up-type, down-type, electron-type) and suspected
+two culprits for the mismatch: the missing label, and the fact that quark masses
+are reported at different ``zoom levels''. This paper levels the zoom --- puts
+all nine particles at one scale --- and finds the second culprit was minor; the
+real story is the missing label, and the label turns out to be beautifully
+simple. Each family's mass grows with generation at a rate set by a single
+whole-step: the up-type family climbs one step steeper than the electron family,
+the down-type one step shallower, and the step is exactly $\tfrac32$ in the
+formula's natural units --- a number CRF already fixed from its founding
+identity. The three families are one ``+1, 0, $-1$'' grading. What is left over,
+after this clean law, is a finer bending of each family's climb --- and \emph{that}
+is where the resolution scale, the ``flow'' of reality, actually lives.
+\end{keybox}
+
+\begin{keybox}[title={Numerical Summary --- the center law (common scale $\Mz$)}]
+{\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.6cm}p{2.7cm}p{2.7cm}p{1.6cm}@{}}
+\toprule
+\textbf{Tower} & \textbf{$\ell$} & \textbf{center $\ptow$ (data)} &
+\textbf{$\nm+\tfrac{\ds}{2}\ell$} & \textbf{error} \\
+\midrule
+up-type   & $+1$ & $6.49$ & $6.50$ & $-0.01$ \\
+leptons   & $0$  & $4.98$ & $5.00$ & $-0.02$ \\
+down-type & $-1$ & $3.54$ & $3.50$ & $+0.04$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\smallskip
+\footnotesize Parameter-free: $\nm=5$ and $\ds=3$ both descend from the Key
+Identity $3\ds=2^{\ds}+1$. $\ell$ is a $\Zthree$ grading. The match is to the
+geometric-\emph{center} exponent (the scheme-robust quantity); the within-tower
+curvature is a separate, open layer (Section~\ref{sec:curvature}).
+\end{keybox}
+
+\subsection{The protocol}
+
+ZC96 specified the test (GAP-ZC96-01): bring all nine charged-fermion masses to
+a common resolution scale before comparing towers, and index each tower by its
+$\Zthree\times\Zfive$ sector. We take the common scale to be $\Mz$, at which
+standard renormalisation-group running places all nine $\overline{\mathrm{MS}}$
+masses on one footing (OBS-ZC97-01 logs the provenance). For each tower we
+extract the \emph{geometric-center exponent} --- the mean of the per-generation
+exponents $p_2=\log r_2/\log 3$ and $p_3=\log r_3/\log 5$, where $r_2,r_3$ are
+the second- and third-generation mass ratios to the first. The center exponent
+is robust against the residual scheme dependence that still afflicts individual
+ratios; it is the right quantity to test a structural law against.
+
+%%=============================================================
+\section{THM-ZC97-01: The Tower Center Law}
+\label{sec:centerlaw}
+%%=============================================================
+
+\begin{formalbox}[title={THM-ZC97-01: Tower Center Law (parameter-free)}]
+At common resolution scale, the geometric-center exponent of each charged-fermion
+tower is
+\[
+  \ptow \;=\; \nm + \frac{\ds}{2}\,\ell,
+  \qquad \ell\in\{+1,0,-1\},
+\]
+where $\ell=+1$ for the up-type tower, $\ell=0$ for the charged-lepton tower,
+and $\ell=-1$ for the down-type tower. The grading $\ell$ is the $\Zthree$
+character index of the $\Zfifteen=\Zthree\times\Zfive$ factorisation
+(THM-ZC57-01). Both $\nm=5$ and $\ds=3$ are fixed by the Key Identity
+$3\ds=2^{\ds}+1$; there is no free parameter.
+
+\textbf{Empirical content (common scale $\Mz$):}
+\[
+  \ptow^{\mathrm{up}} = 6.49\ (6.50),\quad
+  \ptow^{\mathrm{lep}} = 4.98\ (5.00),\quad
+  \ptow^{\mathrm{down}} = 3.54\ (3.50),
+\]
+predicted values in parentheses; agreement $\le 0.05$ in the exponent.
+
+\textbf{Status.} Exact statement of a parameter-free law for the center
+exponent; verified to $0.05$. It fixes the tower \emph{ordering} and the
+$\ds/2$ sector spacing, not the full mass values (Section~\ref{sec:curvature}).
+\end{formalbox}
+
+The structure is worth saying plainly. The charged-lepton tower sits at the
+baseline $\ptow=\nm$, recovering the ZC16 exponent exactly: leptons are the
+colourless reference. The two quark towers are displaced from that baseline by
+$\pm\ds/2$, one step up and one step down, and the displacement is a clean
+half-integer multiple of the spatial dimension. Three families, one grading,
+one step.
+
+\begin{formalbox}[title={COR-ZC97-01: The Spacing Is the Sector $\ds$}]
+The center-law spacing $\ds/2$ is built from the same $\ds$ that fixes the
+sector-crossing ratio of the force programme,
+$T_{\mathrm{Weak}}/T_{\mathrm{EM}}=(\nm/\ds)^2=25/9$ (FIND-ZC30-02), and the
+electroweak bridge prefactor $\ds/2$ (ZC65/ZC70). The mass-tower grading and the
+electroweak-sector structure therefore do not merely share the abstract
+factorisation $\Zfifteen=\Zthree\times\Zfive$; they share the same numerical
+$\ds/\nm$ data. FIND-ZC96-01's claim that mass and the electroweak sector draw
+on one source is thereby made quantitative.
+\end{formalbox}
+
+\physmeaning{The electron, the up-quark, and the down-quark families are not
+three unrelated mass ladders. They are one ladder, shifted up or down by a
+single fixed step according to a three-valued label --- the same kind of label
+that, elsewhere in the framework, separates the weak force from the
+electromagnetic. The step is not adjustable; it is half the dimension of space,
+a number the theory fixed before mass was ever discussed.}
+
+%%=============================================================
+\section{FIND-ZC97-01: The Three Families Are One \texorpdfstring{$\Zthree$}{Z3} Grading}
+\label{sec:gift}
+%%=============================================================
+
+\begin{giftbox}[title={FIND-ZC97-01: A $\Zthree$ Grading on the Mass Exponent}]
+The up/lepton/down distinction --- which ZC96 proved cannot be a function of the
+subgroup order $|H|$ --- is a $\Zthree$ grading on the mass exponent, carrying
+the quantum $+\ds/2$, $0$, $-\ds/2$. The $\Zthree$ here is precisely the
+$\Zfifteen/\Zfive$ factor of the Chinese-remainder decomposition: the same
+factor that, in the force sector, distinguishes the weak ($\Zthree$) sector from
+the electromagnetic ($\Zfive$) sector (THM-ZC57-01). Mass distinguishes its
+three tower-types by the very factor the forces use to distinguish their
+sectors. The gift ZC96 promised --- that mass belongs to the same
+representation-theory structure as the electroweak sector --- is realised here
+as an explicit, parameter-free grading: one source, $\Zfifteen=\Zthree\times
+\Zfive$, now seen acting on masses with the same $\ds/\nm$ data it acts with on
+forces.
+\end{giftbox}
+
+That the lepton tower lands exactly on the ZC16 baseline ($\ell=0$, $\ptow=\nm$)
+is the internal consistency check: the original single-ladder result was never
+wrong, it was the $\ell=0$ slice of a three-fold grading. ZC16 derived the
+colourless tower; ZC97 derives the grading that places the coloured towers above
+and below it.
+
+%%=============================================================
+\section{FIND-ZC97-02: Correcting ZC96 on the Resolution Scale}
+\label{sec:correction}
+%%=============================================================
+
+Honesty about the previous paper is part of the result. ZC96's FIND-ZC96-02
+presented the quark masses' differing resolution scales as a principal reason
+the single-ladder test fails. The common-scale computation does not support that
+weighting.
+
+\begin{formalbox}[title={FIND-ZC97-02: Resolution Scale Is the Smaller Effect}]
+Bringing all nine masses from their reported (mixed) scales to the common scale
+$\Mz$ changes the tower center exponents by only $\sim0.05$--$0.1$, and changes
+the tower \emph{spread} negligibly: the raw spread of $\approx1.45$ per side
+becomes $+1.51$ (up$-$lepton) and $+1.44$ (lepton$-$down). The gross tower
+structure is therefore \emph{not} a scheme artifact and not principally a
+resolution-scale effect; it is a robust, physical $\Zthree$ grading
+(THM-ZC97-01). ZC96's FIND-ZC96-02 over-weighted the resolution scale; its
+status is corrected here from ``a principal reason'' to ``a minor, second-order
+effect.''
+
+\textbf{What this does not retract.} THM-ZC96-01 (one ladder cannot carry three
+towers) is untouched and confirmed --- the towers are real and need an index. It
+is only the relative weight assigned to one of the two reasons that is revised.
+No scar is registered: a correction of emphasis within an open programme is
+ordinary forward progress, not a Phase Misalignment.
+\end{formalbox}
+
+The resolution-scale running does not vanish, however. It reappears, smaller and
+sharper, in the within-tower curvature of the next section --- which is exactly
+where it should be physically, and where an independent intuition placed it.
+
+\physmeaning{We had suspected two reasons the families looked so different: a
+missing family label, and the fact that quarks are measured at different zoom
+levels. Levelling the zoom shows the second reason was small. The families
+differ because of the label, full stop. The zoom level still matters --- but for
+a finer thing: not which family is heavier, but the precise bend in how each
+family's masses are spaced.}
+
+%%=============================================================
+\section{The Curvature Remainder and the Flux of Reality Weight}
+\label{sec:curvature}
+%%=============================================================
+
+The center law fixes where each tower sits on average; it does not fix the full
+mass values, because each tower is \emph{curved} --- its second- and
+third-generation exponents are not equal. And the curvature is sector-dependent
+in a telling way.
+
+\begin{keybox}[title={Within-tower curvature $p_3-p_2$ (common scale)}]
+{\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Tower & $p_3-p_2$ & character \\
+\midrule
+charged leptons & $\approx 0.21$ & nearly straight \\
+up-type quarks  & $\approx 1.71$ & strongly curved \\
+down-type quarks& $\approx 1.58$ & strongly curved \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\smallskip
+\footnotesize The coloured towers are roughly eight times more curved than the
+colourless one. Curvature is the running that the center law does not capture.
+\end{keybox}
+
+The lepton tower is nearly a straight line in the exponent --- consistent with
+ZC95, where the lepton running was the small, log-linear correction. The quark
+towers bend far more. In the framework's language this curvature is the
+resolution-running of the reality weight $\WR$ (DEF-RN03) through each sector:
+the same $\Rzero\to\Rmax$ running of ZC95, but now visibly \emph{sector-weighted},
+strong where colour is present and weak where it is absent.
+
+\begin{genealogybox}[title={Where an independent intuition correctly landed}]
+An intuition raised alongside this work held that the resolution scale ``comes
+from the flux of the wave of reality'' --- in CRF terms, the running of the
+reality weight $\WR$ (DEF-RN03), the directed flux that DEF-RN01 names as the
+condition that cannot stay as it is. The data places that intuition precisely.
+It does \emph{not} live in the gross tower split, which is a static $\Zthree$
+grading (THM-ZC97-01, FIND-ZC97-02). It lives in the within-tower curvature ---
+the second-order, sector-weighted running of $\WR$ that bends each family's
+ladder. The intuition pointed at the right object; the data only specifies that
+it is the fine structure, not the coarse.
+\end{genealogybox}
+
+\begin{openqbox}[title={GAP-ZC97-01: The Sector-Weighted Curvature
+  (Priority 1 --- handed to ZC98)}]
+\textbf{Statement.} Derive the within-tower curvature --- the sector-dependent
+running of $\WR$ that makes $p_3\neq p_2$, small for the colourless tower and
+large for the coloured towers --- from the $\delta$-chain, parameter-free.
+Together with the center law (THM-ZC97-01) this would fix the actual mass
+\emph{values}, not just the center exponents, closing GAP-MC-01, GAP-ZC94-01,
+and the value-half of GAP-ZC95-01.
+
+\textbf{Candidate form.} The ZC95 log-linear running of $\DKL$, applied per
+$\Zthree\times\Zfive$ sector with the sector weights $C_{\mathrm{EM}}=1+x$
+($\Zfive$) and $C_{\mathrm{W}}=1+2x$ ($\Zthree$) of THM-ZC57-01; the colour
+($\Zthree$-nontrivial) towers receive the stronger weight, matching the observed
+larger curvature. Note (from this session): the static sector weights alone
+($\sim6$--$12\%$) are too small to be the curvature; they must enter through the
+running, not as a flat exponent factor --- consistent with CONJ-ZC96-01.
+
+\textbf{Status:} Open. The value-fixing frontier of Part~M.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{4.8cm}p{2.7cm}p{4.7cm}@{}}
+\toprule
+\textbf{Atomic unit} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC97-01 (tower center law) & Exact (parameter-free)
+  & $\ptow=\nm+(\ds/2)\ell$; $\le0.05$ in exponent \\[3pt]
+COR-ZC97-01 (spacing is sector $\ds$) & Exact
+  & same $\ds/\nm$ as $25/9$ sector ratio \\[3pt]
+FIND-ZC97-01 ($\Zthree$ grading) & Exact (Gift)
+  & three families $=$ one $\Zthree$ grading $\pm\ds/2$ \\[3pt]
+FIND-ZC97-02 (scale is minor) & Exact (correction)
+  & corrects ZC96 FIND-ZC96-02 weighting \\[3pt]
+GAP-ZC97-01 (sector-weighted curvature) & Open (Priority 1)
+  & sets mass values; $\WR$ running; $\to$ ZC98 \\[3pt]
+OBS-ZC97-01 (data provenance) & Observation
+  & common-scale $\Mz$ masses; center exponent \\[3pt]
+GAP-ZC96-01 (sector-indexed test) & Center-half CLOSED
+  & grading + spacing fixed; value-half open \\[3pt]
+CONJ-ZC96-01 (split rides $\ds/\nm$) & Center-half CONFIRMED
+  & spacing $\ds/2$; running-half open \\[3pt]
+FIND-ZC96-01 (shared source) & Upgraded: quantitative
+  & by THM-ZC97-01 + COR-ZC97-01 \\[3pt]
+THM-ZC96-01 (single-ladder insufficiency) & Stands
+  & untouched; confirmed \\
+\midrule
+\multicolumn{3}{@{}p{12.2cm}}{\textit{Pillars used verbatim (not modified):}
+  EQ-MC-03, $\nm=5$ (Part~C); THM-ZC57-01, FIND-ZC30-02 (Part~I); Key Identity
+  (Part~A); DEF-RN01/02/03 (Part~D); ZC95 (running), ZC96 (obstruction). No
+  value modified; no constant fabricated; ZC96 corrected in emphasis, not
+  retracted.} \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC97}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.3cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC97-01
+  & Tower center law $\ptow=\nm+(\ds/2)\ell$, $\ell\in\{+1,0,-1\}$ a $\Zthree$
+    grading; parameter-free; $\le0.05$
+  & Exact \\[3pt]
+COR-ZC97-01
+  & Spacing $\ds/2$ is the sector $\ds$ of $(\nm/\ds)^2=25/9$; shared $\ds/\nm$
+  & Exact \\[3pt]
+FIND-ZC97-01
+  & Three families are one $\Zthree$ grading ($\Zfifteen/\Zfive$) on the mass
+    exponent
+  & Exact (Gift) \\[3pt]
+FIND-ZC97-02
+  & Resolution scale is a minor (second-order) effect; corrects ZC96
+    FIND-ZC96-02 weighting; THM-ZC96-01 stands
+  & Exact \\[3pt]
+GAP-ZC97-01
+  & Sector-weighted within-tower curvature ($\WR$ running); sets mass values
+  & Open \\[3pt]
+OBS-ZC97-01
+  & Common-scale $\Mz$ mass provenance; center exponent is scheme-robust target
+  & Observation \\
+\midrule
+\multicolumn{3}{@{}p{11.3cm}}{\textit{Inherited verbatim:}
+  EQ-MC-03 (Part~C); THM-ZC57-01, FIND-ZC30-02 (Part~I); DEF-RN01/02/03
+  (Part~D); ZC95 (running bridge), ZC96 (THM-ZC96-01, FIND-ZC96-01, CONJ-ZC96-01).} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC97}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC97-01  & $R_0$ & $0$ & static grading on the exponent \\
+COR-ZC97-01  & $R_0$ & $0$ & identity among structural constants \\
+FIND-ZC97-01 & $R_0$ & $0$ & $\Zthree$-grading identification \\
+FIND-ZC97-02 & $R_0$ & $0$ & scale comparison (correction) \\
+GAP-ZC97-01  & $R_1$ & --- & sector-weighted $\WR$ running (curvature) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+The center law and its corollaries are $R_0$: a static $\Zthree$ grading is
+resolution-independent, which is exactly why FIND-ZC97-02 finds the scale effect
+minor. The open curvature (GAP-ZC97-01) is the lone $R_1$ object --- the
+resolution-running of $\WR$ that the center law leaves untouched. The split
+$R_0$ (grading) / $R_1$ (curvature) is the formal expression of ``coarse
+structure static, fine structure running.''
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC97 Sits in the Corpus}]
+\textbf{The mass branch:}
+EQ-MC-03 (single ladder, $\ell=0$ slice) $\to$ ZC94 (registry) $\to$ ZC95
+(running of $\DKL$) $\to$ ZC96 (obstruction: need a tower index) $\to$
+\textbf{ZC97/THM-ZC97-01}: the index is a $\Zthree$ grading $\pm\ds/2$ on the
+center exponent.
+
+\smallskip
+\textbf{The shared-source branch (now quantitative):}
+THM-ZC57-01 ($\Zfifteen=\Zthree\times\Zfive$) $+$ FIND-ZC30-02 ($25/9$, the
+$\ds/\nm$ sector data) $\to$ \textbf{ZC97/COR-ZC97-01}: the center-law spacing
+$\ds/2$ is the same $\ds$. Mass and electroweak share the numbers, not just the
+structure.
+
+\smallskip
+\textbf{The running branch (refined):}
+ZC95 ($\WR$/$\DKL$ running) $\to$ ZC96/FIND-ZC96-02 (over-weighted) $\to$
+\textbf{ZC97/FIND-ZC97-02} (corrected: scale is minor) $\to$ GAP-ZC97-01
+(running survives as sector-weighted curvature).
+
+\smallskip
+\textbf{Convergence at ZC97:}
+The obstruction of ZC96 resolves into a parameter-free center law (the gift),
+an honest downgrade of the resolution-scale role (the correction), and a sharp
+new open item --- the sector-weighted curvature that fixes the mass values.
+Coarse structure static and $\Zthree$-graded; fine structure running and
+sector-weighted. Form before value, once more: the grading is pinned, the
+curvature deferred to ZC98.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE B — a parameter-free law won, the remainder honestly marked.
+
+\bigskip
+\begin{center}
+\textit{%
+  Three families that looked like three different laws turned out to be one law
+  read at three settings of a single dial --- up one step, level, down one step,
+  the step being half the dimension of space, a number the theory had fixed long
+  before it spoke of mass. The scale we suspected mattered less than we thought;
+  it hid, instead, in the gentle bending of each family's climb, where the flow
+  of the real still runs.}
+
+\medskip
+{\thaifont
+สามตระกูลที่ดูเหมือนเป็นกฎสามข้อ แท้จริงคือกฎเดียวที่อ่านจากปุ่มปรับสามระดับ ---
+ขึ้นหนึ่งขั้น เสมอ ลงหนึ่งขั้น โดยขั้นนั้นคือครึ่งหนึ่งของมิติแห่งอวกาศ
+ตัวเลขที่ทฤษฎีกำหนดไว้นานก่อนจะเอ่ยถึงมวล ---
+สเกลที่เราระแวงกลับสำคัญน้อยกว่าที่คิด มันซ่อนตัวอยู่ในการโค้งงอเบาๆ
+ของเส้นทางแต่ละตระกูล --- ที่ซึ่งกระแสคลื่นความเป็นจริงยังคงไหลอยู่.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7 (UPG-30 prose floor, UPG-31 header contrast).
+% Gauge: T-canonical. Tone B. Center law parameter-free; curvature deferred.
+
+\end{document}

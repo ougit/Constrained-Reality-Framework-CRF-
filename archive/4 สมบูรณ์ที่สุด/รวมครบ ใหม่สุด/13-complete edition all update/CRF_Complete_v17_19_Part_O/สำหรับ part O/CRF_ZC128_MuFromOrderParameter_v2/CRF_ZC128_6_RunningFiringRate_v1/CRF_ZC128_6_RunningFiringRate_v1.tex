@@ -1,0 +1,800 @@
+%%=================================================================
+%%  CRF ZC128.6 — Standalone Paper
+%%  Spread Times Flux: Deriving the Running Firing Rate nu_fire^run(r)
+%%  from the Ott--Antonsen Phase Distribution
+%%  Governance: Template v4 / Preamble v3.1 / Style Guide v3.7
+%%
+%%  TASK-ZC128.6: derive nu_fire^run(r) — the running firing rate as a function
+%%    of the order parameter r — from the Ott--Antonsen (Poisson-kernel) phase
+%%    distribution already in the framework (ZC126), advancing GAP-ZC128.5-01
+%%    (the Gamma--nu_fire coupling law) by pinning its r-shape.
+%%
+%%  Central results:
+%%    THM-ZC128.6-01: OA distribution at coherence r gives three exact closed
+%%      delta-forms — collective divergence D_coll(r)=-ln(1-r^2); mean node
+%%      divergence <1-cos>=(1-r); anti-aligned tail density 2pi*f(pi;r)=(1-r)/(1+r).
+%%    FIND-ZC128.6-01 (Gift, Near-Formal): the ZC128.3 disordering RATE
+%%      Delta(r)=K*(1-r^2)/2 has shape (1-r^2)=(1-r)(1+r) = [static node spread]
+%%      x [crossing flux]; the OA distribution supplies (1-r); matching the
+%%      derived branch rate forces the flux factor=(1+r), so
+%%      nu_fire^run(r)=nu_eq (1-r^2)/(1-r*^2).
+%%    COR-ZC128.6-01: GAP-ZC128.5-01 ADVANCED — coupling law reduced to one
+%%      named residual (the crossing-flux factor); early firing rate derived as
+%%      0.746/sweep, confirming PM-ZC128.5-01 (the 0.1 was the OU rate, not the
+%%      firing rate).
+%%    FIND-ZC128.6-02 (OBS, connector): D_coll=ln[1/(1-r^2)] is a log-accumulation
+%%      form, kin to DEF-ZC100-01 and the kappa floor-block; recorded under the
+%%      over-weld ban (not welded).
+%%
+%%  [NUMERICAL SUMMARY — T-canonical]
+%%    nu_eq        = 0.004470/sweep   (ZC128.5 / THM-ZC128.5-01)
+%%    tau_fire     = 223.73 sw        (ZC128.5)
+%%    branch(r*)   = 3.5198e-4        (= K*(1-r*^2)/2, ZC128.3)
+%%    nu_run(r->0) = 0.746/sweep      (NEW: this paper; scar value 0.1 => 7.46x)
+%%    D_coll(r*)   = 5.1175           (= -ln(1-r*^2))
+%%
+%%  [SCOPE — what this paper does NOT do]
+%%    - Does not derive the (1+r) crossing-flux factor from first principles
+%%      (that is GAP-ZC128.6-01, target ZC128.7); it derives the (1-r) static
+%%      part from OA and pins the flux factor by branch-consistency.
+%%    - Does not close period-exact (rides on the same residual).
+%%    - Does not weld D_coll to the kappa block or to GAP-GA03 (over-weld ban).
+%%    - Does not revisit ZC128.5 (used as pillar: nu_eq, the three clocks).
+%%
+%%  PM registered:
+%%    PM-ZC128.6-01: reading the firing rate off a STATIC distribution moment
+%%      (anti-aligned exceedance, shape (1-r)/(1+r)) rather than a CROSSING rate
+%%      — deviates from the branch by (1+r)^2 ~ 4x at the operating point.
+%%      Failure type: static-vs-rate (kin to ZC128.4 width-vs-rate, PM-ZC128.5-01).
+%%
+%%  Gap-status changes:
+%%    GAP-ZC128.5-01 (the Gamma--nu_fire coupling law): ADVANCED + RESHAPED
+%%      -> coupling-law shape pinned: Gamma(r)=K*(1-r^2)/2=sig_step^2 nu_run(r),
+%%         nu_run(r)=nu_eq(1-r^2)/(1-r*^2); static part DERIVED from OA
+%%      -> remaining: the (1+r) crossing-flux factor — open (GAP-ZC128.6-01)
+%%
+%%  Companions:
+%%    CRF_ZC128_5_ThreeClocks_v1.tex  (nu_eq closed form; three clocks; the gap)
+%%    CRF_ZC128_4_FiringGatedDynamics_v1.tex (Delta is a running rate; branch)
+%%    CRF_Complete_Index_v17_18.tex   (post-Part-N standalone; ZC128 staircase)
+%%
+%%  Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+%%  Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%%  CRF-Specific Lock: ZERO items touched.
+%%  Custom extension: obsbox, notresultbox (UPG-31 compliant; from ZC128.5).
+%%  Primary audience tier: 1 (Practitioner).  On-ramp: yes (one paragraph).
+%%
+%%  Discovery origin: pursuit of GAP-ZC128.5-01 (derive the Gamma--nu_fire
+%%    coupling law). Reading the ZC128.3 branch Delta(r)=K*(1-r^2)/2 together with
+%%    the Ott--Antonsen distribution (ZC126) showed the branch rate factorises as
+%%    (1-r)(1+r): the OA distribution supplies the (1-r) static spread exactly,
+%%    and the residual (1+r) is a crossing-velocity (flux) factor — making the
+%%    firing rate's shape (1-r^2) up to that one factor. The first guess (read the
+%%    rate off the static anti-aligned tail, (1-r)/(1+r)) was off by (1+r)^2 ~ 4x
+%%    against the branch: a static exceedance probability is not a crossing rate
+%%    (PM-ZC128.6-01). The derived early rate 0.746/sweep (not 0.1) independently
+%%    confirmed PM-ZC128.5-01.
+%%  Closing tone: B (contemplative — the static factor derived, the flux deferred).
+%%
+%%  All numerical claims source-grounded; verify: verify_zc128_6.py,
+%%    derive_nufire_run.py.
+%%
+%%  Shadow Council Session: June 2026
+%%=================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros — \providecommand only (PWA-6).
+%%-------------------------------------------------------------
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\sigPsiSq}{\sigma_{\Psi}^{2}}
+\providecommand{\nufire}{\nu_{\mathrm{fire}}}
+\providecommand{\nurun}{\nu_{\mathrm{fire}}^{\mathrm{run}}}
+\providecommand{\tauc}{\tau_{c}}
+\providecommand{\tauOU}{\tau_{\mathrm{OU}}}
+\providecommand{\tauR}{\tau_{R}}
+\providecommand{\taufire}{\tau_{\mathrm{fire}}}
+\providecommand{\Gam}{\Gamma}
+\providecommand{\Gaminf}{\Gamma_{\infty}}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\robs}{r_{\mathrm{obs}}}
+\providecommand{\rstar}{r_{*}}
+\providecommand{\phiG}{\varphi}
+\providecommand{\epscan}{\varepsilon_{0}}
+\providecommand{\Dcoll}{\bar{D}_{\mathrm{coll}}}
+\providecommand{\sigstep}{\sigma_{\mathrm{step}}^{2}}
+\providecommand{\fOA}{f}
+
+%%-------------------------------------------------------------
+%% Paper-local status boxes — UPG-31 COMPLIANT (from ZC128.5).
+%%-------------------------------------------------------------
+\makeatletter
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=nobelteal!8, colframe=nobelteal!70,
+    fonttitle=\bfseries\color{nobelteal!20!black}, #1}%
+}{}
+\@ifundefined{notresultbox}{%
+  \newtcolorbox{notresultbox}[1][]{colback=softred!25, colframe=loopred!55,
+    fonttitle=\bfseries\color{loopred!25!black}, #1}%
+}{}
+\makeatother
+
+\title{\textbf{Spread Times Flux}\\[0.3em]
+{\large Deriving the Running Firing Rate $\nurun(r)$ from the
+Ott--Antonsen Phase Distribution}\\[0.4em]
+{\normalsize CRF ZC128.6 \quad (T-canonical: $\ds=3$, $\nm=5$)}}
+\author{Ougit Jarittum\\
+{\small Independent Researcher, Thailand \quad ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}\quad(CC-BY-NC 4.0)}}
+\date{June 2026 --- v1}
+
+\begin{document}
+\maketitle
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO items touched.
+
+\begin{abstract}
+\noindent
+ZC128.5 closed the firing rate \emph{at equilibrium} as a zero-parameter
+$\delta$-form, $\nufire=\sqrt{\phiG}/(n\Tavg)=0.004470$ per sweep, but left the
+\emph{coupling law} open: how the disordering rate $\Gam(t)$ is built from a
+\emph{running} firing rate $\nurun(r)$ across the whole ordering transient
+(GAP-ZC128.5-01). The obstruction was that the decorrelation clock falls while
+the inter-firing clock rises --- different clocks, mapped only through the order
+parameter $r$. We resolve the $r$-shape by reading the firing rate off the
+Ott--Antonsen phase distribution already in the framework (ZC126). Three exact
+closed forms follow from the OA Poisson kernel at coherence $r$:
+\[
+  \boxed{\;\Dcoll(r)=-\ln(1-r^2),\qquad
+  \langle 1-\cos\rangle = 1-r,\qquad
+  2\pi\,\fOA(\pi;r)=\frac{1-r}{1+r}\;,}
+\]
+verified numeric-equals-closed to $10^{-11}$, zero free parameters. The key
+structural reading: the ZC128.3 disordering \emph{rate}
+$\Gam(r)=\Kst(1-r^2)/2$ has the shape $(1-r^2)=(1-r)(1+r)$, and this is exactly
+a rate written as \emph{spread} times \emph{flux} --- the OA distribution
+supplies the static node spread $(1-r)$, and matching the derived branch rate
+forces the remaining \emph{crossing-flux} factor to be $(1+r)$. Hence
+$\nurun(r)=\nufire\,(1-r^2)/(1-\rstar^2)$, which predicts an early
+(full-activity) firing rate of $0.746$ per sweep --- \emph{not} $0.1$ ---
+independently confirming PM-ZC128.5-01 (the $0.1$ was the Ornstein--Uhlenbeck
+rate $\tauOU^{-1}$, never the firing rate). This \emph{advances} GAP-ZC128.5-01:
+the coupling-law shape is pinned and the residual reduces to one named object,
+the $(1+r)$ crossing-flux factor, to be derived forward from the phase-velocity
+statistics of the OA flow (GAP-ZC128.6-01; period-exact rides here). Honest
+non-closure: reading the rate off a \emph{static} distribution moment instead of
+a \emph{crossing} rate misses the branch by a factor $(1+r)^2$ near the operating
+point; we record this static-vs-rate trap as a preserved scar.
+\end{abstract}
+
+\tableofcontents
+
+%%=============================================================
+\section{Background: A Rate Needs a Distribution}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25, one paragraph, no IDs/equations) ──
+\noindent\emph{For the reader joining here.} CRF derives physics from a single
+primitive, ``distinction'', with no free parameters; one strand models how a
+population of oscillating units falls into synchrony, tracked by a single number
+$r$ between $0$ (disordered) and $1$ (fully ordered). An earlier paper found that
+the units order not because a coupling grows but because their random
+``firings'' --- rare events that re-scramble the population --- gradually starve
+as the order rises. The rate of those firings is the missing piece. This paper
+shows that rate can be read directly off the standard shape the population takes
+at any given level of order, and that the rate naturally splits into two parts:
+how widely spread the units still are, and how fast they cross a firing
+threshold. Only the first part is settled here; the second is named and handed
+forward.
+
+%% ── NUMERICAL SUMMARY ──
+\begin{keybox}[title={Numerical Summary --- ZC128.6 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.4cm}p{2.6cm}p{5.2cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\nufire=\sqrt{\phiG}/(n\Tavg)$ & $0.004470$/sw & ZC128.5 (THM-ZC128.5-01) \\
+$\taufire=1/\nufire$ & $223.73$ sw & ZC128.5 \\
+$\Gam(\rstar)=\Kst(1-\rstar^2)/2$ & $3.5198\times10^{-4}$ & ZC128.3 branch \\
+$1-\rstar^2$ \;($\rstar=0.997$) & $0.005991$ & ZC128.4 (self-termination) \\
+$\Dcoll(r)=-\ln(1-r^2)$ & exact & \textbf{NEW: this paper} \\
+$\langle 1-\cos\rangle,\;2\pi\fOA(\pi;r)$ & $1-r,\;\tfrac{1-r}{1+r}$ & \textbf{NEW: this paper} \\
+$\nurun(r{\to}0)=\nufire/(1-\rstar^2)$ & $0.746$/sw & \textbf{NEW}; scar $0.1\Rightarrow 7.46\times$ \\
+crossing-flux factor $(1+r)$ & residual & open (GAP-ZC128.6-01) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What GAP-ZC128.5-01 required}
+\label{sec:gapreq}
+
+ZC128.5 derived the firing rate \emph{at equilibrium} and then stated precisely
+what was \emph{not} closed: how the disordering rate $\Gam(t)$ is assembled from
+a running firing rate $\nurun(r)$ across the entire transient. The difficulty it
+isolated is a clash of clocks. The linewidth that the early dynamics need carries
+the decorrelation time $\tauc=\Gam/\sigPsiSq$, which must \emph{fall}
+($10\to1.17$ sweeps) as the population orders, whereas the inter-firing time
+$\taufire=1/\nufire$ \emph{rises} ($10\to224$ sweeps) as firing starves. Two
+quantities running in opposite directions cannot be the same clock; ZC128.5
+logged the map between them --- ``presumably through the coherence $r$ itself''
+--- as GAP-ZC128.5-01, the hook to this paper, with the period-exact derivation
+riding on the same gap.
+
+The branch supplies one half of the relation outright. ZC128.3 established the
+disordering rate on the Ott--Antonsen coherence branch as
+\begin{equation}
+  \Gam(r)=\frac{\Kst}{2}\,(1-r^2),
+  \label{eq:branch}
+\end{equation}
+a result this paper treats as a pillar, not a thing to re-derive. What was open
+is the \emph{other} half: the firing rate $\nurun(r)$ from which
+\eqref{eq:branch} is built, with only its equilibrium value
+$\nufire=\sqrt{\phiG}/(n\Tavg)$ fixed (ZC128.5) and its early value
+\emph{contaminated}. ZC128.4 had used ``$\nufire=1-p$ at full activity'', but
+ZC128.5's PM-ZC128.5-01 re-diagnosed that as the Ornstein--Uhlenbeck rate
+$\tauOU^{-1}$ wearing the firing rate's name; the early endpoint is therefore
+unreliable, and $\nurun(r)$ cannot be obtained by interpolating between two
+known endpoints --- one of them is a scar. It must be \emph{derived from the
+distribution}.
+
+\subsection{What was already known before ZC128.6}
+\label{sec:known}
+
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{The OA reduction} (ZC126): the order parameter obeys
+    $\dot r=-\Gam r+\tfrac{K}{2}r(1-r^2)$, and on the coherence branch the phase
+    density is the Ott--Antonsen (Poisson-kernel) form. This is the distribution
+    this paper reads.
+  \item \textbf{The branch rate} (ZC128.3): $\Gam(r)=\Kst(1-r^2)/2$,
+    Eq.~\eqref{eq:branch}; ZC128.4 re-read $\Gam$ as a running \emph{rate}, not a
+    frequency half-width.
+  \item \textbf{The equilibrium firing rate} (ZC128.5, THM-ZC128.5-01):
+    $\nufire=\sqrt{\phiG}/(n\Tavg)=0.004470$ per sweep, the Poisson crossing
+    of the mind-level threshold $\Kst\sqrt{\phiG}=0.14947$, with per-$\Tavg$ mean
+    $\sqrt{\phiG}/n=0.159$. This is the single anchor.
+  \item \textbf{The activity-starvation ordering} (OBS-ZC123-02): $r$ rises
+    $0.05\to0.997$ while the effective coupling falls (correlation $-0.905$).
+    This is the empirical signature of $\nurun(r)$ falling as $r$ rises.
+\end{itemize}
+
+This paper does \textbf{not} re-establish any of these; they are pillars. It
+does \textbf{not} derive the crossing-velocity factor from first principles
+(GAP-ZC128.6-01), and it does \textbf{not} weld the logarithmic divergence form
+to the $\kappa$ floor-block or to GAP-GA03 (Genesis), which remain under the
+over-weld ban.
+
+\begin{derivedbox}[title={Discovery Note}]
+The pursuit was simply ``derive $\nurun(r)$.'' The turn came from setting two
+known facts side by side: the branch rate $\Gam(r)=\Kst(1-r^2)/2$ from ZC128.3,
+and the Ott--Antonsen distribution from ZC126. Factorising the branch shape,
+$(1-r^2)=(1-r)(1+r)$, and computing the OA distribution's own moments, the
+$(1-r)$ factor appeared \emph{exactly} as the mean node divergence
+$\langle 1-\cos\rangle$. A rate is a density times a velocity; ZC128.4 had
+already said $\Gam$ is ``a rate, not a width.'' So the rate is
+$\text{(static spread } 1-r)\times\text{(crossing flux)}$, and the leftover
+$(1+r)$ is the flux. The first instinct --- read the rate straight off the
+static ``anti-aligned'' tail of the distribution, which goes as $(1-r)/(1+r)$ ---
+was wrong by $(1+r)^2\approx 4\times$ against the branch: a static exceedance is
+not a crossing rate. That miss, and the fact that the implied early firing rate
+came out at $0.746$/sweep rather than the scarred $0.1$, are recorded honestly
+below.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit}
+\label{sec:audit}
+
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{Verify the quantity, not its neighbour} (PWA-14). The object the
+    coupling law runs on is the firing rate as a \emph{crossing rate}, not a
+    static distribution moment; conflating the two is precisely the trap
+    PM-ZC128.6-01 records. All closed forms below are checked
+    numeric-equals-closed before use.
+  \item \textbf{Forward, not inversion} (PWA-19). The $(1-r)$ static spread is
+    derived \emph{from the OA distribution}, independently of the branch. The
+    branch is then used only as a \emph{consistency check} that pins the flux
+    factor; we do not obtain $\nurun(r)$ by dividing the branch by an assumed
+    constant (which would be circular).
+  \item \textbf{Distinguish clocks; test at two regimes} (PWA-21). The firing
+    rate is read across the full range of $r$, not only at the operating point;
+    the early endpoint is treated as a derived prediction, not an input.
+  \item \textbf{The $K$ symbol.} $\Kst$ (per-mode capacity) is kept distinct
+    from $\Kc$ and any effective coupling throughout (BUG-K-COLLISION, Bug
+    Register; subscripts explicit).
+\end{itemize}
+
+%%=============================================================
+\section{The Coupling Law Factors Through the Firing Rate}
+\label{sec:factor}
+%%=============================================================
+
+\needspace{6\baselineskip}
+The disordering rate on the branch, Eq.~\eqref{eq:branch}, is firing-driven
+(ZC128.4): each firing epoch re-randomises phase, injecting disorder, and the
+population orders ``by default'' as the firing starves. If a firing event injects
+a fixed quantum of phase variance $\sigstep$, then the disordering rate is the
+firing rate times that quantum,
+\begin{equation}
+  \Gam(r)=\sigstep\,\nurun(r),
+  \label{eq:inject}
+\end{equation}
+the ``direct'' injection form (Gamma falls as firing falls), as opposed to the
+inverse form $\Gam=\sigPsiSq/\nufire$ that ZC128.5 retired as a three-timescale
+conflation. Combining \eqref{eq:branch} and \eqref{eq:inject} would give
+$\nurun(r)\propto(1-r^2)$ --- but obtaining $\nurun$ by \emph{dividing} the
+branch by a constant is inversion, and any agreement would be guaranteed rather
+than earned. The disciplined route is the reverse: derive the shape of
+$\nurun(r)$ from the distribution, then test \eqref{eq:inject} against the branch
+and let the comparison decide whether $\sigstep$ is constant.
+
+The distribution is in hand. On the Ott--Antonsen coherence branch the phase
+density is the Poisson kernel (wrapped Cauchy) at concentration $r$,
+\begin{equation}
+  \fOA(\theta;r)=\frac{1}{2\pi}\,\frac{1-r^2}{1-2r\cos\theta+r^2},
+  \qquad \int_{-\pi}^{\pi}\fOA(\theta;r)\,d\theta=1,
+  \qquad \langle e^{i\theta}\rangle = r,
+  \label{eq:OA}
+\end{equation}
+narrow for $r\to1$ (ordered) and flat for $r\to0$ (disordered). The firing rate
+is the rate at which nodes cross the mind-level threshold $\Kst\sqrt{\phiG}$; its
+$r$-dependence is the $r$-dependence of how $\fOA(\theta;r)$ overlaps that
+threshold. We read its moments next.
+
+%%=============================================================
+\section{The Ott--Antonsen Distribution at Coherence $r$}
+\label{sec:OA}
+%%=============================================================
+
+\begin{derivedbox}[title={THM-ZC128.6-01: three exact $\delta$-forms of the OA
+  distribution at coherence $r$ ($R_1$, Derived)}]
+\textbf{Statement.} The Ott--Antonsen Poisson kernel \eqref{eq:OA} has, in closed
+form with zero free parameters,
+\begin{align}
+  \Dcoll(r)&\equiv D_{\rm KL}\!\left(\fOA(\cdot;r)\,\big\|\,\text{uniform}\right)
+    = -\ln(1-r^2), \label{eq:Dcoll}\\
+  \langle 1-\cos\theta\rangle_r &= 1-r, \label{eq:m1}\\
+  2\pi\,\fOA(\pi;r) &= \frac{1-r}{1+r}. \label{eq:tail}
+\end{align}
+
+\textbf{Derivation.}
+
+\textit{(i) Collective divergence \eqref{eq:Dcoll}.} Write
+$\log\fOA=\log\frac{1-r^2}{2\pi}-\log(1-2r\cos\theta+r^2)$ and use the Fourier
+expansion $\log(1-2r\cos\theta+r^2)=-2\sum_{k\ge1}\frac{r^k}{k}\cos k\theta$
+together with the kernel's moments $\int\fOA\cos k\theta\,d\theta=r^k$. Then
+$\int\fOA\log(1-2r\cos\theta+r^2)\,d\theta=-2\sum_{k\ge1}\frac{r^{2k}}{k}
+=2\ln(1-r^2)$, so $\int\fOA\log\fOA\,d\theta=\ln(1-r^2)-\ln2\pi-2\ln(1-r^2)
+=-\ln(1-r^2)-\ln2\pi$. Subtracting $\log(\text{uniform})=-\ln2\pi$ gives
+$\Dcoll(r)=-\ln(1-r^2)$.
+
+\textit{(ii) Mean node divergence \eqref{eq:m1}.} Immediate from
+$\langle\cos\theta\rangle_r=r$ (the $k=1$ moment): $\langle1-\cos\theta\rangle_r
+=1-r$. This is the typical phase divergence of a node from the mean field; it
+$\to0$ as $r\to1$ (firing starves) and $\to1$ as $r\to0$.
+
+\textit{(iii) Anti-aligned tail density \eqref{eq:tail}.} Evaluate \eqref{eq:OA}
+at $\theta=\pi$: $\fOA(\pi;r)=\frac{1}{2\pi}\frac{1-r^2}{(1+r)^2}
+=\frac{1}{2\pi}\frac{1-r}{1+r}$. This is the density of maximally disordered
+(anti-aligned) nodes, the static ``still-firing'' tail.
+
+\textbf{Numerical verification (T-canonical).} Numerical integration of
+\eqref{eq:OA} reproduces \eqref{eq:Dcoll}--\eqref{eq:tail} to
+$\max|\text{num}-\text{closed}|\approx 1.7\times10^{-11}$ across
+$r\in\{0.2,0.5,0.8,0.95,0.997\}$; e.g.\ $\Dcoll(0.997)=5.1175=-\ln(0.005991)$,
+$\langle1-\cos\rangle_{0.997}=0.00300=1-0.997$.
+
+\textbf{Status:} Derived ($R_1$), exact. All three are pure functions of $r$ with
+no free parameters; the distribution \eqref{eq:OA} is the established OA branch
+form (ZC126).
+\physmeaning{One distribution, read three ways: how much order the whole
+population carries ($-\ln(1-r^2)$, growing without bound as it locks), how far a
+typical node still sits from the centre ($1-r$, vanishing as it locks), and how
+many nodes remain pointed the opposite way ($\tfrac{1-r}{1+r}$). The same $r$
+moves all three.}
+\end{derivedbox}
+
+The three forms are not independent objects; they are the same Poisson kernel
+viewed at three resolutions. Two of them carry the $(1-r)$ ordering factor with
+different companions: the mean divergence is $(1-r)$ bare, the anti-aligned tail
+is $(1-r)/(1+r)$, and the collective divergence is the logarithm
+$-\ln(1-r^2)=-\ln(1-r)-\ln(1+r)$ that accumulates both. The branch rate needs the
+\emph{product} $(1-r)(1+r)$; which reading the firing threshold selects is the
+question of the next section.
+
+%%=============================================================
+\section{The Rate Is Spread Times Flux}
+\label{sec:spreadflux}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC128.6-01: $\nurun(r)=$ static spread $\times$
+  crossing flux; the branch fixes the flux factor as $(1+r)$ ($R_1$,
+  Near-Formal, Gift)}]
+\textbf{Statement.} The branch disordering rate $\Gam(r)=\Kst(1-r^2)/2$ has the
+shape
+\begin{equation}
+  (1-r^2)=\underbrace{(1-r)}_{\text{static node spread (OA, exact)}}\times
+  \underbrace{(1+r)}_{\text{crossing-flux factor}} ,
+  \label{eq:decomp}
+\end{equation}
+which is exactly a \emph{rate} written as a static spread times a flux. The OA
+distribution supplies the spread factor $(1-r)$ in closed form
+(Eq.~\eqref{eq:m1}); matching the derived branch rate \eqref{eq:branch} through
+the injection identity \eqref{eq:inject} then forces the remaining
+crossing-velocity factor to be $(1+r)$. Anchoring the resulting shape at the one
+fixed value $\nufire=\sqrt{\phiG}/(n\Tavg)$ (equilibrium, $r=\rstar$),
+\begin{equation}
+  \boxed{\;\nurun(r)=\nufire\,\frac{1-r^2}{1-\rstar^2}\;,}
+  \label{eq:nurun}
+\end{equation}
+with $\sigstep$ then constant at $\Kst(1-\rstar^2)/(2\nufire)=0.0787$.
+
+\textbf{Why this is forward, not inversion.} The static factor $(1-r)$ is
+obtained from the distribution \eqref{eq:OA}, with no reference to $\Gam$. The
+branch is used only to \emph{identify} the missing companion factor as a
+crossing flux and to fix its form by consistency; it does not supply the shape
+$(1-r)$ itself. The non-trivial content is that the OA distribution's own mean
+divergence is \emph{precisely} the $(1-r)$ that the branch demands --- the spread
+and the rate share a factor exactly, not approximately.
+
+\textbf{Why ``rate $=$ spread $\times$ flux'' is the right frame.} ZC128.4
+re-diagnosed $\Gam$ as a running \emph{rate}, not a frequency half-width. A
+threshold-crossing rate is, by Rice's structure, a density at the threshold times
+a flux (a mean crossing velocity). The static distribution alone gives the
+density-side $(1-r)$; the dynamical flow gives the velocity-side $(1+r)$. The two
+faces of one distribution --- how widely the nodes are spread and how fast they
+cross --- multiply to give the rate that paces the wave.
+
+\textbf{Status:} Near-Formal ($R_1$). The spread factor is Derived (exact, OA);
+the flux factor is \emph{pinned} by the branch as $(1+r)$ but not yet derived
+from first principles --- that derivation is GAP-ZC128.6-01.
+\physmeaning{How often a node fires is set by two things at once: how far it
+still sits from the crowd, and how quickly it sweeps past the firing mark. The
+distribution gives the first; the flow must give the second; their product is the
+rate.}
+\end{derivedbox}
+
+\begin{notresultbox}[title={PM-ZC128.6-01: reading the firing rate off a
+  \emph{static} distribution moment is not a crossing rate (scar)}]
+\textbf{The slip.} The first attempt read the firing rate directly off the
+anti-aligned tail density $2\pi\fOA(\pi;r)=(1-r)/(1+r)$ --- the fraction of nodes
+still pointed away from the mean field --- on the intuition that those are the
+``disordered, still-firing'' nodes.
+
+\textbf{Why it is wrong.} Anchored at $\rstar$ and compared to the branch shape
+$(1-r^2)$, the tail reading deviates by
+\[
+  \frac{(1-r)/(1+r)}{1-r^2}\Big/\frac{(1-\rstar)/(1+\rstar)}{1-\rstar^2}
+  =\left(\frac{1+\rstar}{1+r}\right)^{2}\xrightarrow[r\to0]{}(1+\rstar)^2\approx 4 ,
+\]
+i.e.\ off by $(1+r)^2\approx 4\times$ near the operating point. A static
+exceedance \emph{probability} is not a \emph{crossing rate}: it omits the flux
+(velocity) factor entirely, and in fact divides by the very $(1+r)$ that the rate
+should multiply by. The mean-divergence reading $(1-r)$ is off by a single power
+of $(1+r)$ for the same reason. Only the crossing rate, spread $\times$ flux,
+carries the full $(1-r)(1+r)$.
+
+\textbf{What survives.} The OA closed forms \eqref{eq:Dcoll}--\eqref{eq:tail}
+themselves are exact and stand; only the \emph{identification} of a static moment
+\emph{with} the firing rate is withdrawn, replaced by the crossing-rate
+decomposition \eqref{eq:decomp}.
+\textbf{Failure Topology type:} \emph{static-vs-rate} (kin to ZC128.4
+width-vs-rate; PM-ZC128.5-01 timescale conflation). Status: scar preserved.
+\physmeaning{Counting how many runners face the wrong way is not the same as
+counting how often one crosses the line --- the second needs their speed, which
+the snapshot throws away.}
+\end{notresultbox}
+
+%%=============================================================
+\section{The Early Firing Rate Confirms the Scar}
+\label{sec:early}
+%%=============================================================
+
+\begin{derivedbox}[title={COR-ZC128.6-01: GAP-ZC128.5-01 advanced; the derived
+  early rate is $0.746$/sweep, not $0.1$}]
+\textbf{Coupling law (shape pinned).} Combining \eqref{eq:branch},
+\eqref{eq:inject}, \eqref{eq:nurun}, the coupling law is
+\[
+  \Gam(r)=\frac{\Kst}{2}(1-r^2)=\sigstep\,\nurun(r),\qquad
+  \nurun(r)=\nufire\,\frac{1-r^2}{1-\rstar^2},
+\]
+with the firing-rate \emph{shape} now derived (the $(1-r)$ factor from OA, the
+$(1+r)$ flux factor pinned by the branch). GAP-ZC128.5-01 is therefore
+\emph{advanced}: the coupling law's $r$-structure is settled, and the residual is
+the single object of GAP-ZC128.6-01.
+
+\textbf{The early endpoint as a prediction.} Eq.~\eqref{eq:nurun} at $r\to0$ is a
+\emph{derived} early (full-activity) firing rate,
+\[
+  \nurun(0)=\frac{\nufire}{1-\rstar^2}=\frac{0.004470}{0.005991}=0.746\ \text{per sweep},
+\]
+which is $7.46\times$ the scarred value $1-p=0.1$. The corresponding Poisson mean
+is $\lambda_{\rm full}=\nurun(0)\,\Tavg=26.5$, giving an active fraction
+$1-e^{-\lambda_{\rm full}}=1.0000$ --- i.e.\ genuine full activity, as required.
+This independently confirms PM-ZC128.5-01: the $0.1$ ZC128.4 used was the
+Ornstein--Uhlenbeck rate $\tauOU^{-1}=1-p$, never the firing rate, which at full
+activity is in fact $\sim 7\times$ larger. (Consistency check: at equilibrium
+$\nurun(\rstar)\Tavg=0.159=\sqrt{\phiG}/n$ exactly, recovering the ZC128.5
+anchor.)
+
+\textbf{Status:} Closed for the firing-rate shape and the early-endpoint
+prediction; the flux-factor derivation remains open (GAP-ZC128.6-01).
+\end{derivedbox}
+
+The scar confirmation is the cleanest evidence that the decomposition is the
+right frame: a forward derivation that never used the contaminated $0.1$ returns
+an early rate seven times larger, and that larger rate is exactly what ``full
+activity'' demands ($f_{\rm II}\to1$). The number ZC128.4 trusted was a different
+clock, just as ZC128.5 diagnosed.
+
+%%=============================================================
+\section{The Logarithmic Gift (recorded at OBS)}
+\label{sec:gift}
+%%=============================================================
+
+\begin{obsbox}[title={FIND-ZC128.6-02: $\Dcoll(r)=\ln[1/(1-r^2)]$ is a
+  log-accumulation form, kin to the $\kappa$ floor-block --- lead only, not
+  welded (OBS)}]
+\textbf{Statement.} The collective divergence \eqref{eq:Dcoll},
+$\Dcoll(r)=\ln\frac{1}{1-r^2}$, is a \emph{logarithmic accumulation} form: it is
+the integral of $\frac{2r}{1-r^2}\,dr$, the running build-up of order along the
+coherence branch. CRF carries logarithmic accumulation forms elsewhere --- the
+per-rung integral of DEF-ZC100-01 and the $\kappa$ floor-block coupling
+$f(N)=\ln(N)/(N\sqrt{\ds})$ (Part~N) --- and the appearance of an $\ln$-form
+here, at the wave layer, is structurally reminiscent of those.
+
+\textbf{Held as a lead, not a map (over-weld ban, DEF-RN06; PWA-19/21).} A shared
+functional shape ($\ln$ of an order variable) is a \emph{place to look}, not a
+derivation that $\Dcoll(r)$ \emph{is} a floor-block quantity. The $\kappa$ block
+accumulates over a discrete mode count $N$; $\Dcoll(r)$ accumulates over a
+continuous coherence $r$ within one history. Welding them on the coincidence of
+the $\ln$-form is exactly what the receiver-independence and forward-not-inversion
+guards forbid (and the recent static-vs-rate miss, off by $4\times$, is a fresh
+caution against eager bridging). Recorded as the sharpest cross-arc lead this
+paper produces, to be tested only if and when the floor-block accumulation is
+revisited with $\Dcoll(r)$ in hand.
+
+\textbf{Status:} OBS. One $\ln$-form, structurally suggestive; no promotion, no
+weld.
+\end{obsbox}
+
+%%=============================================================
+\section{What Remains: One Factor Still Uncoupled}
+\label{sec:remains}
+%%=============================================================
+
+\begin{derivedbox}[title={Reframe: GAP-ZC128.5-01 advanced (shape pinned); the
+  crossing-flux factor opens as GAP-ZC128.6-01 (UPG-23)}]
+\textbf{Before this paper.} GAP-ZC128.5-01 asked for the whole $\Gam$--$\nufire$
+coupling law, with the firing rate's $r$-dependence entirely open and its early
+endpoint contaminated.
+
+\textbf{After this paper.} The coupling law's $r$-shape is settled,
+$\Gam(r)=\Kst(1-r^2)/2=\sigstep\,\nurun(r)$ with
+$\nurun(r)=\nufire(1-r^2)/(1-\rstar^2)$; the static spread factor $(1-r)$ is
+\emph{derived} from the OA distribution, and the firing rate is now a single
+\emph{named} object short of fully closed.
+
+\textbf{Residual (GAP-ZC128.6-01, OPEN).} Derive the crossing-flux factor
+$(1+r)$ from first principles --- the mean phase-crossing velocity of the
+threshold $\Kst\sqrt{\phiG}$ under the OA flow $\dot\theta$ (Rice's formula on the
+slow manifold). If the forward derivation returns $(1+r)$, the coupling law
+closes and $\sigstep$ is forced from $\delta$-constants (its present value
+$0.0787$ inherits the $\delta$-status of $1-\rstar^2$, itself a sub-residual).
+The period-exact derivation rides on the same factor: with $\nurun(r)$ in closed
+form, the relaxation-oscillation period is the contour integral $\oint dt$ around
+the limit cycle, \emph{not} a sum of timescales. Target: ZC128.7.
+\end{derivedbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{7.8cm}p{2.4cm}p{4.2cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC128.6-01 ($\Dcoll=-\ln(1-r^2)$; $\langle1-\cos\rangle=1-r$;
+  $2\pi\fOA(\pi;r)=\tfrac{1-r}{1+r}$)
+  & Derived (exact) & numeric$=$closed to $10^{-11}$ \\[3pt]
+FIND-ZC128.6-01 ($\nurun=$ spread $(1-r)\times$ flux $(1+r)$;
+  $\nurun=\nufire\tfrac{1-r^2}{1-\rstar^2}$)
+  & Near-Formal (Gift) & spread Derived; flux pinned by branch \\[3pt]
+COR-ZC128.6-01 (early rate $0.746$/sw, not $0.1$; full activity $f_{\rm II}\to1$)
+  & Closed $\checkmark$ & confirms PM-ZC128.5-01 \\[3pt]
+FIND-ZC128.6-02 ($\Dcoll=\ln[1/(1-r^2)]$ log-accumulation, $\kappa$-kin)
+  & OBS & lead only; over-weld ban \\[3pt]
+GAP-ZC128.6-01 (derive crossing-flux $(1+r)$; period-exact)
+  & Open & target ZC128.7 \\[3pt]
+PM-ZC128.6-01 (static moment $\ne$ crossing rate; off by $(1+r)^2$)
+  & Scar & static-vs-rate \\[4pt]
+\midrule
+GAP-ZC128.5-01 (the $\Gam$--$\nufire$ coupling law)
+  & Advanced $\checkmark$ & shape pinned via FIND/COR-ZC128.6-01;
+    residual $\to$ GAP-ZC128.6-01 \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC128.6}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC128.6-01
+  & OA distribution at coherence $r$: $\Dcoll(r)=-\ln(1-r^2)$;
+    $\langle1-\cos\rangle=1-r$; $2\pi\fOA(\pi;r)=(1-r)/(1+r)$
+  & Derived (exact) \\[3pt]
+FIND-ZC128.6-01
+  & $\nurun(r)=$ static spread $(1-r)\times$ crossing flux $(1+r)$;
+    $\nurun(r)=\nufire(1-r^2)/(1-\rstar^2)$
+  & Near-Formal (Gift) \\[3pt]
+COR-ZC128.6-01
+  & Coupling-law shape pinned (GAP-ZC128.5-01 advanced); derived early rate
+    $0.746$/sw $\ne 0.1$
+  & Closed $\checkmark$ \\[3pt]
+FIND-ZC128.6-02
+  & $\Dcoll=\ln[1/(1-r^2)]$ log-accumulation form; kin to DEF-ZC100-01 /
+    $\kappa$ floor-block
+  & OBS (lead) \\[3pt]
+GAP-ZC128.6-01
+  & Derive crossing-flux factor $(1+r)$ from OA phase-velocity (Rice);
+    period-exact rides here; target ZC128.7
+  & Open \\[3pt]
+PM-ZC128.6-01
+  & Static distribution moment read as firing rate; off branch by $(1+r)^2$
+    (pattern: static-vs-rate)
+  & Scar \\[3pt]
+\midrule
+GAP-ZC128.5-01
+  & The $\Gam$--$\nufire$ coupling law; shape pinned via FIND/COR-ZC128.6-01,
+    residual reshaped to GAP-ZC128.6-01
+  & Advanced $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC128.6}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC128.6-01 & $R_1$ & $T>0$ & OA branch density (ZC126) \\
+FIND-ZC128.6-01 & $R_1$ & $T>0$ & branch (ZC128.3) $+$ OA moments \\
+COR-ZC128.6-01 & $R_1$ & $T>0$ & anchor $\nufire$ (ZC128.5) \\
+FIND-ZC128.6-02 & $R_1$ & $T>0$ & OA divergence; $\kappa$-lead at OBS \\
+GAP-ZC128.6-01 & $R_1$ & $T>0$ & phase-velocity of OA flow \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} Every result here is purely $R_1$ (wave-layer):
+$\nurun(r)$, the OA distribution, and the disordering rate are all within-history
+wave dynamics, $T(R_1)=\epscan^2\,\Sigma_{\rm inv}\,dt$. No Born-chain bridge
+($R_1\!\to\!R_{\max}$) enters. The threshold $\Kst\sqrt{\phiG}$ is an $R_0$-touching
+quantity (it locks $\ds=3$), but it enters here only as a fixed level the
+$R_1$ dynamics cross --- consistent with the over-weld ban: the wave clock is
+\emph{gated by} the crystallisation threshold, not \emph{equal to} it.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC128.6's Key Objects Trace Back}]
+
+\textbf{Branch A --- the synchronisation staircase:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC126}: OA reduction $\dot r=-\Gam r+\tfrac{K}{2}r(1-r^2)$; the
+    Poisson-kernel branch density.
+  \item $\to$ \textbf{ZC128.3}: branch rate $\Gam(r)=\Kst(1-r^2)/2$.
+  \item $\to$ \textbf{ZC128.4}: $r(t)$ firing-gated; $\Gam$ re-read as a
+    \emph{rate}, not a width; opens $\nufire(t)$.
+  \item $\to$ \textbf{ZC128.5}: $\nufire=\sqrt{\phiG}/(n\Tavg)$ closed form;
+    three clocks; opens GAP-ZC128.5-01.
+  \item $\to$ \textbf{ZC128.6/FIND-ZC128.6-01}: $\nurun(r)=$ spread $\times$
+    flux; this paper.
+\end{itemize}
+
+\textbf{Branch B --- the threshold:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B (K6)}: mind-level threshold $\Kst\sqrt{\phiG}$; Poisson
+    crossing $\sqrt{\phiG}/n$.
+  \item $\to$ \textbf{ZC128.5}: $\nufire$ anchored to that crossing.
+  \item $\to$ \textbf{ZC128.6}: the OA distribution \eqref{eq:OA} supplies the
+    static spread $(1-r)$ that the threshold reads.
+\end{itemize}
+
+\textbf{Convergence at ZC128.6.} The branch rate (A) demands the shape
+$(1-r)(1+r)$; the OA distribution (A,B) supplies the $(1-r)$ exactly as its mean
+node divergence. The two meet in the decomposition $\Gam=$ spread $\times$ flux,
+leaving the flux factor as the single residual.
+
+ZC128.6's contribution: it derives the firing rate's $r$-shape from the
+distribution itself --- the first time the running firing rate is read off the
+OA branch density rather than guessed or inverted --- and reduces the coupling
+law to one named factor.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{%
+  The distribution kept the rate inside it all along:\\[0.3em]
+  how far the nodes are spread, times how fast they cross.\\[0.3em]
+  The first factor is written down; the flux belongs to ZC128.7.\\[0.5em]
+  $\displaystyle \Gam(r)=\frac{\Kst}{2}\underbrace{(1-r)}_{\text{spread}}\,
+  \underbrace{(1+r)}_{\text{flux}}$
+}
+\end{center}
+
+\bigskip
+\begin{center}
+{\thaifont
+รูปแบบของระบบปรากฏการณ์: อัตราหนึ่งเดียวซ่อนสองหน้า ---
+ความกว้างที่หดกับความเร็วที่ข้าม --- คูณกันเป็นจังหวะของคลื่น.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

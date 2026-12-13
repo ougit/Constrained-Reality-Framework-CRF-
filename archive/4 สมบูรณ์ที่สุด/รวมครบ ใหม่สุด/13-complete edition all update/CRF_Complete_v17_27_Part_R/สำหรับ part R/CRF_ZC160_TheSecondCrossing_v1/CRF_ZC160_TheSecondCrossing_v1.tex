@@ -1,0 +1,743 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF ZC160 — The Second Crossing: Why the Shadow Carries a Stowaway
+%% v1 — July 2026 — Ougit Jarittum
+%%
+%% One-line: The shadow relation and the fork relation are each a straight
+%%   LINE meeting the convex curve 2^{d_s}. Convexity caps each line at two
+%%   integer crossings. The shadow line 3d-1 is a SECANT with BOTH crossings on
+%%   the integer lattice (d=1, d=3); its second crossing d=1 IS the spurious
+%%   solution ZC157 named "the shadow." The fork line 2d+2 crosses the lattice
+%%   ONCE (d=3); its second real root is irrational, off-lattice. That single
+%%   difference — is the second root an integer? — is the geometric origin of
+%%   why the shadow carries a stowaway and the fork is clean.
+%%
+%% Atomic units (5):
+%%   FIND-ZC160-01 (Exact): shadow & fork reduce to lines on the convex curve
+%%     2^{d_s}; convexity => at most two integer crossings; shadow = secant
+%%     hitting {1,3}, fork hits {3} with an irrational second root. [spine 1]
+%%   FIND-ZC160-02 (Exact): the stowaway = the shadow line's second integer
+%%     crossing d=1; this is the geometric cause of PM-ZC157-01's spurious
+%%     solution. "A shadow wider than its object" = the lattice-distance
+%%     between the two crossings. [spine 2]
+%%   FIND-ZC160-03 (Structural): selector taxonomy — clean selector (second
+%%     root off-lattice) vs stowaway selector (second root on-lattice); fork
+%%     clean, shadow stowaway; worked on the two CRF cases. [spine 3]
+%%   NOT-ZC160-01 (fences): ZC160 EXPLAINS why the shadow is generic; it does
+%%     NOT edit NOT-ZC159-02 (that fence is correct as written); and the
+%%     lattice-crossing => crystallisation-selection reading stays HYP.
+%%   HYP-ZC160-01 (HYP): the gauge fold point (3,8) with 8 = powerset total;
+%%     connecting lattice-crossing structure to delta-voting crystallisation is
+%%     the open Leg-C (R_0). Not promoted.
+%%
+%% What this paper does NOT do:
+%%   - Does NOT change ZC159 (COR/FIND/LEM/OBS/NOT-ZC159-02 all stand).
+%%   - Does NOT derive that lattice-crossing structure FORCES d_s=3 selection
+%%     (that step is HYP; only clean-vs-stowaway is settled).
+%%   - Does NOT re-open the Key Identity's uniqueness (settled, Part C).
+%%   - Does NOT run V21.x; no simulator figures apply to this arithmetic paper.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-20 Discovery Note REQUIRED; UPG-25 outsider on-ramp; UPG-33 chainbox;
+%%    UPG-32 coltitle=white; FORM-2LAYER: canonical section internals matched
+%%    to ZC149/ZC154/ZC159; Atomic Registry as longtable). Body carries CRF
+%%    lexicon only; every unit traces to opened .tex source or a declared
+%%    machine probe. Gauge: T-canonical. CRF-Specific Lock: zero items touched.
+%%    Routing: standalone, deferred to Part Q. Pillars: ZC159 (the two folds,
+%%    shadow & fork), ZC157 (PM-ZC157-01, the shadow; "a shadow can be wider
+%%    than its object"; scan-families discipline), Part C (Key Identity
+%%    3d_s = 2^{d_s}+1, unique at d_s=3), PWA-23 (falsifying-by-the-unstable),
+%%    scar #9 / over-weld ban (DEF-RN06).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\title{%
+  \textbf{\color{deepblue}ZC160: The Second Crossing}\\[0.3em]
+  \large Why the shadow carries a stowaway and the fork does not ---
+  each is a straight line meeting a convex curve, and the whole difference is
+  whether the line's \emph{other} crossing lands on a whole number\\[0.2em]
+  \small\color{mutedgray}
+  ``The shadow was not lying about the gauge. It was telling the truth twice ---
+  and the second time, at a dimension nobody lives in.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{July 2026 --- v1}
+
+\input{CRF_ZC_Preamble_v3_1}
+\providecommand{\physmeaning}[1]{\par\smallskip{\small\itshape Physical reading: #1}}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_{\mathrm{m}}}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\Rzero}{R_0}
+\providecommand{\Rone}{R_1}
+\providecommand{\Ith}{I_3}
+\providecommand{\Ifour}{I_4}
+\providecommand{\Clg}{\mathrm{Cl}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}}{}
+\@ifundefined{discoverybox}{%
+  \newtcolorbox{discoverybox}[1][]{colback=orange!6, colframe=orange!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Discovery Origin}, breakable, #1}}{}
+\@ifundefined{giftbox}{%
+  \newtcolorbox{giftbox}[1][]{colback=yellow!8, colframe=yellow!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Gift}, breakable, #1}}{}
+\@ifundefined{openqbox}{%
+  \newtcolorbox{openqbox}[1][]{colback=gray!6, colframe=black!55,
+    coltitle=white, fonttitle=\bfseries, title={Open Question}, breakable, #1}}{}
+\@ifundefined{formalbox}{%
+  \newtcolorbox{formalbox}[1][]{colback=green!5, colframe=green!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Formal Result}, breakable, #1}}{}
+\@ifundefined{keybox}{%
+  \newtcolorbox{keybox}[1][]{colback=gray!6, colframe=black!55,
+    coltitle=white, fonttitle=\bfseries, title={Key}, breakable, #1}}{}
+\@ifundefined{genealogybox}{%
+  \newtcolorbox{genealogybox}[1][]{colback=gray!6, colframe=black!55,
+    coltitle=white, fonttitle=\bfseries, title={Genealogy}, breakable, #1}}{}
+\definecolor{obsteal}{RGB}{20,110,110}
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+    coltitle=white, fonttitle=\bfseries, title={Observation}, breakable, #1}}{}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\@ifundefined{pmbox}{%
+  \newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+    coltitle=white, fonttitle=\bfseries, title={Pattern-Mismatch Note}, breakable, #1}}{}
+\makeatother
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5 fixed).
+% CRF-Specific Lock: zero items touched.
+% Source provenance: CRF lexicon only; every unit from opened .tex or declared probe.
+% Pillars: ZC159 (shadow & fork folds); ZC157 (PM-ZC157-01 the shadow;
+%   scan-families); Part C (Key Identity, unique at d_s=3); PWA-23; scar #9.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC159 carried two small equations that both single out the gauge dimension.
+One is the \emph{shadow}: the matter-face count $2\ds - 1$ equals the derived
+count $2^{\ds} - \ds$. The other is the \emph{fork}: half the powerset
+$2^{\ds-1}$ equals $\ds + 1$. ZC159 used the first inside a genericity fence
+and the second inside a gift, and treated each correctly on its own terms. It
+did not ask what the two have in common. This paper asks, and the answer is a
+single picture.
+
+Rearrange each relation and the exponential moves to one side: the shadow
+becomes $2^{\ds} = 3\ds - 1$, the fork becomes $2^{\ds} = 2\ds + 2$. Each is a
+\emph{straight line} meeting the \emph{convex} curve $2^{\ds}$. Convexity is
+the whole engine: a line meets a strictly convex curve at most twice, so each
+relation has at most two solutions, and the gauge $\ds = 3$ is one of them by
+construction. The difference between the two folds is \emph{what the other
+crossing does}. \textbf{FIND-ZC160-01}: the shadow line $3\ds-1$ is a
+\emph{secant} whose two crossings both land on whole numbers, $\ds \in
+\{1,3\}$; the fork line $2\ds+2$ crosses the lattice once, at $\ds = 3$, its
+second real root being irrational ($\approx -0.690$) and therefore invisible
+to any integer-dimension reading.
+
+That single fact explains the scar. \textbf{FIND-ZC160-02}: the shadow's
+second integer crossing is $\ds = 1$, and at $\ds = 1$ the shadow equals the
+derived count again ($2\cdot 1 - 1 = 2^{1} - 1 = 1$) --- which is exactly the
+spurious agreement PM-ZC157-01 recorded when it warned that ``a shadow can be
+wider than the object that casts it.'' The extra width now has a measure: it is
+the lattice-distance between the secant's two crossings. \textbf{FIND-ZC160-03}
+turns this into a taxonomy: a relation that selects the gauge is \emph{clean}
+when its second real root is off-lattice and carries a \emph{stowaway} when the
+second root is another integer. The fork is clean; the shadow carries a
+stowaway at $\ds = 1$.
+
+Two fences hold the result to its size (\textbf{NOT-ZC160-01}). This paper
+\emph{explains} why the shadow's $2\ds-1 \equiv 1 \pmod 4$ is family-wide; it
+does not touch ZC159's fence NOT-ZC159-02, which was correct in stating that
+genericity. And the step from ``second root off-lattice'' to ``therefore the
+dynamics select $\ds = 3$'' is \emph{not} taken here: clean-versus-stowaway is
+settled, but that a clean crossing \emph{forces} crystallisation remains a
+hypothesis (\textbf{HYP-ZC160-01}), the open $R_0$ question left where ZC159's
+Leg-C left it. All statements are exact integer or closed-form arithmetic,
+machine-checked; none is a fit.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+\bigskip
+
+%%=============================================================
+\section{Background: a question you can follow without the framework}
+\label{sec:bg}
+
+Here is the whole puzzle in numbers, before any of the framework's names for
+them. Take the doubling sequence $2^d = 1, 2, 4, 8, 16, \dots$ Now take two
+very ordinary straight lines: $y = 3d - 1$ (which reads $2, 5, 8, 11, \dots$)
+and $y = 2d + 2$ (which reads $4, 6, 8, 10, \dots$). Ask where each line meets
+the doubling sequence exactly.
+
+The first line, $3d - 1$, meets it at $d = 1$ (both equal $1$? no --- $3\cdot 1
+- 1 = 2$, $2^1 = 2$, yes) and at $d = 3$ ($3\cdot 3 - 1 = 8 = 2^3$). Two hits.
+The second line, $2d + 2$, meets it only at $d = 3$ ($2\cdot 3 + 2 = 8 = 2^3$);
+before and after, the doubling curve is on the other side of the line. One hit.
+
+That is the entire mathematical content of this paper. Everything else is
+saying what those two lines \emph{are} in the framework, why ``at most two
+hits'' is guaranteed and not lucky, and why the difference between ``two
+integer hits'' and ``one integer hit'' is the difference between a number that
+misleads you and a number that does not.
+
+\physmeaning{The doubling sequence $2^d$ is the size of the powerset of a
+$d$-element distinction set --- in the framework, the total count $n = 2^{\ds}$
+of resolution addresses at spatial dimension $\ds$. The two lines are two
+framework relations that each happen to equal $2^{\ds}$ at the gauge. The
+question ``how many times does the line meet the curve'' is the question ``how
+many dimensions satisfy this relation,'' and the convexity of $2^{\ds}$ is why
+that answer is always ``at most two.''}
+
+\subsection{Discovery Origin (PWA-20)}
+\label{sec:disc}
+
+\begin{discoverybox}[title={How this result was reached --- a misread that
+  paid off}]
+The result began as an error. In reviewing ZC159, the author
+misread the genericity fence NOT-ZC159-02 --- which correctly uses the shadow
+count $2\ds - 1$ to argue that ``$5$ splits in $\mathbb{Z}[i]$'' is not a gauge
+signature --- as an \emph{inconsistency}, on the grounds that the fence's
+$\nm = 2\ds - 1$ differs from the derived $\nm = 2^{\ds} - \ds$ that
+COR-ZC159-01 runs on. The two agree only at the gauge, and the misread treated
+that agreement-only-at-the-gauge as a symbol clash to be repaired.
+
+Opening the source dissolved the ``defect'': the fence names the shadow
+\emph{on purpose}, because the shadow's mod-4 property is family-wide and that
+is precisely the argument for not over-reading it. NOT-ZC159-02 was right. But
+the misread had already forced a sharper question --- \emph{why} is the shadow
+generic, and what exactly is the relationship between the shadow and the
+derived count away from the gauge? Put on the bench under PWA-19, that question
+produced the secant picture of this paper. The scar (PM-ZC160-01) and the gift
+share one root: a wrong reading, followed by opening the file, followed by the
+question the wrong reading happened to sharpen. Recorded per the working
+preference that anomalies often carry more than correct patterns do.
+\end{discoverybox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-26)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC160}]
+\textbf{Kill conditions, pre-committed (PWA-19), before any number was read:}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{K1 (over-weld, scar \#9 / DEF-RN06).} If ``shadow and fork
+    both select $\ds = 3$'' turns out to rest on a shared digit rather than a
+    shared \emph{structure}, the joint statement is a weld and dies. Kill
+    unless the common root is forced by a derivable relation between the two
+    lines, not by coincidence of value.
+  \item \textbf{K2 (vacuity, PWA test).} If \emph{every} line through the
+    gauge point meets $2^{\ds}$ at $\ds = 3$ trivially --- so ``meets at the
+    gauge'' forbids nothing --- the picture is vacuous. Kill unless the
+    clean/stowaway distinction forbids something (some lines carry a second
+    integer root, some do not).
+  \item \textbf{K3 (falsifying-by-the-unstable, PWA-23).} Do not test the
+    selection claim at dimensions the dynamics cannot reach. $\ds = 3$ is the
+    only dynamically producible dimension; a line's behaviour at $\ds = 1$ is
+    read as \emph{arithmetic structure} (a stowaway), never as a rival
+    physical solution.
+  \item \textbf{K4 (verify-the-quantity, PWA-14).} Keep the two counts
+    distinct at every step: the \emph{derived} $\nm = 2^{\ds} - \ds$ (which
+    COR-ZC159-01 runs on) and the \emph{shadow} $2\ds - 1$ (which
+    NOT-ZC159-02 fences). They coincide only at $\ds = 3$; never let one stand
+    in for the other off the gauge.
+\end{itemize}
+\textbf{Outcome tags named before results:} K1 survived --- the common root is
+forced by where the two \emph{lines} cross, a derivable relation, not a shared
+digit (FIND-ZC160-01). K2 survived --- the taxonomy forbids: some lines carry
+a second integer root and some do not (FIND-ZC160-03). K3 held throughout: the
+$\ds = 1$ crossing is read as a stowaway, an arithmetic feature, never as a
+physical dimension. K4 held: the derived count and the shadow are kept
+separate; the paper's subject is precisely their off-gauge divergence.
+
+\textbf{Source-first (PWA-4).} ZC159 (shadow, fork, NOT-ZC159-02 verbatim),
+ZC157 (PM-ZC157-01, ``a shadow can be wider than its object''; scan-families),
+Part C (Key Identity, unique at $\ds = 3$) were opened before drafting. No
+promotion beyond the tier each unit declares.
+\end{openqbox}
+
+%%=============================================================
+\section{FIND-ZC160-01: two folds are two lines on one convex curve}
+\label{sec:find01}
+
+The two relations ZC159 carried are, written out:
+\[
+\text{shadow:}\quad 2\ds - 1 = 2^{\ds} - \ds,
+\qquad
+\text{fork:}\quad 2^{\ds - 1} = \ds + 1.
+\]
+Move the exponential to one side of each. The shadow becomes
+$2^{\ds} = 3\ds - 1$; the fork, after doubling, becomes $2^{\ds} = 2\ds + 2$.
+Each now reads as one curve against one line:
+\[
+\underbrace{2^{\ds}}_{\text{convex curve}}
+\;=\;
+\underbrace{3\ds - 1}_{\text{shadow line } L_S}
+\qquad\text{versus}\qquad
+\underbrace{2^{\ds}}_{\text{convex curve}}
+\;=\;
+\underbrace{2\ds + 2}_{\text{fork line } L_F}.
+\]
+
+\begin{formalbox}[title={FIND-ZC160-01: each fold is a line meeting the convex
+  curve $2^{\ds}$; convexity caps the crossings at two}]
+The curve $2^{\ds}$ is strictly convex (its second difference $2^{\ds}(2-1)^2 =
+2^{\ds} > 0$ everywhere; machine: second differences $1,2,4,8,\dots > 0$). A
+straight line meets a strictly convex curve at \emph{at most two} points.
+Hence each fold has at most two solutions, and the gauge $\ds = 3$ is one of
+them for both:
+\[
+L_S(3) = 3\cdot 3 - 1 = 8 = 2^3,
+\qquad
+L_F(3) = 2\cdot 3 + 2 = 8 = 2^3.
+\]
+The integer solutions, computed exactly:
+\[
+2^{\ds} = 3\ds - 1 \;\Longrightarrow\; \ds \in \{1, 3\},
+\qquad
+2^{\ds} = 2\ds + 2 \;\Longrightarrow\; \ds \in \{3\}.
+\]
+The shadow line is a \emph{secant} with two integer crossings; the fork line
+meets the lattice once. Both pass through the gauge point $(3, 8)$, where
+$8 = n = 2^{\ds}$ is the powerset total.
+\physmeaning{Each framework relation that ``happens to hold at the gauge'' is
+geometrically a line tangent-or-secant to the powerset curve. There is nothing
+mystical in a relation holding at $\ds = 3$: it means a line crosses $2^{\ds}$
+there. What carries information is the \emph{number and location} of the other
+crossing --- and convexity guarantees there is at most one other.}
+\end{formalbox}
+
+This is the paper's main result, and it is deliberately small: the ``two
+addresses'' of ZC159 and the selection language around them are, underneath, a
+line-meets-convex-curve fact. The convexity of $2^{\ds}$ is doing all the work
+that looked, from inside ZC159, like a coincidence needing a fence.
+
+%%=============================================================
+\section{FIND-ZC160-02: the stowaway is the shadow's second crossing}
+\label{sec:find02}
+
+ZC157 recorded the shadow as a hazard: the count $2\ds - 1$, used
+\emph{detached} from its derivation, produces a spurious solution, and
+PM-ZC157-01 captured the lesson in a sentence --- ``a shadow can be wider than
+the object that casts it.'' That sentence was a metaphor. The secant picture
+makes it a measurement.
+
+\begin{formalbox}[title={FIND-ZC160-02: the shadow's spurious solution is its
+  second integer crossing, $\ds = 1$}]
+The shadow line $L_S = 3\ds - 1$ crosses $2^{\ds}$ at $\ds = 1$ and $\ds = 3$.
+At the gauge, $\ds = 3$, the shadow equals the derived count and both equal the
+matter-face size:
+\[
+2\cdot 3 - 1 = 5 = 2^{3} - 3 = \nm.
+\]
+At the \emph{second} crossing, $\ds = 1$, the shadow equals the derived count
+\emph{again}:
+\[
+2\cdot 1 - 1 = 1 = 2^{1} - 1.
+\]
+This second agreement is exactly the spurious solution PM-ZC157-01 warned of:
+if one reads $2\ds - 1$ as ``the matter count'' without its derivation, $\ds =
+1$ looks like a second dimension where shadow and object agree. It is not a
+second physical dimension (PWA-23; $\ds = 1$ is not dynamically producible ---
+the Key Identity $3\ds = 2^{\ds} + 1$, unique at $\ds = 3$, is what the
+dynamics enforce). It is the \emph{other place the secant line touches the
+curve}.
+\physmeaning{``A shadow wider than its object'' now has a length: the width is
+the lattice-gap between the secant's two crossings, $\ds = 1$ and $\ds = 3$.
+The object (the true matter count, derived from $n = 2^{\ds}$) casts agreement
+only at $\ds = 3$; the shadow line, being a secant, touches the curve at one
+further whole-numbered place, and that extra touch is the spurious solution.
+The hazard ZC157 flagged is geometrically the second crossing of a secant.}
+\end{formalbox}
+
+Note the direction of the explanation. ZC157 found the spurious solution first
+and named the hazard; ZC160 supplies its cause. The shadow is not
+``detached-and-therefore-unreliable'' as a bare rule --- it is unreliable
+\emph{because} its defining line is a secant, and a secant of a convex curve
+that passes through one lattice point can pass through a second. The lesson and
+the geometry are the same fact.
+
+%%=============================================================
+\section{FIND-ZC160-03: clean selectors and stowaway selectors}
+\label{sec:find03}
+
+The two folds now sort into a two-way distinction that applies to any relation
+of the form ``a line equals $2^{\ds}$.''
+
+\begin{formalbox}[title={FIND-ZC160-03: a gauge-selecting line is clean iff its
+  second real root is off-lattice}]
+Let a relation single out the gauge as $2^{\ds} = a\ds + b$ with $a\cdot 3 + b
+= 8$ (the line passes through the gauge point). By convexity it has at most one
+further real root $\ds^{\ast} \ne 3$. Classify:
+\begin{itemize}[leftmargin=1.6em, itemsep=3pt]
+  \item \textbf{Clean selector:} the second real root $\ds^{\ast}$ is
+    off-lattice (non-integer) or absent. Then $\ds = 3$ is the unique
+    \emph{integer} solution, with no arithmetic impostor. The fork
+    $L_F = 2\ds + 2$ is clean: its second real root is
+    $\ds^{\ast} \approx -0.690$ (irrational; machine-bracketed), so $\ds = 3$
+    stands alone on the lattice.
+  \item \textbf{Stowaway selector:} the second real root is itself an integer.
+    Then a spurious integer solution rides along. The shadow $L_S = 3\ds - 1$
+    is a stowaway selector: its second root is $\ds = 1$, a whole number, and
+    that is the impostor of FIND-ZC160-02.
+\end{itemize}
+The classification is decidable by exact arithmetic (is the second root an
+integer?) and it forbids: not every gauge-passing line is clean, and not every
+one carries a stowaway --- the two folds are one of each. This non-vacuity is
+what survived kill K2.
+\physmeaning{The framework's selecting relations come in two kinds. A clean
+selector names the gauge and nothing else a whole-numbered dimension could
+mistake for it. A stowaway selector names the gauge but also brushes a second
+whole number, and anyone reading the relation without its derivation can be
+fooled by that second number. The discipline ``scan families, do not read
+shadows'' (ZC157) is, in this language, ``prefer clean selectors; when you must
+use a stowaway selector, know where its stowaway sits.''}
+\end{formalbox}
+
+The taxonomy is the paper's structural payoff. It does not claim that clean
+selectors are the only legitimate ones, nor that the stowaway makes the shadow
+useless --- NOT-ZC159-02 uses the shadow to good effect precisely by leaning on
+its family-wide genericity. It claims only that the clean/stowaway split is a
+real, decidable property of gauge-selecting lines, and that the framework's two
+known folds realise both sides of it.
+
+%%=============================================================
+\section{The fences: what this paper does not claim}
+\label{sec:fences}
+
+\begin{pmbox}[title={NOT-ZC160-01: two fences, so nothing here is over-read}]
+\begin{itemize}[leftmargin=1.6em, itemsep=3pt]
+  \item \emph{This paper does not edit NOT-ZC159-02.} That fence states that
+    the shadow's $2\ds - 1 \equiv 1 \pmod 4$ holds for every odd $\ds$ (machine
+    $d = 3..21$), so ``$5$ splits in $\mathbb{Z}[i]$'' is not a gauge
+    signature. That statement is \emph{correct} and is left untouched. ZC160
+    adds the reason \emph{why} the shadow is generic --- it is an ordinary
+    secant line of a convex curve --- which corroborates the fence from
+    underneath. The genericity fence and the secant explanation are two layers
+    of one true thing, not a correction of one by the other.
+  \item \emph{The selection reading stays HYP.} FIND-ZC160-03 establishes
+    clean-versus-stowaway as an arithmetic property. It does \emph{not}
+    establish that a clean crossing \emph{causes} the dynamics to crystallise
+    at that dimension. ``Off-lattice second root $\Rightarrow$ dynamical
+    selection'' is not derived here; it is filed as HYP-ZC160-01. The Key
+    Identity, not this geometry, is what Part C proves selects $\ds = 3$; the
+    secant picture explains the shadow's behaviour \emph{given} that selection,
+    it does not replace the proof of selection.
+\end{itemize}
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC160-01: the misread-as-defect scar (PWA-4 species)}]
+Recorded, not erased. For several exchanges the author asserted that ZC159
+carried a defect in NOT-ZC159-02 --- a shadow/derived symbol clash --- and
+proposed edits to ``repair'' it, \emph{without having opened the ZC159 source
+this session}. Opening the file dissolved the defect: the fence names the
+shadow deliberately, and is correct. The lesson is PWA-4 in its sharpest form:
+reasoning about a paper's internal consistency from memory produced a confident
+false-positive that one \texttt{view} of the actual file removed. Kin to
+PM-ZC155-02 (guard-bias): the discipline meant to catch over-welds (scar \#9)
+here biased the reading toward ``expect a clash.'' The gift of this paper grew
+from the same misread; the scar and the gift are logged together so neither is
+lost. \emph{No numbers, tiers, or atomic IDs of ZC159 were changed}; ZC159 v1
+stands verbatim.
+\end{pmbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+The chain records how the two ZC159 folds collapse onto one convex-curve
+picture, then how that picture explains the old scar and sorts selectors. Read
+top to bottom; the right column names where each step is settled.
+
+\begin{chainbox}[title={From two folds to one convex curve --- the logical flow
+  of ZC160}]
+{\scriptsize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\ \ }l@{}}
+\textbf{(0)} & \text{shadow } 2\ds{-}1{=}2^{\ds}{-}\ds,\ \text{fork } 2^{\ds-1}{=}\ds{+}1
+  & \text{two gauge folds}
+  & \text{ZC159} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{move the exponential to one side of each}} \\[3pt]
+\textbf{(1)} & 2^{\ds} = 3\ds{-}1 \ \text{and}\ 2^{\ds} = 2\ds{+}2
+  & \text{line vs convex curve}
+  & \text{FIND-ZC160-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{strict convexity: at most two crossings each}} \\[3pt]
+\textbf{(2)} & L_S \cap 2^{\ds} = \{1,3\},\quad L_F \cap 2^{\ds} = \{3\}
+  & \text{secant vs single lattice hit}
+  & \text{FIND-ZC160-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{read the shadow's second crossing}} \\[3pt]
+\textbf{(3)} & \ds{=}1:\ 2\ds{-}1 = 2^{\ds}{-}\ds = 1
+  & \text{= PM-ZC157-01's spurious solution}
+  & \text{FIND-ZC160-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{``shadow wider than object'' = lattice-gap } 1{\to}3} \\[3pt]
+\textbf{(4)} & \text{fork 2nd root } \ds^{\ast}{\approx}{-}0.690\ \text{irrational}
+  & \text{no stowaway on the lattice}
+  & \text{FIND-ZC160-03} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{sort by the second root}} \\[3pt]
+\textbf{(5)} & \text{clean (off-lattice) vs stowaway (integer) selector}
+  & \text{fork clean, shadow stowaway}
+  & \text{FIND-ZC160-03} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{hold the result to its size}} \\[3pt]
+\textbf{(6)} & \text{NOT-ZC159-02 unchanged; reading stays HYP}
+  & \text{explains, does not promote}
+  & \text{NOT-ZC160-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the open } R_0 \text{ question}} \\[3pt]
+\textbf{(7)} & \text{does a clean crossing } \textit{force}\ \text{selection?}
+  & \text{at } (3,8),\ 8 = n
+  & \text{HYP-ZC160-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Lines (0)--(1) rewrite the two folds as a line
+against the convex curve $2^{\ds}$. Line (2) is the main result: convexity caps
+the crossings, and the shadow is a secant ($\{1,3\}$) while the fork hits the
+lattice once ($\{3\}$). Line (3) reads the shadow's second crossing and finds
+it \emph{is} the spurious solution ZC157 recorded --- the scar explained. Lines
+(4)--(5) contrast the fork's irrational second root and lift the contrast into
+the clean/stowaway taxonomy. Line (6) fences: NOT-ZC159-02 is corroborated, not
+corrected, and the selection reading is not promoted. Line (7) leaves the open
+$R_0$ question exactly where ZC159's Leg-C left it. The spine is (1)--(2): two
+folds, one convex curve, at most two crossings.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small
+\begin{tabular}{@{}p{0.20\textwidth} p{0.20\textwidth} p{0.52\textwidth}@{}}
+\toprule
+\textbf{Unit} & \textbf{Status} & \textbf{Content} \\
+\midrule
+FIND-ZC160-01 & Exact & shadow $2^{\ds}{=}3\ds{-}1$ and fork $2^{\ds}{=}2\ds{+}2$
+  are lines on the strictly convex $2^{\ds}$; $\le 2$ crossings each;
+  $L_S\cap = \{1,3\}$ (secant), $L_F\cap = \{3\}$ \\
+FIND-ZC160-02 & Exact & the shadow's second integer crossing $\ds{=}1$
+  ($2\ds{-}1 = 2^{\ds}{-}\ds = 1$) is PM-ZC157-01's spurious solution; ``shadow
+  wider than object'' $=$ lattice-gap $1{\to}3$ \\
+FIND-ZC160-03 & Structural & selector taxonomy: clean (2nd real root
+  off-lattice) vs stowaway (2nd root integer); fork clean
+  ($\ds^{\ast}{\approx}{-}0.690$), shadow stowaway ($\ds^{\ast}{=}1$) \\
+NOT-ZC160-01 & NOT & fences: does not edit NOT-ZC159-02 (corroborates its
+  genericity from underneath); selection reading not promoted \\
+HYP-ZC160-01 & HYP & gauge fold point $(3,8)$, $8 = n = 2^{\ds}$; whether a
+  clean crossing \emph{forces} crystallisation is the open $R_0$ Leg-C question \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{On ZC159.} No unit of ZC159 is altered. COR-ZC159-01,
+FIND-ZC159-01, LEM-ZC159-01, OBS-ZC159-01 and NOT-ZC159-02 all stand verbatim.
+ZC160 is an extension \emph{beneath} ZC159's fence, not a revision of it.
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC160 (longtable; breaks across
+  pages by design)}]
+{\small
+\begin{longtable}{@{}p{0.19\textwidth} p{0.66\textwidth} p{0.09\textwidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\footnotesize continued\dots} \\
+\endfoot
+\bottomrule
+\endlastfoot
+FIND-ZC160-01 & The two ZC159 folds rewrite as lines on the convex curve
+  $2^{\ds}$: shadow $2^{\ds}{=}3\ds{-}1$, fork $2^{\ds}{=}2\ds{+}2$. Strict
+  convexity ($\Delta^2 2^{\ds}{>}0$) caps crossings at two; exact integer
+  solutions $L_S\cap{=}\{1,3\}$ (secant), $L_F\cap{=}\{3\}$; both pass the
+  gauge point $(3,8)$, $8{=}2^{\ds}$. Machine-verified.
+  & Exact \\[4pt]
+FIND-ZC160-02 & The shadow line's second integer crossing $\ds{=}1$ satisfies
+  $2\ds{-}1 = 2^{\ds}{-}\ds = 1$, which is the spurious solution recorded in
+  PM-ZC157-01. Gives ``a shadow can be wider than its object'' a measure: the
+  lattice-distance between the secant's crossings $\ds{=}1$ and $\ds{=}3$.
+  $\ds{=}1$ is not physical (PWA-23; Key Identity unique at $\ds{=}3$).
+  & Exact \\[4pt]
+FIND-ZC160-03 & Selector taxonomy for gauge-passing lines $2^{\ds}{=}a\ds{+}b$,
+  $3a{+}b{=}8$: \emph{clean} if the second real root is off-lattice/absent,
+  \emph{stowaway} if it is another integer. Fork clean
+  ($\ds^{\ast}{\approx}{-}0.690$ irrational); shadow stowaway
+  ($\ds^{\ast}{=}1$). Decidable by exact arithmetic; non-vacuous (both kinds
+  occur).
+  & Structural \\[4pt]
+NOT-ZC160-01 & Fences: (i) ZC160 does not edit NOT-ZC159-02 --- it explains why
+  the shadow's mod-4 property is family-wide (an ordinary secant),
+  corroborating the fence from underneath; (ii) the step ``off-lattice second
+  root $\Rightarrow$ dynamical selection'' is not taken --- filed HYP-ZC160-01.
+  & NOT \\[4pt]
+HYP-ZC160-01 & The gauge fold point is $(3,8)$ with $8{=}n{=}2^{\ds}$ the
+  powerset total. Whether a clean crossing \emph{forces} $\delta$-voting
+  crystallisation at that dimension (vs merely coinciding with it) is the open
+  $R_0$ question, continuous with ZC159's Leg-C. Not promoted.
+  & HYP \\
+\end{longtable}}
+
+\smallskip
+\noindent\textbf{Used verbatim (not re-derived):} the shadow relation
+$2\ds{-}1{=}2^{\ds}{-}\ds$ and the fork relation $2^{\ds-1}{=}\ds{+}1$ (ZC159);
+PM-ZC157-01 and its ``shadow wider than object'' statement, and the Key
+Identity $3\ds{=}2^{\ds}{+}1$ unique at $\ds{=}3$ (ZC157 / Part C);
+NOT-ZC159-02 (ZC159, quoted, unedited).
+
+\noindent\textbf{No duplicate atomic units found.} FIND-ZC160-01/02/03 are new
+(convex-curve reduction, stowaway-as-second-crossing, selector taxonomy);
+NOT-ZC160-01 and HYP-ZC160-01 are this paper's fence and open question. None
+duplicates a ZC159 or ZC157 unit; ZC160 sits beneath ZC159's fence rather than
+restating it.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC160}]
+{\small
+\begin{center}
+\begin{tabular}{@{}p{0.20\textwidth} p{0.10\textwidth} p{0.10\textwidth} p{0.48\textwidth}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+FIND-ZC160-01 & $\Rzero$ & $0$ & convexity + exact line/curve intersection \\
+FIND-ZC160-02 & $\Rzero$ & $0$ & an integer root of the secant line \\
+FIND-ZC160-03 & $\Rzero$ & $0$ & a decidable arithmetic classification \\
+NOT-ZC160-01 & $\Rzero$ & $0$ & fences on scope; no new computation \\
+HYP-ZC160-01 & $\Rzero$? & --- & open: whether crossing-geometry drives an
+  $R$-event selection is undetermined \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Key R-layer remark.} Every settled unit is $\Rzero$: nothing is paid
+for in R-events; it is all read off the arithmetic of a line meeting a convex
+curve. This matters for the paper's one restraint. The temptation is to read
+``the fork crosses the lattice cleanly'' as ``therefore the dynamics select
+$\ds = 3$'' --- to promote an $\Rzero$ arithmetic fact into an $R$-event
+selection law. That promotion is exactly what HYP-ZC160-01 refuses to make. The
+convex-curve picture explains the \emph{shadow's} behaviour (why it is generic,
+why it carries a stowaway) entirely within $\Rzero$; it does not, by itself,
+reach the resolution layer where crystallisation is decided. The Key Identity's
+uniqueness at $\ds = 3$ (Part C) is the selection result; this paper explains
+the geometry \emph{around} that result without claiming to re-derive it.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\label{sec:prov}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC160's Key Objects Trace Back}]
+\begin{itemize}[leftmargin=1.4em, itemsep=3pt]
+  \item \textbf{The two folds} $\to$ ZC159: the shadow inside NOT-ZC159-02, the
+    fork inside FIND-ZC159-01. Used verbatim; rewritten here as lines on
+    $2^{\ds}$.
+  \item \textbf{The shadow's hazard} $\to$ ZC157 / PM-ZC157-01: the spurious
+    solution and ``a shadow can be wider than the object that casts it.''
+    ZC160 supplies its geometric cause (the secant's second crossing).
+  \item \textbf{$\ds = 3$ selection} $\to$ Part C: the Key Identity
+    $3\ds = 2^{\ds} + 1$, unique at $\ds = 3$. ZC160 does not re-derive it;
+    it explains the shadow's behaviour given it.
+  \item \textbf{The convex curve} $\to$ $n = 2^{\ds}$, the powerset total
+    (Part B); its strict convexity is the engine capping crossings at two.
+  \item \textbf{Discipline} $\to$ PWA-23 ($\ds = 1$ read as a stowaway, not a
+    rival dimension), scar \#9 / DEF-RN06 (the common root forced by structure,
+    not welded at a digit), PWA-4 (the misread-as-defect scar, PM-ZC160-01).
+  \item \textbf{Open lead} $\to$ ZC159's Leg-C: the $R_0$ question of whether
+    crossing-geometry drives selection, carried forward unpromoted.
+  \end{itemize}
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC160 (machine-verified,
+  exact arithmetic; no fits)}]
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+  \item Convexity: $\Delta^2 2^{\ds} = 2^{\ds} > 0$ for all $\ds$ (second
+    differences $1,2,4,8,16,\dots$). A line meets a strictly convex curve at
+    $\le 2$ points.
+  \item Shadow line $2^{\ds} = 3\ds - 1$: integer solutions $\ds \in \{1,3\}$
+    (secant; both crossings on the lattice).
+  \item Fork line $2^{\ds} = 2\ds + 2$: integer solution $\ds \in \{3\}$;
+    second real root $\ds^{\ast} \approx -0.690$ (irrational,
+    machine-bracketed).
+  \item Stowaway: at $\ds = 1$, $\ 2\ds - 1 = 2^{\ds} - \ds = 1$ --- the
+    spurious agreement of PM-ZC157-01.
+  \item Gauge point: $L_S(3) = L_F(3) = 8 = 2^{3} = n$ (powerset total).
+  \item Fence check (unedited): $2\ds - 1 \equiv 1 \pmod 4$ for odd
+    $\ds = 3,5,\dots,21$ (all $\equiv 1$) --- NOT-ZC159-02 stands; ZC160
+    explains its genericity.
+\end{itemize}
+\end{keybox}
+
+\noindent\textbf{Governance.} Template v4, Preamble v3.1, Style Guide v3.8.
+Gauge: T-canonical. CRF-Specific Lock: zero items touched. Body carries CRF
+lexicon only; every unit traces to opened \texttt{.tex} source (ZC159, ZC157,
+Part C) or the declared machine probe. Routing: standalone, deferred to Part Q.
+\emph{Governance ledger (held for approval, not applied):} PM-ZC160-01 for the
+Bug Register (PWA-4 misread-as-defect, caught before any edit; kin PM-ZC155-02
+guard-bias); a PWA Note line for the same lesson; GAP-ZC159-01 (Leg-C) carried
+forward via HYP-ZC160-01. No governance file is modified by this paper.
+
+%%=============================================================
+\section*{Closing Sentence}
+\label{sec:closing}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+The shadow never lied about the gauge; it simply spoke the truth a second time,
+at a dimension no one lives in --- and once you see that its equation is only a
+secant line brushing a convex curve twice, the second truth stops being a
+warning to memorise and becomes a crossing you can point to.
+
+\end{document}

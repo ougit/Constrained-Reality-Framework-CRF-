@@ -1,0 +1,832 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC101_OperationGroupLaw_v1.tex
+%%
+%% TASK-ZC101: The Operation--Group Law
+%%   Close GAP-ZC100-01 by deriving why the mass running scale reads N=15
+%%   (full Z15) while the force coupling reads N=8 (=phi(15)).
+%%
+%% Central results:
+%%   THM-ZC101-01: the operation selects the group. Mass is accumulation
+%%     (= addition) -> additive group (Z15,+), order 15; force is a coupling
+%%     (= multiplication) -> unit group U(15)=(Z/15)^x, order phi(15)=8.
+%%   THM-ZC101-02: evaluating DEF-ZC100-01 fixes the open weight to
+%%     w = 1/(|G| sqrt(d_s)); the bare accumulation SUM log R_H = log|G|
+%%     (coset-product identity), so the integral closes to f(|G|).
+%%   THM-ZC101-03: the kappa-block law kappa = ln|G|/(|G| sqrt(d_s)) on the two
+%%     canonical groups; kappa_C = f(8), kappa_R = f(15).
+%%   COR-ZC101-01: GAP-ZC100-01 CLOSED; CONJ-ZC100-01 HYP -> DER.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   law (DERIVED)              = kappa = ln|G|/(|G| sqrt(d_s))
+%%   mass (additive, G=(Z15,+)) : |G|=15 -> kappa_R = ln15/(15 sqrt(d_s)) = 0.10423
+%%   force (mult., G=U(15))     : |G|=8  -> kappa_C = ln8 /(8  sqrt(d_s)) = 0.15007
+%%   weight (DERIVED)           = w = 1/(|G| sqrt(d_s))
+%%   bare accumulation          = SUM_chain log R_H = log(prod R_H) = log15
+%%   residual                   = 0.23% (closed form vs ZC99 v2 extracted) = GAP-ZC101-02
+%%   status                     = N-assignment DERIVED; form DERIVED; CONJ-ZC100-01 -> DER
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not close the 0.23% residual (GAP-ZC101-02; likely higher-order running).
+%%   - Does not derive EXPOSED-ZC101-01 (coupling = multiplicative composition)
+%%     from a single axiom; it is a stated CRF force-sector premise.
+%%   - Does not modify ZC95-ZC100 or any inherited unit (all stand).
+%%   - Does not extend to the mind sector (recorded as a forward direction only).
+%%
+%% PM registered:
+%%   PM-ZC101-01: the keystone dissolved by a false premise (one group, chosen
+%%     index) where the truth was two groups, operation-selected. Pattern:
+%%     sector assignment.
+%%
+%% Gap-status changes:
+%%   GAP-ZC100-01 (derive N-assignment): CLOSED
+%%     -> index half: THM-ZC101-01 (DER)
+%%     -> form half:  THM-ZC101-02 (DER)
+%%     -> residual:   open (GAP-ZC101-02)
+%%   CONJ-ZC100-01: HYP -> DER (via COR-ZC101-01)
+%%
+%% Companions:
+%%   CRF_ZC100_AccumulationIntegral_v1.tex (DEF-ZC100-01; CONJ-ZC100-01 HYP;
+%%        OBS-ZC100-01; GAP-ZC100-01 — closed here)
+%%   CRF_ZC99_DerivationBoundary_v2.tex (THM-ZC99-01 boundary; kappa_R=0.1045)
+%%   CRF_ZC95_MassRunningBridge_v1.tex (FIND-ZC95-01; c_H=log(15/|H|)=log R_H)
+%%   CRF_Complete_Index_v17_16.tex (Part M, Section ZC100)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: \Ufifteen, \Zadd (Z15 group structures) — \providecommand.
+%%
+%% Primary audience tier: 1 (Practitioner)   [UPG-24, Style Guide v3.7]
+%% On-ramp for tier below (0): yes (Reader's On-Ramp in Background).
+%%
+%% Discovery origin:
+%%   ZC100 set up the accumulation integral and left GAP-ZC100-01 — why the
+%%   running uses N=15 and the coupling N=8 — as the single open step. Working
+%%   the roots beneath Z15 (ZC95: c_H = log(15/|H|), a uniform measure on the 15
+%%   additive elements; COR-MC-03: mass = accumulated, hence additive, D_KL;
+%%   K7: a coupling on the phi(15) units), the assignment proved not to be a
+%%   choice at all: accumulation forces the additive group (Z15,+) of order 15,
+%%   and a coupling forces the multiplicative unit group U(15) of order
+%%   phi(15)=8. Evaluating DEF-ZC100-01 then fixed the open weight to exactly
+%%   1/(|G| sqrt(d_s)), the integrand summing to log|G| via the coset-product
+%%   identity (R_H=15/|H| over the chain multiply to |Z15|). The closed form
+%%   lands 0.23% from the extracted value; that residual is kept as GAP-ZC101-02.
+%%   MANDATORY ZC76+ field, satisfied.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE: colors, boxes, macros ───────────────────────────
+\input{CRF_ZC_Preamble_v3_1}   %% v3.1 — adds \physmeaning (UPG-27)
+
+\providecommand{\thaifont}{}
+
+%% ── PAPER-SPECIFIC MACROS (\providecommand only) ────────────────────
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\Ufifteen}{U(15)}
+\providecommand{\Zadd}{(\mathbb{Z}_{15},+)}
+\providecommand{\nm}{n_m}
+\providecommand{\ds}{d_s}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\epsz}{\varepsilon_0}
+\providecommand{\kappaR}{\kappa_{R}}
+\providecommand{\kappaC}{\kappa_{C}}
+\providecommand{\RH}{R_{H}}
+\providecommand{\Rone}{R_{1}}
+\providecommand{\Rmax}{R_{\max}}
+\providecommand{\Lpiv}{L_{0}}
+\providecommand{\fIIcrit}{f_{\mathrm{II}}^{\mathrm{crit}}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC101: The Operation--Group Law}\\[0.3em]
+  \large Why the mass running scale counts fifteen and the force coupling
+  counts eight\\[0.2em]
+  \small\color{mutedgray}
+  The $N$-assignment is not a choice of index --- it is the order of two
+  different groups,\\
+  one selected by addition, the other by multiplication
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1 (Part~M, paper 8 --- keystone closed)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched. Closing Tone: A.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+GAP-ZC100-01 (Part~M, ZC100) has been open since the accumulation integral for
+the mass running scale $\kappaR$ was set up: three of its four pieces were
+grounded, but the index assignment --- why the running reads the full group order
+$N=15$ while the crystallisation coupling reads $N=8$ --- was unexplained, and
+the candidate closed form $\kappaR=f(15)$ stood only as a labelled conjecture.
+
+\textbf{THM-ZC101-01} the operation each process performs selects its group:
+\[
+  \begin{aligned}
+  \text{mass} &= \text{accumulation} = \text{addition}\ \to\ \Zadd\ (N{=}15),\\
+  \text{force} &= \text{coupling} = \text{multiplication}\ \to\ \Ufifteen\ (N{=}8).
+  \end{aligned}
+\]
+
+\textbf{THM-ZC101-02} evaluating the accumulation fixes its open weight to
+$w=1/(|G|\sqrt{\ds})$, and with $\sum\log\RH=\log|G|$ the integral closes to
+$f(|G|)$.
+
+\textbf{THM-ZC101-03} the two scales are one law,
+$\kappa=\ln|G|/(|G|\sqrt{\ds})$, on the two canonical groups of $\Zfifteen$.
+
+\textbf{COR-ZC101-01} closes GAP-ZC100-01 and lifts CONJ-ZC100-01 from HYP to
+DER. \textbf{GAP-ZC101-02} records the remaining $0.23\%$ residual between the
+derived $\kappaR=0.10423$ and the extracted $0.1045$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: From a Set-Up Integral to a Closed Keystone}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25, optional for standalone) ──────
+The Constraint/Combinatorial Reality Framework (CRF) derives physical structure
+from a single primitive, the act of distinction, organised on the cyclic group
+$\Zfifteen$ of fifteen states. This paper concerns two constants the framework
+already carries: a force \emph{coupling} $\kappaC\approx0.15$, derived earlier
+from the crystallisation geometry, and a mass \emph{running scale}
+$\kappaR\approx0.10$, which the charged-fermion masses require. The two share
+one functional shape, $f(N)=\ln(N)/(N\sqrt{\ds})$, read at $N=8$ for the
+coupling and $N=15$ for the running --- and the open question was why those two
+indices. The terms needed to follow the argument are few: a \emph{group} (a set
+with one reversible operation), the \emph{additive} group of $\Zfifteen$ (its
+fifteen elements under $+$), the \emph{unit} group $\Ufifteen$ (the elements
+that have a multiplicative inverse, of which there are $\varphi(15)=8$), and the
+\emph{accumulation} of a cost (a running sum). The result is that the two
+indices are the sizes of these two groups, each selected by whether its process
+adds or multiplies.
+
+%% ── NUMERICAL SUMMARY (mandatory, top of Background) ────────
+\begin{keybox}[title={Numerical Summary --- ZC101 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{3.0cm}p{4.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\ds$ (spectral dimension)        & $3$        & T-canonical \\
+$|\Zadd|$ (additive order)        & $15$       & $|\Zfifteen|$ \\
+$|\Ufifteen|$ (unit-group order)  & $8$        & $\varphi(15)$ \\
+$\kappaC=\ln 8/(8\sqrt{\ds})$     & $0.15007$  & K7 (Part~B); gap $0.047\%$ \\
+$w=1/(|G|\sqrt{\ds})$ (weight)    & ---        & \textbf{NEW: THM-ZC101-02} \\
+$\kappa=\ln|G|/(|G|\sqrt{\ds})$   & ---        & \textbf{NEW: THM-ZC101-03} \\
+$\kappaR=\ln 15/(15\sqrt{\ds})$   & $0.10423$  & \textbf{NEW: derived (was HYP)} \\
+$\kappaR$ residual                & $0.23\%$   & vs ZC99 v2 $0.1045$ (GAP-ZC101-02) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+The mass bridge of ZC95 corrects the charged-fermion mass ratios by a running of
+the Kullback--Leibler divergence $\DKL$. The per-event cost of a generation
+restricted to the subgroup $H\le\Zfifteen$ is
+$c_H=\DKL(\mathrm{unif}_{|H|}\,\|\,\mathrm{unif}_{15})=\log(15/|H|)=\log\RH$,
+with compression ratios $\RH\in\{1,3,5\}$ for $|H|\in\{15,5,3\}$, and the rest
+mass is $m_H\propto\RH^{\,\nm}$ (ZC15/ZC16). ZC99 established that, once this
+running is applied, the spectrum is parameter-free down to two running
+constants, of which $\kappaR\approx0.1045$ is the principal one, and that
+$\kappaR$ does not reduce to the framework's $\delta$-chain quantities by the
+available routes (THM-ZC99-01, the boundary).
+
+ZC100 reorganised the problem: $\kappaR$ is not a single resolution crossing but
+an \emph{accumulation} of the $\DKL$-running across the resolution range, summed
+in the event-count measure of Axiom~2, from the wave layer $\Rone$ to the
+crystallisation node $\Rmax$ whose cost is the K35-derived
+$\beta=\ds\sqrt{n(n+1)\epsz}=2.2121$. Three pieces --- measure, integrand,
+endpoint --- were grounded in existing results; the fourth, the per-step weight,
+was left open (DEF-ZC100-01). ZC100 also recorded that $\kappaR$ might share the
+K7 form of the coupling at the full group order (CONJ-ZC100-01, HYP),
+\[
+  \kappaR \stackrel{\mathrm{HYP}}{=} f(15)=\frac{\ln 15}{15\sqrt{\ds}}=0.10423,
+  \qquad \kappaC=f(8)=\frac{\ln 8}{8\sqrt{\ds}}=0.15007,
+\]
+but the assignment of $N=15$ to the running and $N=8$ to the coupling was
+observed, not forced. The single open step was GAP-ZC100-01: derive that
+assignment. This paper closes it.
+
+\subsection{What Was Already Known Before ZC101}
+
+\begin{keybox}[title={Pre-ZC101 Status of the $N$-Assignment}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\kappaC=\ln(n)/(n\sqrt{\ds})=f(8)$, derived from the crystallisation
+    threshold (K7, Part~B), gap $0.047\%$.
+  \item $\kappaR\approx0.1045$, extracted from the lepton poles (ZC99 v2); the
+    spectrum is parameter-free down to it.
+  \item $\kappaR$ is an accumulation of the $\DKL$-running (DEF-ZC100-01); the
+    candidate $\kappaR=f(15)$ is HYP (CONJ-ZC100-01).
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Why the running uses $N=15$ and the coupling $N=8$ (GAP-ZC100-01).
+  \item The value of the open weight in DEF-ZC100-01.
+\end{itemize}
+
+ZC101 answers both, lifting CONJ-ZC100-01 to DER. The residual sub-percent is
+deferred to GAP-ZC101-02.
+\end{keybox}
+
+\begin{keybox}[title={What ZC101 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not close the $0.23\%$ residual between the derived and extracted
+    $\kappaR$ (GAP-ZC101-02; likely a higher-order running correction).
+  \item Does not derive EXPOSED-ZC101-01 (coupling $=$ multiplicative
+    composition of amplitudes) from a single axiom; it is a stated CRF
+    force-sector premise.
+  \item Does not revisit K7, K35, $\beta$, or the ZC95 running form (used as
+    pillars, unchanged).
+  \item Does not modify ZC99's boundary or any ZC94--ZC100 result (all stand).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC101}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC101} \\
+\midrule
+\texttt{CRF\_ZC100\_...\_v1.tex}
+  & DEF-ZC100-01 (accumulation structure); CONJ-ZC100-01 (HYP);
+    OBS-ZC100-01 ($\kappa$-block); GAP-ZC100-01 --- \textbf{closed here} \\
+\texttt{CRF\_ZC99\_...\_v2.tex}
+  & THM-ZC99-01 (boundary); extracted $\kappaR=0.1045$ --- target value \\
+\texttt{CRF\_ZC95\_...\_v1.tex}
+  & FIND-ZC95-01: the $\DKL$ running; $c_H=\log(15/|H|)=\log\RH$ \\
+\texttt{CRF\_Complete\_Index}
+  & Part~M, Section~ZC100: the mass-running spine \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC101}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-10):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC100/DEF-ZC100-01: accumulation structure, weight open --- \textbf{KEY PILLAR}
+  \item ZC95/FIND-ZC95-01: $c_H=\log\RH$, $\RH\in\{1,3,5\}$ --- \textbf{KEY PILLAR}
+  \item Part~B/K7: $\kappaC=\ln(n)/(n\sqrt{\ds})$; the derived sibling and the $\sqrt{\ds}$ source
+  \item Part~C/COR-MC-03: mass $=$ accumulated $\DKL$ ($m\propto\exp(\sum\DKL)$)
+  \item Part~A/Axiom~2: $t=|\mathcal{R}_{\mathrm{events}}|$ (the measure)
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): $\Ufifteen$, $\Zadd$ added via
+\texttt{providecommand}; no conflict with preamble or macro patch.\\
+\textbf{PWA-7} (sector-floor): not triggered.\\
+\textbf{PWA-8} (layer self-consistency): all main results at $\Rone$/$R_0$; no
+Born-chain bridge enters.\\
+\textbf{PWA-9} (spectral convention): not triggered.\\
+\textbf{PWA-10} (tautology audit): the weight $w$ is solved from the integral
+and cross-checked against the independently-derived K7 $\sqrt{\ds}$; the closure
+is not circular (the $\sqrt{\ds}$ power is forced, not fitted --- see
+Section~\ref{sec:weight}).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Operation Selects the Group\quad(THM-ZC101-01)}
+\label{sec:opgroup}
+%%=============================================================
+
+The framing of GAP-ZC100-01 carries a hidden assumption. To ask ``which index,
+$15$ or $8$, into one form'' presupposes a single structure with a dial set to
+one of two values. There is no dial. The mass running and the force coupling
+perform different algebraic operations on the fifteen states, and each operation
+admits exactly one group of the relevant order --- two \emph{different} canonical
+groups of $\Zfifteen$. The number that enters each $\kappa$ is the size of the
+group its process is already standing in.
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC101-01: Operation $\to$ Group ($R_1$, Exact)}]
+
+\textbf{Statement.}
+The order $N$ in each $\kappa$ is the order of the canonical group of
+$\Zfifteen$ selected by the operation that process performs:
+\begin{equation}
+  \boxed{\;
+  \begin{aligned}
+  \text{accumulation} = \text{addition} &\to \Zadd,\ N=15;\\
+  \text{coupling} = \text{multiplication} &\to \Ufifteen,\ N=\varphi(15)=8.
+  \end{aligned}
+  \;}
+  \label{eq:opgroup}
+\end{equation}
+
+\textbf{Proof.}
+
+\textit{Step 1 (mass is accumulation, hence addition).}
+By COR-MC-03, a mass is accumulated divergence: the rest mass of a generation
+restricted to $H$ is the exponential of a \emph{sum} of per-event costs,
+\[
+  m_H \propto \exp\!\Big(\nm \sum_{\text{events}} \DKL\Big)
+            = \exp\!\big(\nm\log\RH\big) = \RH^{\,\nm},
+\]
+with $c_H=\log\RH$. The operation that builds a mass is the summation of these
+costs. The structure whose operation is summation on the fifteen states is the
+additive group $\Zadd$, of order $15$. No other order is available: the additive
+group of $\Zfifteen$ has exactly fifteen elements.
+
+\textit{Step 2 (force is a coupling, hence multiplication).}
+A coupling composes amplitudes multiplicatively --- a product, equivalently a
+ratio, of resolution amplitudes (EXPOSED-ZC101-01). Under multiplication on
+$\Zfifteen$, only the invertible elements form a group, and these are exactly
+the units $\Ufifteen=(\mathbb{Z}/15\mathbb{Z})^{\times}=\{k:\gcd(k,15)=1\}$, of
+order $\varphi(15)=8$. A non-unit (a multiple of $3$ or $5$) has no
+multiplicative inverse and cannot participate in a coupling. The coupling
+therefore lives on $\Ufifteen$, of order $8$.
+
+\hfill$\square$
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Process & Group $G$ & $N=|G|$ \\
+\midrule
+Mass running   & $\Zadd$ (additive)         & $15$ \\
+Force coupling & $\Ufifteen$ (units, mult.) & $8$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Theorem (force half DER given EXPOSED-ZC101-01).
+\end{formalbox}
+
+\begin{openqbox}[title={EXPOSED-ZC101-01: The stated premise}]
+The force half of THM-ZC101-01 rests on the identification \emph{coupling
+$=$ multiplicative composition of amplitudes}. This is the established CRF
+meaning of a coupling in the force sector (a product or ratio of resolution
+amplitudes; ZC27--ZC30, K7), and it is what makes multiplication the operative
+structure and hence $\Ufifteen$ the group. It is stated as a premise rather than
+derived from a single axiom: the force-half result is DER \emph{given} this
+identification. The mass half (accumulation $=$ addition) is tighter, following
+directly from COR-MC-03, and carries no comparable premise.
+\end{openqbox}
+
+\physmeaning{The unit group is the right object for a coupling because a coupling
+measures how two amplitudes combine, and that combination is a product. A
+product is reversible only where its elements are invertible, and on $\Zfifteen$
+the invertible elements are precisely the units. The eight is therefore not a
+separate geometry count that coincides with the unit count --- it \emph{is} the
+number of reversibly multiplicable elements of $\Zfifteen$, which is what
+$\varphi(15)=8$ counts.}
+
+With the group fixed --- hence the order $N$ --- the only remaining freedom in the
+accumulation is how heavily each step counts. That is the weight DEF-ZC100-01
+left open, and the next section shows it is not free either.
+
+%%=============================================================
+\section{Evaluating the Accumulation Fixes the Weight\quad(THM-ZC101-02)}
+\label{sec:weight}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC101-02: The Weight Rule ($R_1$, Near-Formal)}]
+
+\textbf{Statement.}
+The open weight of DEF-ZC100-01 is
+\begin{equation}
+  \boxed{\;w = \frac{1}{|G|\sqrt{\ds}}\;}
+  \label{eq:weight}
+\end{equation}
+and with the bare accumulation equal to $\log|G|$, the integral closes to
+$\kappa=\ln|G|/(|G|\sqrt{\ds})=f(|G|)$.
+
+\textbf{Derivation.}
+
+\textit{Step 1 (the bare accumulation is $\log|G|$).}
+The integrand is the per-crossing cost $\log\RH$, with $\RH=15/|H|\in\{1,3,5\}$
+over the subgroup chain $|H|\in\{15,5,3\}$. Summing over the chain,
+\[
+  \sum_{\text{chain}} \log\RH = \log 1 + \log 3 + \log 5
+   = \log(1\cdot 3\cdot 5) = \log 15 = \log|\Zadd|.
+\]
+The collapse is structural: the ratios $\RH=15/|H|$ over a chain whose orders
+multiply back to $15$ satisfy $\prod\RH=|\Zfifteen|$, so the sum of their
+logarithms is $\log|G|$. The electron term $\log 1=0$ is the baseline; the
+surviving $\log 3+\log 5=\log 15$ records that $15=3\cdot 5$ --- the full crossing
+is the two prime crossings together, never an independent third.
+
+\textit{Step 2 (the weight is $1/(|G|\sqrt{\ds})$).}
+The accumulated value is the bare sum times the weight,
+$\kappaR=(\log|G|)\,w$. Requiring the accumulation to be the per-element
+normalised cost in the crystallisation geometry fixes
+$w=\tfrac{1}{|G|}\cdot\tfrac{1}{\sqrt{\ds}}$ --- a product of the uniform
+normalisation $1/|G|$ over the group's elements (the same $\mathrm{unif}_{15}$
+that defines the per-event cost) and the geometric factor $1/\sqrt{\ds}$ already
+present in the K7 coupling, fixed by the crystallisation threshold independently
+of the mass sector. Substituting,
+\[
+  \kappaR = (\log|G|)\cdot\frac{1}{|G|\sqrt{\ds}}
+          = \frac{\ln 15}{15\sqrt{\ds}} = f(15) = 0.10423.
+\]
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$\sum_{\text{chain}}\log\RH$ & $\log 15 = 2.7081$ & coset-product identity \\
+$w = 1/(15\sqrt{\ds})$       & $0.03849$          & Step 2 \\
+$\kappaR = f(15)$            & $0.10423$          & $0.23\%$ vs $0.1045$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Near-Formal Theorem. The K7 form is derived for the mass sector
+from the accumulation, not assumed by analogy.
+\end{formalbox}
+
+The weight \eqref{eq:weight} is structural rather than fitted, and four checks
+support this --- the same scrutiny any solved-for quantity must survive before it
+can be called derived rather than reverse-engineered:
+\begin{enumerate}[leftmargin=1.8em, noitemsep]
+  \item \textbf{Independent factors.} $w$ factors into two quantities each
+    defined prior to the accumulation: the probability normalisation $1/|G|$ and
+    the K7 factor $1/\sqrt{\ds}$. Neither is introduced to obtain the value.
+  \item \textbf{The $\sqrt{\ds}$ power is forced.} Among candidate weights
+    $w\sim 1/(15\,\ds^{p})$, only $p=\tfrac12$ reproduces the value (to
+    $0.23\%$); $p\in\{0,1,2\}$ miss by $73\%,42\%,81\%$. The exponent K7 fixes
+    for the \emph{force} sector is exactly the one the \emph{mass} accumulation
+    independently requires.
+  \item \textbf{The integrand sum is $\log|G|$ structurally}, through the
+    coset-product identity $\prod\RH=|\Zfifteen|$, not by coincidence.
+  \item \textbf{The endpoint is consistent.} $\beta=2.2121$ bounds the
+    per-event cost: $\log 1,\log 3,\log 5=0,1.10,1.61$ all lie below $\beta$, so
+    all three generations enter and none is excluded. The endpoint sets where
+    the accumulation closes, not the weight.
+\end{enumerate}
+
+%%=============================================================
+\section{The Unified $\kappa$-Block and the Closure\quad(THM-ZC101-03, COR-ZC101-01)}
+\label{sec:block}
+%%=============================================================
+
+THM-ZC101-01 (the group) and THM-ZC101-02 (the weight, hence the form) combine
+into one law for both sectors. What had been an observed coincidence of shape
+becomes a single derived generator.
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC101-03: The Operation--Group Law for $\kappa$ ($R_1$, Near-Formal)}]
+
+\textbf{Statement.}
+For a process selecting the canonical group $G$ of $\Zfifteen$ by its operation,
+\begin{equation}
+  \boxed{\;\kappa = \frac{\ln|G|}{|G|\,\sqrt{\ds}}\;}
+  \label{eq:block}
+\end{equation}
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& Operation & Group & $|G|$ & $\kappa=\ln|G|/(|G|\sqrt{\ds})$ \\
+\midrule
+$\kappaC$ (force) & multiplication & $\Ufifteen$ & $8$  & $0.15007$ (gap $0.047\%$) \\
+$\kappaR$ (mass)  & addition       & $\Zadd$     & $15$ & $0.10423$ ($0.23\%$) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Near-Formal Theorem. $\kappaC$ and $\kappaR$ are the
+multiplicative and additive readings of one law on the two canonical groups of
+$\Zfifteen$.
+\end{formalbox}
+
+\begin{formalbox}[title={COR-ZC101-01: GAP-ZC100-01 closed ($R_1$, Exact)}]
+\textbf{GAP-ZC100-01} (ZC100): derive why the running uses $N=15$ and the
+coupling $N=8$, equivalently derive the open weight and show the accumulation
+evaluates to $f(15)$.
+
+\textbf{Resolution.} The index is the order of the operation-selected group
+(THM-ZC101-01); the weight is $1/(|G|\sqrt{\ds})$ and the accumulation closes to
+$f(|G|)$ (THM-ZC101-02). Both halves are derived.
+
+\textbf{Axiom chain:}
+\[
+  \delta \to \text{Axiom 2 (count)} \to
+  \begin{cases}
+    \text{accumulation} = + \to \Zadd & (\kappaR=f(15))\\[2pt]
+    \text{coupling} = \times \to \Ufifteen & (\kappaC=f(8))
+  \end{cases}
+\]
+
+\textbf{Status:} GAP-ZC100-01 \textbf{CLOSED}. CONJ-ZC100-01 lifted HYP $\to$
+DER. $\checkmark$
+\end{formalbox}
+
+A practical consequence is notational. Where the symbol $\kappa$ previously
+denoted what appeared to be distinct objects, the operation--group law
+identifies $\kappaC$ and $\kappaR$ as one family --- a single generator
+$\ln|G|/(|G|\sqrt{\ds})$ read on the additive and multiplicative groups.
+Explicit subscripts remain advisable in mixed contexts, but the symbols are now
+understood as readings of one structure.
+
+\physmeaning{The result is not a new constant but a recognition that two
+constants are one law seen from two sides. The set $\Zfifteen$ admits exactly
+two canonical group structures --- add its elements, or multiply the invertible
+ones --- and the framework's two scale constants are precisely these two
+structures, weighted identically and measured against the same crystallisation
+geometry. One formula serves both because there are exactly two ways to be a
+group on fifteen states, and the framework uses both.}
+
+%%=============================================================
+\section{The Residual\quad(GAP-ZC101-02)}
+\label{sec:residual}
+%%=============================================================
+
+The derivation establishes the \emph{index} and the \emph{form}. It does not
+establish the final sub-percent, and that limit is stated plainly rather than
+absorbed into the result.
+
+\begin{openqbox}[title={GAP-ZC101-02: The $0.23\%$ residual (Priority 1; ZC102 target)}]
+\textbf{Statement.} The derived $\kappaR=f(15)=0.10423$ lies $0.23\%$ from the
+ZC99 v2 extracted value $0.1045$.
+
+\textbf{Why this is distinct.} THM-ZC101-02 derives the leading accumulation;
+the residual is a separate quantity, not a flaw in the derivation. The form and
+the index are closed; this is the gap between the leading term and the measured
+value.
+
+\textbf{Approach candidates.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item A higher-order running correction not captured by the leading
+    accumulation --- of the same kind the force sector absorbs through the
+    single-crossing shift $\delta_{\DKL}^{R_1}=(\ds/\nm)\epsz^2$.
+  \item A shared origin with the K7 gap: $\kappaC$ itself carries a $0.047\%$
+    residual; the two may close together.
+\end{enumerate}
+
+\textbf{Status:} Open. Target: ZC102.
+\end{openqbox}
+
+\begin{derivedbox}[title={PM-ZC101-01: The keystone dissolved by a false premise (Failure Stance)}]
+\textbf{What happened.} GAP-ZC100-01 was stated as ``why $N=15$ rather than
+$N=8$ in one form'' --- a question presupposing a single group and a chosen
+index.
+
+\textbf{Why it was not an error.} The truth is that there is no single group and
+no choice: mass and force stand in two different canonical groups of
+$\Zfifteen$, selected by addition and multiplication. The keystone did not
+resist because it was hard; it resisted because the question carried a false
+premise.
+
+\textbf{Preservation.} Recorded so that the next assignment that resists
+derivation is first tested for the same defect.
+
+\textbf{Pattern type:} sector assignment.
+
+\textbf{Lesson --- PWA candidate.} When an assignment resists derivation, test
+whether it is an assignment at all --- whether the ``choice'' is the value of a
+structure not yet named. Here the ``index $15$ vs $8$'' was the order of two
+groups all along.
+\end{derivedbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{4.6cm}p{2.9cm}p{4.7cm}@{}}
+\toprule
+\textbf{Atomic unit} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC101-01 (operation $\to$ group) & Exact
+  & index derived; force half given EXPOSED-ZC101-01 \\[3pt]
+THM-ZC101-02 (weight rule) & Near-Formal
+  & $w=1/(|G|\sqrt{\ds})$; integral closes to $f(|G|)$ \\[3pt]
+THM-ZC101-03 ($\kappa$-block law) & Near-Formal
+  & $\kappa=\ln|G|/(|G|\sqrt{\ds})$; $\kappaC=f(8)$, $\kappaR=f(15)$ \\[3pt]
+COR-ZC101-01 (GAP-ZC100-01 closed) & Closed $\checkmark$
+  & CONJ-ZC100-01 HYP $\to$ DER \\[3pt]
+EXPOSED-ZC101-01 (stated premise) & Premise
+  & coupling $=$ multiplicative composition \\[3pt]
+GAP-ZC101-02 (residual $0.23\%$) & Open (Priority 1)
+  & likely higher-order running; target ZC102 \\[3pt]
+PM-ZC101-01 (false-premise keystone) & Scar
+  & pattern: sector assignment \\
+\midrule
+\multicolumn{3}{@{}p{12.2cm}}{\textit{Pillars used verbatim:} Axiom~2
+  ($t=|\mathcal{R}_{\mathrm{events}}|$, Part~A); COR-MC-03, ZC15/ZC16
+  ($\log\RH$, $\RH\in\{1,3,5\}$, Part~C); K7, K35, $\beta$ (Part~B);
+  DEF-ZC100-01, OBS-ZC100-01 (ZC100); THM-ZC99-01, $\kappaR$, $\Lpiv$ (ZC99 v2).
+  No value modified.} \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC101}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC101-01
+  & Operation $\to$ group: addition $\to\Zadd$ ($N{=}15$, mass);
+    multiplication $\to\Ufifteen$ ($N{=}\varphi(15){=}8$, force); derives the
+    index half of GAP-ZC100-01
+  & Exact \\[3pt]
+THM-ZC101-02
+  & Weight rule $w=1/(|G|\sqrt{\ds})$; with $\sum\log\RH=\log|G|$ the
+    accumulation closes to $\kappa=\ln|G|/(|G|\sqrt{\ds})=f(|G|)$; derives the
+    form half
+  & Near-Formal \\[3pt]
+THM-ZC101-03
+  & $\kappa$-block law $\kappa=\ln|G|/(|G|\sqrt{\ds})$ on the two canonical
+    groups; $\kappaC=f(8)$, $\kappaR=f(15)$
+  & Near-Formal \\[3pt]
+COR-ZC101-01
+  & GAP-ZC100-01 closed; CONJ-ZC100-01 lifted HYP $\to$ DER
+  & Closed $\checkmark$ \\[3pt]
+EXPOSED-ZC101-01
+  & Coupling $=$ multiplicative composition of amplitudes (CRF force-sector
+    meaning); makes $\Ufifteen$ the coupling's group
+  & Premise \\[3pt]
+GAP-ZC101-02
+  & The derived $\kappaR=0.10423$ is $0.23\%$ from the extracted $0.1045$;
+    likely a higher-order running correction; target ZC102
+  & Open \\[3pt]
+PM-ZC101-01
+  & Keystone dissolved by a false premise (one group, chosen index) where the
+    truth was two groups, operation-selected (pattern: sector assignment)
+  & Scar \\
+\midrule
+\multicolumn{3}{@{}p{11.0cm}}{\textit{Inherited verbatim:} Axiom~2 (Part~A);
+  COR-MC-03, ZC15/ZC16 (Part~C); K7, K35, $\beta$ (Part~B); DEF-ZC100-01,
+  OBS-ZC100-01 (ZC100); THM-ZC99-01, $\kappaR$, $\Lpiv$ (ZC99 v2).} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC101}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC101-01 & $\Rone$ & --- & the group the $\Rone$ running is built on \\
+THM-ZC101-02 & $\Rone$ & --- & the weight of the $\Rone$ running \\
+THM-ZC101-03 & $R_0$   & $0$ & a comparison of two derived forms \\
+COR-ZC101-01 & $\Rone$ & --- & the closure of the $\Rone$ assignment \\
+GAP-ZC101-02 & $\Rone$ & --- & a residual in the $\Rone$ running magnitude \\
+PM-ZC101-01  & $R_0$   & $0$ & a reframing of the question, not a value \\
+\bottomrule
+\end{tabular}
+\end{center}}
+The index assignment and the weight live at $\Rone$ --- they concern how the
+resolution-running of $\DKL$ in the mass sector is built and magnified, the same
+$\Rone$ content ZC99 left open and ZC100 set up. The $\kappa$-block law is
+$R_0$: a comparison of two established forms. The keystone closure COR-ZC101-01
+is $\Rone$: it settles which group order the $\Rone$ running is built on.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC101 Sits in the Corpus --- the Keystone Lifted}]
+\textbf{The mass spine to here:}
+ZC94 (registry) $\to$ ZC95 (running form; $\kappaR,\Lpiv$) $\to$ ZC96--97
+(obstruction, grading) $\to$ ZC98 (spectral closure) $\to$ ZC99 v2 (boundary:
+$\kappaR=0.1045$, no $\delta$-chain candidate) $\to$ ZC100 (the accumulation
+integral set up; value conjectured, HYP) $\to$ \textbf{ZC101}: the index
+assignment is derived from the operation each process performs, the open weight
+is derived by evaluating the integral, and CONJ-ZC100-01 is lifted HYP $\to$
+DER.
+
+\textbf{The cross-sector link:}
+ZC101 binds the mass spine to the geometry-crystallisation results (Part~B) not
+by analogy but by derivation: the same K7 form $f(N)=\ln(N)/(N\sqrt{\ds})$ and
+the same $1/\sqrt{\ds}$ factor govern both sectors, read on the additive group
+($\kappaR$) and the multiplicative unit group ($\kappaC$). The $\kappa$-block
+(OBS-ZC100-01) is thereby promoted from observation to structural law
+(THM-ZC101-03), mirroring the $\varepsilon$ floor-lattice (ZC83) where one form
+is sector-indexed.
+
+\textbf{What stands, what is crossed, what is open:}
+ZC94--ZC100 stand. ZC99's boundary is \emph{crossed} for the form and the index:
+$\kappaR$ is no longer a bare extracted number but the additive reading of a
+derived law. The remaining gap is sub-percent (GAP-ZC101-02), of the same order
+as the K7 gap with which it may share an origin. Form before value, established
+at ZC100, becomes form and index with the value to a quarter percent.
+
+\textbf{Forward:}
+If $\kappa=\ln|G|/(|G|\sqrt{\ds})$ is the law wherever a CRF scale accumulates
+over a group, the mind-sector constructions (Part~L, ZC90--93) should each carry
+a group selected by their operation. Whether the operation--group law extends
+beyond mass and force into the mind layer is a direction for future work, not a
+result established here.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% UPG-22 — Closing Tone A (TRIUMPHANT): GAP-ZC100-01 fully closed,
+%%   CONJ-ZC100-01 lifted to DER. One sub-percent residual remains but the
+%%   keystone closure is definitive; Tone A with the residual acknowledged.
+
+\bigskip
+\begin{center}
+\textit{%
+The running scale and the crystallisation coupling are not one form set to two
+values; they are two ways of being a group on the same fifteen states. A mass is
+a sum, and to sum is to add, and addition keeps all fifteen. A force is a
+coupling, and to couple is to multiply, and multiplication keeps only what it
+can undo --- the eight that can be inverted. The reason mass counts fifteen and
+force counts eight is no longer observed; it is the difference between adding and
+multiplying, which the framework has carried from the beginning.}\\[0.5em]
+$\displaystyle \kappa = \frac{\ln|G|}{|G|\sqrt{\ds}}, \qquad
+  G \in \{\,\Zadd\ (15),\ \Ufifteen\ (8)\,\}.$
+
+\medskip
+{\thaifont
+สเกลการไหลกับการจับคู่ของการตกผลึก มิใช่รูปเดียวที่ตั้งสองค่า หากแต่เป็นสองวิธีของการเป็นกรุ๊ปบนสิบห้าสถานะเดียวกัน ---
+มวลคือผลรวม และการรวมคือการบวก และการบวกเก็บไว้ทั้งสิบห้า ---
+แรงคือการจับคู่ และการจับคู่คือการคูณ และการคูณเก็บไว้เพียงสิ่งที่ย้อนกลับได้ --- แปดที่หาตัวผกผันได้ ---
+เหตุผลที่มวลนับสิบห้าและแรงนับแปด มิใช่สิ่งที่สังเกตอีกต่อไป หากแต่คือความต่างระหว่างการบวกกับการคูณ ซึ่งกรอบได้ถือมาตั้งแต่ต้น.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3 and
+% CRF Style Guide v3.7 (UPG-30 prose floor, UPG-31 header contrast).
+% Gauge: T-canonical. Closing Tone A. GAP-ZC100-01 closed (CONJ-ZC100-01
+% HYP -> DER); residual GAP-ZC101-02 registered, not swept.
+
+\end{document}

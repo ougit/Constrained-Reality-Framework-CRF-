@@ -1,0 +1,88 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+def run_crf_session(beta_val, noise_val, steps=50000, n_nodes=300, measure_interval=1000):
+    LN2 = np.log(2)
+    EPS_0 = LN2 / 2
+    D_0 = 1.0
+    ALPHA = LN2
+    D_DIFF = LN2**2 / D_0
+    
+    omega = np.random.normal(0, EPS_0, n_nodes)
+    history_ds = []
+    
+    for i in range(steps):
+        diff = np.abs(omega[:, None] - omega[None, :])
+        W = np.exp(-diff / EPS_0)
+        np.fill_diagonal(W, 0)
+        L = np.diag(W.sum(axis=1)) - W
+        
+        relational_flow = -D_DIFF * (L @ omega)
+        growth = ALPHA * omega
+        saturation = -beta_val * (omega**3)
+        xi = np.random.normal(0, noise_val, n_nodes)
+        
+        omega += (relational_flow + growth + saturation + xi)
+        
+        theta = 1 - np.exp(-(omega**2) / D_0)
+        omega[omega > theta] *= (1 - theta[omega > theta])
+        
+        if i % measure_interval == 0:
+            W = np.exp(-np.abs(omega[:, None] - omega[None, :]) / EPS_0)
+            prob_matrix = W / (W.sum(axis=1, keepdims=True) + 1e-9)
+            walk_len = 10
+            p_t = np.trace(np.linalg.matrix_power(prob_matrix, walk_len)) / n_nodes
+            d_s = -2 * np.log(p_t + 1e-9) / np.log(walk_len)
+            history_ds.append(d_s)
+    
+    return history_ds
+
+# Extended Multi-Run
+beta_val = 3.0
+noise_val = 0.005
+n_runs = 10
+
+all_histories = []
+final_ds = []
+
+print("Starting Extended Stability Test...")
+for r in range(n_runs):
+    history = run_crf_session(beta_val, noise_val)
+    all_histories.append(history)
+    final_ds.append(history[-1])
+    print(f"Run {r+1}: Final d_s = {history[-1]:.4f}")
+
+# Trajectories
+plt.figure(figsize=(12,6))
+for h in all_histories:
+    plt.plot(np.arange(len(h))*1000, h, alpha=0.6)
+plt.axhline(y=3.0, color='red', linestyle='--', label='Target 3D Attractor')
+plt.title(f"Extended Stability Trajectories (β={beta_val}, Noise={noise_val})")
+plt.xlabel("Steps")
+plt.ylabel("Spectral Dimension (d_s)")
+plt.legend()
+plt.show()
+
+# Histogram
+plt.figure(figsize=(8,6))
+plt.hist(final_ds, bins=10, color='skyblue', edgecolor='black')
+plt.axvline(x=3.0, color='red', linestyle='--', label='Target 3D Attractor')
+plt.title(f"Distribution of Final d_s (β={beta_val}, Noise={noise_val})")
+plt.xlabel("Final Spectral Dimension (d_s)")
+plt.ylabel("Frequency")
+plt.legend()
+plt.show()
+
+ผล
+
+ Starting Extended Stability Test...
+Run 1: Final d_s = 4.9469
+Run 2: Final d_s = 3.6217
+Run 3: Final d_s = 3.9099
+Run 4: Final d_s = 4.1157
+Run 5: Final d_s = 3.5432
+Run 6: Final d_s = 4.3522
+Run 7: Final d_s = 4.0346
+Run 8: Final d_s = 4.0062
+Run 9: Final d_s = 3.9429
+Run 10: Final d_s = 3.6195

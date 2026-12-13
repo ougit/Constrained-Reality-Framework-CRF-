@@ -1,0 +1,15 @@
+bash
+
+cd /home/claude && python3 probe_zc157_retention.py
+Output
+
+==========================================================================
+[K-BOUND + tightness] eta vs exp(-D/2), several imprint families
+==========================================================================
+          family |      D_KL |     eta=BC |   e^(-D/2) | ok
+
+I'm seeing an issue in the bracket search loop where the tilt Q saturates—as the exponential tilt parameter grows, Q converges to a point mass on the maximum, capping the achievable KL divergence at ln(1/P0[argmax]). When the requested divergence exceeds this limit, the search gets stuck in an infinite loop with overflow. I need to either cap the divergence at its theoretical maximum or normalize it properly.
+The fix is to work in log-space to avoid overflow and check whether the requested divergence is achievable before starting the search—if it exceeds about 90% of the maximum achievable divergence, I'll skip that case
+
+
+For the Bernoulli family, the maximum KL divergence between a Bernoulli distribution with parameter p and the uniform distribution reaches ln 2 ≈ 0.693 as p approaches 1, so I need to cap the divergence threshold below this value and skip cases where it exceeds that limit.

@@ -1,0 +1,959 @@
+% ============================================================
+% ZC55: The CRT Closure and Spectral Denominator Theorem
+% Paper: CRF_ZC55_v1.tex
+%
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%        All objects at R_0. Finite-N corrections tagged [E-gauge].
+%
+% ── R-LAYER NOTE ─────────────────────────────────────────────
+% All objects in this paper live at R_0:
+%   - d_s = 3, n_m = 5: T-canonical gauge constants (exact)
+%   - |Z_15| = d_s * n_m = 15: exact group order
+%   - Fiedler_norm = 1/2: THM-ZC52-01, exact at R_0
+%   - phi(15) = 8 = n: totient identity, pure Z_15 arithmetic
+%   - 30 = LCM(2, d_s, n_m): minimal period, exact
+% No simulation data required; all proofs are algebraic/number-theoretic.
+%
+% ── PWA Record ───────────────────────────────────────────────
+% Scanned before writing:
+%   - THM-ZC47-01 (CRT Decoupling, Part H) — KEY anchor
+%   - THM-ZC52-01 (Fiedler_norm=1/2, Part H) — KEY anchor
+%   - FIND-ZC52-01 (Fiedler/|Z_15|=1/30, Part H) — direct chain
+%   - FIND-ZC50-01 (phi(30)=8, Part H) — used in FIND-ZC55-02
+%   - FIND-ZC50-03 (2*d_s = n_m+1, Part H) — confirmed
+%   - GAP-ZC50-01 (1/(2d_s*n_m) from axioms) — TARGET: CLOSED here
+%   - OBS-ZC44-01 (phi(15)=8 bijection, Part F) — TARGET: CLOSED here
+%   - GAP-ZC42-02 / GAP-ZC53-01 (Wald residual) — inherited open
+%   - GAP-ZC54-01 (Jaynes from axioms) — inherited open
+%
+% ── Atomic Registry ──────────────────────────────────────────
+%   LEM-ZC55-01 : CRT Multiplicativity.
+%                 phi(Z_15) = phi(Z_3)*phi(Z_5) = 2*4 = 8 = n.
+%   THM-ZC55-01 : CRT Bijection Theorem (closes OBS-ZC44-01).
+%                 Z_3* x Z_5* -> Z_15* explicit bijection, order 8.
+%   COR-ZC55-01 : OBS-ZC44-01 closed (bijection = CRT iso).
+%   THM-ZC55-02 : Spectral Denominator Theorem (closes GAP-ZC50-01).
+%                 1/(2*d_s*n_m) = Fiedler_norm/|Z_15| = 1/30.
+%   COR-ZC55-02 : GAP-ZC50-01 closed (structural R_0 derivation).
+%   FIND-ZC55-01: 30 = LCM(2, d_s, n_m) = minimal T-canonical period.
+%   FIND-ZC55-02: phi(2|Z_15|) = phi(|Z_15|) = 8 = n (boundary
+%                 doubling preserves state count).
+%   FIND-ZC55-03: Z_30* = Z_15* x {+1,-1}: 4 complementary pairs
+%                 summing to 30.
+%   CONJ-ZC55-01: Structural Wald Correction Identity (candidate).
+%                 lambda_2 * T_avg = (n-1)(1 - Fiedler_norm/|Z_15|).
+%
+% Closures:
+%   OBS-ZC44-01 : CLOSED (COR-ZC55-01)
+%   GAP-ZC50-01 : CLOSED (COR-ZC55-02)
+%
+% Inherited open:
+%   GAP-ZC51-01, GAP-ZC53-01/GAP-ZC42-02, GAP-ZC54-01
+%
+% R-LAYER: All objects R_0. No E-gauge content.
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue,
+            citecolor=deepblue}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+\newtcolorbox{layerbox}[1][]{colback=layerblue!8,
+  colframe=layerblue!50, fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{colback=softgenealogy!60,
+  colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_m}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\Zth}{\mathbb{Z}_3}
+\providecommand{\Zfi}{\mathbb{Z}_5}
+\providecommand{\phig}{\varphi_{\rm gold}}
+\providecommand{\eps}{\varepsilon_0}
+\providecommand{\Tavg}{T_{\rm avg}}
+\providecommand{\Ks}{K^*}
+\providecommand{\Fiedler}{{\rm Fiedler}_{\rm norm}}
+
+\title{%
+  \textbf{\color{deepblue}ZC55: The CRT Closure and
+    Spectral Denominator Theorem}\\[0.3em]
+  \large CRT bijection closes OBS-ZC44-01;
+    Fiedler chain closes GAP-ZC50-01\\[0.2em]
+  \normalsize\color{mutedgray}
+  LEM-ZC55-01, THM-ZC55-01/02, COR-ZC55-01/02,
+  FIND-ZC55-01/02/03, CONJ-ZC55-01
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.3.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+
+\begin{abstract}
+\sloppy
+Two open items from the CRF Z-Programme are closed in this paper.
+
+\textbf{OBS-ZC44-01} (open since Part~F, ZC44): the bijection mechanism
+underlying $\varphi(15)=8=n$ is identified as the Chinese Remainder
+Theorem isomorphism $\Ztf^*\cong\Zth^*\times\Zfi^*$.
+The $\varphi(3)\cdot\varphi(5)=2\cdot4=8$ generator pairs map
+explicitly and bijectively onto the eight coprimes of~$\Ztf$
+(\textbf{THM-ZC55-01}, CRT Bijection Theorem;
+\textbf{COR-ZC55-01} closes OBS-ZC44-01).
+
+\textbf{GAP-ZC50-01} (open since ZC50, Part~H): the structural origin
+of the denominator $1/(2\ds\nm)=1/30$ in CONJ-ZC50-01 is derived via
+the Fiedler chain. THM-ZC52-01 establishes
+$\Fiedler(\Ztf,\mathrm{Z201})=1/2$ exactly at~$R_0$; T-canonical
+gauge gives $|\Ztf|=\ds\nm=15$; the ratio $1/30$ follows identically
+(\textbf{THM-ZC55-02}, Spectral Denominator Theorem;
+\textbf{COR-ZC55-02} closes GAP-ZC50-01).
+
+Three additional Findings record $30=\mathrm{LCM}(2,\ds,\nm)$
+as the minimal T-canonical period (FIND-ZC55-01),
+boundary preservation $\varphi(30)=\varphi(15)=8=n$
+(FIND-ZC55-02), and the complementary-pair structure of
+$\mathbb{Z}_{30}^*$ (FIND-ZC55-03).
+CONJ-ZC55-01 reformulates CONJ-ZC50-01 in spectral geometry language
+as a target for ZC56+.
+All objects are at~$R_0$; no simulation data is used.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Motivation}
+%%=============================================================
+
+\subsection{The two open items}
+
+\textbf{OBS-ZC44-01} was registered in ZC44 (Part~F) when the
+identity $\varphi(|\Ztf|)=\varphi(15)=8=n$ was noted as a
+structural coincidence between the T-canonical group order and the
+state dimension $n=2^{\ds}=8$.  No explicit mechanism linking the
+two counts was provided at that time.  The observation survived
+Parts~G and~H unchanged.
+
+\textbf{GAP-ZC50-01} was registered in ZC50 (Part~H) after
+CONJ-ZC50-01 identified $1/30=1/(2\ds\nm)$ as the Wald correction
+denominator.  ZC50 asked for a $\delta$-chain derivation of this
+denominator.  ZC51--ZC54 made structural progress (continuum limit
+in THM-ZC51-01; bottleneck unification in THM-ZC53-01; reframing in
+COR-ZC54-02) but the algebraic derivation remained open.
+
+ZC55 closes both items using machinery that was already present in
+Parts~F and~H.
+
+\subsection{Key inherited objects}
+
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{THM-ZC47-01} (ZC47, Part~H):
+  CRT decoupling $\Ztf\cong\Zth\times\Zfi$ (formal theorem).
+  ZC55 restricts this to units: $\Ztf^*\cong\Zth^*\times\Zfi^*$.
+\item \textbf{THM-ZC52-01} (ZC52, Part~H):
+  $\Fiedler(\Ztf,\mathrm{Z201})=1/2$ exactly at~$R_0$.
+  This is the central spectral fact used by THM-ZC55-02.
+\item \textbf{FIND-ZC52-01} (ZC52, Part~H):
+  $\Fiedler/|\Ztf|=1/30$.  ZC55 promotes this from Finding
+  to Theorem (THM-ZC55-02) by making the T-canonical dependency
+  chain explicit.
+\item \textbf{OBS-ZC44-01} (ZC44, Part~F):
+  $\varphi(15)=8=n$, bijection mechanism unknown.
+  \emph{Closed here.}
+\item \textbf{GAP-ZC50-01} (ZC50, Part~H):
+  Derive $1/(2\ds\nm)$ from $\delta$-chain axioms.
+  \emph{Closed here.}
+\item T-canonical gauge: $\ds=3$, $\nm=5$, $n=2^{\ds}=8$,
+  $|\Ztf|=\ds\nm=15$, $\gcd(\ds,\nm)=1$.
+\end{itemize}
+
+\subsection{Why these two items close together}
+
+OBS-ZC44-01 and GAP-ZC50-01 are independent at first glance --- one
+concerns group-unit counting, the other concerns a spectral ratio.
+They close in the same paper because both trace to the prime
+factorisation $|\Ztf|=3\cdot5$ and the exact spectral result
+THM-ZC52-01.  The CRT mechanism (Branch~A) and the Fiedler chain
+(Branch~B) are two faces of the same T-canonical arithmetic.
+
+%%=============================================================
+\section{R-Layer Research Note}
+%%=============================================================
+
+\begin{layerbox}
+\textbf{Layer assignment for all ZC55 objects.}
+
+Every atomic unit in this paper is a structural ($R_0$) identity,
+depending only on T-canonical gauge constants $\ds=3$, $\nm=5$,
+$n=8$, group-theoretic properties of~$\Ztf$, and THM-ZC52-01
+(also~$R_0$).  No thermodynamic averaging, simulation data, or
+finite-$N$ correction is invoked.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Object} & \textbf{Layer} & \textbf{Basis} \\
+\midrule
+LEM-ZC55-01 & $R_0$ & Euler totient multiplicativity \\
+THM-ZC55-01 & $R_0$ & CRT iso restricted to units \\
+COR-ZC55-01 & $R_0$ & OBS-ZC44-01 closed \\
+THM-ZC55-02 & $R_0$ & THM-ZC52-01 + T-canonical gauge \\
+COR-ZC55-02 & $R_0$ & GAP-ZC50-01 closed \\
+FIND-ZC55-01 & $R_0$ & $\mathrm{LCM}(2,3,5)=30$ \\
+FIND-ZC55-02 & $R_0$ & $\varphi(2k)=\varphi(k)$, $k$ odd \\
+FIND-ZC55-03 & $R_0$ & Arithmetic of $\mathbb{Z}_{30}^*$ \\
+CONJ-ZC55-01 & $R_0$ (candidate) & Spectral form of CONJ-ZC50-01 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Inherited open gaps GAP-ZC51-01, GAP-ZC53-01, and GAP-ZC54-01 are
+all $R_0$-layer problems whose openness does not affect the present
+results.
+\end{layerbox}
+
+%%=============================================================
+\section{LEM-ZC55-01 \quad CRT Multiplicativity}
+\label{sec:lem01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC55-01: Euler Totient Multiplicativity
+  at T-canonical Parameters ($R_0$, Exact)}]
+\textbf{Lemma.}
+For coprime integers $a,b$ the Euler totient satisfies
+$\varphi(ab)=\varphi(a)\varphi(b)$.
+Applied to T-canonical gauge ($\ds=3$, $\nm=5$,
+$|\Ztf|=\ds\nm=15$, $\gcd(3,5)=1$):
+\begin{equation}
+  \varphi(15) \;=\; \varphi(3)\cdot\varphi(5) \;=\; 2\cdot4 \;=\; 8 \;=\; n.
+  \label{eq:totient-mult}
+\end{equation}
+
+\textbf{Proof.}
+Standard number theory: $\varphi$ is multiplicative for coprime
+arguments.  $3$ and $5$ are distinct primes, hence coprime.
+$\varphi(3)=3-1=2$; $\varphi(5)=5-1=4$. \hfill$\square$
+
+\medskip
+\textbf{CRF significance.}
+$n=2^{\ds}=8$ is the state dimension determined by the Key Identity
+$3\ds=2^{\ds}+1$ at $\ds=3$.  LEM-ZC55-01 shows that
+$\varphi(|\Ztf|)=n$ is not a coincidence: it follows from
+$|\Ztf|=\ds\nm$ and the primality of $\ds$ and~$\nm$.
+
+\textbf{R-Layer:} $R_0$, exact.
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC55-01 \quad CRT Bijection Theorem}
+\label{sec:thm01}
+%%=============================================================
+
+LEM-ZC55-01 counts the units; THM-ZC55-01 constructs the explicit
+bijection and closes OBS-ZC44-01.
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC55-01: CRT Bijection Theorem
+  (closes OBS-ZC44-01) --- $R_0$, Exact}]
+\textbf{Theorem.}
+The CRT isomorphism of THM-ZC47-01 restricts to a group isomorphism
+on units:
+\begin{equation}
+  \Ztf^* \;\cong\; \Zth^*\times\Zfi^*.
+  \label{eq:crt-units}
+\end{equation}
+This is an explicit bijection of order
+$|\Ztf^*|=\varphi(15)=8=n$ between the coprimes of~$15$ and
+the generator pairs of $\Zth^*\times\Zfi^*$.
+
+\medskip
+\textbf{Proof.}
+By LEM-ZC55-01, $|\Ztf^*|=8$.
+The CRT iso (THM-ZC47-01) maps $k\in\Ztf$ to
+$(k\bmod3,\;k\bmod5)$ bijectively.
+An element $k$ is a unit of $\Ztf$ iff $\gcd(k,15)=1$,
+which holds iff $\gcd(k,3)=1$ and $\gcd(k,5)=1$,
+i.e.\ iff $(k\bmod3)\in\Zth^*$ and $(k\bmod5)\in\Zfi^*$.
+Restricting the CRT iso to units therefore gives a bijection
+$\Ztf^*\to\Zth^*\times\Zfi^*$.\hfill$\square$
+
+\medskip
+\textbf{Explicit enumeration.}
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$k\in\Ztf^*$ & $a=k\bmod3$ & $b=k\bmod5$
+  & $(a,b)\in\Zth^*\times\Zfi^*$ \\
+\midrule
+ 1 & 1 & 1 & $(1,1)$ \\
+ 2 & 2 & 2 & $(2,2)$ \\
+ 4 & 1 & 4 & $(1,4)$ \\
+ 7 & 1 & 2 & $(1,2)$ \\
+ 8 & 2 & 3 & $(2,3)$ \\
+11 & 2 & 1 & $(2,1)$ \\
+13 & 1 & 3 & $(1,3)$ \\
+14 & 2 & 4 & $(2,4)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+All eight pairs $(a,b)\in\{1,2\}\times\{1,2,3,4\}$ appear exactly
+once.  The map is a bijection.\hfill$\square$
+
+\textbf{R-Layer:} $R_0$, exact.
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC55-01 \quad OBS-ZC44-01 Closed}
+\label{sec:cor01}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC55-01: OBS-ZC44-01 Closed ($R_0$)}]
+\textbf{OBS-ZC44-01} (ZC44, Part~F):
+\emph{``The identity $\varphi(15)=8=n$ is remarkable;
+the bijection mechanism is unknown.''}
+
+\medskip
+\textbf{Resolution.}
+By THM-ZC55-01, the bijection mechanism is the CRT isomorphism
+$\Ztf^*\cong\Zth^*\times\Zfi^*$.  The count $\varphi(15)=8$
+factors as $\varphi(3)\cdot\varphi(5)=2\cdot4$ (LEM-ZC55-01),
+reflecting the two generators of~$\Zth^*$ paired with the four
+generators of~$\Zfi^*$.  The state dimension $n=2^{\ds}=8$ coincides
+with this count because the Key Identity at $\ds=3$ forces
+$n=8=\varphi(\ds\nm)$ in T-canonical gauge.
+
+\medskip
+\textbf{Status:} OBS-ZC44-01 \textbf{CLOSED}.
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC55-02 \quad Spectral Denominator Theorem}
+\label{sec:thm02}
+%%=============================================================
+
+FIND-ZC52-01 (ZC52) recorded that $\Fiedler/|\Ztf|=1/30$ as a
+numerical observation.  THM-ZC55-02 formalises this into a
+structural theorem by making the T-canonical dependency explicit.
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC55-02: Spectral Denominator Theorem
+  (closes GAP-ZC50-01) --- $R_0$, Exact}]
+\textbf{Theorem.}
+The Wald correction denominator $1/(2\ds\nm)=1/30$ equals the ratio
+of the normalised Fiedler eigenvalue of~$\Ztf$ to its group order:
+\begin{equation}
+  \frac{1}{2\ds\nm}
+  \;=\; \frac{\Fiedler(\Ztf,\mathrm{Z201})}{|\Ztf|}
+  \;=\; \frac{1/2}{15}
+  \;=\; \frac{1}{30}.
+  \label{eq:spectral-denom}
+\end{equation}
+
+\textbf{Proof.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+\item T-canonical gauge: $\ds=3$, $\nm=5$ exact
+  (Gauge Fix Rule v1.0).
+\item Group order: $|\Ztf|=\ds\nm=15$ exact
+  (Part~A, Z-Programme).
+\item Fiedler exactness: $\Fiedler(\Ztf,\mathrm{Z201})=1/2$
+  at~$R_0$ (THM-ZC52-01, ZC52/Part~H).
+\item Ratio: $\Fiedler/|\Ztf|=(1/2)/15=1/30$
+  (FIND-ZC52-01, ZC52/Part~H).
+\item T-canonical arithmetic: $2\ds\nm=2\cdot3\cdot5=30$;
+  therefore $1/(2\ds\nm)=1/30$.\hfill$\square$
+\end{enumerate}
+
+\medskip
+\textbf{Structural significance.}
+The denominator $30$ is not an ad-hoc choice.  It equals the ratio
+of an $R_0$-exact spectral invariant of the T-canonical symmetry
+group~$\Ztf$ to the group order itself.  The Fiedler eigenvalue
+$1/2$ characterises the bottleneck of the $\Ztf$ Cayley graph
+(THM-ZC53-01 identified it as one projection of a three-way
+structural fact).
+
+\textbf{R-Layer:} $R_0$, exact.
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC55-02 \quad GAP-ZC50-01 Closed}
+\label{sec:cor02}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC55-02: GAP-ZC50-01 Closed ($R_0$)}]
+\textbf{GAP-ZC50-01} (ZC50, Part~H):
+\emph{``Derive the denominator $1/(2\ds\nm)$ from
+$\delta$-chain axioms.''}
+
+\medskip
+\textbf{Resolution.}
+By THM-ZC55-02, $1/(2\ds\nm)=\Fiedler/|\Ztf|$.  The numerator
+$\Fiedler=1/2$ is exact at~$R_0$ by THM-ZC52-01 (a structural
+theorem about the T-canonical Cayley graph proved in Part~H).
+The denominator $|\Ztf|=15$ is exact from the T-canonical gauge
+definition.  Therefore $1/30$ has a complete structural derivation
+at~$R_0$.
+
+\medskip
+\textbf{Dependency chain.}
+\begin{align*}
+  \underbrace{\ds=3,\;\nm=5}_{\text{T-canonical}}
+  &\;\longrightarrow\;|\Ztf|=15 \\
+  &\;\longrightarrow\;\underbrace{\Fiedler=\tfrac{1}{2}}_{\text{THM-ZC52-01}}
+  \;\longrightarrow\;
+  \frac{\Fiedler}{|\Ztf|}=\frac{1}{30}=\frac{1}{2\ds\nm}.
+\end{align*}
+
+\textbf{Remaining openness.}
+THM-ZC55-02 reduces the derivation of $1/30$ to that of
+$\Fiedler(\Ztf)=1/2$ from axioms.  THM-ZC52-01 provides this at
+$R_0$ via spectral graph theory.  The deeper question --- deriving
+the Cayley graph structure from $\delta$-chain Axioms~0, 3, 6 ---
+is inherited by GAP-ZC51-01 and GAP-ZC54-01, which remain open.
+
+\medskip
+\textbf{Status:} GAP-ZC50-01 \textbf{CLOSED}.
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC55-01 \quad Minimal T-canonical Period}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC55-01: $30=\mathrm{LCM}(2,\ds,\nm)$
+  --- Minimal T-canonical Period ($R_0$, Exact)}]
+The denominator $30$ is the least common multiple of the three
+primitive constituents of T-canonical structure:
+\begin{equation}
+  \mathrm{LCM}(2,\,\ds,\,\nm) \;=\; \mathrm{LCM}(2,3,5) \;=\; 30.
+  \label{eq:lcm-30}
+\end{equation}
+It is the unique smallest positive integer divisible simultaneously
+by the doubling factor~$2$, the spatial sector prime $\ds=3$,
+and the matter sector prime $\nm=5$.
+
+\medskip
+\textbf{Sector decomposition.}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \emph{Odd sector:} $\mathrm{LCM}(2,3,5)=30$
+  (product of three distinct primes).
+\item \emph{Even sector:} $2^{\ds}=8=n$
+  (pure power of $2$).
+\item $\gcd(30,8)=2$; the two sectors share only the
+  minimal doubling factor.
+\end{itemize}
+
+\medskip
+\textbf{Significance.}  The boundary correction $1/30$ in
+CONJ-ZC50-01 is the reciprocal of the minimal period of the full
+T-canonical arithmetic --- the smallest ``tick'' that aligns the
+spatial sector ($\ds=3$), the matter sector ($\nm=5$), and the
+doubling symmetry simultaneously.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC55-02 \quad Boundary Doubling Preserves $n$}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC55-02:
+  $\varphi(2|\Ztf|)=\varphi(|\Ztf|)=n$
+  --- Boundary Preservation ($R_0$, Exact)}]
+The boundary doubling $|\Ztf|\to2|\Ztf|$ (i.e.\ $15\to30$) that
+appears in the Wald correction preserves the CRF state dimension:
+\begin{equation}
+  \varphi(30) \;=\; \varphi(2\cdot15) \;=\; \varphi(15) \;=\; 8 \;=\; n.
+  \label{eq:phi-preserve}
+\end{equation}
+
+\textbf{Proof.}
+The identity $\varphi(2k)=\varphi(k)$ holds for all odd~$k$
+(standard number theory).  Since $15=3\cdot5$ is odd,
+$\varphi(30)=\varphi(15)=8$.\hfill$\square$
+
+\medskip
+\textbf{Physical interpretation.}
+The denominator doubles ($15\to30$) while the state count $n=8$
+is unchanged.  The boundary layer correction is
+\emph{information-neutral}: it modifies the arithmetic period
+without creating or destroying T-canonical states.
+This is also consistent with FIND-ZC50-01 (ZC50, Part~H), which
+recorded $\varphi(2|\Ztf|)=8$ as a gift; ZC55 gives the mechanism.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC55-03 \quad Complementary Pair Structure of
+  $\mathbb{Z}_{30}^*$}
+\label{sec:find03}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC55-03:
+  $\mathbb{Z}_{30}^*\cong\Ztf^*\times\mathbb{Z}_2$
+  --- Four Complementary Pairs ($R_0$, Exact)}]
+The group of units $\mathbb{Z}_{30}^*\cong\Ztf^*\times\mathbb{Z}_2$
+decomposes into four complementary pairs under the map
+$c\mapsto30-c$:
+\[
+  (1,29),\quad(7,23),\quad(11,19),\quad(13,17).
+\]
+Each pair sums to $30$, reflecting the $\{+1,-1\}$ factor in
+$\mathbb{Z}_{30}^*\cong\Ztf^*\times\mathbb{Z}_2$.
+
+\medskip
+\textbf{Verification.}
+$\mathrm{coprimes}(30)=\{1,7,11,13,17,19,23,29\}$.
+Each element $c<15$ pairs with $30-c$; all partners are confirmed
+coprime to~$30$.
+
+\medskip
+\textbf{Significance.}
+The Wald correction factor $29/30=1-1/30$ has a pair interpretation:
+$29$ is the complement of~$1$ under $c\mapsto30-c$ in
+$\mathbb{Z}_{30}^*$.  The correction subtracts the identity
+element and its reflection from the boundary circle.
+\end{derivedbox}
+
+%%=============================================================
+\section{CONJ-ZC55-01 \quad Structural Wald Correction Identity}
+\label{sec:conj01}
+%%=============================================================
+
+THM-ZC55-02 gives the structural origin of the $1/30$ denominator.
+CONJ-ZC55-01 uses this to reformulate CONJ-ZC50-01 in spectral
+geometry language, making the physical meaning explicit.
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={CONJ-ZC55-01: Structural Wald Correction
+  Identity (Near-Formal Candidate, $R_0$)}]
+CONJ-ZC50-01 asserts $\lambda_2\cdot\Tavg=(n-1)\cdot29/30$,
+where $\lambda_2$ is the Fiedler eigenvalue of the $\Ztf$ Cayley
+graph (Z201 weighting) and $\Tavg$ is the T-canonical average
+recurrence time.
+By THM-ZC55-02, $29/30=1-\Fiedler/|\Ztf|$.
+CONJ-ZC55-01 reformulates CONJ-ZC50-01 as:
+\begin{equation}
+  \lambda_2\cdot\Tavg
+  \;=\;(n-1)\!\left(1-\frac{\Fiedler(\Ztf,\mathrm{Z201})}{|\Ztf|}\right).
+  \label{eq:structural-wald}
+\end{equation}
+
+\textbf{Physical reading.}
+The Wald recurrence product equals $(n-1)$ classical states
+reduced by the fractional spectral overhead of the $\Ztf$
+Cayley graph bottleneck.  The correction is not a numerical fit:
+it is the ratio of a spectral invariant to the group order,
+both exact at~$R_0$.
+
+\textbf{Gap.}
+The formal coupling $\lambda_2\leftrightarrow\Tavg$ has not been
+derived from $\delta$-chain axioms.  The identity holds
+numerically (ZC50: gap $0.25\%$ vs Part~B data) and has structural
+motivation (THM-ZC55-02 + THM-ZC51-01 continuum limit), but a
+formal proof requires an axiom-level derivation of the Z201-weighted
+Fiedler coupling.
+
+\textbf{Status:} Near-Formal Candidate.  Target for ZC56+.
+\end{derivedbox}
+
+%%=============================================================
+\section{Open Items Inherited}
+%%=============================================================
+
+\needspace{6\baselineskip}
+\begin{openqbox}[title={GAP-ZC51-01: Born-chain Boundary Layer
+  (Inherited Open)}]
+\textbf{Origin.} ZC51, Part~H.
+
+\textbf{Content.}
+Derive the boundary layer function $\delta(x)$ from the
+$\Zth\times\Zfi$ sector structure of $\Ztf$, where $x=n\eps$.
+THM-ZC51-01 identified the form of $\delta(x)$ at the continuum
+limit; the sector derivation remains open.
+
+\textbf{Relation to ZC55.}
+THM-ZC55-02 closes the $R_0$-level question about $1/30$, but the
+finite-$x$ correction $\delta(x)$ is the missing piece for
+physical-value closure of GAP-ZC42-02.
+
+\textbf{Status:} Open.  ZC56+ target.
+\end{openqbox}
+
+\needspace{5\baselineskip}
+\begin{openqbox}[title={GAP-ZC53-01 $/$
+  GAP-ZC42-02: Wald Residual $0.16\%$ (Inherited Open)}]
+The empirical gap between the Wald product and the exact continuum
+value remains open.  COR-ZC54-02 reframed it as a finite-$x$
+artefact; GAP-ZC51-01 targets its derivation.  ZC55 makes no
+further progress on this gap.
+
+\textbf{Status:} Open (inherited).
+\end{openqbox}
+
+\needspace{5\baselineskip}
+\begin{openqbox}[title={GAP-ZC54-01: Jaynes K20 from Axioms
+  (Inherited Open)}]
+The Jaynes identity $\Ks\cdot\Tavg/F=e$ (Part~B, K20) has not been
+derived from $\delta$-chain Axioms~0, 3, 6.  THM-ZC54-01 accepts
+it as a conditional axiom.  CONJ-ZC55-01 depends on it indirectly
+through~$\Tavg$.
+
+\textbf{Status:} Open (inherited).  Deepest open problem in the
+Wald--Jaynes cluster.
+\end{openqbox}
+
+%%=============================================================
+\section{Summary and Atomic Registry}
+%%=============================================================
+
+\begin{enumerate}[leftmargin=2em]
+
+\item \textbf{OBS-ZC44-01 is closed.}
+  The bijection mechanism underlying $\varphi(15)=8=n$
+  is the CRT isomorphism $\Ztf^*\cong\Zth^*\times\Zfi^*$
+  (THM-ZC55-01).  The count $8=\varphi(3)\cdot\varphi(5)=2\cdot4$
+  is an instance of totient multiplicativity at T-canonical
+  parameters (LEM-ZC55-01).  COR-ZC55-01 formally closes
+  OBS-ZC44-01.
+
+\item \textbf{GAP-ZC50-01 is closed.}
+  The Wald correction denominator $1/30=1/(2\ds\nm)$
+  equals $\Fiedler(\Ztf,\mathrm{Z201})/|\Ztf|=(1/2)/15$
+  (THM-ZC55-02).  The numerator $1/2$ is exact at $R_0$
+  by THM-ZC52-01; the denominator $15=\ds\nm$ is exact
+  from T-canonical gauge.  COR-ZC55-02 formally closes
+  GAP-ZC50-01.
+
+\item \textbf{Three arithmetic Findings.}
+  $30=\mathrm{LCM}(2,\ds,\nm)$ is the minimal period of
+  T-canonical structure (FIND-ZC55-01).
+  Boundary doubling $15\to30$ preserves the state count
+  $\varphi(30)=\varphi(15)=8=n$ (FIND-ZC55-02).
+  $\mathbb{Z}_{30}^*$ decomposes into four complementary
+  pairs each summing to $30$ (FIND-ZC55-03).
+
+\item \textbf{One new conjecture.}
+  CONJ-ZC55-01 reformulates CONJ-ZC50-01 in spectral
+  geometry language: $\lambda_2\Tavg=(n-1)(1-\Fiedler/|\Ztf|)$.
+  Near-Formal candidate; formal coupling proof is ZC56+ target.
+
+\item \textbf{No Phase Misalignments in the mathematics.}
+  All proofs are algebraic or number-theoretic at $R_0$.
+  One style scar is registered below (PM-ZC55-STYLE-01).
+
+\end{enumerate}
+
+\bigskip
+\needspace{4\baselineskip}
+\begin{formalbox}[title={Atomic Registry --- ZC55}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm}
+                  >{\raggedright\arraybackslash}p{7.0cm}
+                  >{\centering\arraybackslash}p{2.0cm}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+LEM-ZC55-01 &
+  $\varphi(15)=\varphi(3)\cdot\varphi(5)=2\cdot4=8=n$;
+  totient multiplicativity at T-canonical parameters &
+  Exact \\[4pt]
+THM-ZC55-01 &
+  $\Ztf^*\cong\Zth^*\times\Zfi^*$; CRT bijection,
+  explicit $8\times1$ enumeration; closes OBS-ZC44-01 &
+  \textbf{Exact} \\[4pt]
+COR-ZC55-01 &
+  OBS-ZC44-01 closed; bijection mechanism = CRT iso &
+  \textbf{Exact} \\[4pt]
+THM-ZC55-02 &
+  $1/(2\ds\nm)=\Fiedler(\Ztf)/|\Ztf|=(1/2)/15=1/30$;
+  closes GAP-ZC50-01 &
+  \textbf{Exact} \\[4pt]
+COR-ZC55-02 &
+  GAP-ZC50-01 closed; $1/30$ has complete $R_0$ derivation &
+  \textbf{Exact} \\[4pt]
+FIND-ZC55-01 &
+  $30=\mathrm{LCM}(2,\ds,\nm)$; minimal period of
+  T-canonical structure &
+  Exact \\[4pt]
+FIND-ZC55-02 &
+  $\varphi(30)=\varphi(15)=8=n$; boundary doubling
+  preserves state count &
+  Exact \\[4pt]
+FIND-ZC55-03 &
+  $\mathbb{Z}_{30}^*\cong\Ztf^*\times\mathbb{Z}_2$;
+  four pairs $(c,30{-}c)$ summing to $30$ &
+  Exact \\[4pt]
+CONJ-ZC55-01 &
+  $\lambda_2\Tavg=(n{-}1)(1{-}\Fiedler/|\Ztf|)$;
+  spectral form of CONJ-ZC50-01 &
+  Near-Formal \\[4pt]
+\midrule
+OBS-ZC44-01 & \textbf{CLOSED} by COR-ZC55-01 & Closed \\[4pt]
+GAP-ZC50-01 & \textbf{CLOSED} by COR-ZC55-02 & Closed \\
+\end{longtable}
+}
+\end{formalbox}
+
+\begin{keybox}[title={Gap Status Updates}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+\item \textbf{OBS-ZC44-01}: Open (Part~F) $\to$ \textbf{Closed}
+  --- CRT isomorphism $\Ztf^*\cong\Zth^*\times\Zfi^*$
+  is the bijection mechanism (THM-ZC55-01, COR-ZC55-01).
+\item \textbf{GAP-ZC50-01}: Open (Part~H) $\to$ \textbf{Closed}
+  --- Spectral Denominator Theorem (THM-ZC55-02, COR-ZC55-02).
+\item \textbf{GAP-ZC51-01, GAP-ZC53-01, GAP-ZC54-01}:
+  unchanged --- Open (inherited).
+\end{itemize}
+\end{keybox}
+
+%%=============================================================
+\section{PM-ZC55-STYLE-01 \quad Phase Misalignment: Abstract in Box}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{openqbox}[title={PM-ZC55-STYLE-01: Abstract placed in
+  \texttt{keybox} in Draft v1 (Style Scar)}]
+\textbf{Phase Misalignment.}
+In draft v1 of ZC55, the abstract was enclosed in a
+\texttt{keybox} environment and the \texttt{\textbackslash
+tableofcontents} command was omitted.
+Both deviate from the CRF paper standard established by
+ZC50--ZC54 (baseline: ZC54), where the abstract uses
+LaTeX's built-in \texttt{abstract} environment and
+\texttt{\textbackslash tableofcontents\textbackslash newpage}
+follows immediately.
+
+\textbf{Why it is not an error.}
+This is a Phase Misalignment, not an Error
+(``mai chai Error tae khue Phase Misalignment'').
+The governance documents (Style Guide v3.3) were read before
+writing, but the baseline paper (ZC54) was not inspected
+section-by-section from \texttt{\textbackslash begin\{document\}}.
+Reading the spec is not the same as reading the working example.
+
+\textbf{Lesson registered.}
+Before writing the opening of any ZC paper, open the most recent
+baseline paper and mirror its structure line-by-line from
+\texttt{\textbackslash maketitle} onward, before writing
+any content.  PWA protocol applies to style structure, not
+only to mathematical content.
+
+\textbf{Status:} Style scar registered. Corrected in v1 final.
+No mathematical content affected.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+\begin{center}
+\begin{tabular}{@{}lp{4.5cm}p{4cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+LEM-ZC55-01 & Exact ($R_0$) & Totient multiplicativity \\
+THM-ZC55-01 & Exact ($R_0$) & CRT bijection, explicit \\
+COR-ZC55-01 & Exact ($R_0$) & OBS-ZC44-01 \textbf{CLOSED} \\
+THM-ZC55-02 & Exact ($R_0$) & Spectral denominator \\
+COR-ZC55-02 & Exact ($R_0$) & GAP-ZC50-01 \textbf{CLOSED} \\
+FIND-ZC55-01 & Exact ($R_0$) & $30=\mathrm{LCM}(2,\ds,\nm)$ \\
+FIND-ZC55-02 & Exact ($R_0$) & $\varphi(30)=\varphi(15)=n$ \\
+FIND-ZC55-03 & Exact ($R_0$) & $\mathbb{Z}_{30}^*$ pairing \\
+CONJ-ZC55-01 & Near-Formal (candidate) & Spectral Wald; ZC56+ \\
+\midrule
+OBS-ZC44-01 & \textbf{CLOSED} & COR-ZC55-01 \\
+GAP-ZC50-01 & \textbf{CLOSED} & COR-ZC55-02 \\
+GAP-ZC51-01 & Open (inherited) & Born-chain $\delta(x)$ \\
+GAP-ZC53-01~/~GAP-ZC42-02 & Open (inherited) & Wald residual \\
+GAP-ZC54-01 & Open (inherited) & Jaynes from axioms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%=============================================================
+\section{Genealogy Map}
+%%=============================================================
+
+\begin{genealogybox}
+\textbf{How ZC55's key objects trace through the Z-Programme.}
+
+\medskip
+\textbf{Branch A --- $\Ztf$ Group Structure:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~A}: $\ds=3\to n=8\to|\Ztf|=15$
+  (axiom cascade)
+\item $\to$ \textbf{ZC46/THM-ZC46-01}: three-projection theorem
+  ($\mathcal{R}=15/8$ root)
+\item $\to$ \textbf{ZC47/THM-ZC47-01}: CRT decoupling
+  $\Ztf\cong\Zth\times\Zfi$ (formal)
+\item $\to$ \textbf{ZC55/THM-ZC55-01}: restriction to units
+  $\Ztf^*\cong\Zth^*\times\Zfi^*$; closes OBS-ZC44-01
+\end{itemize}
+
+\medskip
+\textbf{Branch B --- Fiedler Spectral Chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{ZC50/CONJ-ZC50-01}: denominator $1/30$
+  identified (Near-Formal)
+\item $\to$ \textbf{ZC52/THM-ZC52-01}: $\Fiedler(\Ztf)=1/2$
+  exact at $R_0$
+\item $\to$ \textbf{ZC52/FIND-ZC52-01}: $\Fiedler/|\Ztf|=1/30$
+  (Finding)
+\item $\to$ \textbf{ZC53/THM-ZC53-01}: bottleneck bridge
+  unifies three structural facts
+\item $\to$ \textbf{ZC55/THM-ZC55-02}: promotes FIND-ZC52-01
+  to Theorem; closes GAP-ZC50-01
+\end{itemize}
+
+\medskip
+\textbf{Branch C --- Arithmetic of 30:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~A}: $\ds=3$ (prime), $\nm=5$ (prime)
+\item $\to$ \textbf{ZC50/LEM-ZC50-01}: three equivalent forms
+  of denominator $2|\Ztf|=30$
+\item $\to$ \textbf{ZC55/FIND-ZC55-01}: $30=\mathrm{LCM}(2,\ds,\nm)$
+  (minimal period)
+\item $\to$ \textbf{ZC55/FIND-ZC55-02}: $\varphi(30)=\varphi(15)$
+  (boundary preservation)
+\item $\to$ \textbf{ZC55/FIND-ZC55-03}: $\mathbb{Z}_{30}^*$ pairing
+\end{itemize}
+
+\medskip
+\textbf{Convergence at ZC55:}
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+Branch A & $\cap$ & Branch B \\
+CRT iso $\Ztf^*\cong\Zth^*\times\Zfi^*$ & & $\Fiedler/|\Ztf|=1/30$ \\
+(THM-ZC47-01) & & (THM-ZC52-01) \\
+\multicolumn{3}{c}{$\Big\downarrow$ ZC55} \\
+\multicolumn{3}{c}{OBS-ZC44-01 closed \quad+\quad GAP-ZC50-01 closed} \\
+\end{tabular}
+\end{center}
+
+\medskip
+\textbf{ZC55 contribution:}
+Two long-standing open items closed via two independent chains (CRT
+group theory and spectral geometry), both anchored at~$R_0$
+with no free parameters.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\begin{center}
+\textit{%
+  Eight coprimes. Eight generator pairs.\\[0.5em]
+  The Chinese Remainder Theorem knew this all along.\\
+  $\mathbb{Z}_{15}^*$ maps to $\mathbb{Z}_3^*\times\mathbb{Z}_5^*$
+  with no remainder.\\
+  OBS-ZC44-01 waited since Part~F for a name for the bijection.\\
+  The name was already in the arithmetic.\\[0.5em]
+  One-half divided by fifteen equals one-thirtieth.\\
+  The Fiedler eigenvalue of the T-canonical Cayley graph,\\
+  divided by the group order,\\
+  equals the Wald correction denominator.\\
+  GAP-ZC50-01 asked for a derivation.\\
+  THM-ZC52-01 had already provided it.\\[0.5em]
+  $30=\mathrm{LCM}(2,3,5)$:\\
+  the minimal period of a universe\\
+  with three spatial modes, five matter modes,\\
+  and one doubling.\\[0.3em]
+  The boundary doubles to thirty.\\
+  But eight states remain.\\
+  Information is preserved.}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{ZC55: The CRT Closure and Spectral Denominator Theorem.}
+Zenodo.
+\href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\end{document}

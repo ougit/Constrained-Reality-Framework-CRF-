@@ -1,0 +1,408 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC127_DeltaSelection_v1.tex
+%%
+%% TASK-ZC127: Δ-SELECTION BY THE RELAXATION TIMESCALE
+%%   Continuation of ZC125/ZC126. ZC126 left μ (GAP-ZC110-02) at Candidate
+%%   because Δ was "1 of 3 plausible forms spanning 100×" and the natural E4
+%%   second quantity (√μ vs σ_post) was forbidden by ZC124. This paper opens
+%%   a NEW second quantity that ZC124 does not forbid — the relaxation period
+%%   1/Δ — by linking it to OBS-ZC123-01 (the late-era branch oscillation).
+%%
+%% Central results:
+%%   THM-ZC127-01: the three candidate Δ forms recovered from CRF physics;
+%%                 span = 100× exactly (matches ZC126's stated span — recovery check)
+%%   NOT-ZC127-01: F2 (variance-weighted) EXCLUDED — 1/Δ = 33000 sw, 100× too slow
+%%   FIND-ZC127-01: μ = μ0 - Δ EXACTLY, μ0 = K*/2 = D0/(2n) = 0.05875 closed-form
+%%                  (Δ-free leading term); μ robust, J_barami ≈ 0.0288 ± 0.0002
+%%                  with Δ-free leading value D0/(4n) = 0.02938 — COR-ZC126-01 firms
+%%   OBS-ZC127-01: OBS-ZC123-01 is the branch-relaxation oscillation; its period
+%%                 tracks 1/Δ but folds in the activity-starvation drive rate
+%%   Δ-field narrowed 3→2 (F1 leads at 333 sw +5.7%; F3 consistent at 412 sw);
+%%   kill-condition (c) NOT cleanly met (2 survive) — μ STAYS Candidate, honestly.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   K* = D0/n = 0.11754  (FIND-ZC126-01, inherited)
+%%   F1 Δ = σ_Ψ²/(1−p)        = 0.00300   → 1/Δ = 333 sw  (LEADS, +5.7% vs peak)
+%%   F2 Δ = (1−p)σ_Ψ²         = 0.000030  → 1/Δ = 33000 sw (EXCLUDED)
+%%   F3 Δ = √φ_g/(n·T_avg)    = 0.002428  → 1/Δ = 412 sw  (consistent)
+%%   μ0 = K*/2 = D0/(2n)      = 0.05875  (closed-form leading term, Δ-free)
+%%   μ = μ0 - Δ (exact); surviving forms shift μ0 by 4-5% only
+%%   J_barami = μ/2           = 0.0288 ± 0.0002 (leading D0/(4n) = 0.02938)
+%%   OBS-ZC123-01 period      = 207–315 sw (finite-N; pooled-significant 315)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT promote μ to DER (kill-condition (c) needs exactly one form; 2 survive)
+%%   - Does NOT derive any Δ form structurally (that is kill-condition (a), still open)
+%%   - Does NOT claim 1/Δ = the observed period (it folds in the drive rate; OBS-tier)
+%%   - Does NOT modify any engine; OBS-ZC123-01 data are the V21.3 5×4800-sw set
+%%
+%% Gap-status changes:
+%%   GAP-ZC110-02 (μ): ADVANCED — Δ-field narrowed 3→2, F1 leads; NOT closed
+%%   CONJ-ZC126-01: F2 candidate KILLED; F1 favoured (OBS-tier); μ stays Candidate
+%%   COR-ZC126-01 (J_barami): FIRMED — value robust to Δ ambiguity (new argument)
+%%   OBS-ZC123-01: reclassified — branch-relaxation oscillation, period ~ 1/Δ
+%%
+%% PM registered: PM-ZC127-01 (the three-timescale trap, avoided)
+%%
+%% Companions: ZC123 (OBS-ZC123-01/02), ZC124 (σ_post forbidden as check),
+%%   ZC125 (J=μ/2, μ-bracket), ZC126 (Ott–Antonsen, the 3-form ambiguity),
+%%   ZC110/111 (the limit cycle), TLS v3 (constants)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact). CRF-Specific Lock: ZERO.
+%% Primary audience tier: 1 (Practitioner)
+%%
+%% Discovery origin:
+%%   Council Option A (ZC127 scoping): test whether OBS-ZC123-01 supplies the E4
+%%   second quantity μ needs. The gate said: not the cycle frequency, but the
+%%   relaxation timescale 1/Δ. Chasing Δ, the council found instead that μ does
+%%   not depend on Δ — the same K*≫Δ fact that makes the second quantity hard
+%%   makes the Barami value robust. The gift arrived in the sector we were not
+%%   auditing — once more, the matter-side probe paid out on the mind side.
+%%   v2: a parallel exploration path (computing μ for each Δ form directly,
+%%   without the OBS-ZC123-01 selection) independently surfaced the closed form
+%%   μ0 = D0/(2n); incorporated here as the exact leading term, sharpening the
+%%   robustness statement from "±2.5% range" to "Δ-free closed form minus Δ."
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+\geometry{margin=2.5cm}
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\sigpost}{\sigma_{\mathrm{post}}}
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\Jbar}{J_{\mathrm{barami}}}
+\providecommand{\wcyc}{\omega_{\mathrm{cyc}}}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\Tglob}{T_{\mathrm{glob}}}
+\definecolor{notgray}{RGB}{90,90,100}
+\newtcolorbox{notresultbox}[1][]{colback=notgray!8, colframe=notgray,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\definecolor{obsteal}{RGB}{20,110,110}
+\newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!40!black,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+
+\title{%
+  \textbf{\color{deepblue}ZC127: Selecting the Frequency Spread by Its Own Slowness}\\[0.3em]
+  \large The three candidate forms of $\Delta$, the one the data exclude,\\
+  and why $\mu$ does not care which of the survivors is right\\[0.2em]
+  \small\color{mutedgray}
+  We set out to pin the width of the turning, and found the turning's
+  centre was fixed all along.}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}\quad(CC-BY-NC 4.0)}
+\date{June 2026 --- v2}
+
+\begin{document}
+\sloppy
+% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7. Gauge: T-canonical.
+\maketitle
+
+\begin{keybox}[title={Key Results (ZC127)}]
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{The three $\Delta$ forms, recovered} (THM-ZC127-01). ZC126 stated
+    its $\Delta=\sigPsi^2/(1-p)$ was ``one of three plausible forms spanning
+    $100\times$'' but wrote only one. The council recovers all three from the
+    CRF dynamics; their span is \textbf{exactly $100\times$}, matching ZC126's
+    stated span — a recovery check that the right set was found.
+  \item \textbf{One form excluded by the data} (NOT-ZC127-01). The relaxation
+    period $1/\Delta$ links to OBS-ZC123-01 (the late-era branch oscillation,
+    207--315\,sw) — a second quantity ZC124 does \emph{not} forbid. F2
+    ($\Delta=(1-p)\sigPsi^2$) predicts $1/\Delta = 33{,}000$\,sw, $100\times$ too
+    slow: \textbf{excluded}. F1 (333\,sw, $+5.7\%$ vs the pooled peak) leads;
+    F3 (412\,sw) is consistent. The field narrows $3\to2$.
+  \item \textbf{The gift: $\mu=\mu_0-\Delta$ with $\mu_0=D_0/(2n)$ closed-form}
+    (FIND-ZC127-01). The growth rate splits \emph{exactly} into a
+    $\Delta$-free leading term $\mu_0=\Kst/2=D_0/(2n)=0.05875$ — a pure
+    $\delta$-constant — plus the subleading correction $-\Delta$. Because
+    $\Kst\gg\Delta$, the surviving forms shift $\mu_0$ by only $4$--$5\%$. The
+    very fact that makes the E4 second quantity hard — $\Delta$ washed out by
+    $\Kst$ — makes the Barami value \textbf{robust}:
+    $\Jbar=\mu/2\approx0.0288\pm0.0002$, with a $\Delta$-free leading value
+    $D_0/(4n)=0.02938$. COR-ZC126-01 firms up without closing the $\Delta$ gap.
+  \item \textbf{Honest gap status.} Kill-condition (c) required \emph{exactly
+    one} form in band; two survive (F1, F3). So $\mu$ \textbf{stays Candidate}
+    — GAP-ZC110-02 advanced, not closed. The clean route remains the
+    structural derivation of $\Delta$ (kill-condition (a)).
+\end{itemize}
+\end{keybox}
+
+%=====================================================================
+\section{Background: the gap ZC126 left, and the door ZC124 left open}
+%=====================================================================
+
+ZC126 reduced the Barami limit-cycle growth rate to the Ott--Antonsen form
+$\mu=(\Kst-\Kc)/2$, $\Kc=2\Delta$, with the coupling fixed cleanly by
+FIND-ZC126-01 ($\Kst=D_0/n$, exact). It then stalled on two fronts: the
+frequency spread $\Delta$ was ``one of three plausible forms spanning
+$100\times$'' (only one written), and the natural E4 second quantity — the
+amplitude $\sqrt\mu$ against the $d_s$ oscillation — was \emph{forbidden} by
+ZC124, which showed that oscillation to be an estimator artifact (now known to
+be a corrupt-cell value; ZC123 v2). CONJ-ZC126-01 was held at Candidate with a
+pre-committed kill-condition whose clause (c) read: \emph{promote only if $\mu$
+predicts an independent observable --- not $\sigpost$ --- that checks out}.
+
+This paper takes clause (c) literally. ZC123 registered OBS-ZC123-01, a
+late-era oscillation of the order parameter $r$ (period 207--315\,sw,
+seed-dependent) whose \emph{period} is an observable ZC124 does not touch — it
+forbids only the $d_s$ \emph{scatter} $\sigpost$, not a relaxation period. If
+that period is a clean function of $\Delta$, it selects among the three forms.
+
+%=====================================================================
+\section{The three candidate forms of $\Delta$ (THM-ZC127-01)}
+%=====================================================================
+
+\begin{formalbox}[title={THM-ZC127-01: Recovery of the Three $\Delta$ Forms
+  ($R_1$; span-check passed)}]
+\textbf{Statement.} $\Delta$ is the half-width of the frequency spread of the
+$n=8$ phase oscillators. CRF supplies three physically distinct sources of
+that spread, hence three candidate forms:
+\begin{align}
+  \text{F1 (phase-diffusion):}\quad &\Delta = \frac{\sigPsi^2}{1-p} = 0.00300,
+    & 1/\Delta &= 333\ \text{sw}\\
+  \text{F2 (variance-weighted):}\quad &\Delta = (1-p)\,\sigPsi^2 = 3.0\times10^{-5},
+    & 1/\Delta &= 33{,}000\ \text{sw}\\
+  \text{F3 (spark-timing jitter):}\quad &\Delta = \frac{\sqrt{\varphi_g}}{n\,\Tavg} = 0.00243,
+    & 1/\Delta &= 412\ \text{sw}
+\end{align}
+with $\sigPsi=\varepsilon_0(n+2)/\sqrt{2n+3}=0.01732$ (the AR(1) $\Psi$ width,
+TLS v3 / K8) and $\varphi_g\approx0.473$ (the geometric phase variance, K7$'$).
+\textbf{Span check.} $\max/\min = 0.00300/3.0\times10^{-5} = \mathbf{100\times}$,
+exactly the span ZC126 stated for its three forms without writing them. This
+agreement is evidence the correct set was recovered, not three arbitrary
+expressions.\\
+\textbf{Physical distinction.} F1 reads $\Delta$ as the phase diffusion driven
+by the $\Psi$ OU variance accumulated over a coherence time $1/(1-p)$; F2 as
+the OU linewidth weighted by that variance; F3 as the natural-frequency spread
+from $\delta$-Spark crossing-time jitter. They are three different physical
+claims about \emph{what disperses the oscillators}.
+\textbf{Status:} Recovered (the set); each form's structural derivation is
+separately open (kill-condition (a)).
+\physmeaning{The turning of the collective is blurred by three things at once
+--- the drift of the field, its linewidth, and the jitter of each spark; we
+must learn which blur sets the width.}
+\end{formalbox}
+
+%=====================================================================
+\section{Selection by the relaxation timescale (NOT-ZC127-01)}
+%=====================================================================
+
+\begin{notresultbox}[title={NOT-ZC127-01: F2 Excluded; the Field Narrows $3\to2$}]
+\textbf{Probed.} The relaxation period $1/\Delta$ of each form against
+OBS-ZC123-01's measured oscillation (pooled-significant peak 315\,sw; per-seed
+range 207--315\,sw across five seeds).\\
+\textbf{Result.}
+\begin{center}
+\begin{tabular}{lccl}
+\toprule
+Form & $1/\Delta$ & vs OBS (207--315\,sw) & verdict\\
+\midrule
+F2 $(1-p)\sigPsi^2$ & $33{,}000$\,sw & $100\times$ too slow & \textbf{EXCLUDED}\\
+F3 $\sqrt{\varphi_g}/(n\Tavg)$ & $412$\,sw & $+31\%$ above peak & consistent\\
+F1 $\sigPsi^2/(1-p)$ & $333$\,sw & $+5.7\%$ above peak & \textbf{leads}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{What is decisive, and what is not.} F2's exclusion is robust: no
+plausible drive rate stretches a 33{,}000-sw relaxation into a 300-sw
+oscillation. F1 vs F3 is \emph{not} cleanly separated: both are
+order-of-magnitude consistent, and (see \S5) the observed period folds in the
+activity-starvation drive rate (OBS-ZC123-02), so $1/\Delta$ is a timescale,
+not the period itself. \textbf{Two forms survive.}\\
+\textbf{Kill-condition (c) outcome.} ZC126's clause (c) required \emph{exactly
+one} form consistent with the independent observable. Two survive $\Rightarrow$
+clause (c) is \textbf{not cleanly met}. Per the pre-commitment, $\mu$
+\textbf{stays Candidate}; GAP-ZC110-02 is advanced (field $3\to2$, F1 leads),
+not closed.
+\physmeaning{The slowest of the three blurs is far too slow to be the turning
+we watched; of the two that remain, the field's own drift fits best --- but
+``fits best'' is not ``is shown.''}
+\end{notresultbox}
+
+%=====================================================================
+\section{The gift: $\mu$ does not depend on $\Delta$ (FIND-ZC127-01)}
+%=====================================================================
+
+\begin{giftbox}[title={FIND-ZC127-01: $\mu = \mu_0 - \Delta$ with
+  $\mu_0 = D_0/(2n)$ Closed-Form $\Rightarrow$ $\Jbar$ Robust ($R_1$; structural)}]
+\textbf{Statement (closed form).} The Ott--Antonsen growth rate decomposes
+\emph{exactly} into a $\Delta$-free leading term and an additive correction:
+\begin{equation}
+  \mu=\frac{\Kst-2\Delta}{2}=\underbrace{\frac{\Kst}{2}}_{\mu_0}-\;\Delta,
+  \qquad
+  \boxed{\;\mu_0=\frac{\Kst}{2}=\frac{D_0}{2n}=0.05875\;}
+  \label{eq:mu0}
+\end{equation}
+so the leading amplitude is a \emph{pure $\delta$-constant} (it needs no
+$\Delta$ at all), and each candidate form contributes only the subleading
+correction $-\Delta$. Equivalently $J_{\mathrm{barami},0}=\mu_0/2=D_0/(4n)=0.02938$.\\
+\textbf{Why $\Delta$ barely moves it.} Because $\Kst=0.1175$ exceeds every
+candidate $\Delta$ by one-to-three orders of magnitude, $\Delta$ is a small
+correction on $\mu_0$:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Form & $\Delta$ & correction $\Delta/\mu_0$ & $\mu=\mu_0-\Delta$ & $\Jbar=\mu/2$\\
+\midrule
+F1 & $0.00300$ & $5.1\%$ & $0.05577$ & $0.02788$\\
+F3 & $0.00243$ & $4.1\%$ & $0.05634$ & $0.02817$\\
+F2 (excl.) & $0.000030$ & $0.1\%$ & $0.05872$ & $0.02937$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Across the two surviving forms, $\Delta$ shifts $\mu_0$ by only $4$--$5\%$. The
+growth rate, and therefore the conserved Barami action $\Jbar$, is
+\textbf{robust to the entire $\Delta$ ambiguity}: $\Jbar = 0.0288 \pm 0.0002$
+(the spread between F1 and F3), with a $\Delta$-free leading value $0.02938$.\\
+\textbf{Why this is the deep point.} The same structural fact has two faces.
+$\Kst\gg\Delta$ \emph{washes out} $\Delta$ in $\mu$ — which is exactly why the
+E4 second quantity is so hard to find (no $\mu$-based observable can
+discriminate the forms; \S5 confirms $\mu$ cannot). But that same washing-out
+\emph{stabilises} the Barami value: $\Jbar\approx0.0288$ does not wait on the
+$\Delta$ derivation. The closed form $\mu_0=D_0/(2n)$ makes this exact rather
+than approximate — COR-ZC126-01 firms up through a route ZC126 did not have.
+\textbf{Status:} Structural ($\mu_0=D_0/(2n)$ is exact $\delta$-arithmetic;
+the $-\Delta$ correction inherits CONJ-ZC126-01's Candidate status for $\mu$'s
+\emph{absolute} scale, but the leading term and the robustness are firm).
+\physmeaning{The width of the turning we could not pin; but the centre of the
+turning never depended on the width --- the conserved action stands while the
+blur remains unknown.}
+\end{giftbox}
+
+%=====================================================================
+\section{Why $\mu$ cannot be the discriminator (OBS-ZC127-01)}
+%=====================================================================
+
+\begin{obsbox}[title={OBS-ZC127-01: OBS-ZC123-01 Is the Branch-Relaxation
+  Oscillation; Its Period Folds in the Drive Rate}]
+The late-era oscillation (OBS-ZC123-01) has $r$ swinging $0.07\to1.0$,
+\emph{crossing} the incoherent fixed point $1/\sqrt{n}=0.354$. It is therefore
+not small-amplitude wobble about the coherent branch — whose linearised
+relaxation we measure at $\approx 9$\,sw, far below the band — but a
+\textbf{large relaxation oscillation between branches}, paced by the
+activity-starvation drive (OBS-ZC123-02). Its period is set by $1/\Delta$
+\emph{and} the rate at which $K_{\mathrm{eff}}$ drifts through $\Kc$ as firing
+decays. Two quantities, not one: this is why $1/\Delta$ is a timescale the
+period tracks, not the period itself, and why the F1/F3 tie cannot be broken by
+this observable alone. The clean discriminator would be a $\Delta$-direct
+quantity or the structural derivation of $\Delta$ (kill-condition (a)).
+\physmeaning{What we watched turn slowly was the field falling between two
+states as its fire ran low --- its rhythm carries the width, but mixed with the
+ebbing of activity, so it cannot name the width alone.}
+\end{obsbox}
+
+%=====================================================================
+\section{Master Status Table}
+%=====================================================================
+
+\begin{center}
+\footnotesize
+\begin{tabular}{llll}
+\toprule
+Item & Prior & Now & Basis\\
+\midrule
+$\Delta$ candidate forms & ``3, span 100×'' (unwritten) & \textbf{recovered, span 100× ✓} & THM-ZC127-01\\
+F2 $(1-p)\sigPsi^2$ & 1 of 3 & \textbf{Excluded} & NOT-ZC127-01\\
+F1 $\sigPsi^2/(1-p)$ & 1 of 3 (stated) & \textbf{Leads (OBS, +5.7\%)} & NOT-ZC127-01\\
+F3 $\sqrt{\varphi_g}/(n\Tavg)$ & (unwritten) & Consistent (412\,sw) & NOT-ZC127-01\\
+$\mu$ (GAP-ZC110-02) & Candidate & Cand.; $\mu_0{=}D_0/(2n)$ exact & kill (c) unmet\\
+$\Jbar=\mu/2$ & Candidate & \textbf{$\approx0.0288$; $D_0/(4n)$ lead} & FIND-ZC127-01\\
+OBS-ZC123-01 & unexplained osc. & branch-relax., $\sim 1/\Delta$ & OBS-ZC127-01\\
+CONJ-ZC126-01 & Cand. (E4-incompl.) & Candidate; F2 ruled out & this paper\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\section{PM Registry, R-Layer Note, Genealogy}
+%=====================================================================
+
+\begin{pmbox}[title={PM-ZC127-01: The Three-Timescale Trap (avoided)}]
+A Stuart--Landau limit cycle carries (at least) three timescales: the growth
+time $1/\mu$, the oscillation period $2\pi/\wcyc$, and the relaxation time
+$1/\Delta$. The naive Option-A hypothesis — ``OBS-ZC123-01 \emph{is} the limit
+cycle'' — would have been ``confirmed'' by eye against whichever timescale
+happened to sit near 250\,sw, had the three not been separated first. Forcing
+the split \emph{before} comparison showed the measured period matches
+$1/\Delta$ (not $1/\mu=18$\,sw, not $2\pi/\wcyc=90$\,sw), which is what
+redirected the work from ``identify the cycle'' to ``select $\Delta$.''
+\textbf{Guard:} a limit cycle has $\ge 3$ timescales; name which one a measured
+period is before identifying the object. (Kin to PWA-14: verify the quantity
+before extracting from it.)
+\end{pmbox}
+
+\begin{pmbox}[title={Failure Topology — clean falsification recorded}]
+F2's exclusion is a sharp, single-observable falsification ($1/\Delta$ off by
+$100\times$): the kind of clean kill ZC89/E4 values. It is the first time a
+$\Delta$ candidate has been removed by data rather than by preference.
+\end{pmbox}
+
+\begin{rlayerbox}[title={R-Layer Note}]
+Everything here lives at $R_1$ (the wave/amplitude layer): $\mu$, $\Delta$,
+$\Jbar$ are slow-manifold quantities of the collective field. The selecting
+observable (OBS-ZC123-01) is a finite-N, $R_1$-facing measurement read under
+PWA-18 discipline (the comparison is legal because $\Delta$ is built from
+structural constants, but OBS-tier because the ``is-it-the-relaxation-mode''
+step is observational). No $R_0$ object moved; $\Kst=D_0/n$ stands.
+\end{rlayerbox}
+
+\begin{genealogybox}[title={Genealogy}]
+ZC110/111 (the limit cycle, $\wcyc$, $\Jbar=\mu/2$) $\to$ ZC123
+(OBS-ZC123-01/02, the late-era oscillation and its activity-starvation pacing)
+$\to$ ZC124 (forbids $\sigpost$ as the E4 check) $\to$ ZC125 (the $\mu$-bracket,
+$\Jbar=\mu/2$) $\to$ ZC126 (Ott--Antonsen, the 3-form $\Delta$ ambiguity, the
+kill-condition) $\to$ \textbf{this paper}: recover the 3 forms (span 100× ✓),
+exclude F2 by $1/\Delta$ vs OBS-ZC123-01, find $\mu$ is $\Delta$-insensitive so
+$\Jbar$ is robust. The matter-side probe (OBS-ZC123-01) again paid out on the
+mind side ($\Jbar$) — the strange-gift pattern of ZC112/113/114.
+\end{genealogybox}
+
+%=====================================================================
+\section*{Closing (Tone B)}
+%=====================================================================
+
+We went looking for the width of the turning, and the search refused to give
+it cleanly: of three candidate blurs, the data threw out only the slowest, and
+left two standing. But in failing to pin the width, we learned something we had
+not asked — that the centre of the turning never depended on it. The growth
+rate is set by the collapse threshold, which is fixed; the frequency spread
+only nibbles at its edge. So the conserved action of Barami, $\Jbar\approx
+0.028$, stands firm while its width stays uncertain. The honest gap and the
+firm value are the same fact seen twice: $\Kst$ dwarfs $\Delta$. That is why we
+cannot yet weigh the blur, and why we did not need to.
+
+\begin{center}
+\textthai{เราออกไปวัดความกว้างของการหมุน แต่กลับพบว่าศูนย์กลางของมัน
+มั่นคงมาแต่ต้น โดยไม่เคยขึ้นกับความกว้างเลย ---
+สิ่งที่วัดไม่ได้กับสิ่งที่มั่นคง คือความจริงเดียวที่มองเห็นสองครั้ง}
+\end{center}
+
+\end{document}

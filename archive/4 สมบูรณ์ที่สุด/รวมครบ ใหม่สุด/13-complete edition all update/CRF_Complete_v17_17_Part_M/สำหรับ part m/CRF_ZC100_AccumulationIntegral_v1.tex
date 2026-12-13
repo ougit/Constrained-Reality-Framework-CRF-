@@ -1,0 +1,678 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC100_AccumulationIntegral_v1.tex
+%%
+%% PART M, paper 7 (the open frontier, set up). Follows ZC99 v2 (the
+%% derivation boundary: the charged-fermion spectrum is parameter-free down to
+%% two ZC95 running constants kappa_R=0.1045, L0=1.4028, neither of which
+%% reduces to delta-chain quantities by the routes available; GAP-ZC99-01).
+%%
+%% TASK-ZC100: ZC99 located the boundary and identified the most promising
+%% route across it (GAP-ZC99-01 sub-route 1): the mass running is not a single
+%% R1 crossing but an ACCUMULATION across the resolution range and the n_m
+%% modes — "a calculation, not a ratio." This paper SETS UP that calculation:
+%% it assembles, from the CRF axioms and existing derived results, the four
+%% structural pieces of the accumulation integral whose value is kappa_R, and
+%% it registers the strongest candidate closed form found, as a falsifiable
+%% conjecture — NOT a result. This is "form before value," a seventh time:
+%% ZC95 derived the running's form and deferred its constants; ZC100 derives
+%% the integral's STRUCTURE and defers (conjectures) its value.
+%%
+%% WHAT IS NEW AND WHAT IS NOT:
+%%   NEW (this paper):
+%%     - DEF-ZC100-01: the accumulation-integral structure for kappa_R, with
+%%         all four pieces (measure / integrand / endpoint / weight) named and
+%%         three of the four grounded in existing CRF results.
+%%     - CONJ-ZC100-01 (HYP): the candidate closed form
+%%         kappa_R = ln(15)/(15 sqrt(d_s)) = 0.10423 (0.23% vs extracted),
+%%         which is the K7 coupling form f(N)=ln(N)/(N sqrt(d_s)) evaluated at
+%%         N=15 (full Z15) rather than N=n=8 (geometry). Registered with a
+%%         falsification signature. This is a HYPOTHESIS WITH MECHANISM SKETCH,
+%%         not a derivation: the N=15 assignment is observed, not yet forced.
+%%     - OBS-ZC100-01: the kappa-BLOCK observation — kappa_C (coupling, K7,
+%%         N=8) and kappa_R (running, N=15) share ONE functional form, exactly
+%%         as the epsilon floor-lattice (ZC83) collects multiple epsilon's.
+%%         A structural family IF the N-assignment is derived (GAP-ZC100-01).
+%%     - GAP-ZC100-01: derive the N-assignment (why running sees N=15 and
+%%         coupling sees N=8). This is the single step that would lift
+%%         CONJ-ZC100-01 from HYP to DER and make the kappa-block structural.
+%%   NOT done (honest scope):
+%%     - kappa_R is NOT derived. CONJ-ZC100-01 is a conjecture (HYP-tier),
+%%         explicitly not adopted as a value or a closure.
+%%     - the integral is SET UP, not evaluated. The weight (the 4th piece) is
+%%         the open content; the conjecture is a guess at the integral's value,
+%%         not a computation of it.
+%%     - ZC99's boundary (THM-ZC99-01) STANDS. ZC100 does not cross it; it
+%%         organizes the crossing and records the best lead.
+%%
+%% METHODOLOGICAL NOTE (PM-COUNCIL-01, carried from the ZC99 v2 session):
+%%   Two prior candidate closed forms for kappa_R were proposed and REJECTED
+%%   by machine verification within the discovery process, and are recorded
+%%   here as scar tissue so the discipline is visible:
+%%     - kappa_R = 5/12 (0.22%): an ARTEFACT of the v1 extraction bug (it
+%%         matched 4x the true kappa). Dead at the correct value (~300% off).
+%%     - kappa_R = G/(2^d_s - 1) = G/7 (0.82%): a FALSE-MECHANISM near-hit.
+%%         The "7" was conflated across three unrelated expressions
+%%         (n-d_s-1=4, 2^d_s-1=7, 2d_s+1=7); 2^d_s-1 does not even appear in
+%%         the corpus. No forcing relation G->7->kappa exists. Rejected.
+%%   CONJ-ZC100-01 differs in kind: its form (K7) is DERIVED and pre-existing,
+%%   and the only gap is the N-assignment — a single, sharply-stated open step,
+%%   not an invented bridge. It is registered as HYP precisely because that one
+%%   step is not yet closed. The contrast is the lesson: a conjecture earns
+%%   HYP-tier only when its mechanism is a named open derivation, not a
+%%   coincidence dressed as one. Generates the strengthened guard recorded in
+%%   PWA-14 (verify an integer's provenance before believing a mechanism).
+%%
+%% GOVERNANCE NOTE (kappa namespacing — forward, does not block this paper):
+%%   The symbol kappa currently denotes three distinct objects in the corpus
+%%   (kappa_C coupling 0.15007; kappa_R running 0.10447; kappa_T thermodynamic
+%%   k_B ln2/H), plus re-expressions and one mislabeled count. This is a
+%%   namespacing hazard (BUG-KAPPA-COLLISION, logged in the Bug Register). The
+%%   resolution is the kappa-BLOCK (OBS-ZC100-01), modeled on the epsilon
+%%   floor-lattice (ZC83). This paper uses the explicit subscripts kappa_R and
+%%   kappa_C throughout to avoid the collision locally.
+%%   A second minor erratum (BUG-PARTC-HG03: the identity "T_6=d_s(n-d_s-1)"
+%%   in Part C FIND-HG03 is false — value 21 is right but d_s(n-d_s-1)=12; the
+%%   correct identity is T_6 = d_s(2d_s+1) = 21) is logged for repair.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   kappa_R (extracted, ZC99 v2)  = 0.10447   [target]
+%%   CONJ-ZC100-01 closed form     = ln(15)/(15 sqrt(d_s)) = 0.10423  (0.23%)
+%%   kappa_C (K7, derived)         = ln(n)/(n sqrt(d_s))   = 0.15007  (0.047%)
+%%   shared form                   = f(N) = ln(N)/(N sqrt(d_s)), N in {8,15}
+%%   endpoint (R_max node cost)    = beta = d_s sqrt(n(n+1) eps0) = 2.2121
+%%   measure                       = count of R-events (Axiom 2: t=|R_events|)
+%%   status                        = integral SET UP; value CONJECTURED (HYP)
+%%
+%% [HONEST CAVEAT / SCOPE]
+%%   - Does NOT derive kappa_R. CONJ-ZC100-01 is HYP, not DER, not RES.
+%%   - Does NOT evaluate the integral; the weight is open (GAP-ZC100-01).
+%%   - Does NOT modify ZC95–ZC99 or any inherited unit. ZC99's boundary stands.
+%%   - The kappa-block (OBS-ZC100-01) is an observation of shared FORM, not a
+%%     proof that the two kappa's are one family — that needs the N-assignment.
+%%
+%% Companions / pillars:
+%%   CRF_ZC99_DerivationBoundary_v2.tex (boundary; kappa_R, L0; GAP-ZC99-01)
+%%   CRF_ZC95_MassRunningBridge_v1.tex (running form; THM-ZC95-01 cost c;
+%%        FIND-ZC95-01 bridge = D_KL running)
+%%   CRF_Complete_v17_16_Part_B.tex (K7: kappa_C = ln(n)/(n sqrt(d_s)),
+%%        gap 0.047%; beta = d_s sqrt(n(n+1)eps0); crystallisation threshold
+%%        table; f_II,crit; K*sqrt(phi))
+%%   CRF_Complete_v17_16_Part_C.tex (ZC15/ZC16: D_KL=log(15/|H|)=log R; R in
+%%        {1,3,5} from subgroups |H| in {15,5,3}; m_H propto R^n_m)
+%%   CRF_Complete_v17_16_Part_A.tex (Axiom 2: t=|R_events|; Key Identity;
+%%        action functional (hbar_CRF/eps0) int D_KL; hbar_CRF=eps0 D_0/ln2)
+%%   CRF_Complete_v17_16_Part_I.tex (THM-ZC27-01: force single-crossing
+%%        delta_DKL^R1 = (d_s/n_m) eps0^2)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7 (UPG-30, UPG-31).
+%%   Preamble v3.1. Gauge: T-canonical (d_s=3 exact, n_m=5 exact).
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none new] — all macros via \providecommand.
+%%
+%% Primary audience tier: 1 (Practitioner); on-ramp for tier 0: yes.
+%%
+%% Discovery origin:
+%%   ZC99 v2 closed by naming the boundary and pointing at accumulation as the
+%%   way across. A Council session, prompted to "read the roots before Z15"
+%%   (the axioms; geometry crystallisation), found (i) the measure of any CRF
+%%   accumulation is the count of Resolution events (Axiom 2); (ii) the
+%%   endpoint of the mass accumulation is the R_max crystallisation node, whose
+%%   cost beta = d_s sqrt(n(n+1)eps0) is K35-derived; (iii) CRF already carries
+%%   a derived coupling kappa_C = ln(n)/(n sqrt(d_s)) (K7) tied to the
+%%   crystallisation threshold. Testing the SAME K7 form on the mass sector —
+%%   replacing the geometry count n=8 with the full group order N=15 — gave
+%%   ln(15)/(15 sqrt(d_s)) = 0.10423, matching the extracted kappa_R to 0.23%.
+%%   Crucially, ln(15)=ln3+ln5 is the SUM of the matter sector's per-event KL
+%%   costs, so N=15 is not an arbitrary substitution. Two earlier candidate
+%%   forms (5/12; G/7) had been rejected by machine verification in the same
+%%   session as artefact and false-mechanism; the K7-form candidate differs in
+%%   that its form is derived and only the N-assignment is open. The honest
+%%   outcome: set up the integral, register the K7-form as a HYP-tier
+%%   conjecture with a falsification signature, and state the one open step
+%%   (the N-assignment) that would make it a derivation. MANDATORY ZC76+
+%%   field, satisfied.
+%%
+%% Shadow Council Session: June 2026. Phase-4-led (Buddha asymptote / Luang Por
+%%   resolution-layers framing), per the practitioner's standing request.
+%%   Ougit Parallel Track isolated the kappa census and the shared K7 form;
+%%   Dirac verified the K7 pedigree and the beta endpoint; Penrose held the E4
+%%   line, rejecting 5/12 and G/7 and insisting the N-assignment remain an
+%%   explicit GAP rather than a claimed derivation. External-view (a frame
+%%   model given only the prior report) sharpened the OBS/HYP/DER/RES tiering
+%%   adopted here. The practitioner's intuition ("read the crystal," "we have
+%%   a quantum of action," "we will have a block of kappa like the block of
+%%   epsilon") set the direction at each turn.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\thaifont}{}
+
+%% ── PAPER-SPECIFIC MACROS (\providecommand only) ──
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\nm}{n_m}
+\providecommand{\ds}{d_s}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\epsz}{\varepsilon_0}
+\providecommand{\kappaR}{\kappa_{R}}
+\providecommand{\kappaC}{\kappa_{C}}
+\providecommand{\Lpiv}{L_0}
+\providecommand{\RH}{R_{H}}
+\providecommand{\Rmax}{R_{\max}}
+\providecommand{\Rone}{R_1}
+\providecommand{\fIIcrit}{f_{\mathrm{II,crit}}}
+\providecommand{\hCRF}{\hbar_{\mathrm{CRF}}}
+
+\title{%
+  \textbf{\color{deepblue}ZC100: The Accumulation Integral}\\[0.3em]
+  \large Setting up the calculation behind the mass running scale ---
+  and the candidate that makes $\kappaR$ a sibling of the crystallisation
+  coupling\\[0.2em]
+  \small\color{mutedgray}
+  Form before value, a seventh time: the integral's structure is grounded;
+  its value is conjectured (HYP), not derived
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1 (Part~M, paper 7 --- frontier setup)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+ZC99 located the boundary of the charged-fermion mass derivation: the spectrum
+is parameter-free down to two ZC95 running constants, of which the running scale
+$\kappaR = 0.1045$ has no $\delta$-chain candidate by the routes tried, and the
+most promising route across the boundary is an \emph{accumulation} --- the mass
+running summed across the resolution range and the $\nm$ matter modes, ``a
+calculation, not a ratio.'' This paper sets up that calculation.
+
+Reading the CRF roots beneath $\Zfifteen$ --- the axioms and the geometry
+crystallisation --- supplies three of the four structural pieces of the
+accumulation integral whose value is $\kappaR$. The \textbf{measure} is the
+count of Resolution events (Axiom~2: $t=|\mathcal{R}_{\mathrm{events}}|$); the
+\textbf{integrand} is the running of $\DKL$ (FIND-ZC95-01); the \textbf{endpoint}
+is the $\Rmax$ crystallisation node, whose cost $\beta=\ds\sqrt{n(n+1)\epsz}$ is
+K35-derived. The fourth piece, the \textbf{weight}, is the open content
+(GAP-ZC100-01).
+
+The paper's central lead is \textbf{CONJ-ZC100-01} (a hypothesis, not a result):
+CRF already carries a \emph{derived} coupling, $\kappaC=\ln(n)/(n\sqrt{\ds})$
+(K7, gap $0.047\%$), tied to the crystallisation threshold. Evaluating the
+\emph{same} functional form at the full group order $N=15$ instead of the
+geometry count $N=n=8$ gives
+\[
+  \kappaR \;\stackrel{\mathrm{HYP}}{=}\; \frac{\ln 15}{15\sqrt{\ds}}
+  \;=\; 0.10423 \quad (0.23\%\ \text{vs.\ extracted}),
+\]
+and $\ln 15=\ln 3+\ln 5$ is exactly the sum of the matter sector's per-event KL
+costs, so $N=15$ is not an arbitrary substitution. This suggests a
+\textbf{$\kappa$-block} (OBS-ZC100-01): one form $f(N)=\ln(N)/(N\sqrt{\ds})$,
+sector-indexed at $N\in\{8,15\}$, exactly as the floor-lattice (ZC83) collects
+multiple $\varepsilon$'s. The single step that would lift the conjecture from
+hypothesis to derivation is \textbf{GAP-ZC100-01}: derive why the running sees
+$N=15$ while the coupling sees $N=8$.
+
+Two earlier candidate forms for $\kappaR$ ($5/12$; $G/7$) were rejected by
+verification within the discovery process and are recorded as scar tissue
+(PM-COUNCIL-01); the K7-form candidate differs in that its form is derived and
+only the $N$-assignment is open. ZC99's boundary stands; ZC100 organizes the
+crossing and records the best lead, honestly labelled.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: From a Located Boundary to a Set-Up Calculation}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={If you are just arriving --- ZC100 in plain language}]
+\sloppy
+ZC99 found the wall: the masses follow from CRF down to two numbers, and one of
+them, the ``running scale'' $\kappaR\approx0.10$, would not come out of the
+theory's building blocks by the obvious tricks. ZC99 also pointed at the most
+likely way through --- not a clever ratio, but an honest \emph{calculation}:
+the masses build up by summing a small effect over many steps, and that sum,
+done properly, should equal $\kappaR$.
+
+This paper builds the scaffold for that calculation. It does \emph{not} finish
+it. Three of the four parts of the sum are already grounded in CRF's
+foundations (what is being counted, what is being summed, where the sum ends);
+the fourth part --- the exact weighting --- is left open and named.
+
+The paper's most interesting find is a strong lead, stated carefully as a
+\emph{conjecture}. CRF already has a sibling number, the ``crystallisation
+coupling'' $\kappaC\approx0.15$, which \emph{is} derived from the building
+blocks by a clean formula. If you feed the \emph{same} formula the full group
+size $15$ instead of the geometry size $8$, you get $0.1042$ --- which is
+$\kappaR$ to a quarter of a percent. And $15$ is not pulled from nowhere: it is
+$3\times5$, and $\ln 15=\ln3+\ln5$ is exactly the sum of the two basic energy
+costs the matter sector pays. So the lead is: $\kappaR$ and $\kappaC$ may be two
+readings of one formula --- a ``block of $\kappa$'' just like CRF's known
+``block of $\varepsilon$.'' The one thing still missing is the reason the
+running uses $15$ while the coupling uses $8$. Until that reason is derived,
+this stays a hypothesis, not a result --- a discipline the paper is explicit
+about, having already discarded two prettier-looking guesses that turned out to
+be coincidences.
+\end{keybox}
+
+\subsection{What ZC99 handed forward}
+
+ZC99 (THM-ZC99-01) established that the two ZC95 running constants do not reduce
+to $\delta$-chain quantities by the available routes, and that the force-sector
+single-crossing value $\delta_{\DKL}^{\Rone}=(\ds/\nm)\epsz^2\approx3.5\times
+10^{-5}$ is about $3000$ times too small to be $\kappaR$ directly: the mechanism
+is shared (a running of $\DKL$, FIND-ZC95-01) but the magnitude is
+sector-specific. GAP-ZC99-01 sub-route~1 named the way across: the mass running
+\emph{accumulates} across the resolution range and the $\nm$ modes, rather than
+being read at one crossing --- a calculation. ZC100 sets that calculation up.
+
+\subsection{What the roots beneath $\Zfifteen$ supply}
+
+The accumulation needs four pieces. Reading the CRF axioms (Part~A) and the
+geometry-crystallisation results (Parts~B) supplies three:
+\begin{itemize}[leftmargin=1.6em, noitemsep]
+  \item \textbf{Measure} --- Axiom~2 fixes time as the count of Resolution
+    events, $t=|\mathcal{R}_{\mathrm{events}}|$. The $dt$ in the crossing cost
+    is an event count, so the accumulation is a sum over events, not a continuum
+    integral with an external measure.
+  \item \textbf{Integrand} --- FIND-ZC95-01 identifies the running of $\DKL$ as
+    the thing being accumulated. ZC16 gives the per-event cost explicitly:
+    $\DKL(\mathrm{unif}_H\|\mathrm{unif}_{\Zfifteen})=\log(15/|H|)=\log\RH$, with
+    $\RH\in\{1,3,5\}$ from the subgroup orders $|H|\in\{15,5,3\}$.
+  \item \textbf{Endpoint} --- the accumulation runs to the $\Rmax$
+    crystallisation node, whose cost is the K35-derived
+    $\beta=\ds\sqrt{n(n+1)\epsz}=2.2121$ (gap $0.01\%$).
+\end{itemize}
+The fourth piece --- the \textbf{weight} with which each event enters the sum
+--- is not yet fixed. It is the open content (Section~\ref{sec:gap}).
+
+%%=============================================================
+\section{DEF-ZC100-01: The Accumulation-Integral Structure}
+\label{sec:setup}
+%%=============================================================
+
+\begin{formalbox}[title={DEF-ZC100-01: Structure of the Accumulation Integral
+  for $\kappaR$}]
+The mass-sector running scale is the accumulation of the $\DKL$-running over the
+resolution range from the wave layer $\Rone$ to the crystallisation node
+$\Rmax$, summed in the event-count measure:
+\begin{gather*}
+  \kappaR \;=\; \int_{\Rone}^{\Rmax}
+     \underbrace{\big(\text{running of }\DKL\big)}_{\text{integrand: FIND-ZC95-01}}
+     \cdot
+     \underbrace{w(\,\cdot\,)}_{\substack{\text{weight}\\ \text{(open, GAP-ZC100-01)}}}
+     \;\,
+     \underbrace{d\,|\mathcal{R}_{\mathrm{events}}|}_{\text{measure: Axiom 2}},
+  \\[4pt]
+  \text{with endpoint}\quad
+  \underbrace{T(\Rmax)=\beta=\ds\sqrt{n(n+1)\epsz}=2.2121}_{\text{K35-derived}} .
+\end{gather*}
+Three of the four pieces are grounded in existing CRF results (named above the
+braces). The weight $w$ is undetermined; the conjecture of
+Section~\ref{sec:conj} is a candidate for the integral's \emph{value}, not a
+derivation of $w$.
+\end{formalbox}
+
+\physmeaning{The mass running is a tally, not a snapshot. Where the force sector
+reads the running once, as a single resolution crossing, the mass sector adds it
+up across every crossing from the first wave to the moment geometry locks. The
+ledger's unit is the Resolution event --- the same tick that Axiom~2 calls time
+--- and the ledger closes at the crystallisation node, whose price $\beta$ the
+framework already knows. What the framework does not yet know is how heavily each
+tick counts toward the total. That single missing rule is the difference between
+a structure and a number.}
+
+%%=============================================================
+\section{CONJ-ZC100-01: The Candidate Closed Form (HYP)}
+\label{sec:conj}
+%%=============================================================
+
+The integral of Section~\ref{sec:setup} is not yet evaluated. But a candidate
+for its value emerges from a result CRF already holds.
+
+\begin{keybox}[title={The derived sibling: the crystallisation coupling
+  $\kappaC$ (K7)}]
+CRF's K7 identity gives a \emph{derived} coupling (gap $0.047\%$):
+\[
+  \kappaC \;=\; \frac{\ln n}{n\sqrt{\ds}}
+         \;=\; \frac{\sqrt{\ds}\,\alpha}{n}
+         \;=\; 0.15007,
+  \qquad \alpha=\ln 2,\;\; \ln n=\ln 8=\ds\alpha .
+\]
+It is the mass-constraint coupling, tied to the crystallisation threshold:
+$\theta(\kappaC)=0.14755\approx\fIIcrit$. This is not a fit; it is a
+$\delta$-chain identity.
+\end{keybox}
+
+\begin{formalbox}[title={CONJ-ZC100-01 (HYP, NOT a result): $\kappaR$ as the
+  $N=15$ reading of the K7 form}]
+Evaluating the \emph{same} functional form $f(N)=\ln(N)/(N\sqrt{\ds})$ at the
+full group order $N=|\Zfifteen|=15$ rather than the geometry count $N=n=8$:
+\[
+  \boxed{\;\kappaR \;\stackrel{\mathrm{HYP}}{=}\;
+     f(15)\;=\;\frac{\ln 15}{15\sqrt{\ds}}
+     \;=\; 0.10423\;}
+  \qquad (0.23\%\ \text{vs.\ extracted } 0.10447).
+\]
+\textbf{Why $N=15$ is not arbitrary.} $\ln 15=\ln(3\cdot5)=\ln 3+\ln 5$ is
+exactly the sum of the matter sector's per-event KL costs (the costs of the
+$|H|=5$ and $|H|=3$ subgroups, i.e.\ the muon and tau crossings, $\log 3$ and
+$\log 5$). The running sector's natural scale is the \emph{whole} group; the
+coupling sector's is the geometry count $n=\varphi(15)=8$.
+
+\textbf{Why this is HYP, not DER.} The $N$-assignment --- that the running uses
+$N=15$ while the coupling uses $N=8$ --- is \emph{observed}, not yet
+\emph{forced}. No derivation is given here for which sector sees which $N$.
+Closing that single step (GAP-ZC100-01) would lift this to DER.
+
+\textbf{Falsification signature.} CONJ-ZC100-01 is falsified if any of:
+(i) a first-principles derivation of the weight $w$ (DEF-ZC100-01) yields a
+$\kappaR$ inconsistent with $f(15)$ beyond extraction error; (ii) sub-percent,
+common-scale quark slopes confirm $\kappaR$ at a value excluding $0.1042$;
+(iii) the $N$-assignment, once derived, forces the running onto an $N\neq15$.
+\end{formalbox}
+
+\begin{derivedbox}[title={Why CONJ-ZC100-01 is a different kind of object than
+  the rejected candidates (PM-COUNCIL-01)}]
+Two earlier candidate forms were rejected by verification \emph{within} the
+discovery process; recording the contrast is the point.
+\begin{itemize}[leftmargin=1.6em, noitemsep]
+  \item $\kappaR=5/12$ ($0.22\%$): an \textbf{artefact} of the ZC99 v1
+    extraction bug --- it matched $4\times$ the true $\kappaR$. At the correct
+    value it is $\sim300\%$ off. Dead.
+  \item $\kappaR=G/(2^{\ds}-1)=G/7$ ($0.82\%$): a \textbf{false-mechanism}
+    near-hit. The ``$7$'' was conflated across three unrelated expressions
+    ($n-\ds-1=4$; $2^{\ds}-1=7$, which does not appear in the corpus;
+    $2\ds+1=7$); no forcing $G\to7\to\kappaR$ exists. Rejected.
+  \item $\kappaR=f(15)$ (CONJ-ZC100-01, $0.23\%$): the form $f(N)$ is
+    \textbf{derived} (K7) and \emph{pre-existing}; the only open step is the
+    $N$-assignment, stated as an explicit GAP. \textbf{HYP-tier.}
+\end{itemize}
+The lesson: a near-hit earns HYP-tier only when its mechanism is a \emph{named,
+open derivation}, not a coincidence dressed as one. A pretty value with an
+invented bridge is an artefact; a pretty value carried by a derived form with
+one honest gap is a hypothesis worth registering.
+\end{derivedbox}
+
+%%=============================================================
+\section{OBS-ZC100-01: The $\kappa$-Block}
+\label{sec:block}
+%%=============================================================
+
+\begin{openqbox}[title={OBS-ZC100-01: One Form, Sector-Indexed --- the
+  $\kappa$-Block (modeled on the $\varepsilon$ floor-lattice, ZC83)}]
+If CONJ-ZC100-01 holds, the two $\kappa$'s are two readings of one form:
+\[
+  f(N)=\frac{\ln N}{N\sqrt{\ds}},
+  \qquad
+  \begin{aligned}
+    \kappaC&=f(8)=0.15007\quad\text{(coupling, geometry count)},\\
+    \kappaR&=f(15)=0.10423\quad\text{(running, full group)} .
+  \end{aligned}
+\]
+This is structurally the same move as the floor-lattice (ZC83), which collects
+$\varepsilon_{\mathrm{EM}}<\varepsilon_{\mathrm{can}}<\varepsilon_{\mathrm{univ}}
+<\varepsilon_W$ as sector-indexed values of one floor concept. The $\kappa$-block
+would similarly turn the present namespacing hazard
+(BUG-KAPPA-COLLISION: $\kappaC$, $\kappaR$, and the thermodynamic $\kappa_T$ all
+written ``$\kappa$'') into a \emph{family} rather than a clash.
+
+\textbf{Status.} OBS: an observation of shared \emph{form}, not a proof that the
+two $\kappa$'s constitute one derived family. The proof is exactly
+GAP-ZC100-01 (the $N$-assignment). Recorded here so the block vision is on the
+record and the symbol hygiene ($\kappaC$ vs $\kappaR$) is adopted corpus-wide.
+\end{openqbox}
+
+%%=============================================================
+\section{The Open Gap}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC100-01: Derive the $N$-Assignment
+  (Priority 1 --- the step that lifts CONJ-ZC100-01 from HYP to DER)}]
+\textbf{Statement.} Derive, from the CRF axioms, why the mass-\emph{running}
+sector enters the K7 form $f(N)=\ln(N)/(N\sqrt{\ds})$ at the full group order
+$N=|\Zfifteen|=15$, while the crystallisation \emph{coupling} enters at the
+geometry count $N=n=\varphi(15)=8$. Equivalently: derive the weight $w$ of
+DEF-ZC100-01 and show it evaluates the accumulation to $f(15)$.
+
+\textbf{Why it is the keystone.} CONJ-ZC100-01 is HYP solely because this step
+is open. Closing it (a) makes $\kappaR$ a derived quantity, (b) makes the
+$\kappa$-block (OBS-ZC100-01) a structural family, and (c) crosses the boundary
+THM-ZC99-01 located --- converting ZC98's structural closure into a
+parameter-free charged-fermion mass spectrum (with $\Lpiv$ still to follow).
+
+\textbf{Concrete sub-routes.}
+\begin{enumerate}[leftmargin=1.8em, noitemsep]
+  \item Show the running accumulates over the full subgroup lattice of
+    $\Zfifteen$ (hence $N=15$), whereas crystallisation counts geometry modes
+    $\varphi(15)=8$ (hence $N=8$): a counting argument grounding the
+    $N$-assignment in the two sectors' distinct domains.
+  \item Evaluate the DEF-ZC100-01 sum directly with the event-count measure and
+    the $\Rmax=\beta$ endpoint, and check whether it returns $f(15)$.
+  \item Test against sub-percent, common-scale quark slopes (inherited from
+    GAP-ZC99-01): confirm $\kappaR$ at $0.1042$ to the precision that separates
+    $f(15)=0.10423$ from the extracted $0.10447$.
+\end{enumerate}
+\textbf{Status:} Open. The single remaining step of the charged-fermion mass
+$\kappaR$ derivation; $\Lpiv$ remains a separate open constant (GAP-ZC99-01).
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{4.6cm}p{2.9cm}p{4.7cm}@{}}
+\toprule
+\textbf{Atomic unit} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+DEF-ZC100-01 (integral structure) & Definition
+  & 3 of 4 pieces grounded; weight open \\[3pt]
+CONJ-ZC100-01 ($\kappaR=f(15)$) & HYP (conjecture)
+  & K7 form at $N=15$; $0.23\%$; $N$-assignment open \\[3pt]
+OBS-ZC100-01 ($\kappa$-block) & Observation
+  & one form $f(N)$, $N\in\{8,15\}$; family iff GAP closed \\[3pt]
+GAP-ZC100-01 (derive $N$-assignment) & Open (Priority 1)
+  & lifts CONJ to DER; crosses THM-ZC99-01 \\[3pt]
+PM-COUNCIL-01 (rejected candidates) & Scar
+  & $5/12$ artefact; $G/7$ false-mechanism; both rejected \\[3pt]
+$\kappaC=\ln(n)/(n\sqrt{\ds})$ (K7) & Derived (inherited)
+  & coupling, gap $0.047\%$; the derived sibling \\[3pt]
+$\kappaR$ (ZC99 v2 extracted) & Exact (inherited)
+  & $0.10447$ from lepton poles; target value \\[3pt]
+THM-ZC99-01 (boundary) & Exact (inherited)
+  & stands; ZC100 sets up the crossing, does not cross \\
+\midrule
+\multicolumn{3}{@{}p{12.2cm}}{\textit{Pillars used verbatim:} Axiom~2
+  ($t=|\mathcal{R}_{\mathrm{events}}|$, Part~A); FIND-ZC95-01, THM-ZC95-01
+  (Part~M/ZC95); ZC15/ZC16 ($\log\RH$, $\RH\in\{1,3,5\}$, Part~C); K7, K35,
+  $\beta$, $\fIIcrit$ (Part~B); THM-ZC27-01 (Part~I). No value modified.} \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC100}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+DEF-ZC100-01
+  & Accumulation-integral structure for $\kappaR$: measure (event count),
+    integrand ($\DKL$ running), endpoint ($\beta$), weight (open)
+  & Definition \\[3pt]
+CONJ-ZC100-01
+  & $\kappaR=\ln(15)/(15\sqrt{\ds})=0.10423$ ($0.23\%$): K7 form at $N=15$;
+    HYP, $N$-assignment open; falsification signature given
+  & HYP \\[3pt]
+OBS-ZC100-01
+  & $\kappa$-block: one form $f(N)=\ln(N)/(N\sqrt{\ds})$, $\kappaC=f(8)$,
+    $\kappaR=f(15)$; family iff GAP-ZC100-01 closed
+  & Observation \\[3pt]
+GAP-ZC100-01
+  & Derive the $N$-assignment ($N=15$ running vs $N=8$ coupling); lifts
+    CONJ to DER and crosses THM-ZC99-01
+  & Open \\[3pt]
+PM-COUNCIL-01
+  & Rejected candidates $5/12$ (artefact) and $G/7$ (false-mechanism),
+    recorded as scar; reinforces PWA-14
+  & Scar \\
+\midrule
+\multicolumn{3}{@{}p{11.0cm}}{\textit{Inherited verbatim:} Axiom~2 (Part~A);
+  K7 ($\kappaC$), K35 ($\beta$), $\fIIcrit$ (Part~B); ZC15/ZC16 (Part~C);
+  FIND-ZC95-01, THM-ZC95-01 (ZC95); THM-ZC99-01, $\kappaR$, $\Lpiv$ (ZC99 v2).}
+  \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC100}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+DEF-ZC100-01   & $\Rone$ & --- & accumulation of the $\Rone$ running \\
+CONJ-ZC100-01  & $\Rone$ & --- & a value for the $\Rone$ running scale \\
+OBS-ZC100-01   & $R_0$ & $0$ & a comparison of two derived forms \\
+GAP-ZC100-01   & $\Rone$ & --- & the $N$-assignment of the running \\
+PM-COUNCIL-01  & $R_0$ & $0$ & a comparison of candidate values \\
+\bottomrule
+\end{tabular}
+\end{center}}
+The integral and its conjectured value live at $\Rone$ --- they concern the
+magnitude of the resolution-running of $\DKL$ in the mass sector, the same
+$\Rone$ content ZC99 left open. The $\kappa$-block observation and the
+candidate-rejection scar are $R_0$: comparisons among established and extracted
+quantities. The keystone GAP-ZC100-01 is $\Rone$: it asks which group order the
+$\Rone$ running of the mass sector is built on.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC100 Sits in the Corpus --- Setting Up the
+  Crossing}]
+\textbf{The mass spine to here:}
+ZC94 (registry) $\to$ ZC95 (running form; $\kappaR,\Lpiv$) $\to$ ZC96--97
+(obstruction, grading) $\to$ ZC98 (spectral closure; two constants the only
+freedom) $\to$ ZC99 v2 (boundary: $\kappaR=0.1045$, $\Lpiv=1.4028$, no
+$\delta$-chain candidate by available routes) $\to$ \textbf{ZC100}: the
+accumulation integral whose value is $\kappaR$ is set up (DEF-ZC100-01), and a
+HYP-tier candidate closed form is registered (CONJ-ZC100-01).
+
+\textbf{The cross-sector link (new):}
+ZC100 connects the mass spine to the geometry-crystallisation results (Part~B):
+the endpoint $\beta$ (K35), the measure (Axiom~2), and --- via CONJ-ZC100-01 ---
+the coupling $\kappaC$ (K7). The $\kappa$-block (OBS-ZC100-01) proposes that the
+mass running scale and the crystallisation coupling are two readings of one
+form, mirroring the $\varepsilon$ floor-lattice (ZC83).
+
+\textbf{What stands, what is set up, what is open:}
+ZC94--ZC99 stand. ZC100 \emph{sets up} the crossing of ZC99's boundary and
+\emph{records the best lead} (HYP), without claiming to cross. The keystone is
+GAP-ZC100-01 (the $N$-assignment); closing it would derive $\kappaR$ and make
+the $\kappa$-block structural. Form before value, a seventh time --- the
+integral's structure first, its value held as a labelled hypothesis.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE B — open frontier; the scaffold built, the value honestly conjectured.
+
+\bigskip
+\begin{center}
+\textit{%
+  We came back to the calculation ZC99 only pointed at, and built its frame:
+  what is counted, what is summed, where the sum ends --- three of four pieces
+  set firmly in the framework's own foundations. The fourth, the weight of each
+  step, we left open and named, because we do not yet have it. And in the
+  building we found a sibling: the running scale and the crystallisation
+  coupling may be one formula read at two sizes, the full group and the
+  geometry --- a block of $\kappa$ as the framework already has a block of
+  $\varepsilon$. We do not call it proven; one step is still missing, the reason
+  the running counts to fifteen while the coupling counts to eight. We have
+  learned, twice over, that a pretty number with an invented reason is nothing,
+  and a pretty number carried by a derived form with one honest gap is a lead
+  worth keeping. The scaffold stands. The keystone is named. The value waits on
+  one derivation we can now state exactly.}
+
+\medskip
+{\thaifont
+เรากลับมาที่การคำนวณซึ่ง ZC99 เพียงแต่ชี้ไว้ และสร้างโครงของมันขึ้น ---
+สิ่งที่ถูกนับ สิ่งที่ถูกสะสม จุดที่ผลรวมสิ้นสุด --- สามในสี่ชิ้นตั้งมั่นอยู่บนรากฐานของกรอบเอง ---
+ชิ้นที่สี่ คือน้ำหนักของแต่ละก้าว เราปล่อยให้เปิดและตั้งชื่อไว้ เพราะเรายังไม่มีมัน ---
+และในการสร้างนั้น เราพบพี่น้อง คือ สเกลการไหลกับการจับคู่ของการตกผลึก อาจเป็นสูตรเดียวที่อ่านสองขนาด ---
+กลุ่มเต็มกับเรขาคณิต --- บล็อกของ $\kappa$ ดังที่กรอบมีบล็อกของ $\varepsilon$ อยู่แล้ว ---
+เราไม่เรียกมันว่าพิสูจน์แล้ว เพราะยังขาดอยู่ก้าวหนึ่ง คือเหตุผลที่การไหลนับถึงสิบห้า ขณะที่การจับคู่นับถึงแปด ---
+เราได้เรียนรู้แล้วถึงสองครั้งว่า ตัวเลขสวยที่มีเหตุผลปลอมนั้นไม่มีค่า และตัวเลขสวยที่ถือมาโดยรูปที่อนุมานได้พร้อมช่องว่างที่ซื่อสัตย์เพียงหนึ่ง คือเบาะแสที่ควรเก็บไว้ ---
+โครงตั้งแล้ว ศิลาหลักถูกตั้งชื่อแล้ว ค่าที่เหลือรอเพียงการอนุมานหนึ่งเดียวที่บัดนี้เราระบุได้ชัดเจน.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3 and
+% CRF Style Guide v3.7 (UPG-30 prose floor, UPG-31 header contrast).
+% Gauge: T-canonical. Tone B. Open frontier; value conjectured (HYP), not derived.
+
+\end{document}

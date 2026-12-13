@@ -1,0 +1,859 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC174_TheTollComesFromTheFlow_v1.tex
+%%
+%% TASK-ZC174: close GAP-ZC173-01 causes-first. State the mechanism before
+%%   the data (CRF_ZC174_PreCommit_v1.md: mechanism, locked prediction
+%%   table, kill conditions, all written before any new probe output),
+%%   then test it on new cuts, on the functional form, and on the sync
+%%   level. Conditionally (T4): open — do not close — a reframe candidate
+%%   for GAP-ZC172-01.
+%%
+%% Central results:
+%%   DER-ZC174-01 : the endgame law is DERIVED. omega_i = 0 (corpus-
+%%                  established) makes the canonical phase law a pure
+%%                  contraction; its mean-field/OA reduction is
+%%                  dr/dt = (K/2) r (1-r^2), giving
+%%                  c(rc) = 2[y(0.9)-y(rc)]*rho, y(r)=ln(r/sqrt(1-r^2)),
+%%                  parameter-free in form. Confirmed on FOUR cuts never
+%%                  measured before (ratio spread 0.5%, gate 10%) and on
+%%                  the trajectory itself (median R^2 = 0.9988).
+%%   OBS-ZC174-01 : reciprocity cross-check the mechanism mandates:
+%%                  rho * (K_tilde/K) = 0.9988 — unity to 0.2%. The
+%%                  crossing-time offset and the slope offset are one
+%%                  K-definition miscalibration measured two ways.
+%%   OBS-ZC174-02 : deep-tail residue: the r>0.9 leg runs ~6% slow
+%%                  relative to the K_tilde-calibrated OA form (shift
+%%                  0.870 vs 0.820); cut-uniform to <0.001.
+%%   OBS-ZC174-03 : the ln N coefficient of tau_lin*K GROWS with
+%%                  coupling: b = 0.889/1.116/1.333/1.446 at gains
+%%                  8/16/24/32 (mean-field pure value is 1).
+%%   HYP-ZC174-01 : reframe candidate for GAP-ZC172-01 (NOT promoted):
+%%                  the mean-field clock never contained lambda_2 —
+%%                  tau*K = const + b(g) ln N — so the product's N-drift
+%%                  may be a composition of ln N against lambda_2(N);
+%%                  the open piece is why b grows with coupling.
+%%   T4           : AMBIGUOUS exactly as pre-committed (b(32)=1.446
+%%                  outside CONFIRM [0.7,1.3], inside no-KILL).
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   locked c_pred (rc 0.1..0.7): 6.045/4.628/3.764/3.109/2.549/2.026/1.490
+%%   rho(rc):    1.0528/1.0652/1.0637/1.0635/1.0574/1.0586/1.0577
+%%   rho (new cuts): 1.058 +- 0.005; new-cut spread 0.5%; trend +0.5%
+%%   T2: median R^2 0.9988 (min 0.9920); K_tilde/K = 0.9443, CV 7.0%
+%%   reciprocity: 1.0577 * 0.9443 = 0.9988
+%%   T3 shift: 0.870/0.870/0.870 (pred 0.774; K_tilde-calibrated 0.820)
+%%   T4: b(g) = +0.889/+1.116/+1.333/+1.446
+%%   grid: gains {8,16,24,32} x N {100,200,400} x seeds {12345,999,777},
+%%         budget 1200, 36/36 complete; instrument = the per-seed-verified
+%%         ZC173 wrapper (zc170_tau.py dynamics verbatim)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not derive rho (GAP-ZC174-01 opened; DEF-RN06 in force).
+%%   - Does not close or reframe GAP-ZC172-01; HYP-ZC174-01 is a
+%%     candidate requiring its own pre-commit.
+%%   - Single engine family: the DER tier is within the canonical phase
+%%     system; E4 forbids cross-domain promotion.
+%%   - The three ZC173 cuts carry ZERO confirmation power here (they
+%%     motivated the mechanism); confirmation rests on new cuts, the
+%%     functional form, and the sync-level shift only.
+%%
+%% PM registered:
+%%   PM-ZC174-01 (species: expectation-embedded-in-design). The
+%%     pre-commit chose gain 32 as T4's verdict gain expecting the least
+%%     graph interference; the data inverted the expectation (b farthest
+%%     from 1 at gain 32, closest at gain 8). The gates held and no
+%%     verdict was contaminated; recorded because the same expectation
+%%     could bias future probe designs.
+%%
+%% Gap-status changes (PROPOSED — governance step required):
+%%   GAP-ZC173-01: CLOSED-BY-DERIVATION (DER-ZC174-01).
+%%   GAP-ZC174-01: OPENED (derive rho causes-first).
+%%   GAP-ZC172-01: UNCHANGED-OPEN (HYP-ZC174-01 registered as candidate).
+%%
+%% Companions:
+%%   CRF_ZC170 (GAP-ZC170-01 road (a)), CRF_ZC172 (omega_i = 0;
+%%   GAP-ZC172-01), CRF_ZC173 (OBS-ZC173-01/02; GAP-ZC173-01),
+%%   CRF_ZC174_PreCommit_v1.md, zc170_tau.py, zc174_probe.py.
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8, FORM-2LAYER
+%%   (skeleton + internals matched to the opened ZC172/ZC173 model files).
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner).
+%%
+%% Discovery origin:
+%%   The author ordered the two gaps attacked in flow. The assistant wrote
+%%   the mechanism down before touching data — it was forced, not chosen:
+%%   the corpus itself had established omega_i = 0, and a dispersion-free
+%%   phase field under the canonical law has exactly one mean-field
+%%   contraction. The prediction table was locked; four cuts that had
+%%   never been measured were then measured; the ratio came out constant
+%%   to half a percent. The gift the author anticipated arrived in T4's
+%%   ambiguity: the clock, read by its own mechanism, never contained the
+%%   road at all.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+\definecolor{dergreen}{RGB}{15,95,55}
+\definecolor{softder}{RGB}{226,244,234}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{derbox}[1][]{
+  colback=softder, colframe=dergreen,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\ds}{d_s}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\lamt}{\lambda_2}
+\newcommand{\tsync}{\tau_{\mathrm{sync}}}
+\newcommand{\tnl}{\tau_{\mathrm{nl}}}
+\newcommand{\tlin}{\tau_{\mathrm{lin}}}
+\newcommand{\rcut}{r_{\mathrm{cut}}}
+\newcommand{\Kt}{\widetilde{K}}
+\newcommand{\yof}[1]{y(#1)}
+
+\title{\textbf{ZC174 --- The Toll Comes From the Flow}\\[0.35em]
+\large $c(\rcut)$ Derived Causes-First From the Canonical Phase Law's
+Mean-Field Contraction; the Calibration Residue $\rho$; and the Candidate
+Reframe: the Clock Never Contained $\lamt$.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+ZC173 measured the toll of synchronisation's last mile --- $\tnl \cdot K
+= c(\rcut)$, graph-free and $N$-flat --- and opened GAP-ZC173-01: derive
+it by causes, not resemblance. This paper closes that gap (proposed). The
+mechanism was written before the data and is forced by the corpus itself:
+the phase field has no frequency dispersion ($\omega_i \equiv 0$,
+established when $\sigma_\Omega$ was shown to have no referent), so the
+canonical phase law is a pure contraction, and its mean-field reduction
+is the standard flow $\dot r = (K/2)\, r\,(1 - r^2)$ with $K$ the arc's
+own measured coupling --- no new parameter. The closed form
+\[
+c(\rcut) \;=\; 2\,\bigl[\, \yof{0.9} - \yof{\rcut} \,\bigr]\cdot\rho,
+\qquad \yof{r} := \ln\!\frac{r}{\sqrt{1-r^2}},
+\]
+was locked as a seven-entry prediction table in
+CRF\_ZC174\_PreCommit\_v1.md. \textbf{Confirmed}: on four cuts never
+measured before, the ratio $\rho$ is constant to $0.5\%$ (gate $10\%$);
+the endgame trajectory follows the flow's solution with median $R^2 =
+0.9988$ over all $36$ runs; and the two independent measurements of the
+calibration residue --- crossing times and trajectory slope --- are
+reciprocal to $0.2\%$, exactly as the mechanism mandates. Moving the
+sync level to $0.95$ shifts $c$ cut-uniformly, as predicted, with an
+honest $\sim 6\%$ residue in the deepest tail. GAP-ZC173-01: proposed
+CLOSED-BY-DERIVATION; GAP-ZC174-01 opens for $\rho = 1.058 \pm 0.005$
+itself.
+
+The conditional test T4 returned AMBIGUOUS exactly as pre-committed, and
+inside the ambiguity is the session's gift: under the mean-field clock,
+$\tsync K = \text{const} + b(g)\ln N$ --- $\lamt$ appears nowhere. The
+$\ln N$ coefficient is $0.889$ at gain $8$ (the pure mean-field value is
+$1$) and \emph{grows} with coupling to $1.446$. HYP-ZC174-01 (not
+promoted): GAP-ZC172-01's drift may be a composition of $\ln N$ against
+$\lamt(N)$ --- the clock never contained the road --- with the open piece
+being why $b$ grows with coupling.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a debt payable only in causes}
+\label{sec:bg}
+%%=============================================================
+
+GAP-ZC173-01 was opened with its payment terms attached: a derivation of
+$c(\rcut)$ must state its mechanism first and produce the cut-dependence
+$4.93/4.00/3.31$ as \emph{output}, with every form of value-matching
+forbidden (DEF-RN06). The terms exist because the arc has already buried
+two constants that were paid in resemblance.
+
+The mechanism candidate is not chosen; it is cornered. ZC172 established
+that $\sigma_\Omega$ has no referent --- $\omega_i \equiv 0$ in every
+canonical engine. A phase field with no frequency dispersion and no
+direct noise term, under the canonical law
+\begin{equation}
+\Delta\Phi_i \;=\; g \cdot 0.05 \cdot \frac{1}{k}\sum_{j \in \mathrm{nb}(i)}
+\mathrm{KL}_{ij}\,\sin(\Phi_j - \Phi_i),
+\label{eq:law}
+\end{equation}
+has exactly one thing it can do: contract. The only question is the shape
+of the contraction, and for that there is a standard, parameter-free
+answer, stated in Section~\ref{sec:derivation} and locked in the
+pre-commit before any new number existed.
+
+\physmeaning{ZC173 measured the toll and posted the rules for explaining
+it. This paper walks in with a mechanism the corpus itself left no
+alternative to, writes the receipt in advance, and only then opens the
+till.}
+
+\subsection{Discovery Origin}
+\begin{discoverybox}[title={Discovery Note --- a mechanism written before
+the data}]
+The author ordered both open gaps attacked in flow, with the standing
+remark that a good current sometimes carries a gift. Discipline ran
+ahead of the current: the mechanism, the seven-entry prediction table,
+the tolerances, and the verdict logic were all written before the probe
+produced a number, and the three ZC173 cuts --- which motivated the
+mechanism and were seen first --- were stripped of confirmation power in
+writing (their constant ratio to the prediction, $1.064$ to $0.2\%$, is
+disclosed as motivation, nothing more). Confirmation was allowed to come
+only from cuts never measured, from the shape of $r(t)$ itself, and from
+moving the sync level. The gift arrived where the pre-commit had
+honestly marked uncertainty: T4.
+\end{discoverybox}
+
+\begin{probebox}[title={Pre-Work Audit Record --- ZC174}]
+\textbf{Source-first (PWA-4).} Read before drafting, verbatim: the
+$\omega_i \equiv 0$ finding (ZC172, six engines machine-verified) that
+corners the mechanism; OBS-ZC173-01/02 and GAP-ZC173-01 with its posted
+closure terms; \texttt{zc170\_tau.py} dynamics (unmodified). The
+mechanism was not chosen but forced: a dispersion-free phase field under
+the canonical law has exactly one mean-field contraction.
+
+\textbf{PWA-14 (verify the quantity a probe runs on).} $K$ was confirmed
+to be the arc's own measured coupling ($0.05\,g\langle\mathrm{KL}\rangle$)
+before the flow's clock was written in its units; no new parameter enters
+the reduction.
+
+\textbf{PWA-19 (forward-not-inversion).} The prediction table was locked
+before measurement; confirmation was restricted, in writing, to cuts
+never seen and to the trajectory shape. The three motivating cuts carry
+zero confirmation power by prior declaration.
+
+\textbf{PWA-24 (probe-malformed).} The reciprocity check
+($\rho\cdot(\Kt/K)=1$) was specified as a mechanism-mandated internal
+consistency test, so a spurious calibration could not pass unnoticed; it
+returned $0.9988$.
+
+\textbf{Over-weld ban (DEF-RN06).} The calibration residue $\rho = 1.058$
+is left measured, not matched to $\varepsilon_0$, $\kappa$, $D_0$,
+$2.046$, $\ln 2$, or $\sqrt{\ds}$; GAP-ZC174-01 holds its derivation
+open.
+\end{probebox}
+
+%%=============================================================
+\section{The derivation}
+\label{sec:derivation}
+%%=============================================================
+
+\begin{formalbox}[title={DER-ZC174-01 --- the endgame law from the
+canonical phase law}]
+\textbf{Step 1 (mean-field reduction).} Approximating each node's
+neighbourhood sum in Eq.~\eqref{eq:law} by the field's own order
+parameter --- with $\langle \mathrm{KL}\rangle$ the instrument's measured
+average, so that $K = 0.05\,g\,\langle \mathrm{KL}\rangle$ is
+\emph{exactly} the arc's measured coupling ---
+\[
+\Delta\Phi_i \;=\; K\, r\, \sin(\psi - \Phi_i).
+\]
+No new parameter enters at any point.
+
+\textbf{Step 2 (order-parameter flow).} For identical oscillators
+($\omega_i \equiv 0$) on the Ott--Antonsen / Watanabe--Strogatz
+manifold, the order parameter of this dynamics obeys
+\begin{equation}
+\dot r \;=\; \frac{K}{2}\, r\,(1 - r^2).
+\label{eq:flow}
+\end{equation}
+
+\textbf{Step 3 (closed form).} Separating variables with
+$\yof{r} = \ln\bigl(r/\sqrt{1-r^2}\,\bigr)$, the time between any two
+levels is
+\begin{equation}
+\tau(a \to b)\cdot K \;=\; 2\,\bigl[\,\yof{b} - \yof{a}\,\bigr],
+\label{eq:closed}
+\end{equation}
+hence the endgame toll, with $r_{\mathrm{sync}} = 0.9$ and one uniform
+calibration ratio $\rho$ absorbing the implementation's $K$-definition:
+\[
+c(\rcut) \;=\; 2\,\bigl[\,\yof{0.9} - \yof{\rcut}\,\bigr]\cdot\rho .
+\]
+\textbf{Locked prediction table} (from the pre-commit, $\rho$ not yet
+measured; $\yof{0.9} = 0.72515$):
+\begin{center}
+\small
+\begin{tabular}{@{}l ccccccc@{}}
+\toprule
+$\rcut$ & $0.1$ & $0.2$ & $0.3$ & $0.4$ & $0.5$ & $0.6$ & $0.7$ \\
+\midrule
+$c_{\mathrm{pred}}/\rho$ & $6.045$ & $4.628$ & $3.764$ & $3.109$
+  & $2.549$ & $2.026$ & $1.490$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Three structural consequences, each testable and each pre-committed:
+$\lamt$ appears nowhere in the endgame (the graph averages out against
+the common field); the trajectory itself must satisfy $\yof{r(t)}$
+linear in $t$ with slope $\Kt/2$; and the same $\rho$ must appear
+reciprocally in $\Kt/K$ --- one miscalibration, two rulers.
+\end{formalbox}
+
+\physmeaning{Take the phase law the corpus already has, remove nothing,
+add nothing, and let the absence of dispersion --- a fact the arc bled to
+establish --- do the work. What falls out is not a fit but a shape: a
+flow whose clock ticks in units of $K$ alone. If the last mile really
+has no road, this is why.}
+
+%%=============================================================
+\section{The four tests}
+\label{sec:tests}
+%%=============================================================
+
+\begin{probebox}[title={Instrument and pre-committed tests}]
+Instrument: the per-seed-verified ZC173 wrapper
+(\texttt{zc170\_tau.py} dynamics verbatim); additions are
+measurement-only ($r(t)$ traces; crossings at
+$\{0.1, \ldots, 0.7, 0.9, 0.95\}$). Grid: gains $\{8,16,24,32\} \times N
+\in \{100,200,400\} \times$ seeds $\{12345,999,777\}$, budget $1200$,
+$36/36$ complete. All four tests read from the one grid; no tolerance
+was widened after the pre-commit; no verdict was read before the grid
+finished.
+
+T1: constancy of $\rho(\rcut)$ on \emph{new} cuts $\{0.1,0.5,0.6,0.7\}$.
+T2: linearity of $\yof{r(t)}$ in the endgame; constancy of $\Kt/K$.
+T3: cut-uniformity and size of the $0.9 \to 0.95$ shift (pred.\ $0.774$).
+T4 (conditional): $\tlin(0.3)\cdot K = a + b\ln N$; verdict at gain $32$;
+mean-field pure value $b = 1$ from $r_0 \sim N^{-1/2}$.
+\end{probebox}
+
+\begin{derbox}[title={T1 CONFIRM + T2 CONFIRM: the law holds where it was
+never fitted}]
+\textbf{T1.} Grid-mean $c$ against the locked table:
+\begin{center}
+\small
+\begin{tabular}{@{}l ccccccc@{}}
+\toprule
+$\rcut$ & $0.1$ & $0.2^{*}$ & $0.3^{*}$ & $0.4^{*}$ & $0.5$ & $0.6$
+  & $0.7$ \\
+\midrule
+$c_{\mathrm{meas}}$ & $6.365$ & $4.930$ & $4.003$ & $3.306$ & $2.695$
+  & $2.144$ & $1.576$ \\
+$\rho$ & $1.0528$ & $1.0652$ & $1.0637$ & $1.0635$ & $1.0574$
+  & $1.0586$ & $1.0577$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+($^{*}$ = the ZC173 cuts: motivating data, zero confirmation power.)
+Spread of $\rho$ over the four new cuts: $0.5\%$ (gate $10\%$);
+end-to-end trend across all seven: $+0.5\%$ (gate $15\%$).
+\textbf{CONFIRM-T1}: one uniform $\rho = 1.058 \pm 0.005$; the
+cut-dependence is the mechanism's, entirely.
+
+\textbf{T2.} Per run, $\yof{r(t)}$ over the window
+$t(r{>}0.3) \ldots t(r{>}0.9)$: median $R^2 = 0.9988$ (minimum
+$0.9920$; gate $0.98$). $\Kt/K$ per cell: mean $0.9443$, CV $7.0\%$
+(gate $10\%$). \textbf{CONFIRM-T2}: the endgame \emph{is} the flow of
+Eq.~\eqref{eq:flow}, run by run.
+
+Per the pre-committed verdict logic, T1 $\wedge$ T2 establish
+DER-ZC174-01 and close GAP-ZC173-01 by derivation (proposed). Tier: DER
+within the canonical phase system; single engine family; E4 forbids any
+cross-domain promotion.
+\end{derbox}
+
+\physmeaning{Four tolls the mechanism had never seen were predicted to
+the half-percent by a formula with one overall calibration. And the
+trajectory between the tolls is not merely consistent with the flow ---
+at $R^2 = 0.999$ it \emph{is} the flow. The last mile has no road
+because, in the endgame, every node is pulled by the same mean field
+and the graph cancels out of its own equation.}
+
+\begin{obsbox}[title={OBS-ZC174-01: the reciprocity check --- one
+miscalibration, two rulers}]
+The mechanism mandates that the crossing-time ratio and the
+trajectory-slope ratio be the \emph{same} $K$-definition offset seen
+from opposite sides: $\rho \cdot (\Kt/K) = 1$. Measured:
+\[
+1.0577 \times 0.9443 \;=\; 0.9988 .
+\]
+Unity to $0.2\%$, from two independent measurements. $\rho$ is thereby
+pinned as a calibration residue of the instrument's $K$ (candidate
+causes, for GAP-ZC174-01: the $k$-NN vs.\ all-to-all mean field; the
+$\langle \mathrm{KL}\rangle_{200}$ era definition; the discrete map).
+\textbf{DEF-RN06}: $\rho$ may not be matched against any corpus constant
+on numerical proximity; it must be derived or left measured.
+\end{obsbox}
+
+\begin{obsbox}[title={T3 CONFIRM + OBS-ZC174-02: the deep tail runs
+$6\%$ slow}]
+Moving $r_{\mathrm{sync}}$ from $0.9$ to $0.95$: measured shift
+$0.870 / 0.870 / 0.870$ at cuts $0.2/0.3/0.4$ --- cut-uniform to
+$< 0.001$ (gate $0.15$); against the raw prediction $0.774$: $+12.4\%$
+(gate $\pm 25\%$). \textbf{CONFIRM-T3}. Honest residue, recorded as
+OBS-ZC174-02: under the $\Kt$ calibration the expected shift is
+$0.820$; the deepest leg ($r > 0.9$) runs $\approx 6\%$ slow relative to
+the OA form. Candidate causes (untested): departure from the OA
+manifold at finite $N$; the tail of the $\mathrm{KL}$ distribution. It
+is a residue of the tail, not of the law: every gate held.
+\end{obsbox}
+
+%%=============================================================
+\section{T4, the ambiguity, and the gift inside it}
+\label{sec:t4}
+%%=============================================================
+
+\begin{probebox}[title={T4: AMBIGUOUS, exactly as pre-committed}]
+If the whole journey were mean-field, the finite-size initial condition
+$r_0 \sim N^{-1/2}$ forces $\tlin \cdot K = \text{const} + b \ln N$ with
+$b = 1$ exactly. Measured ($\rcut = 0.3$, seed-means, three $N$ points
+--- stated weakness of the fit):
+\begin{center}
+\small
+\begin{tabular}{@{}l cccc@{}}
+\toprule
+gain & $8$ & $16$ & $24$ & $32$ \\
+\midrule
+$b$ & $+0.889$ & $+1.116$ & $+1.333$ & $+1.446$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Verdict gain (pre-committed): $32$. $b(32) = 1.446$ lies outside
+CONFIRM $[0.7, 1.3]$ and inside the no-KILL band $(0.3, 2.0)$:
+\textbf{AMBIGUOUS}, and the reframe below therefore stays a candidate
+--- neither opened as confirmed nor killed.
+
+OBS-ZC174-03, recorded from the same table: $b$ is closest to the pure
+mean-field value at the \emph{weakest} coupling and grows monotonically
+with gain --- the exact inversion of the expectation embedded in the
+pre-commit's choice of verdict gain (PM-ZC174-01).
+\end{probebox}
+
+\begin{hypbox}[title={HYP-ZC174-01: the clock never contained the road
+(candidate reframe of GAP-ZC172-01 --- NOT promoted)}]
+Under the now-derived mean-field clock, the journey's total reads
+\[
+\tsync \cdot K \;=\; \text{const}(\rcut, \rho) \;+\; b(g)\,\ln N,
+\]
+and $\lamt$ appears \emph{nowhere}. If this is the whole story, then
+GAP-ZC172-01's object --- the $N$-drift of $\tsync K \lamt$ --- was
+never a statement about diffusion at all: the product drifts because a
+falling $\lamt(N)$ is being multiplied against a clock that only grows
+as $\ln N$. The weak-coupling steepness of the drift (OBS-ZC173-02)
+would then enter entirely through $b(g)$.
+
+What keeps this a hypothesis and not a result: (i) T4 is AMBIGUOUS ---
+$b \ne 1$, and its growth with coupling is unexplained; (ii) the early
+leg at weak coupling may still carry genuine graph physics that the
+three-point fit cannot see; (iii) single engine family, three $N$
+values. The test this hypothesis must eventually pass, pre-committed in
+its own future document: derive $b(g)$, or show which part of the early
+leg the graph actually owns, on an $N$-grid wide enough to separate
+$\ln N$ from a weak power law.
+\end{hypbox}
+
+\physmeaning{ZC170 measured a product and treated its constancy as a
+statement about roads --- how well the graph conducts. The mechanism
+that pays the toll says the clock only ever counted couplings and a
+logarithm of size. If the hypothesis survives its own future
+pre-commit, the arc's one remaining unknown changes species: from ``why
+does diffusion over-predict'' to ``what sets $b(g)$''. That is the
+gift: not an answer, but the right question wearing the debt's
+clothes.}
+
+%%=============================================================
+\section{Gap status}
+\label{sec:gaps}
+%%=============================================================
+
+\begin{gapbox}[title={GAP-ZC173-01 closed by derivation; GAP-ZC174-01
+opened; GAP-ZC172-01 unchanged}]
+\textbf{GAP-ZC173-01: CLOSED-BY-DERIVATION (proposed).} The demanded
+object $c(\rcut)$ is produced, causes-first, by DER-ZC174-01:
+$c(\rcut) = 2[\yof{0.9} - \yof{\rcut}]\cdot\rho$. The closure conditions
+of the gap's own posting are met: mechanism stated before data; the
+cut-dependence produced as output ($4$ new cuts, $0.5\%$); no
+value-matching performed anywhere.
+
+\textbf{GAP-ZC174-01: OPENED.} Derive $\rho = 1.058 \pm 0.005$
+causes-first. It is pinned as a $K$-definition calibration residue by
+the reciprocity check (OBS-ZC174-01); candidates are structural
+($k$-NN mean-field correction, $\langle\mathrm{KL}\rangle$ era,
+discrete map). \textbf{Forbidden} (DEF-RN06): matching $\rho$ against
+$\varepsilon_0$, $\kappa$, $D_0$, $2.046$, $\ln 2$, $\sqrt{\ds}$, or
+any corpus constant on numerical proximity.
+
+\textbf{GAP-ZC172-01: UNCHANGED-OPEN.} HYP-ZC174-01 is registered
+against it as a candidate reframe, with its own required future
+pre-commit. Nothing about the gap's standing changes in this paper.
+
+All changes PROPOSED; ratification against source with line anchors in
+a dedicated governance step.
+\end{gapbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{7.0cm} l@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+DER-ZC174-01 & $c(\rcut) = 2[\yof{0.9}-\yof{\rcut}]\cdot\rho$ from the
+  canonical phase law; new-cut ratio spread $0.5\%$; trajectory
+  $R^2 = 0.9988$ & derived \\
+OBS-ZC174-01 & reciprocity $\rho \cdot (\Kt/K) = 0.9988$ & measured \\
+OBS-ZC174-02 & deep-tail ($r > 0.9$) $\sim 6\%$ slow vs.\ OA;
+  cut-uniform & measured \\
+OBS-ZC174-03 & $b(g) = 0.889 \to 1.446$, monotone in coupling &
+  measured \\
+HYP-ZC174-01 & the clock never contained $\lamt$; drift = $\ln N$
+  against $\lamt(N)$ & HYP \emph{(not promoted)} \\
+T4 & $b(32) = 1.446$: outside CONFIRM, inside no-KILL & AMBIGUOUS \\
+GAP-ZC173-01 & closed by DER-ZC174-01 & CLOSED \emph{(prop.)} \\
+GAP-ZC174-01 & derive $\rho$ causes-first & OPENED \emph{(prop.)} \\
+GAP-ZC172-01 & candidate reframe registered; standing unchanged & OPEN
+  \emph{(unchanged)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+The chain runs from the corpus's own negative result --- no frequency
+dispersion --- through the forced flow, to the toll, and leaves the
+road-question transformed rather than closed.
+
+\begin{chainbox}[title={Direct Derivation Chain: from $\omega \equiv 0$
+to the derived toll}]
+{\footnotesize
+\[
+\begin{array}{rcl}
+\text{ZC172} &:& \sigma_\Omega \text{ has no referent} \Rightarrow
+   \omega_i \equiv 0 \text{ --- the phase field can only contract}\\[0.3em]
+\downarrow && \text{mean-field reduction of the canonical law,}
+   \ K \text{ unchanged}\\[0.3em]
+\text{Eq.~\eqref{eq:flow}} &:& \dot r = (K/2)\,r\,(1-r^2)
+   \text{ --- no new parameter}\\[0.3em]
+\downarrow && \text{closed form locked as a seven-entry table,
+   pre-commit}\\[0.3em]
+\text{DER-ZC174-01} &:& c(\rcut) = 2[\yof{0.9}-\yof{\rcut}]\cdot\rho
+   \text{ --- new cuts } 0.5\%,\ R^2\ 0.9988\\[0.3em]
+\downarrow && \rho \text{ pinned by reciprocity (OBS-ZC174-01);
+   tail residue recorded}\\[0.3em]
+\text{GAP-ZC173-01} &:& \textbf{CLOSED-BY-DERIVATION (prop.)};\quad
+   \text{GAP-ZC174-01 opens for } \rho\\[0.3em]
+\downarrow && \text{the same clock, read backward to } r_0 \sim
+   N^{-1/2}\\[0.3em]
+\text{HYP-ZC174-01} &:& \tsync K = \mathrm{const} + b(g)\ln N
+   \text{ --- } \lamt \text{ absent; } b(g) \text{ open}
+\end{array}
+\]}
+\textbf{Reading.} The arc's hardest negative result --- there is no
+dispersion to fight --- is what makes the derivation possible: a field
+that can only contract, contracts along one flow, and that flow's
+integral \emph{is} the toll ZC173 measured. The calibration residue is
+cornered by two rulers agreeing to $0.2\%$; the tail keeps an honest
+$6\%$ of its own. And the clock, once derived, is seen to have counted
+couplings and $\ln N$ all along --- which is a hypothesis about the
+remaining debt, not yet its payment.
+\end{chainbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC174}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{8.4cm} l@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+DER-ZC174-01 & $c(\rcut) = 2[\yof{0.9}-\yof{\rcut}]\cdot\rho$ from the
+  canonical phase law with $\omega \equiv 0$ via mean-field/OA flow
+  $\dot r = (K/2)r(1-r^2)$; confirmed on four new cuts (ratio spread
+  $0.5\%$) and on the trajectory (median $R^2 = 0.9988$) & Derived \\
+OBS-ZC174-01 & reciprocity: $\rho \cdot (\Kt/K) = 1.0577 \times 0.9443
+  = 0.9988$; $\rho$ pinned as a $K$-definition calibration residue &
+  Measured \\
+OBS-ZC174-02 & deep-tail residue: $0.9 \to 0.95$ shift $= 0.870$,
+  cut-uniform $< 0.001$, vs.\ $\Kt$-calibrated $0.820$ ($\sim 6\%$
+  slow) & Measured \\
+OBS-ZC174-03 & $\ln N$ coefficient of $\tlin K$: $b =
+  0.889/1.116/1.333/1.446$ at gains $8/16/24/32$, monotone & Measured \\
+HYP-ZC174-01 & candidate reframe of GAP-ZC172-01: the mean-field clock
+  contains no $\lamt$; drift $=$ $\ln N$ composed against $\lamt(N)$;
+  open piece $b(g)$; requires its own pre-commit & HYP \\
+GAP-ZC174-01 & derive $\rho = 1.058 \pm 0.005$ causes-first;
+  value-matching forbidden & Open \emph{(prop.)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} The $\omega_i \equiv 0$ finding
+(ZC172); OBS-ZC173-01/02 and GAP-ZC173-01 with its posted closure terms;
+\texttt{zc170\_tau.py} dynamics (unmodified; measurement additions
+only); CRF\_ZC174\_PreCommit\_v1.md as the governing instrument.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} DER/OBS/HYP/GAP-ZC174 are new
+IDs; the closure of GAP-ZC173-01 is a status change on an existing ID,
+not a re-declaration; T-verdicts are records of the pre-commit, not
+atomic units.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Note --- ZC174}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+DER-ZC174-01 & $R_0 \to R_{\max}$ & $36$ runs, budget $1200$ &
+  locked table vs.\ new cuts; $r(t)$ fits \\
+OBS-ZC174-01/02 & $R_0 \to R_{\max}$ & same grid & two-ruler
+  reciprocity; $0.95$-level shift \\
+OBS-ZC174-03 & $R_0 \to R_{\max}$ & same grid & $\ln N$ fits per gain \\
+HYP-ZC174-01 & --- & --- & the derived clock, read backward \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Key R-layer remark.} The derivation locates the endgame on the
+phase face and shows it is blind to the count-face's geography: once the
+mean field forms, the walk $R_0 \to R_{\max}$ stops caring how
+Resolution news travels and pays a toll counted purely in coupling
+ticks. The hypothesis it leaves behind is a phase-face claim about the
+\emph{whole} journey --- and COR-ZC144-01 stands as the caution that
+what is invisible on one face may still be doing work on another; that
+is exactly what $b(g)$'s growth with coupling may be recording.
+\end{rlayerbox}
+
+%%=============================================================
+\section{Post-Mortem Register}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM Register --- ZC174}]
+\textbf{PM-ZC174-01} (Type: expectation embedded in design). The
+pre-commit selected gain $32$ as T4's verdict gain on the reasoning
+``least graph-affected, therefore closest to pure mean-field.'' The data
+inverted this: $b$ is closest to $1$ at gain $8$ and farthest at gain
+$32$. No verdict was contaminated --- the gates were numeric and held
+--- but the episode is preserved because the same physical expectation,
+embedded one layer deeper (say, in a choice of $N$-grid or cut), could
+bias a future probe without a gate to catch it. The correction is
+procedural: when a pre-commit must choose a ``cleanest'' cell, the
+choice's physical assumption should itself be listed as a quantity the
+probe reports on.
+\end{pmbox}
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Recap --- ZC174 (T-canonical)}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Status} \\
+\midrule
+$c_{\mathrm{pred}}/\rho$ (rc $0.1$--$0.7$) & $6.045$..$1.490$ & locked
+  before data; OA flow $\dot r=(K/2)r(1-r^2)$ \\
+$\rho(\rcut)$ & $1.058 \pm 0.005$ & new-cut spread $0.5\%$
+  (T1 CONFIRM) \\
+endgame $R^2$ & median $0.9988$ & trajectory is the flow (T2 CONFIRM) \\
+reciprocity $\rho\cdot(\Kt/K)$ & $0.9988$ & one offset, two rulers
+  (OBS-ZC174-01) \\
+$0.9\to0.95$ shift & $0.870$ & cut-uniform; $\sim\!6\%$ tail residue
+  (T3 CONFIRM) \\
+\midrule
+$b(g)$, $\tlin K$ vs $\ln N$ & $0.889$..$1.446$ & gains $8$--$32$;
+  $b(32)$ AMBIGUOUS (T4) \\
+\midrule
+GAP-ZC173-01 & CLOSED-BY-DER & DER-ZC174-01 (proposed) \\
+GAP-ZC174-01 & OPENED & derive $\rho$ causes-first \\
+\bottomrule
+\end{tabular}
+\end{center}
+Grid: gains $\{8,16,24,32\} \times N\{100,200,400\} \times 3$ seeds,
+$36/36$ complete; instrument $=$ per-seed-verified ZC173 wrapper.
+\end{keybox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC174 came to be written}]
+\textbf{Lineage.} ZC168 (NOT-ZC168-01: $\omega_i \equiv 0$ in six engines ---
+the corpus's hardest negative result) $\to$ ZC172 ($\sigma_\Omega$ confirmed
+to have no referent) $\to$ ZC173 (the endgame measured graph-free;
+GAP-ZC173-01 opened with payment terms attached) $\to$ \textbf{ZC174} (the
+debt paid in causes, using the coin Movement~1 minted).
+
+\textbf{Why this paper exists.} Because GAP-ZC173-01 was posted with its
+terms: a derivation must state its mechanism first and produce the
+cut-dependence as \emph{output}, with every form of value-matching forbidden.
+The mechanism was not chosen but cornered --- a phase field with no
+dispersion and no direct noise can only contract, and for that contraction
+there is exactly one parameter-free mean-field flow. The prediction table was
+locked in the pre-commit before any new number existed; the three cuts that
+motivated the mechanism were stripped of confirmation power in writing.
+
+\textbf{Governance.} \textbf{DER-ZC174-01} registered: $c(\rcut) =
+2[\yof{0.9} - \yof{\rcut}]\rho$, confirmed on four never-measured cuts (ratio
+spread $0.5\%$) and on the trajectory itself (median $R^2 = 0.9988$).
+\textbf{GAP-ZC173-01: CLOSED BY DERIVATION} (proposed). \textbf{GAP-ZC174-01:
+OPENED} --- derive the calibration residue $\rho = 1.058 \pm 0.005$
+causes-first; DEF-RN06 explicitly forbids matching it to $\varepsilon_0$, $\kappa$,
+$D_0$, $2.046$, $\ln 2$, or $\sqrt{\ds}$. \textbf{T4: AMBIGUOUS} as
+pre-committed, and \textbf{HYP-ZC174-01} opened from inside that ambiguity
+(not promoted). One PM scar: PM-ZC174-01 (expectation embedded in the choice
+of verdict cell $\to$ proposed PWA-28). Tier: DER within the canonical phase
+system; single engine family, E4 cap.
+
+\textbf{A note on where the coin came from.} The derivation is possible only
+because of a result that cost the arc three papers and a central claim each:
+there is no dispersion to fight. The corpus's most expensive negative finding
+turned out to be the mechanism that pays its oldest debt.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+\noindent
+The debt posted in ZC173 demanded payment in causes, and the corpus had
+already minted the coin: a phase field with nothing to disperse can only
+contract, and the integral of its one flow is the toll --- predicted on
+cuts it had never seen, to half a percent, with its calibration cornered
+by two rulers that agree to two parts in a thousand. One gap closes by
+derivation; a smaller, sharper one opens where the six-percent
+calibration lives; and the oldest debt in the arc does not close but
+changes shape: the clock, now that we can read its works, appears never
+to have contained the road --- only couplings, and the logarithm of how
+many were walking.
+
+\medskip
+\noindent
+{\thaifont กระแสพาเรามาถึงจุดที่นาฬิกาเปิดฝาหลังให้ดู\\
+--- เฟืองข้างในไม่มีถนนสักเส้น\\
+มีแต่จังหวะของการดึงกันและกัน กับจำนวนของผู้ที่ถูกดึง.}
+
+\end{document}

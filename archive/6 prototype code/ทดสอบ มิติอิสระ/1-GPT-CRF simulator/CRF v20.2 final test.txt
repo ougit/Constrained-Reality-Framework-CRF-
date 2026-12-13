@@ -1,0 +1,196 @@
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# =========================
+# CONFIG
+# =========================
+N = 1200
+D = 3
+steps = 1000   # 🔼 เพิ่มจำนวน step ต่อการรัน
+runs = 20      # 🔼 จำนวนรอบที่รัน
+k = 20
+
+gamma = 0.065
+beta  = 0.015
+noise = 0.005
+eta   = 0.010
+repel = 0.003
+press = 0.011
+coh_w = 0.001
+EPS = 1e-6
+
+# =========================
+# NEIGHBORS
+# =========================
+def get_neighbors(X):
+    X = np.nan_to_num(X)
+    nbrs = NearestNeighbors(n_neighbors=k).fit(X)
+    dists, idx = nbrs.kneighbors(X)
+    return dists, idx
+
+# =========================
+# FIELD (smooth)
+# =========================
+def compute_field(X, dists, idx):
+    grad = np.zeros_like(X)
+    for i in range(N):
+        for n_i, j in enumerate(idx[i]):
+            if i == j:
+                continue
+            diff = X[j] - X[i]
+            dist = dists[i][n_i]
+            w = np.exp(-dist**2 / 0.1)
+            grad[i] += w * diff
+    return grad
+
+# =========================
+# CONSTRAINT (soft)
+# =========================
+def constraint_repulsion(X, idx):
+    rep = np.zeros_like(X)
+    for i in range(N):
+        for j in idx[i]:
+            if i == j:
+                continue
+            diff = X[i] - X[j]
+            dist = np.linalg.norm(diff) + EPS
+            if dist < 0.25:
+                rep[i] += diff * (0.25 - dist)
+    return rep
+
+# =========================
+# DENSITY PRESSURE (real)
+# =========================
+def density_pressure(X, dists, idx):
+    pressure = np.zeros_like(X)
+    for i in range(N):
+        neighbors = idx[i]
+        distances = dists[i]
+        center = np.mean(X[neighbors], axis=0)
+        diff = X[i] - center
+        avg_dist = np.mean(distances[1:])
+        density = 1.0 / (avg_dist + EPS)
+        norm = np.linalg.norm(diff) + EPS
+        direction = diff / norm
+        pressure[i] += direction * density
+    return pressure
+
+# =========================
+# 🔥 GLOBAL COHERENCE
+# =========================
+def global_coherence(X):
+    center = np.mean(X, axis=0)
+    return (center - X)
+
+# =========================
+# STEP
+# =========================
+def step(X):
+    dists, idx = get_neighbors(X)
+    field = compute_field(X, dists, idx)
+    rep   = constraint_repulsion(X, idx)
+    pres  = density_pressure(X, dists, idx)
+    coh   = global_coherence(X)
+
+    newX = np.zeros_like(X)
+    for i in range(N):
+        neighbors = idx[i]
+        diff = X[neighbors] - X[i]
+
+        # alignment
+        sims = []
+        for j in neighbors:
+            ni = np.linalg.norm(X[i]) + EPS
+            nj = np.linalg.norm(X[j]) + EPS
+            s = np.dot(X[i], X[j]) / (ni * nj)
+            sims.append(max(s, 0))
+        sims = np.array(sims)
+        sims = sims / (np.sum(sims) + EPS)
+        align = np.sum(sims[:, None] * diff, axis=0)
+
+        mag2 = min(np.sum(X[i]**2), 5.0)
+
+        newX[i] = (
+            X[i]
+            + gamma * align
+            + eta * field[i]
+            + repel * rep[i]
+            + press * pres[i]
+            + coh_w * coh[i]
+            - beta * mag2 * X[i]
+            + noise * np.random.randn(D)
+        )
+    newX = np.clip(newX, -3, 3)
+    return newX
+
+# =========================
+# d_s ESTIMATION
+# =========================
+def estimate_ds(X):
+    X = np.nan_to_num(X)
+    nbrs = NearestNeighbors(n_neighbors=15).fit(X)
+    dists, _ = nbrs.kneighbors(X)
+    r = np.mean(dists[:, 1:8])
+    return np.log(len(X)) / np.log(1.0 / (r + EPS))
+
+# =========================
+# MULTI-RUN TEST
+# =========================
+ds_values = []
+var_values = []
+
+for r in range(runs):
+    Omega = np.random.randn(N, D) * 0.3
+    for t in range(steps):
+        Omega = step(Omega)
+    ds_val = estimate_ds(Omega)
+    var_val = np.var(Omega)
+    ds_values.append(ds_val)
+    var_values.append(var_val)
+    print(f"Run {r+1}: Final variance={var_val:.4f}, d_s={ds_val:.4f}")
+
+print("\nAverage d_s:", np.mean(ds_values))
+print("Std deviation d_s:", np.std(ds_values))
+print("Average variance:", np.mean(var_values))
+print("Std deviation variance:", np.std(var_values))
+
+# =========================
+# VISUALIZATION (last run)
+# =========================
+pca = PCA(n_components=2)
+proj = pca.fit_transform(Omega)
+plt.figure(figsize=(6,6))
+plt.scatter(proj[:,0], proj[:,1], s=5)
+plt.title("CRF v19 Multi-Run Stability Test")
+plt.show()
+
+ผล
+
+ Run 1: Final variance=0.2873, d_s=2.9619
+Run 2: Final variance=0.2861, d_s=2.9043
+Run 3: Final variance=0.2951, d_s=2.9239
+Run 4: Final variance=0.2910, d_s=2.9104
+Run 5: Final variance=0.2890, d_s=2.9810
+Run 6: Final variance=0.2905, d_s=2.9136
+Run 7: Final variance=0.2894, d_s=2.8892
+Run 8: Final variance=0.2878, d_s=2.8963
+Run 9: Final variance=0.2872, d_s=2.8926
+Run 10: Final variance=0.2863, d_s=3.0140
+Run 11: Final variance=0.2828, d_s=2.9211
+Run 12: Final variance=0.2876, d_s=2.8863
+Run 13: Final variance=0.2874, d_s=2.9666
+Run 14: Final variance=0.2857, d_s=2.8622
+Run 15: Final variance=0.2836, d_s=2.8527
+Run 16: Final variance=0.2900, d_s=2.9468
+Run 17: Final variance=0.2865, d_s=2.8882
+Run 18: Final variance=0.2878, d_s=2.8706
+Run 19: Final variance=0.2876, d_s=2.9382
+Run 20: Final variance=0.2916, d_s=2.9105
+
+Average d_s: 2.9165196539061844
+Std deviation d_s: 0.04030607229433211
+Average variance: 0.28801589686474605
+Std deviation variance: 0.002721030385346082
+

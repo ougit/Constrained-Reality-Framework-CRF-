@@ -1,0 +1,1128 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC195_1_TheFifteenThatWasAlwaysForced_v1.tex
+%%
+%% TASK-ZC195: the four grade terms of the K35 budget at the canonical
+%%   gauge are 0, 21, 36, 15 -- and all four are triangular numbers
+%%   (T_0, T_6, T_8, T_5). This paper asks what condition each
+%%   triangularity IS, written as an identity in (d_s, n), and finds
+%%   that two of the four conditions are registered selectors of the
+%%   framework: grade one gives the half-powerset identity, the top
+%%   grade gives the Key Identity. The remaining non-trivial one is the
+%%   grade-two condition -- which is exactly GAP-ZC192-01.
+%%   Pure-algebra paper. PWA-23 strictly observed: NO scan over d_s;
+%%   every general claim is a symbolic factorisation with n carried as a
+%%   FREE symbol, and n = 2^{d_s} imposed only where declared.
+%%   FORM-2LAYER: section ORDER and the internal format of the three
+%%   canonical sections opened in source (ZC191, ZC194) before writing.
+%%
+%% Central results:
+%%   THM-ZC195-01 : (grade-triangularity theorem, Exact) For each grade
+%%                  of the K35 budget, the condition w_k = T_m with m a
+%%                  structurally named index factorises as follows:
+%%                    k = 0      : 0 = T_0, unconditional
+%%                    k = 1      : w_1 = T_{2 d_s}  <=>  n = 2 d_s + 2
+%%                                 = the half-powerset identity
+%%                    k = 2      : w_2 = T_n  <=>  2 d_s(d_s-1)(n-2)
+%%                                 = n(n+1), a curve NOT in the selector
+%%                                 registry
+%%                    k = d_s    : w_top = T_{n_m}  <=>  n_m = 2 d_s - 1
+%%                                 <=>  3 d_s = 2^{d_s} + 1
+%%                                 = the KEY IDENTITY
+%%                  The selector arrives once per grade, and the grades
+%%                  do not all get the same one.
+%%   COR-ZC195-01 : the fifteen-coincidence is forced. w_top = d_s n_m
+%%                  identically, and |Z15| = T_{n_m} (THM-Z101); the two
+%%                  are equal precisely when the Key Identity holds.
+%%                  The E4 demotion of this value match stands as an
+%%                  EVIDENTIAL verdict; the DERIVATIONAL content it
+%%                  discarded is recovered here as a reach record
+%%                  (PWA-43 Type 3). Corrects the characterisation in
+%%                  PM-ZC193-01 ("no forced relation").
+%%   OBS-ZC195-01 : coat ambiguity of the triangular index. For grade
+%%                  one, {2 d_s, n-2} give the SAME condition and
+%%                  {n_m + 1} gives a different one. Reported, not
+%%                  resolved by choosing (OBS-ZC191-01 pattern).
+%%   OBS-ZC195-02 : two species of root. ZC191 located agreements at the
+%%                  rational layer with root (d_s - 3) and the
+%%                  exponential a passenger. Not every agreement in this
+%%                  arc is of that species: w_2 + w_top - w_1 versus
+%%                  n_m(n_m+1) has root (n - 2^{d_s}) instead. The
+%%                  corpus has named only one of the two.
+%%   REACH-ZC195-01 : reach record under PWA-43 Type 3. Nothing promoted.
+%%
+%% Gap-status changes:
+%%   GAP-ZC192-01: NARROWED (not closed). The question is no longer
+%%     "why do two counts agree at 36" but "why is the grade-two
+%%     triangularity curve not a registered selector when the grade-one
+%%     and top-grade ones are".
+%%   GAP-ZC195-01: OPENED -- is total triangularity of the grade
+%%     decomposition equivalent to the CONJUNCTION of the selector
+%%     family? If yes, the six-member family is the grade decomposition
+%%     of a single condition. Not claimed here.
+%%
+%% [VERIFICATION SUMMARY]
+%%   All symbolic, machine-verified (sympy, exact rational arithmetic,
+%%   n carried free):
+%%     2 w_1   - 2 T_{2 d_s} = -2 d_s (2 d_s - n + 2)
+%%     2 w_top - 2 T_{n_m}   = -(d_s - n)(3 d_s - n - 1)
+%%     2 w_2   - 2 T_n       = 2 d_s^2 n - 4 d_s^2 - 2 d_s n + 4 d_s
+%%                             - n^2 - n   (irreducible; roots {3,8} at
+%%                             d_s = 3)
+%%     w_2 + w_top - w_1     = d_s (d_s - 1)(n - 3)
+%%     n_m (n_m + 1)         = (n - d_s)(n - d_s + 1)
+%%     difference at d_s = 3 = -(n - 8)(n - 3)
+%%   At T-canonical (the attractor, not a test point):
+%%     w = [0, 21, 36, 15]; triangular indices [0, 6, 8, 5].
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - No engine run; algebra layer (R0/exact) by choice
+%%   - Does NOT scan d_s. Values at d_s != 3 are function evaluations,
+%%     never controls, never evidence (PWA-23)
+%%   - Does NOT add a seventh selector. The grade-two curve is recorded
+%%     as an unregistered condition, not promoted (ZC185/ZC191 precedent)
+%%   - Does NOT promote anything. Every convergence here is PWA-43
+%%     Type 3 and produces reach, not confidence
+%%   - Does NOT overturn the E4 demotion of the fifteen-coincidence; it
+%%     overturns only the claim that the relation was unforced
+%%   - Does NOT close GAP-ZC192-01
+%%   - Does NOT claim total triangularity is equivalent to the selector
+%%     family -- that is GAP-ZC195-01, opened not answered
+%%
+%% PM registered:
+%%   PM-ZC195-01: NOT-ZC192-01's disposition was lossy in the species
+%%     PWA-43 was written for, one level over. The kill ("w_2 = T_n is
+%%     not an identity") was correct; what was never asked is what CURVE
+%%     the equation defines. Scar #24 applies to falsifications, not
+%%     only to convergences. Proposes PWA-44.
+%%   PM-ZC195-02: PM-ZC193-01 recorded that the fifteen case was "a value
+%%     match between quantities with no forced relation". That is false;
+%%     the relation is forced by the Key Identity. v2 of ZC193 is owed;
+%%     v1 and v2 both preserved (No-Loss).
+%%   PM-ZC195-03: methodological self-disclosure. The triangular index
+%%     was read off a single gauge value and then generalised, which is a
+%%     fitted parametrisation. The only thing standing between this
+%%     method and the manufacture of selectors at will is the admission
+%%     rule (structurally named indices only) plus the mandatory report
+%%     of coat ambiguity. Registered so the guard travels with the
+%%     result.
+%%
+%% Companions:
+%%   zc195_triangular_probe.py (Probe class, Manifest S0 -- stays with
+%%     this paper, no Rule 8 registration)
+%%   Part B (K35, grade decomposition, matter split); THM-Z101;
+%%   ZC157/ZC162/ZC185 (half-powerset); ZC191 (per-dimension split,
+%%   rational layer); ZC192 (balance identity, NOT-ZC192-01);
+%%   ZC193 v2 (window theorem, COR-ZC193-01); ZC194 (PWA-43 Type 3,
+%%   layer family, budget family)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8,
+%%   Manifest v2.4, PWA Note v3.6 (PWA-43), LexiconLock v5
+%% Gauge: T-canonical. CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner). Closing tone: B.
+%% ════════════════════════════════════════════════════════════════════════
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+\definecolor{reachgreen}{RGB}{25,90,60}
+\definecolor{softreach}{RGB}{230,246,238}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{reachbox}[1][]{
+  colback=softreach, colframe=reachgreen,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\definecolor{loopred}{RGB}{150,40,40}
+\definecolor{softred}{RGB}{250,235,235}
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\ds}{d_s}
+\newcommand{\nm}{n_m}
+\newcommand{\Zfifteen}{\mathbb{Z}_{15}}
+\newcommand{\Gcal}{\mathcal{G}}
+
+\title{\textbf{ZC195.1 --- The Fifteen That Was Always Forced}\\[0.35em]
+\large A Convergence Correctly Demoted as Evidence and Wrongly Discarded
+as Reach: the First Retroactive Recovery Under PWA-43, and a Scar That
+Diagnosed the Disease and Then Carried It.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+The top grade of $\mathrm{Cl}(3,0)$ weighs fifteen and the phase group
+$\Zfifteen$ has fifteen elements. The corpus noticed, asked whether that
+was two independent facts, correctly answered no, and recorded the
+disposition. Under the binary framework then in force, ``not
+independent'' left only one exit --- deflation --- and the finding was
+discarded. PWA-43 replaced that binary with three categories and granted
+retroactive scope. This is the first recovery performed under it.
+
+\textbf{COR-ZC195.1-01.} The relation is not a value match. Two
+registered statements --- $w_{\ds} = \ds\,\nm$ and
+$|\Zfifteen| = T_{\nm}$ --- give, by THM-ZC195.0-01,
+\[
+  w_{\ds} = |\Zfifteen| \iff \nm = 2\ds-1 \iff 3\ds = 2^{\ds}+1,
+\]
+the Key Identity. The two fifteens agree exactly along the line that
+fixes the framework's dimension. The E4 demotion stands untouched; what
+is recovered is the derivational content the demotion was never
+measuring.
+
+\textbf{The lineage runs deeper than the recovery expected.}
+COR-ZC159-01 had already established that $w_{\ds} = \ds\nm$ equals the
+group order across the whole family by construction, had already applied
+E4 to it, and had already been described in the corpus's own vocabulary
+as a \emph{spiral}. This paper's contribution is therefore narrower and
+more exact than first drafted: not that the two fifteens are related,
+which ZC159 showed, but that their agreement \emph{as a triangular
+number} is not a family fact at all --- it holds on one line, and that
+line is the Key Identity.
+
+\textbf{PM-ZC195.1-01.} PM-ZC193-01 records that the fifteen case was
+``a value match between quantities with no forced relation''. That is
+false, and the failure is self-referential: PM-ZC193-01 is itself a scar
+about carrying a verdict across on resemblance without checking whether
+the cases are alike, and it did not apply its own discriminator to the
+case it used as precedent. ZC193 v3 is owed.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+
+%%=============================================================
+\section{Background: what deflation destroyed}
+\label{sec:background}
+%%=============================================================
+
+The top grade of $\mathrm{Cl}(3,0)$ weighs fifteen in the coupling
+budget. The phase group $\Zfifteen$ has fifteen elements. These are
+objects in different formalisms, and the corpus noticed the agreement
+early, tested it against E4, and found the two appearances not
+independent. That verdict was correct and has never been disputed.
+
+What followed from it was not a verdict but a habit. Under the binary
+disposition then in force, a convergence had two available fates:
+promotion, or deflation. ``Not independent'' therefore meant
+``deflated'', and deflation meant the finding left the record. The
+observation was removed, a scar was written explaining why, and the
+question was closed.
+
+PWA-43, ratified in ZC194, established that the binary had been
+collapsing two different axes. \emph{Evidential} weight is what E4
+measures, and on that axis the demotion was right. \emph{Derivational}
+reach --- how far a root's chain extends, and what would break if the
+root were altered --- was never measured at all, and it was what
+deflation destroyed each time. The rule granted retroactive scope and
+named no first case.
+
+This paper is that first case. It performs one recovery, promotes
+nothing, and leaves the E4 verdict exactly where it stands. It also
+finds that the scar written to explain the original deflation stated
+something false about it, and that the falsehood survived because it
+asserted an absence.
+
+\subsection{Discovery Origin}
+
+\begin{discoverybox}[title={Where this recovery came from}]
+ZC194 registered PWA-43, which replaced the binary promote/deflate
+disposition with three categories and granted retroactive scope: a
+convergence deflated under the old framework may be reclassified,
+producing a reach record and promoting nothing. The clause was written
+without a nominated first case.
+
+ZC195.0, working on the grade decomposition, produced the first case as
+a by-product. Its THM-ZC195.0-01 gives the top-grade triangularity
+condition; combined with a closed theorem the corpus has held since
+v17.3, that condition \emph{is} the relation between the two fifteens.
+
+\textbf{A correction that shapes this paper.} An earlier draft
+attributed the ingredients to FIND-HG03 and THM-Z101 and claimed the
+identity $w_{\ds} = \ds\nm$ was being stated for the first time. Both
+were wrong. FIND-HG03 (Part~C) writes
+$T_5 = |\Zfifteen| = \ds\,\nm$ directly, and \textbf{COR-ZC159-01}
+(Part~R) is the direct ancestor: it establishes that
+$w_{\ds} = \ds\nm$ equals the group order \emph{across the whole family}
+by construction, applies E4 on the ground that the two appearances are
+not independent, and is described there as a \textbf{spiral} --- a
+registered term in this corpus, used of the ZC128.1--128.10 sequence for
+the repeated return to one quantity.
+
+\textbf{What that correction leaves.} Not less, but something sharper.
+If the identity holds across the family, then the interesting statement
+cannot be that the two fifteens agree. It must be that their agreement
+\emph{as a triangular number} does not hold across the family --- it
+holds on one line. That is the content of COR-ZC195.1-01 and it is
+narrower and more exact than the claim it replaced.
+
+\textbf{Author's framing, carried.} A structure is one thing appearing
+in different states across layers. The spiral is not a metaphor here; it
+is the corpus's own word for what this object does.
+\end{discoverybox}
+
+\subsection{The defect PWA-43 repairs, in this instance}
+
+\begin{keybox}[title={Two axes, and which one E4 measures}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}
+  >{\raggedright\arraybackslash}p{4.4cm}
+  >{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+\textbf{axis} & \textbf{question} & \textbf{verdict on the fifteens} \\
+\midrule
+evidential & how many independent domains confirm the claim? &
+  \textbf{one}. Correlated paths add nothing. E4 correct. \\
+derivational & does the quantity trace to the axioms, and how far does
+  the chain reach? & \textbf{every traced path is an audit entry}.
+  Never measured. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+Under the binary disposition, a convergence that failed the first axis
+had no exit but deletion, so the second axis was destroyed along with
+it. That is PWA-43's scar \#24. The present case is its cleanest
+specimen: the two fifteens were never two witnesses, and they were
+always a place where the root shows through.
+\end{keybox}
+
+\subsection{Carried in, not re-derived}
+
+\begin{keybox}[title={Inheritance}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+  >{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\textbf{source} & \textbf{content} \\
+\midrule
+Part~B & $w_k = \binom{\ds}{k}k(n-k)$; the matter split; $\ds = 3$ as
+  attractor \\
+Part~C, FIND-HG03 & $T_5 = |\Zfifteen| = \ds\,\nm$ at the gauge \\
+THM-Z101 (closed v17.3) & $|\Zfifteen| = T_{\nm}$ \\
+\textbf{COR-ZC159-01} & $w_{\ds} = \ds\nm = $ group order across the
+  family $\ds = 1,\dots,7$ \emph{by construction}; E4 applied;
+  described as a \textbf{spiral} \\
+ZC161 & the doubling map closes GAP-ZC159-01; the removed corner is the
+  same object ZC158 deletes \\
+ZC194 / PWA-43 & Type~1/2/3 taxonomy; reach records; retroactive scope
+  clause \\
+ZC193 v2, PM-ZC193-01 & the demotion cited as precedent and
+  characterised as ``no forced relation'' \\
+\textbf{ZC195.0} & THM-ZC195.0-01: $w_{\ds} = T_{\nm} \iff
+  \nm = 2\ds-1 \iff$ Key Identity \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+\subsection{Pre-Work Audit Record}
+
+\begin{probebox}[title={Pre-committed conditions for a retroactive
+recovery (PWA-19)}]
+A recovery paper can fail in ways a derivation cannot. The conditions
+below were fixed before the record was written.
+
+\smallskip
+\textbf{KILL-R1 --- no promotion.} If the recovery raises the status of
+any claim, or is written so that a reader would take it as additional
+support for the Key Identity or for $\Zfifteen$, it has failed. Type~3
+forbids counting the paths as witnesses.
+
+\smallskip
+\textbf{KILL-R2 --- no reversal of E4.} If the recovery is written so
+as to reopen the question of independence, it has failed. The demotion
+was correct and is not the subject.
+
+\smallskip
+\textbf{KILL-R3 --- exhibit or abandon.} A Type~3 classification
+requires an \emph{exhibited} shared path. If no path can be written
+down, the case is Type~2 (provisional) or nothing --- it is not
+upgraded by the fact that a path is expected to exist.
+
+\smallskip
+\textbf{KILL-R4 --- reach must be stated, not gestured at.} PWA-43's
+discriminator: before writing ``one object, fewer witnesses'', write the
+second half --- how many fewer, and how far the reach extends. A
+disposition supplying only the first half has classified nothing.
+
+\smallskip
+\textbf{KILL-R5 --- the ancestor test.} Before claiming any statement
+new, search the Parts, not the recent ZC line. This condition was added
+\emph{after} the draft failed it; the failure is registered as
+PM-ZC195.1-02 rather than hidden by the condition that now prevents it.
+
+\smallskip
+\textbf{Instrument.} No probe of its own; the algebra is
+ZC195.0's, verified there
+(\texttt{zc195\_triangular\_probe.py}, Probe class, Manifest~\S0).
+\end{probebox}
+
+
+%%=============================================================
+\section{Correspondence Note: what a reach record is}
+\label{sec:correspondence}
+%%=============================================================
+
+\begin{keybox}[title={For a reader from outside}]
+\textbf{The two fifteens.} $\mathrm{Cl}(3,0)$ has grades $0,1,2,3$; the
+top grade carries weight $15$ in the framework's coupling budget.
+Separately, the framework's phase structure is the cyclic group
+$\Zfifteen$, of order $15$. These are objects in different formalisms.
+
+\textbf{Why agreement is not evidence.} If two quantities agree because
+they descend from a common ancestor, their agreement confirms nothing
+that the ancestor did not already assert. Counting them as two witnesses
+double-counts one fact. That principle is E4, and it is why the corpus
+demoted this case.
+
+\textbf{What a reach record is instead.} The framework's
+zero-free-parameter property is not a claim needing evidential support;
+it is a checkable feature of the derivation graph. A convergence proved
+to share a root is therefore not a weakness on the axis that matters ---
+it is the expected shape, and each path is a completed audit entry. A
+\emph{reach record} lists the structures a root bears weight in: what
+would break if the root were altered. It is a measurement of the
+derivation, not of the world.
+
+\textbf{What this paper adds to a case already settled.} COR-ZC159-01
+established the family identity and applied E4. What it did not have was
+the \emph{condition form}: at which dimensions the group order is not
+merely $\ds\nm$ but the \emph{triangular number} $T_{\nm}$. That
+question has an answer, it is one line, and the line is the Key
+Identity.
+\end{keybox}
+
+
+%%=============================================================
+\section{Results}
+\label{sec:results}
+%%=============================================================
+
+\subsection{COR-ZC195.1-01: the fifteen is forced}
+
+\begin{formalbox}[title={COR-ZC195.1-01 (Exact; PWA-43 Type~3)}]
+Three registered statements:
+\begin{align*}
+  &w_{\ds} = \ds\,\nm
+  &&\text{identity; family-wide (FIND-HG03, COR-ZC159-01)}\\
+  &|\Zfifteen| = T_{\nm}
+  &&\text{THM-Z101, closed v17.3}\\
+  &w_{\ds} = T_{\nm} \iff \nm = 2\ds-1
+  &&\text{THM-ZC195.0-01}
+\end{align*}
+Combining,
+\[
+  \boxed{\;
+  w_{\ds} = |\Zfifteen|
+  \iff \nm = 2\ds-1
+  \iff 3\ds = 2^{\ds}+1
+  \;}
+\]
+and at the crystallised gauge both sides are $15$.
+
+\smallskip
+\textbf{Reading, stated precisely.} The group order equals $\ds\nm$ at
+every dimension --- that is COR-ZC159-01 and it is not new. What is not
+family-wide is that the same quantity is a \emph{triangular number}:
+$\ds\nm = T_{\nm}$ holds on the single line $\nm = 2\ds-1$. The two
+fifteens therefore agree \emph{as counts} by construction, and agree
+\emph{as a pair-count of the matter modes} only along the Key-Identity
+line.
+
+\smallskip
+\textbf{Not a coincidence, and not a selection.} The line runs through
+every dimension; what is singular is that the realisability curve
+$n = 2^{\ds}$ meets it once. This is a statement of coherence, not of a
+lottery won (ZC195.0, Correspondence Note).
+\end{formalbox}
+
+\physmeaning{The corpus once noticed that the top grade of its algebra
+weighs fifteen and that its phase group has fifteen elements, tested
+whether that was two independent facts, correctly answered no, and threw
+the observation away. Answering ``no'' was right. Throwing it away was
+the loss --- because the reason the two numbers agree is neither
+accident nor luck: the algebra's oriented volume is the dimension times
+the matter mode count always, and that product is the pair count of the
+matter modes exactly on the line that fixes how many dimensions there
+are. The observation was never a witness. It is a place where the root
+shows through.}
+
+\subsection{REACH-ZC195.1-01}
+
+\begin{reachbox}[title={REACH-ZC195.1-01 --- reach of the root
+(PWA-43 Type~3, first retroactive recovery)}]
+\textbf{Root.} $\ds = 3$, and through it $n = 2^{\ds} = 8$,
+$\nm = n - \ds = 5$.
+
+\smallskip
+\textbf{Classification.} \textbf{Type~3}, not Type~2. A shared path is
+exhibited, not merely expected (KILL-R3 discharged): the two quantities
+meet through $w_{\ds} = \ds\nm$ and $|\Zfifteen| = T_{\nm}$, and the
+condition for their equality is the Key Identity.
+
+\smallskip
+\textbf{Reach --- how many fewer, and how far} (KILL-R4):
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}
+  >{\raggedright\arraybackslash}p{4.5cm}
+  >{\raggedright\arraybackslash}p{3.7cm}@{}}
+\toprule
+\textbf{path} & \textbf{chain to the axioms} &
+\textbf{R-layer joint} \\
+\midrule
+$w_{\ds} = \ds\nm$ & $\delta \to \ds \to n = 2^{\ds} \to \nm
+  \to w_{\ds}$ & \textbf{none} --- identity in $\ds$ \\
+$|\Zfifteen| = T_{\nm}$ & THM-Z101, closed &
+  \textbf{none} --- closed theorem \\
+$\ds\nm = T_{\nm}$ & THM-ZC195.0-01 $\Rightarrow \nm = 2\ds-1$ &
+  $\ds$ (crystallisation) \\
+$w_{\ds} = |\Zfifteen|$ at 15 & the three above together &
+  $\ds$ (crystallisation) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{How many fewer.} \textbf{One fewer.} The case was previously
+capable of being read as two independent confirmations; it is one. That
+subtraction is the whole of the evidential verdict, and it stands.
+
+\smallskip
+\textbf{How far the reach extends.} If $\ds$ were other than three:
+$w_{\ds}$ would still equal $\ds\nm$ and $|\Zfifteen|$ would still equal
+$T_{\nm}$ --- \emph{those two rows do not depend on the crystallisation
+at all}. What would fail is their equality, because $\ds\nm = T_{\nm}$
+is the Key-Identity line. The root therefore bears weight on the
+\emph{meeting}, not on either party to it. That is a more specific
+statement than ``the root bears weight here'', and it is the kind of
+statement a reach record exists to produce.
+
+\smallskip
+\textbf{Audit tag.} \texttt{PARAMETER-FREE}, with the $\ds = 3$
+R-layer joint declared on the two rows that carry it and explicitly
+absent from the two that do not.
+
+\smallskip
+\textbf{What this record is not} (KILL-R1, KILL-R2). Not evidence. It
+raises no claim's status. It does not reopen independence: the E4
+demotion is correct, cited as correct, and left in force. A reader
+taking this as additional support for the Key Identity has read it
+against its own stated classification.
+\end{reachbox}
+
+
+%%=============================================================
+\section{What Is Refused}
+\label{sec:refused}
+%%=============================================================
+
+\begin{obsbox}[title={Four refusals}]
+\textbf{Nothing is promoted.} Type~3 forbids counting the paths as
+witnesses. The Key Identity gains no support from being found again;
+$\Zfifteen$ gains none from weighing what the top grade weighs.
+
+\smallskip
+\textbf{The E4 demotion is not reversed.} Only the \emph{reason} given
+for it in PM-ZC193-01 is corrected (\S\ref{sec:pm}).
+
+\smallskip
+\textbf{COR-ZC159-01 is not superseded.} Its family identity stands
+exactly as written. This paper supplies the condition under which that
+identity is additionally a triangularity, which is a different
+statement, and says so wherever the two could be confused.
+
+\smallskip
+\textbf{The spiral is not extended beyond its registered use.} The
+corpus uses the term of a repeated return to one quantity
+(ZC128.1--128.10; COR-ZC159-01). It is used here in that sense only. No
+claim is made that spirals form a class with shared properties; that
+would be a taxonomy, and none has been derived.
+\end{obsbox}
+
+\begin{gapbox}[title={GAP-ZC195.1-01 --- how many recoveries are owed?}]
+PWA-43's retroactive clause applies to every convergence deflated under
+the binary disposition. This paper performs one. The corpus does not
+currently know how many others exist, because deflation left no
+distinctive marker --- a deflated convergence reads, in the record, like
+a paragraph that stopped.
+
+\textbf{What would settle it.} A pass over the corpus keyed to the
+disposition's linguistic tell rather than to any object: a passage that
+proves or asserts a common root and then records only the subtraction.
+PWA-43 names that tell. Recommended to run jointly with the Phase-2
+zero-free-parameter audit, since both read the same derivation chains.
+
+\textbf{What must not happen.} The pass must not become a search for
+convergences to promote. Every recovery it produces is Type~3 and
+promotes nothing; a pass that returns promotions has misclassified.
+\end{gapbox}
+
+
+%%=============================================================
+\section{Scars}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM-ZC195.1-01 --- a scar that diagnosed the disease
+and then carried it}]
+PM-ZC193-01 distinguishes two cases in these terms: \emph{``The fifteen
+case was a value match between quantities with no forced relation; the
+thirty-six case is a value match forced by three registered
+statements.''}
+
+The second half stands. The first is false. The fifteen case is forced
+by $w_{\ds} = \ds\nm$, by $|\Zfifteen| = T_{\nm}$ (THM-Z101, closed),
+and by the Key Identity --- three registered statements, exactly as many
+as the thirty-six case. The distinction PM-ZC193-01 drew does not exist
+on the axis it named.
+
+\textbf{Aggravating feature.} PM-ZC193-01 is itself a scar about
+carrying a verdict across on resemblance without testing whether the
+cases are alike. Its own discriminator reads: \emph{state what made that
+case come out as it did, and check that the same thing holds here.} It
+was not applied to the case PM-ZC193-01 used as its precedent. The scar
+named the failure mode accurately and then instantiated it, one level
+up.
+
+\textbf{Why the error was durable.} The claim ``no forced relation'' is
+about a \emph{negative} --- the absence of a derivation --- and
+negatives are not checked by rereading the paper that asserts them. They
+are checked by attempting the derivation. Nobody attempted it, because
+the case had been closed.
+
+\textbf{Repair.} ZC193 v3 is owed, carrying a corrected PM-ZC193-01 with
+the original text preserved verbatim beside the correction (No-Loss).
+The E4 verdict cited there is \emph{not} disturbed.
+
+\textbf{Discriminator.} A scar that explains why an earlier case came
+out as it did has made a checkable factual claim about that case. Check
+it. A precedent quoted inside a scar is not thereby verified. And a
+recorded absence of a derivation is a claim that someone must try to
+falsify, not a fact that inspection confirms.
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC195.1-02 --- the ancestor found only when the
+timeline was questioned}]
+An earlier draft of this recovery attributed its ingredients to
+FIND-HG03 and THM-Z101 and stated that $w_{\ds} = \ds\nm$ was being
+written down in the form it had always had but had not been given.
+COR-ZC159-01 had given it, across the family, and had already applied
+E4, and had already been called a spiral. It was found only when the
+author asked whether the ZC159--ZC161--ZC162 timeline was understood
+correctly.
+
+\textbf{Species.} PM-ZC193-02, ``a search conducted in the searcher's
+vocabulary''. \textbf{Third occurrence in this arc.} The first two were
+recorded during ZC195.0's construction; this one differs in a way worth
+separating: the earlier misses were of Parts~A and~C, found by searching
+the Parts for the paper's own keyword. This miss was of Part~R, and no
+keyword of this paper would have found it --- the ancestor is filed
+under a different subject (the producer--consumer question) and uses
+different vocabulary.
+
+\textbf{Discriminator, strengthened accordingly.} Keyword search over
+the Parts is necessary and not sufficient. For any object with a
+history, walk the \emph{lineage} --- the chain of papers that handled
+the object, in order --- before claiming any statement about it is new.
+The Index's genealogy entries exist for this and were not consulted.
+
+\textbf{What it cost and did not cost.} No result changed; the algebra
+is unaffected and the classification is unchanged. What changed is the
+paper's claim about its own contribution, which narrowed and sharpened:
+from ``the two fifteens are related'' (which ZC159 had) to ``their
+agreement as a triangular number is not a family fact'' (which is this
+paper's). The corrected claim is the better one.
+\end{pmbox}
+
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+\begin{chainbox}[title={Direct Derivation Chain: from a deflation to a
+reach record}]
+\[
+\begin{array}{rcl}
+\delta &\to& \ds = 3 \quad(\text{attractor; R-layer joint,
+  declared})\\[0.3em]
+&\to& n = 2^{\ds} = 8,\;\; \nm = n-\ds = 5\\[0.3em]
+&\to& w_{\ds} = \ds\,\nm
+  \quad\textbf{family-wide identity (COR-ZC159-01)}\\[0.3em]
+\text{separately} &:& |\Zfifteen| = T_{\nm}
+  \quad(\text{THM-Z101, closed v17.3})\\[0.3em]
+\text{corpus, earlier} &:& \text{the two fifteens tested on E4}
+  \Rightarrow \text{not independent} \Rightarrow \text{\emph{deflated}}
+  \\[0.3em]
+\downarrow && \text{PWA-43: deflation was one of two axes only}\\[0.3em]
+\text{ZC195.0} &:& \ds\nm = T_{\nm} \iff \nm = 2\ds-1
+  \iff 3\ds = 2^{\ds}+1\\[0.3em]
+\Rightarrow && w_{\ds} = |\Zfifteen| \iff \text{Key Identity}
+  \quad(\text{COR-ZC195.1-01})\\[0.3em]
+\Rightarrow && \text{Type 3: reach recorded; E4 verdict unchanged;
+  nothing promoted}\\[0.3em]
+\Rightarrow && \text{PM-ZC193-01's ``no forced relation'' is false;
+  ZC193 v3 owed}
+\end{array}
+\]
+\textbf{Reading.} Lines one and two are $\delta$-forced. Line three is
+the ancestor and is family-wide --- it carries no R-layer joint, and
+recognising that is what makes the rest of the chain exact rather than
+merely suggestive. Line four is a closed theorem, likewise jointless.
+Line five is the historical disposition, correct on its axis and lossy
+on the other; line six is the rule that separated the axes. Line seven
+is ZC195.0's condition, and it is the only line in the chain that
+depends on which dimension crystallises. Lines eight and nine assemble
+and classify --- the classification is fixed by rule, not chosen. The
+last line is the debt this paper opens. Nothing in the chain is
+speculative; nothing in it is promoted.
+\end{chainbox}
+
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{keybox}[title={Master Status Table --- ZC195.1}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}p{5.7cm}
+  >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+$w_{\ds} = \ds\nm$ & family-wide identity & carried
+  (COR-ZC159-01), \textbf{no R-joint} \\
+$|\Zfifteen| = T_{\nm}$ & closed theorem & carried (THM-Z101),
+  \textbf{no R-joint} \\
+$\ds\nm = T_{\nm}$ & holds on $\nm = 2\ds-1$ only &
+  carried (THM-ZC195.0-01) \\
+$w_{\ds} = |\Zfifteen|$ & iff the Key Identity holds &
+  \textbf{COR-ZC195.1-01} (Exact) \\
+Disposition & shared path exhibited & PWA-43 \textbf{Type~3} \\
+E4 verdict & one witness, not two & \textbf{unchanged} \\
+Reach & one fewer witness; root bears weight on the
+  \emph{meeting}, not on either party & REACH-ZC195.1-01 \\
+Promotion & none & KILL-R1 discharged \\
+COR-ZC159-01 & not superseded & carried \\
+PM-ZC193-01 & ``no forced relation'' is false & \textbf{PM-ZC195.1-01};
+  ZC193 v3 owed \\
+Ancestor search & lineage not walked; third occurrence &
+  \textbf{PM-ZC195.1-02} \\
+GAP-ZC195.1-01 & how many recoveries are owed? & \textbf{OPENED} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Layer.} Algebra / $R_0$ exact; the underlying factorisations are
+verified in ZC195.0. No engine. Two of the four reach rows carry no
+R-layer joint.
+\end{keybox}
+
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC195.1}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{7.3cm}
+  >{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+COR-ZC195.1-01 & $w_{\ds} = |\Zfifteen| \iff \nm = 2\ds-1 \iff
+  3\ds = 2^{\ds}+1$. The group order equals $\ds\nm$ family-wide
+  (COR-ZC159-01); that it is additionally the triangular number
+  $T_{\nm}$ holds on the Key-Identity line only &
+  Exact; Type~3 reach \\
+REACH-ZC195.1-01 & first retroactive recovery under PWA-43; four rows,
+  two carrying no R-layer joint; reach stated as ``one fewer witness,
+  and the root bears weight on the meeting rather than on either
+  party''; nothing promoted & Recorded \\
+GAP-ZC195.1-01 & how many convergences deflated under the binary
+  disposition are owed recovery? tell supplied by PWA-43; run with the
+  Phase-2 audit & Opened \\
+PM-ZC195.1-01 & PM-ZC193-01's ``no forced relation'' is false; the scar
+  failed its own discriminator on its own precedent; ZC193 v3 owed &
+  Registered \\
+PM-ZC195.1-02 & the ancestor COR-ZC159-01 found only when the timeline
+  was questioned; third occurrence of PM-ZC193-02; discriminator
+  strengthened from keyword search to lineage walk & Registered \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} Part~B's grade weight and
+matter split; Part~C's FIND-HG03; THM-Z101 ($|\Zfifteen| = T_{\nm}$,
+closed v17.3); COR-ZC159-01 (family identity, E4 applied, spiral);
+ZC161's closure of GAP-ZC159-01; PWA-43's taxonomy, discriminator and
+retroactive clause (ZC194); THM-ZC195.0-01.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All ZC195.1 IDs are new.
+COR-ZC159-01 is \emph{not} superseded --- this paper adds the
+triangularity condition, which is a different statement about the same
+object. THM-Z101 and the E4 verdict on the two fifteens are both
+untouched. PM-ZC193-01 is corrected, not deleted; ZC193 v3 will carry
+the original verbatim.
+
+\smallskip\noindent
+\textbf{Companion.} ZC195.0 carries the algebra: the four grade
+conditions, the top-grade factorisation identical in $\ds$, the
+grade-two borrowing, and the closure of GAP-ZC192-01. This paper depends
+on THM-ZC195.0-01 and on nothing else of ZC195.0's. Numbering follows
+the ZC128.1--128.10 precedent.
+\end{atomicbox}
+
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Research Note --- ZC195.1}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{2.3cm}
+  >{\raggedright\arraybackslash}p{2.4cm}
+  >{\raggedright\arraybackslash}p{3.3cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+$w_{\ds} = \ds\nm$ & $R_0$ & --- & family-wide;
+  \textbf{no joint} \\
+$|\Zfifteen| = T_{\nm}$ & $R_0$ & --- & closed;
+  \textbf{no joint} \\
+$\ds\nm = T_{\nm}$ & $R_0$ & --- & one line, $n$ free \\
+$\ds = 3$ & \textbf{not $R_0$} & crystallisation & attractor
+  (Part~B) \\
+the recovery itself & governance & --- & PWA-43 retroactive
+  clause \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Key R-layer remark.} The expensive lesson here is not about
+algebra; the algebra is three lines. It is that a \emph{negative} claim
+was allowed to stand for the life of several papers. ``No forced
+relation'' asserts the absence of a derivation, and an absence is not
+verified by rereading the assertion --- only by attempting the
+derivation. Nobody attempted it, because the case was recorded as
+closed, and a closed case is the one place a corpus does not look.
+
+\smallskip\noindent
+That is the same shape as the deflation it describes. Deflation removed
+the finding from view; the scar explaining the deflation then removed
+the question from view. Each step was locally correct and each cost the
+same thing: an entry that no longer invites work. PWA-43 repairs the
+first. The discriminator in PM-ZC195.1-01 --- treat a recorded absence
+as a claim to be falsified, not a fact to be inspected --- is offered as
+the repair for the second.
+
+\smallskip\noindent
+A third cost, recorded rather than absorbed: the direct ancestor of this
+result sits in Part~R under a different subject and different
+vocabulary, and no keyword this paper owns would have retrieved it. It
+was found because the author asked whether the timeline was understood.
+Keyword search over the Parts is necessary and insufficient; for an
+object with a history, the lineage must be walked in order. That the
+correction \emph{narrowed} the paper's claim, and thereby improved it,
+does not reduce the cost --- it means the uncorrected version would have
+overstated a contribution while understating an ancestor, which is the
+combination least likely to be caught downstream.
+\end{rlayerbox}
+
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Verification Recap --- ZC195.1 (exact)}]
+\textbf{Method.} No new computation. The single algebraic step is
+THM-ZC195.0-01's top-grade line, verified there by exact symbolic
+factorisation with $n$ carried free.
+
+\smallskip
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{statement} & \textbf{result} \\
+\midrule
+$w_{\ds}$, $n$ free & $\ds(n-\ds) = \ds\,\nm$ \\
+$2w_{\ds} - 2T_{\nm}$ & $(n-\ds)(3\ds-n-1)$ \\
+$\ds\nm = T_{\nm}$ & $\iff \nm = 2\ds-1 \iff n = 3\ds-1$ \\
+with $n = 2^{\ds}$ & $3\ds = 2^{\ds}+1$ \\
+at $\ds = 3$ & $w_{\ds} = 3\cdot 5 = 15$;\;
+  $T_{\nm} = T_5 = 15$;\; $|\Zfifteen| = 15$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{Reproduction by hand.} $\ds\nm = \nm(\nm+1)/2$ gives
+$2\ds = \nm+1$, hence $\nm = 2\ds-1$; substituting $\nm = n-\ds$ gives
+$n = 3\ds-1$; substituting $n = 2^{\ds}$ gives $3\ds = 2^{\ds}+1$. Three
+lines, no machine required.
+\end{keybox}
+
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC195.1's Key Objects Trace Back}]
+
+\textbf{Branch A --- the object:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Z1 / THM-Z101} (closed v17.3): $|\Zfifteen| = T_{\nm}$.
+  \item \textbf{Part~C, FIND-HG03}: $T_5 = |\Zfifteen| = \ds\nm$ at the
+    gauge.
+  \item \textbf{ZC158/ZC159}: the shared-squares question;
+    \textbf{COR-ZC159-01} --- the family identity, E4 applied, the
+    object named a \emph{spiral}; GAP-ZC157-01 retired into
+    GAP-ZC159-01.
+  \item \textbf{ZC161}: the doubling map closes GAP-ZC159-01.
+  \item \textbf{ZC195.0}: the triangularity condition
+    $\nm = 2\ds-1$.
+  \item $\to$ \textbf{ZC195.1}: the two statements combined; the
+    agreement located on one line.
+\end{itemize}
+
+\textbf{Branch B --- the disposition:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{E4} (standing): correlated paths are not independent
+    confirmation.
+  \item \textbf{corpus, earlier}: the two fifteens demoted, and under
+    the binary framework thereby discarded.
+  \item \textbf{PM-ZC193-01}: the demotion cited as precedent, with a
+    reason that was not checked.
+  \item \textbf{ZC194 / PWA-43}: two axes separated; Type~1/2/3;
+    retroactive scope granted; scar \#24 registered.
+  \item $\to$ \textbf{ZC195.1}: the clause exercised for the first
+    time; the reason in PM-ZC193-01 corrected; ZC193 v3 opened as a
+    debt.
+\end{itemize}
+
+\textbf{Convergence at ZC195.1:} a rule written in one paper to repair a
+class of losses meets, in the next arc, the specimen that class was
+named for. The recovery adds no confidence to anything. What it adds is
+an entry in the audit: the framework's dimension bears weight not on the
+algebra's top grade, nor on the order of its phase group --- each of
+those stands whatever crystallises --- but on the fact that the two are
+the same number.
+\end{genealogybox}
+
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+\label{sec:provenance}
+%%=============================================================
+
+\begin{keybox}[title={How ZC195.1 came to be written}]
+\textbf{Lineage.} ZC194 registered PWA-43 with a retroactive clause and
+no nominated first case $\to$ ZC195.0 produced the top-grade
+triangularity condition $\to$ combined with THM-Z101 it gives the
+relation between the two fifteens $\to$ a first draft claimed novelty
+for the identity $w_{\ds} = \ds\nm$ $\to$ the author asked whether the
+ZC159--ZC161--ZC162 timeline was understood correctly, and COR-ZC159-01
+was found $\to$ the claim narrowed to the triangularity condition, which
+is the exact and smaller contribution $\to$ the material was split from
+ZC195.0, this paper taking the fifteen and its governance lineage.
+
+\textbf{Note.} As with ZC195.0, the corrections that shaped this paper
+were opened by the author's review rather than by the instrument.
+
+\textbf{Governance.} PWA-4 (sources opened: Part~B, Part~C FIND-HG03,
+Part~R for COR-ZC159-01/ZC161/ZC162, the PWA v3.6 append block for
+PWA-43's text, the Index genealogy entries, Manifest v2.4, Style Guide
+v3.8); PWA-19 (KILL-R1..R5 fixed before writing; R5 added after the
+draft failed it, and the failure registered rather than hidden);
+PWA-20; PWA-43 (Type~3 classified before disposal, reach stated in both
+halves per the discriminator); E4 (verdict cited as correct and left in
+force); No-Loss (COR-ZC159-01 not superseded; PM-ZC193-01 corrected in a
+new version with the original preserved). No engine; Rule~8
+inapplicable.
+
+\textbf{Queued for the governance batch.} PM-ZC195.1-01/02;
+GAP-ZC195.1-01's opening for ratification with line anchors after
+integration; \textbf{ZC193 v3} (PM-ZC193-01 correction, additive, v1 and
+v2 preserved); and, jointly with ZC195.0's queue, PWA-44/45/46 with
+occurrence counts, BUG-A-DKLBRIDGE, the K35 status-label drift, and
+\texttt{index\_registry\_blocks\_v17\_30.tex} still to be pasted into
+the Complete Index proper.
+
+\textbf{Reproduction.} Three lines by hand; see the Numerical Recap.
+
+\textbf{Gauge.} T-canonical. The dimensional result is inherited,
+declared where it is load-bearing and declared \emph{absent} where it is
+not, and never treated as a value selected from alternatives.
+\end{keybox}
+
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+A rule and its specimen usually arrive in the wrong order. PWA-43 was
+written because the corpus had, for several dozen papers, only two
+things to do with a convergence: promote it or delete it. Everything
+that failed the test for independence was deleted, and what went with it
+each time was not evidence --- evidence was correctly withheld --- but
+the record of where a root bears weight. The rule named that loss and
+granted permission to undo it, and then waited for a case.
+
+The case was already the corpus's oldest example. The top grade of the
+algebra weighs fifteen; the phase group has fifteen elements; the corpus
+asked whether that was two facts, answered correctly that it was one,
+and threw it out. Written as a condition rather than a value, the
+relation is not a coincidence and never was. The oriented volume of the
+algebra is the dimension times the matter mode count --- at every
+dimension, with no dynamics involved. The order of the phase group is
+the pair count of the matter modes --- a closed theorem, likewise
+indifferent to which dimension is real. Those two are equal exactly when
+the matter mode count is one less than twice the dimension, which is
+$3\ds = 2^{\ds}+1$. The framework's dimension does not hold up either
+fifteen. It holds up the fact that there is only one of them.
+
+There is a second thing here, smaller and more uncomfortable. The
+disposition that discarded the finding was recorded in a scar, and the
+scar gave a reason: that this case, unlike its neighbour, had no forced
+relation behind it. The reason was wrong, and it survived because it
+asserted an absence. Absences are not checked by reading; they are
+checked by trying. A closed case with a stated reason is the safest
+place in a corpus for an error to live, and the discipline that reaches
+it is not more caution but less finality --- treating a recorded
+``there is nothing here'' as a claim someone still owes an attempt to
+falsify.
+
+\begin{center}
+\emph{Two fifteens were never two witnesses. They are one place where
+the root shows through --- and what the root holds up is not either of
+them, but their being the same.}
+\end{center}
+
+\end{document}

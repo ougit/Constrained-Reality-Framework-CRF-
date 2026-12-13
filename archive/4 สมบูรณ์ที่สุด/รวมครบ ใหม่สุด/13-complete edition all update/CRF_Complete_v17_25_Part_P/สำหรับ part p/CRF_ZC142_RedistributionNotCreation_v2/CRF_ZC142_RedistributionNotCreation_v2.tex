@@ -1,0 +1,702 @@
+\documentclass[12pt, a4paper]{article}
+
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC142_RedistributionNotCreation_v2.tex
+%%   I_3 Redistributes, It Does Not Create: the Marginal-Preserving Obstruction
+%%
+%% Standalone ZC paper; deferred to Part P (alongside ZC129–ZC141).
+%% Pillars: ZC141 (DEF/THM-ZC141-01, N_I3 the I_3-irreducible negativity;
+%%          GAP-ZC141-01 the additive question), ZC113 (I_3 per-factor on the
+%%          Cl(3,0) site), the entanglement-monotone / LU-invariance of N.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%% Compile: xelatex, 3 passes (TOC + refs).
+%%
+%% ── ATOMIC UNITS DECLARED ───────────────────────────────────────────────
+%%   THM-ZC142-01 (Exact, machine-supported + structural): no marginal-
+%%       preserving complexification raises total negativity; raising N
+%%       requires injecting nonlocal resource. ADD-OBSTRUCT closes
+%%       GAP-ZC141-01's additive question.
+%%   COR-ZC142-01 (Exact): N_I3 is the ONLY face I_3 enters; the real->complex
+%%       wall is a redistribution boundary, not a creation mechanism.
+%%   FIND-ZC142-01 (Gift, structural): I_3 and nonlocal coupling are two
+%%       orthogonal knobs — I_3 sets WHICH sector can hold entanglement,
+%%       coupling sets WHETHER it is there. "Before/between the real" needs
+%%       BOTH, not either alone.
+%%   PM-ZC142-01 (Scar, killed): an empty constraint-satisfaction set read as
+%%       a null result — first-order tangent generators do not preserve
+%%       marginals at finite t, so "0 points found" certified nothing until
+%%       the test was moved onto the true manifold (projected ascent).
+%%   NOT-ZC142-01 (mapped boundary): does NOT derive the nonlocal coupling
+%%       from delta; whether a delta-native pre-resolution coupling exists is
+%%       the second, still-open half of GAP-ZC141-01.
+%%   GAP-ZC142-01 (open): lift N_I3 / the coupling knob from constructed
+%%       states to a delta-derived generative term before it touches the Lock.
+%%
+%% Gap-status changes:
+%%   - GAP-ZC141-01 (additive half): CLOSED by THM-ZC142-01 (ADD-OBSTRUCT).
+%%       The lift-to-derived-coupling half remains open (re-homed GAP-ZC142-01).
+%%   - the generative-half keystone: further sharpened — complexification
+%%       reveals, coupling creates; two orthogonal requirements (FIND-ZC142-01).
+%%
+%% Primary audience tier: 1 (Practitioner)  |  On-ramp for tier 0: yes
+%% Discovery origin:
+%%   GAP-ZC141-01 asked whether a marginal-preserving complexification can
+%%   RAISE total negativity or whether local-unitary invariance forbids it.
+%%   A kill-condition pair (ADD-CLOSE / ADD-OBSTRUCT) was committed before any
+%%   number. The first manifold test returned "0 marginal-preserving
+%%   directions found" and nearly read as obstruction — but that was an empty
+%%   set (first-order tangent generators do not stay marginal-preserving at
+%%   finite t), not a null result (PM-ZC142-01). Moving the test onto the true
+%%   manifold by projected-gradient ascent showed N is stationary there: it
+%%   cannot be raised marginal-preservingly. The structural reason: the
+%%   generative layer's I_3 is per-factor (a local unitary), and N is a
+%%   local-unitary invariant. So I_3 redistributes, never creates.
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8 (UPG-30/32/33),
+%%   Preamble v3.1. CRF-Specific Lock: zero items touched.
+%% ════════════════════════════════════════════════════════════════════════
+
+\usepackage{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+%% NOTE: hypersetup defined in CRF_ZC_Preamble_v3_1 (canonical colors). No local override.
+
+%% XeLaTeX font support
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\IfFontExistsTF{Loma}{%
+  \setotherlanguage{thai}%
+  \newfontfamily\thaifont[Scale=0.95]{Loma}%
+}{%
+  \providecommand{\thaifont}{}%
+}
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE: colors, boxes, macros ───────────────────────────
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS (providecommand only; No-Loss) ─────────────
+\providecommand{\Ithree}{I_3}
+\providecommand{\Cthree}{\mathbb{C}^3}
+\providecommand{\Cfive}{\mathbb{C}^5}
+\providecommand{\NI}{N_{\Ithree}}
+\providecommand{\Neg}{\mathcal{N}}
+\providecommand{\Reop}{\mathrm{Re}}
+\providecommand{\rhoR}{\rho}
+
+%% ── LOCAL EXTENSION BOXES (UPG-32/33 compliant; @ifundefined-guarded) ──────
+%% chainbox (UPG-33): Direct Derivation Chain.
+%%   UPG-32 decision: colframe=deepblue = DARK title bar → coltitle=white (UPG-32).
+%%   A dark fonttitle on a dark colframe bar is dark-on-dark (invisible); the fix
+%%   is coltitle=white, NOT a darker fonttitle (that is UPG-31's pale-bar fix).
+%%   deepblue matches existing CRF deepblue palette (Preamble v3.1 color lock).
+%% atomicbox (UPG-32): Atomic Registry.
+%%   colframe=blue!40!black = dark frame → coltitle=white.
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=deepblue!4, colframe=deepblue,
+    coltitle=white, fonttitle=\bfseries,
+    boxrule=0.8pt, arc=2pt, left=5pt, right=5pt, top=4pt, bottom=4pt,
+    breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\makeatother
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC142: $\Ithree$ Redistributes, It Does Not Create}\\[0.3em]
+  \large The marginal-preserving obstruction: complexification reveals
+  where entanglement can live, but cannot make it\\[0.2em]
+  \small\color{mutedgray}
+  Closing the additive half of GAP-ZC141-01.\\
+  $\Ithree$ and nonlocal coupling are two orthogonal knobs.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v2}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8, Preamble v3.1.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+% PM-STYLE-ZC142-01: v1 omitted longtable Master Status Table, atomicbox, array/graphicx
+%   packages; non-guarded chainboxZC; non-canonical Companion Papers format;
+%   non-canonical closing tone; Provenance section missing. Corrected in v2.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC141 showed that on $\Cthree\otimes\Cfive$ there is entanglement a real
+generative layer cannot represent, measured by the $\Ithree$-irreducible
+negativity $\NI(\rhoR) = \Neg(\rhoR) - \Neg(\Reop\,\rhoR)$, and left one
+question open (GAP-ZC141-01): can a \emph{marginal-preserving} complexification
+\emph{raise} the total negativity, or does local-unitary invariance forbid it?
+
+This paper closes that question in the negative.
+
+\textbf{THM-ZC142-01} (Exact, machine-supported and structural): no
+marginal-preserving complexification raises total negativity. The generative
+layer's $\Ithree$ is a \emph{per-factor} structure (it lives on the
+$\Cthree$/Clifford site), hence a local unitary, and $\Neg$ is a local-unitary
+invariant; so $\Ithree$ leaves $\Neg$ fixed. Raising $\Neg$ requires injecting
+\emph{nonlocal} resource. Three independent forward routes agree: $20{,}000$
+random marginal-preserving unitaries raise $\Neg$ zero times; of $1509$
+sampled $\Neg$-raising operations, zero preserve both marginals; and projected
+gradient ascent on the exact marginal-preserving manifold (dimension $199$,
+including nonlocal directions) leaves $\Neg$ stationary.
+
+\textbf{COR-ZC142-01} $\NI$ is therefore the \emph{only} face $\Ithree$ enters:
+the real$\to$complex wall is a \emph{redistribution} boundary, not a creation
+mechanism. \textbf{FIND-ZC142-01} $\Ithree$ and nonlocal coupling are two
+orthogonal knobs --- $\Ithree$ sets \emph{which} sector can hold entanglement,
+coupling sets \emph{whether} it is there. The hypothesis ``entanglement
+before/between the real'' needs \emph{both}, not either alone.
+\textbf{GAP-ZC142-01} re-homes the still-open half: derive the coupling from
+$\delta$ before it touches the Lock.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a knob that turns nothing}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={Reader's On-Ramp}]
+ZC141 found a kind of entanglement that needs the imaginary unit $\Ithree$: a
+real generative layer simply cannot hold it. The natural next hope was that
+adding $\Ithree$ might therefore \emph{build} entanglement --- turn the knob,
+get more. This paper shows the knob turns nothing. Adding $\Ithree$ to the
+generative layer, while keeping the local marginals fixed, leaves the total
+amount of entanglement exactly where it was. What $\Ithree$ does is move
+entanglement between a part a real layer can copy and a part it cannot ---
+\emph{redistribution}, not creation. To actually make entanglement you need a
+second, independent thing: a genuinely nonlocal coupling between the space and
+matter sectors. Two knobs, doing two different jobs.
+\end{keybox}
+
+\begin{keybox}[title={Numerical Summary --- ZC142 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.0cm}p{2.4cm}p{3.8cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+Space $\times$ matter dimension $d_s \times n_m$ & $3 \times 5$ & T-canonical exact \\[3pt]
+random marg.-pres.\ unitaries raising $\Neg$ & $0 / 20{,}000$ & \textbf{NEW: THM-ZC142-01 (iii)} \\[3pt]
+sampled $\Neg$-raisers preserving both marginals & $0 / 1509$ & \textbf{NEW: THM-ZC142-01 (iii)} \\[3pt]
+per-$\Cthree$-factor $\Ithree$ injection $\max|\Delta\Neg|$ & $1.9{\times}10^{-15}$ & \textbf{NEW: THM-ZC142-01 (i)} \\[3pt]
+exact marginal-preserving manifold dimension & $199$ & incl.\ nonlocal dirs \\[3pt]
+projected ascent on manifold: $\Delta\Neg$ & $\approx 0$ & stationary (ADD-OBSTRUCT) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the open gap required}
+
+GAP-ZC141-01 posed a binary question with two sharp outcomes. If a
+marginal-preserving complexification could raise $\Neg$, then $\Ithree$ would
+be a \emph{generating} mechanism and ZC141's corollary would upgrade from
+``names the missing ingredient'' to ``supplies it.'' If instead every
+$\Neg$-raising complexification disturbs a marginal --- or is secretly a local
+unitary --- then $\Ithree$ only \emph{redistributes}, and the generative half
+needs a second ingredient that $\Ithree$ alone cannot be. Either outcome is a
+result; the gap required deciding which.
+
+The decision could not be made by analogy or by a single construction. ZC141's
+one tried construction (a block-phase) happened to be a local unitary, which
+proves nothing about the whole class. The gap required testing the
+\emph{entire} marginal-preserving manifold, and giving the structural reason
+behind whatever the numbers showed.
+
+\begin{keybox}[title={What ZC142 Does NOT Do}]
+\begin{itemize}[leftmargin=*]
+\item It does \emph{not} derive a nonlocal coupling from $\delta$. It shows one
+  is \emph{required} to create entanglement, but constructing a $\delta$-native
+  one is the still-open half (GAP-ZC142-01, NOT-ZC142-01).
+\item It does \emph{not} claim $\Neg$ is the unique entanglement measure. The
+  obstruction is stated for negativity (an LU-invariant monotone); other
+  monotones inherit it through the same local-unitary argument, but that
+  general statement is not separately verified here.
+\item It does \emph{not} revisit ZC141's $\NI$ construction; $\NI$ is used as
+  the established redistribution coordinate, not re-derived.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC142}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC142} \\
+\midrule
+\texttt{CRF\_ZC141} (this arc)
+  & DEF/THM-ZC141-01: $\NI$ definition and the real$\to$complex wall;
+    GAP-ZC141-01 (additive question) closed here \\[3pt]
+\texttt{CRF\_ZC113} (Part~N)
+  & $\Ithree = e_1e_2e_3$ per-factor on $\mathrm{Cl}(3,0)$ site:
+    the locality fact load-bearing for THM-ZC142-01 \\[3pt]
+Generative-half lead note
+  & Five empty dissipative walls; floor that opened the whole arc \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\needspace{10\baselineskip}
+\begin{derivedbox}[title={Discovery Note}]
+The expectation going in was ADD-CLOSE: ZC141 had shown $\Ithree$ carries
+entanglement a real layer cannot hold, so it seemed natural that adding
+$\Ithree$ would build entanglement. The first manifold test then returned
+``$0$ marginal-preserving directions found,'' which looked like an immediate
+obstruction --- but it was an \emph{empty set}, not a null result: the
+first-order tangent generators do not stay marginal-preserving at finite
+parameter, so ``none found'' certified nothing (PM-ZC142-01). The honest test
+was to move \emph{along} the true manifold by projected-gradient ascent, which
+showed $\Neg$ is stationary there. Only then did the structural reason become
+visible: the generative $\Ithree$ is per-factor, hence a local unitary, and
+$\Neg$ is a local-unitary invariant. The result is an obstruction --- but it
+was nearly mis-read as one for the wrong reason, and the scar marks the
+difference.
+\end{derivedbox}
+
+%%=============================================================
+\section{Pre-Work Audit}
+\label{sec:pwa}
+%%=============================================================
+
+\needspace{8\baselineskip}
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC142}]
+\begin{itemize}[leftmargin=*]
+\item \textbf{Forward-not-inversion (PWA-19).} The kill-condition pair
+  (ADD-CLOSE / ADD-OBSTRUCT) was committed before any number was read.
+  ADD-CLOSE required a marginal-preserving, non-local, $\Neg$-raising operation;
+  ADD-OBSTRUCT required showing every $\Neg$-raiser disturbs a marginal, with a
+  structural reason, not merely an empty search.
+\item \textbf{Empty-set guard (PM-ZC142-01, this paper).} The first attempt
+  hit exactly the failure the discipline warns against: an empty
+  constraint-satisfaction set read as a null result. It was caught by checking
+  whether the ``marginal-preserving'' directions actually preserved marginals
+  at finite parameter (they did not), then re-run on the true manifold.
+\item \textbf{Source-first (PWA-4).} $\Ithree$'s per-factor home read from
+  ZC113 (Part~N) at source: $\Ithree = e_1e_2e_3$ is the $\mathrm{Cl}(3,0)$
+  pseudoscalar on the $\Cthree$ site, not a joint $\Cthree\otimes\Cfive$ object.
+  That locality is the load-bearing fact of THM-ZC142-01.
+\item \textbf{Discovery Note promoted (PWA-20).} The origin contains a pivot
+  (the empty-set near-miss), so the Discovery Note box is rendered, not left in
+  the header comment.
+\item \textbf{Lock untouched.} States are constructed directly; no metric or
+  coupling file is modified. The required nonlocal coupling is named, not built.
+\end{itemize}
+\end{formalbox}
+
+%%=============================================================
+\section{The Obstruction\quad (THM-ZC142-01)}
+\label{sec:thm}
+%%=============================================================
+
+The claim is that one whole class of operations --- the marginal-preserving
+complexifications --- cannot do one specific thing: raise the total
+entanglement. The proof has a structural core and a numerical confirmation, and
+the discipline is that the numerics confirm the structure rather than stand in
+for it.
+
+The structural core is two facts already in the corpus, combined. First,
+negativity is a \emph{local-unitary invariant} and an entanglement monotone: it
+cannot increase under local operations. Second (ZC113), the generative layer's
+$\Ithree$ is a \emph{per-factor} object --- it lives on the $\Cthree$ Clifford
+site, so injecting it is a unitary of the form $U_A\otimes\mathbb{I}$. A
+per-factor unitary is local; a local unitary leaves $\Neg$ exactly fixed. So
+the generative $\Ithree$ cannot raise $\Neg$. Anything that does raise $\Neg$
+must act jointly on $\Cthree\otimes\Cfive$ --- a nonlocal coupling, not a
+complexification of the existing layer.
+
+\needspace{12\baselineskip}
+\begin{formalbox}[title={THM-ZC142-01: No marginal-preserving complexification
+  raises $\Neg$ ($R_{\max}$, Exact, machine-supported)}]
+On $\Cthree\otimes\Cfive$:
+\begin{enumerate}[leftmargin=*, label=(\roman*)]
+\item \textbf{Per-factor invariance (structural + exact).} The generative
+  $\Ithree$ acts as $U_A\otimes\mathbb{I}$ (per-factor, $\Cthree$ site). Since
+  $\Neg$ is a local-unitary invariant, $\Neg(U_A\otimes\mathbb{I}\,\rhoR\,
+  U_A^\dagger\otimes\mathbb{I}) = \Neg(\rhoR)$. Verified: $\max|\Delta\Neg| =
+  1.9\times10^{-15}$ over $2000$ per-$\Cthree$-factor $\Ithree$ unitaries.
+\item \textbf{Marginal-preserving manifold is flat for $\Neg$ (machine).}
+  Projected-gradient ascent on $\Neg$ along the \emph{exact} marginal-preserving
+  manifold (dimension $199$ at a generic state, including nonlocal directions)
+  leaves $\Neg$ stationary: no marginal-preserving direction is uphill.
+\item \textbf{Raising $\Neg$ disturbs a marginal (machine).} Of $1509$ sampled
+  operations that raised $\Neg$, none preserved both marginals; and $20{,}000$
+  random marginal-preserving unitaries raised $\Neg$ zero times.
+\end{enumerate}
+\textbf{Conclusion (ADD-OBSTRUCT).} No marginal-preserving complexification
+raises total negativity. Creating entanglement requires injecting nonlocal
+resource, which is not a complexification of the existing generative layer.
+\end{formalbox}
+
+\physmeaning{The $\Ithree$ knob is a dial that only re-labels how much
+entanglement is ``real-storable'' versus ``$\Ithree$-stored''; it never adds to
+the total. To add to the total you need a different dial entirely.}
+
+%%=============================================================
+\section{The Two Knobs\quad (COR-ZC142-01, FIND-ZC142-01)}
+\label{sec:knobs}
+%%=============================================================
+
+The obstruction reframes the whole generative-half picture. ZC141 said the gap
+is real$\to$complex, not uncoupled$\to$coupled. ZC142 sharpens this: those are
+not competing descriptions of one missing thing, they are \emph{two different
+missing things}, and they are independent.
+
+\needspace{8\baselineskip}
+\begin{formalbox}[title={COR-ZC142-01: $\NI$ is the only face $\Ithree$ enters
+  (Exact)}]
+Since the generative $\Ithree$ is a local unitary (THM-ZC142-01 i) and $\Neg$
+is LU-invariant, $\Ithree$ moves entanglement only between the real-storable
+part $\Neg(\Reop\,\rhoR)$ and the irreducible part $\NI$, holding their sum
+$\Neg(\rhoR)$ fixed. The real$\to$complex wall of ZC141 is therefore a
+\emph{redistribution} boundary: $\NI$ is the single coordinate $\Ithree$ turns,
+and it turns it at constant total $\Neg$.
+\end{formalbox}
+
+\needspace{8\baselineskip}
+\begin{giftbox}[title={FIND-ZC142-01: $\Ithree$ and coupling are orthogonal knobs (Gift)}]
+Two independent quantities govern entanglement in the generative layer:
+\begin{itemize}[leftmargin=*]
+\item the \textbf{$\Ithree$ knob} (complexification): sets \emph{which} sector
+  can hold entanglement --- real-storable versus $\NI$. Local; total-$\Neg$
+  preserving.
+\item the \textbf{coupling knob} (nonlocal): sets \emph{whether} entanglement
+  is there at all. Nonlocal; the only way to change total $\Neg$.
+\end{itemize}
+They are orthogonal: turning one does not turn the other. The hypothesis
+``entanglement before/between the real'' needs \emph{both} --- $\Ithree$ so the
+correlation is quantum rather than a real covariance, \emph{and} a nonlocal
+pre-resolution coupling so the correlation exists. Neither alone suffices. This
+is why ZC141's five dissipative walls were empty (no $\Ithree$) \emph{and} why
+adding real coupling gave only covariance (no $\Ithree$): each had exactly one
+knob turned.
+\end{giftbox}
+
+%%=============================================================
+\section{Scar\quad (PM-ZC142-01)}
+\label{sec:scar}
+%%=============================================================
+
+\needspace{8\baselineskip}
+\begin{openqbox}[title={PM-ZC142-01: an empty set read as a null result (Failure Stance)}]
+The first manifold test built ``marginal-preserving'' generators from the
+first-order (tangent-space) condition $\mathrm{Tr}_B[H,\rhoR] =
+\mathrm{Tr}_A[H,\rhoR] = 0$, then moved along them by $e^{itH}$ at finite $t$.
+Almost no sampled point actually preserved the marginals at finite $t$ ---
+because the manifold is curved and a straight exponential leaves it --- so the
+test reported ``$0$ marginal-preserving directions,'' which momentarily read as
+an obstruction. \textbf{It was an empty set, not a null result:} the constraint
+was simply never satisfied at finite parameter, so nothing was measured.
+\textbf{Pattern type:} empty constraint-satisfaction set mistaken for a
+verified zero (kin to the falsifying-by-the-unstable species --- absence of
+producible instances read as proof). \textbf{Fix:} stay \emph{on} the manifold
+by projected-gradient ascent (re-project to fix marginals at each step), which
+actually moved along marginal-preserving directions and found $\Neg$
+stationary. Only the on-manifold test certifies ADD-OBSTRUCT.
+\end{openqbox}
+
+%%=============================================================
+\clearpage
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+\begin{chainbox}[title={From $\delta$ to the redistribution obstruction}]
+\[
+\begin{array}{rl}
+1.\ & d_s = 3 \;\Rightarrow\; \mathrm{Cl}(3,0) \;\Rightarrow\; \Ithree =
+  e_1e_2e_3,\ \Ithree^2 = -1 \quad\text{(Part B)}\\[2pt]
+2.\ & \Ithree \text{ lives on the } \Cthree \text{ site}
+  \;\Rightarrow\; \text{generative } \Ithree = U_A\otimes\mathbb{I}
+  \quad\text{(per-factor; ZC113)}\\[2pt]
+3.\ & U_A\otimes\mathbb{I} \text{ is a local unitary}
+  \;\Rightarrow\; \Neg \text{ invariant}
+  \quad\text{(monotone property)}\\[2pt]
+4.\ & \therefore\ \Ithree \text{ holds } \Neg \text{ fixed; moves only }
+  \Neg(\Reop\,\rhoR)\leftrightarrow\NI \quad\text{(COR-ZC142-01)}\\[2pt]
+5.\ & \text{raising } \Neg \Rightarrow \text{nonlocal coupling, not
+  complexification} \quad\text{(THM-ZC142-01)}\\[4pt]
+\hline
+\multicolumn{2}{l}{\textbf{Boundary:}\ \text{the nonlocal coupling is named,
+  not derived from } \delta\ \text{(GAP-ZC142-01).}}
+\end{array}
+\]
+\end{chainbox}
+
+Reading the chain: lines 1--3 are forced (the algebra, the site, the monotone
+property); line 4 is the redistribution corollary; line 5 is the obstruction.
+The single open step is below the rule --- the coupling that line 5 says is
+\emph{required} is not yet a $\delta$-native object.
+
+%%=============================================================
+\section{What Remains Open\quad (NOT-ZC142-01, GAP-ZC142-01)}
+\label{sec:open}
+%%=============================================================
+
+\begin{keybox}[title={NOT-ZC142-01: the coupling is required, not constructed}]
+THM-ZC142-01 shows a nonlocal coupling is \emph{necessary} to create
+entanglement, but it does \emph{not} build one, and certainly not a
+$\delta$-native one. Whether a generative coupling can arise from $\delta$
+itself --- the pre-resolution structure the original hypothesis points at ---
+is not settled here.
+\end{keybox}
+
+\needspace{8\baselineskip}
+\begin{openqbox}[title={GAP-ZC142-01: derive the coupling knob from $\delta$}]
+The additive half of GAP-ZC141-01 is now closed (ADD-OBSTRUCT). What re-homes
+here is the second half: lift the coupling knob from a hand-placed nonlocal
+term to a $\delta$-derived generative coupling. Only a derived coupling can be
+asked whether it produces entanglement ``before/between the real'' --- and only
+a derived coupling may legitimately touch the CRF-Specific Lock. The cross-part
+connection (matter Part~N $\leftrightarrow$ mind Part~F via
+$D_{\mathrm{KL}}$/Axiom~0) applies at that point and must be checked before
+integration.
+\end{openqbox}
+
+%%=============================================================
+\clearpage
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.8cm}
+                  >{\centering\arraybackslash}p{2.4cm}
+                  >{\raggedright\arraybackslash}p{5.8cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+THM-ZC142-01 (ADD-OBSTRUCT)
+  & Exact $\checkmark$
+  & no marginal-preserving complexification raises $\Neg$; structural
+    reason: per-factor $\Ithree$ is LU (local unitary), $\Neg$ is
+    LU-invariant; machine-supported: $0/20{,}000$ + $0/1509$ + manifold
+    ascent stationary. Pattern type: local-unitary invariance \\[4pt]
+COR-ZC142-01 (redistribution only)
+  & Exact
+  & $\NI$ is the single coordinate $\Ithree$ turns, at fixed total $\Neg$;
+    real$\to$complex wall is a redistribution boundary, not a creation
+    mechanism \\[4pt]
+FIND-ZC142-01 (two orthogonal knobs)
+  & Gift (structural)
+  & $\Ithree$ knob: sets \emph{which} sector holds entanglement (local,
+    total-$\Neg$-preserving); coupling knob: sets \emph{whether} entanglement
+    is there (nonlocal, $\Neg$-changing). Independent: turning one does not
+    turn the other \\[4pt]
+NOT-ZC142-01 (coupling not constructed)
+  & Mapped boundary
+  & nonlocal coupling is shown \emph{necessary} (THM-ZC142-01) but not
+    constructed from $\delta$; that is the still-open half \\[4pt]
+GAP-ZC142-01 (derive coupling from $\delta$)
+  & Open
+  & re-homed from GAP-ZC141-01 (lift half); $\delta$-derived coupling must
+    be checked against Lock and cross-part connection before integration \\[4pt]
+PM-ZC142-01 (empty set as null result)
+  & Scar (killed)
+  & pattern type: probe malformed (first-order tangent generators do not
+    preserve marginals at finite $t$; empty constraint set read as
+    null result; fix: projected-gradient ascent on exact manifold) \\[4pt]
+\midrule
+\multicolumn{3}{@{}l}{\emph{Gap-status changes from prior papers:}} \\[4pt]
+GAP-ZC141-01 (additive half)
+  & Closed $\checkmark$
+  & marginal-preserving complexification cannot raise $\Neg$
+    (ADD-OBSTRUCT / THM-ZC142-01) \\[4pt]
+Generative-half keystone
+  & Sharpened
+  & complexification reveals which sector; coupling creates whether present;
+    two orthogonal requirements (FIND-ZC142-01) \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC142}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{8.2cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC142-01
+  & no marginal-preserving complexification raises $\Neg$; per-factor
+    $\Ithree = U_A\!\otimes\!\mathbb{I}$ is LU, $\Neg$ is LU-invariant;
+    machine-supported ($0/20{,}000$; $0/1509$; manifold ascent stationary)
+  & Exact $\checkmark$ \\[3pt]
+COR-ZC142-01
+  & $\NI$ is the only face $\Ithree$ enters; real$\to$complex is
+    redistribution at fixed total $\Neg$
+  & Exact \\[3pt]
+FIND-ZC142-01
+  & $\Ithree$ (which sector) and nonlocal coupling (whether present) are
+    orthogonal; hypothesis needs both
+  & Gift \\[3pt]
+NOT-ZC142-01
+  & required nonlocal coupling named, not constructed from $\delta$
+  & Mapped \\[3pt]
+GAP-ZC142-01
+  & derive coupling from $\delta$ before Lock; re-homed from GAP-ZC141-01
+  & Open \\[3pt]
+PM-ZC142-01
+  & empty constraint set read as null result (probe malformed)
+  & Scar \\[3pt]
+\midrule
+GAP-ZC141-01 (additive half)
+  & marg.-pres.\ complexification cannot raise $\Neg$; ADD-OBSTRUCT
+  & Closed $\checkmark$ \\[3pt]
+Generative keystone
+  & two orthogonal knobs: complexification reveals, coupling creates
+  & Sharpened \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):}
+$\NI$ definition and real$\to$complex wall (ZC141/DEF-ZC141-01, THM-ZC141-01);
+$\Ithree$ per-factor on $\mathrm{Cl}(3,0)$ site (ZC113/FIND-ZC113-01);
+LU-invariance of $\Neg$ (standard monotone property). \textbf{No duplicate atomic units.}
+\end{atomicbox}
+
+%%=============================================================
+\clearpage
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC142}]
+\begin{itemize}[leftmargin=*]
+\item \textbf{$R_0$ (algebraic, local).} The per-factor $\Ithree$: a local
+  unitary on the $\Cthree$ site. It re-labels $\Neg(\Reop\,\rhoR)
+  \leftrightarrow \NI$ at fixed total $\Neg$. Closed, derived, non-generating.
+\item \textbf{$R_{\max}$ (nonlocal, generative).} The coupling knob: the only
+  operation that changes total $\Neg$. Genuinely joint on
+  $\Cthree\otimes\Cfive$; open, and the locus of any real generative dynamics.
+\item \textbf{Orthogonality as an R-layer statement.} The two knobs sit on two
+  layers: $\Ithree$ is $R_0$-local (redistribution), coupling is
+  $R_{\max}$-nonlocal (creation). That they are orthogonal is the R-layer
+  content of FIND-ZC142-01 --- recorded structurally, not promoted past it.
+\end{itemize}
+\smallskip
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor enters
+this paper. The distinction here is local vs.\ nonlocal, not a spectral-floor
+crossing.
+\end{layerbox}
+
+%%=============================================================
+\section*{Provenance and Governance}
+\addcontentsline{toc}{section}{Provenance and Governance}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC142's Key Objects Trace Back}]
+\textbf{Branch A --- Clifford / per-factor locality chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B}: $d_s{=}3\to\mathrm{Cl}(3,0)\to\Ithree = e_1e_2e_3$
+    on the $\Cthree$ Clifford site; $\Ithree^2=-1$.
+  \item $\to$ \textbf{ZC113 / FIND-ZC113-01} (Part~N): $\Ithree$ is
+    per-factor --- a unitary $U_A\!\otimes\!\mathbb{I}$ on the $\Cthree$ site
+    alone. \emph{This is the load-bearing locality fact.}
+\end{itemize}
+\textbf{Branch B --- $\NI$ and the redistribution coordinate:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC141 / DEF-ZC141-01}: $\NI(\rhoR):=\Neg(\rhoR)-\Neg(\Reop\,\rhoR)$;
+    the entanglement a real layer cannot represent.
+  \item $\to$ \textbf{THM-ZC141-01}: real $\Rightarrow\NI{=}0$; complex
+    $\Rightarrow\NI{>}0$.
+  \item $\to$ \textbf{GAP-ZC141-01}: can a marginal-preserving complexification
+    \emph{raise} total $\Neg$? Closed here.
+\end{itemize}
+\textbf{Branch C --- LU-invariance of negativity:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Standard entanglement-monotone property: $\Neg$ is invariant under local
+    unitaries (used as pillar, not re-derived).
+  \item $\to$ Combined with Branch~A: per-factor $\Ithree$ (LU) $+$ $\Neg$
+    (LU-invariant) $\Rightarrow$ $\Ithree$ leaves $\Neg$ fixed.
+  \item $\to$ \textbf{THM-ZC142-01}: ADD-OBSTRUCT; structural $+$
+    machine-supported.
+\end{itemize}
+\textbf{Convergence at ZC142:} Branch~A names $\Ithree$'s locality; Branch~B
+supplies the redistribution coordinate and the open question; Branch~C supplies
+the LU-invariance argument. Together they close GAP-ZC141-01's additive half
+(ADD-OBSTRUCT) and sharpen the generative-half picture to two orthogonal
+requirements.
+
+\smallskip
+\textbf{ZC142's contribution:} the obstruction proof (structural + numerical)
+that complexification redistributes, never creates, and the isolation of the
+two independent knobs governing entanglement in the generative layer.
+\end{genealogybox}
+
+\noindent\emph{Gauge:} T-canonical ($d_s=3$, $n_m=5$, $n=8$, all exact).
+\emph{CRF-specific lock:} zero items touched.
+\emph{Routing:} standalone, deferred to Part~P; pillars ZC113, ZC141.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+%%=============================================================
+
+It is tempting, once you find that entanglement needs an imaginary unit, to
+think the imaginary unit makes the entanglement. It does not. $\Ithree$ decides
+\emph{where} entanglement can be kept --- in the part a real layer can copy, or
+in the part only $i$ can hold --- but it keeps the total fixed, because on the
+generative layer $\Ithree$ is local, and locality cannot manufacture a
+correlation between two places.
+
+To make the correlation you need the other knob: the nonlocal one, the one the
+corpus still leaves to be derived from $\delta$. The wall ZC141 found is real,
+but it is a wall between two rooms of the same size, not a wall you can push
+to make the house bigger.
+
+\begin{center}
+\itshape
+$I_3$ sets which room the entanglement lives in.\\[0.3em]
+Coupling decides whether there is any.\\[0.5em]
+Both knobs are needed.\\[0.3em]
+Only one of them has been turned.
+\end{center}
+
+\end{document}

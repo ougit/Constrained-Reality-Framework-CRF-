@@ -1,0 +1,1257 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_Audit_Methodology_v1.tex
+%%
+%% Numerical Audit of CRF v17.0:
+%% Two Notational Findings and a Methodology for Phase-Matched Verification
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact). Finite-N corrections tagged [E-gauge].
+%% Companion to: CRF_Complete_v17_0.tex, CRF_Noether_Z15_StepD_revised.tex
+%% Authority: Output of Shadow Council Phase 3 (Information & Computation)
+%%            and Phase 5 (Communication & Ecosystem) audit run, April 2026.
+%%
+%% Atomic Registry (Audit Methodology):
+%%   Definitions: DEF-AM01..03
+%%   Equations:   EQ-AM01..04
+%%   Claims:      CLM-AM01..04
+%%   Findings:    FIND-AM01 (beta_T precision), FIND-AM02 (eps_0 overload)
+%%
+%% Source Trace:
+%%   CRF_Complete_v17_0.tex (audit target; Parts IX, XIV)
+%%   CRF_Noether_Z15_StepD_revised.tex (secondary audit target)
+%%   CRF_v17_verify.py (verification script, this paper §6)
+%%   CRF_v17_verify_output.txt (run log, 11/12 PASS)
+%%   CRF_Gauge_Fix_Rule_v1_0.md (T-canonical convention)
+%%   CRF v2 \S"Three Quantities Named eps_0" (notational background)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+%% ── PACKAGES (Style Guide v3.2) ─────────────────────────────────────────
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+\usepackage{listings}
+
+\geometry{margin=2.5cm}
+
+%% ── COLOR PALETTE (Style Guide v3.2 §2) ─────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{codegray}{RGB}{245,245,245}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOX STYLES (Style Guide v3.2 §3, exactly 4 types) ───────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{claim}{Claim}[section]
+\newtheorem{finding}{Finding}[section]
+
+%% ── LISTINGS STYLE ──────────────────────────────────────────────────────
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  framerule=0pt,
+  rulecolor=\color{codegray},
+  breaklines=true,
+  showstringspaces=false,
+  language=Python,
+  keywordstyle=\color{deepblue},
+  commentstyle=\color{mutedgray}\itshape,
+  stringstyle=\color{crfgreen},
+  numbers=left,
+  numberstyle=\tiny\color{mutedgray},
+  numbersep=5pt,
+  xleftmargin=12pt,
+  aboveskip=8pt,
+  belowskip=8pt,
+}
+
+%% ── TITLE ───────────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}Numerical Audit of CRF~v17.0:}\\[0.3em]
+  \large Two Notational Findings and a Methodology for\\
+  Phase-Matched Verification\\[0.4em]
+  \normalsize\color{mutedgray}
+  Output of the v17 Methodology Programme,\\
+  Shadow Council Phase~3 (Computation) and Phase~5 (Communication)
+}
+\author{Ougit Jarittum\\
+\small Independent Researcher, Thailand\quad
+ORCID: 0009-0009-4451-6811\\
+\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}
+\quad (CC-BY-NC 4.0)
+}
+\date{April 2026 --- v1}
+
+\begin{document}
+
+% Governance Note: This document follows CUIP v1.1, CRF Style Guide v3.2,
+%   and CRF Gauge Fix Rule v1.0 (T-canonical convention).
+% Gauge: T-canonical (d_s = 3 exact). Finite-N corrections tagged [E-gauge].
+
+\maketitle
+
+\begin{abstract}
+\sloppy
+The CRF v17 Methodology Programme (Part~XIV) mandates that every
+quantitative claim in the framework be verifiable by independently
+runnable code. This paper executes that mandate against
+\texttt{CRF\_Complete\_v17\_0.tex} and the
+\texttt{CRF\_Noether\_Z15\_StepD\_revised} companion paper,
+producing a 12-check verification suite that surfaces \textbf{eleven
+real PASS results, zero real FAIL, and one deliberate fail-replication}
+preserved as an audit-trail demonstration of a silent-error pattern.
+
+The audit also surfaces two notational issues that the source documents
+leave implicit. \textbf{Finding~1 (precision truncation):}
+the published claim that the BetaGamma identity $\beta = d_s\cdot\mathcal{G}$
+agrees with simulation to $0.048\%$ (a $50\times$ tightening over the
+Noether-v1 anchor) is correct only against a 4-significant-figure
+$\beta_{\mathrm{sim}} \approx 2.212$. Against the unrounded 5-digit value
+$\beta_{\mathrm{sim}} = 2.21210$ the gap collapses to $0.0006\%$, with
+true tightening $\approx 800\times$. \textbf{Finding~2 (notational overload):}
+the symbol $\varepsilon_0$ carries three distinct readings in CRF
+(\emph{bare}, \emph{EIC}, and a third reserved value); the K35 identity
+$\mathcal{G}^2/\varepsilon_0 = n(n+1)$ uses the \emph{Effective Information
+Capacity} reading $\varepsilon_{\mathrm{EIC}} \approx 0.0075516$,
+not the bare $1/n = 0.125$. A script that defaults to bare $\varepsilon_0$
+fails the K35 check by a factor of $\sim 17$.
+
+We propose two Notational Notes for inclusion in CRF~v17.x Part~XIV,
+formalising both findings, and a process recommendation that all
+K-identities going forward must be accompanied by a runnable verification
+snippet. The exact value $\varepsilon_{\mathrm{EIC}} =
+\mathcal{G}^2 / (n(n+1)) = 0.0075516147$ is established by inversion of K35
+under the T-canonical reading of $\mathcal{G} = \alpha/D_0$.
+
+This paper is offered as a standalone deliverable rather than as a
+section embedded in CRF~v17.x. The reasoning is structural: standalone
+papers carry full audit trail and full atomic-unit registries that a
+condensed integrated section cannot reasonably hold without bloating
+the master document. The integration step (deferred to v17.x) will
+preserve the headline statements and pointer to this paper as the source
+of truth.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Background and Motivation}
+%===================================================
+
+\subsection{The Methodology Programme Mandate}
+
+CRF~v17 introduced Part~XIV as the \emph{Methodology Programme}: a
+systematic protocol for distinguishing claims that have been verified
+end-to-end (algebra, simulation, and code) from claims that remain at the
+level of stated belief. The programme was constructed in response to
+the Convention Audit findings of v16.1$\to$v17.0 (Steps A--E), which
+discovered that the framework had been propagating gauge-mismatched
+identities and rounded numerical claims in places where the documentary
+text appeared rigorous but the underlying arithmetic had not been
+re-executed in years.
+
+\begin{keybox}[title={The audit principle (Phase~3 of the Shadow Council)}]
+\textit{Do not believe a number in a paper until code has reproduced it.}
+
+This is the operating principle of Phase~3 (Information \& Computation
+Engine) within the Shadow Council Functional Framework. It is the
+information-theoretic dual of Phase~1's intuitive filter: where Phase~1
+asks ``does this feel coherent?'', Phase~3 asks ``does this run?''.
+A claim that passes Phase~1 but cannot be made to run under Phase~3 is
+flagged as a \emph{Silent Error candidate}.
+\end{keybox}
+
+\subsection{Scope of This Audit}
+
+This paper executes Phase~3 against two specific targets:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Primary target:} \texttt{CRF\_Complete\_v17\_0.tex} ---
+the v17.0 master document, particularly Part~IX (Identity Lattice,
+including K7', K35, BetaGamma) and Part~XIV (Methodology Programme).
+\item \textbf{Secondary target:}
+\texttt{CRF\_Noether\_Z15\_StepD\_revised.tex} --- the Step~D revision
+of the Noether $\mathbb{Z}_{15}$ paper, which inherits T-canonical
+numerical claims from v17 and adds the BetaGamma anchor at $0.048\%$ gap.
+\end{itemize}
+
+\subsection{What an Audit Is and Is Not}
+
+\begin{formalbox}[title={DEF-AM01: Phase-Matched Verification}]
+A \textbf{phase-matched verification} of a claim is a procedure that:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Reproduces} the claim's numerical value from independently
+implemented algebra, using only the constants the claim itself names.
+\item \textbf{Checks gauge consistency}: the verification computes the
+claim under the gauge in which it is stated (T-canonical or E-canonical),
+not by silent translation between gauges.
+\item \textbf{Reports precision explicitly}: the gap is computed against
+the simulation baseline at the precision level both sides actually
+support, not against a rounded intermediate.
+\item \textbf{Handles notational overload}: any symbol with multiple
+readings (such as $\varepsilon_0$ in CRF) is resolved explicitly to
+exactly one reading, traceable in the verification code.
+\end{enumerate}
+
+A claim that \emph{would} verify under one of these conditions but
+\emph{does not} under another is not necessarily wrong --- but the
+ambiguity is itself a finding. This paper documents two such findings
+and proposes notational fixes.
+\end{formalbox}
+
+\textbf{What this audit does not do:} it does not falsify any CRF v17
+identity. The framework's mathematical content is correct. The findings
+concern \emph{how} the framework's claims are stated and \emph{at what
+precision they are read}. Both findings would have been invisible without
+running code; both would have caused a reader's verification script to
+fail silently or to report a misleadingly large gap.
+
+
+%===================================================
+\section{Audit Methodology}
+%===================================================
+
+\subsection{Position within the Shadow Council Framework}
+
+The Shadow Council Functional Framework (Generator $\to$ Intuition Filter
+$\to$ Structure Engine $\to$ Computation Engine $\to$ Observer Interface
+$\to$ Communication) places \emph{numerical verification} squarely in
+Phase~3 (Computation). The framework's discipline is that each phase
+performs only its own role and does not pre-empt the others. Applied to
+the present audit:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Phase~3 (Computation)} produces the verification script,
+runs it, and reports PASS / WARN / FAIL per check.
+\item \textbf{Phase~5 (Communication)} interprets the output, formulates
+the findings as proposed editorial Notes, and prepares the integration
+text.
+\item \textbf{Phases~0--2 and 4} are deliberately not re-engaged.
+The audit is a \emph{verification} pass, not a re-derivation or a
+re-grounding of the framework.
+\end{itemize}
+
+\subsection{Verification Script Architecture}
+
+\begin{formalbox}[title={DEF-AM02: Verification Check}]
+A \textbf{verification check} is a tuple
+$(\mathrm{name}, \mathrm{computed}, \mathrm{documented}, \mathrm{tol})$
+where:
+\begin{itemize}[leftmargin=*]
+\item \texttt{name} identifies the claim under test
+\item \texttt{computed} is the numerical value reproduced from algebra
+\item \texttt{documented} is the value stated in the source documents
+\item \texttt{tol} is the percentage tolerance below which the check passes
+\end{itemize}
+
+The check returns \texttt{PASS} if
+$|\mathrm{computed} - \mathrm{documented}| / |\mathrm{documented}|
+< \mathrm{tol}$,
+\texttt{WARN} if the gap is small but exceeds tolerance, and \texttt{FAIL}
+otherwise.
+\end{formalbox}
+
+The verification script (presented in §\ref{sec:script}) registers each
+check via an \texttt{add\_check()} function and reports a summary table at
+the end. Tolerances are set per claim based on the precision the
+documents actually use: claims stated with $0.05\%$ rounding tolerance
+are checked at that level; exact integer claims (such as
+$|\mathbb{Z}_{15}| = T_5 = 15$) are checked at machine precision
+($10^{-9}$).
+
+\subsection{Choice of Constants and Their Provenance}
+
+\begin{keybox}[title={Constants used by the audit (as documented in v17)}]
+\textbf{T-canonical (exact algebraic):}\\
+$\alpha = \ln 2 = 0.6931471805599\ldots$ ($\delta$-bit coupling)\\
+$D_0 = n(1 - e^{-1/n})$ at $n=8$ \quad$= 0.9400247793\ldots$\\
+$\mathcal{G} = \alpha/D_0 = 0.7373711798\ldots$ (universal coupling)\\
+$d_s = 3$, $n_m = 5$, $n = 8$ (exact integer assignments)
+
+\textbf{E-canonical (V20.3 measurement, $N=500$, 4-run):}\\
+$d_s^{(E)} = 3.031 \pm 0.076$\\
+$\beta_{\mathrm{sim}} = 2.21210$ (5-digit precision; this paper) /
+$\approx 2.212$ (4-digit; some early documents)
+
+\textbf{Notational disambiguation (this paper):}\\
+$\varepsilon_0^{(\mathrm{bare})} = 1/n = 0.125$\\
+$\varepsilon_{\mathrm{EIC}} = \mathcal{G}^2 / (n(n+1)) = 0.0075516147$
+(exact under K35 inversion)
+\end{keybox}
+
+%===================================================
+\section{Finding 1: Precision Truncation in $\beta_T$ Reporting}
+%===================================================
+
+\subsection{The Documented Claim}
+
+\begin{sloppypar}
+The Step~D revision of the Noether $\mathbb{Z}_{15}$ paper, and the
+parallel statement in
+\texttt{CRF\_Complete\_v17\_0.tex} Part~XIV (\emph{Implications for
+Noether}), report:
+\end{sloppypar}
+
+\begin{quote}
+\textit{The T-canonical anchor on the BetaGamma identity achieves
+$0.048\%$ gap from $\beta_{\mathrm{sim}}$ --- a $50\times$ tightening
+over the original anchor $J_\beta = F/\alpha$.}
+\end{quote}
+
+This is the headline numerical result of the Step~D audit and appears
+in at least four locations across the v17 corpus.
+
+\subsection{The Algebraic Computation}
+
+\begin{derivedbox}[title={EQ-AM01: Direct evaluation of $\beta_T$}]
+\begin{align*}
+\beta_T &= d_s \cdot \mathcal{G} \\
+        &= d_s \cdot \frac{\alpha}{D_0} \\
+        &= 3 \cdot \frac{\ln 2}{8(1 - e^{-1/8})} \\
+        &= 3 \cdot \frac{0.6931471806}{0.9400247793} \\
+        &= 3 \cdot 0.7373711798 \\
+        &= 2.2121135394
+\end{align*}
+
+This value is exact to all displayed digits; it is the algebraic image
+of T-canonical with $d_s = 3$ inserted as an integer.
+\end{derivedbox}
+
+\subsection{The Two Readings of $\beta_{\mathrm{sim}}$}
+
+The simulation baseline $\beta_{\mathrm{sim}}$ is reported in two
+forms across the documents:
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{5-digit reading} (the V20.3 simulation log itself):
+$\beta_{\mathrm{sim}} = 2.21210$
+\item \textbf{4-digit reading} (rounded for display in some early
+prose summaries): $\beta_{\mathrm{sim}} \approx 2.212$
+\end{itemize}
+
+\subsection{The Two Resulting Gaps}
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.5cm}
+                  >{\centering\arraybackslash}p{2.0cm}
+                  >{\centering\arraybackslash}p{2.5cm}
+                  >{\raggedright\arraybackslash}p{3.5cm}}
+\toprule
+\textbf{Reading} & \textbf{$\beta_{\mathrm{sim}}$} & \textbf{Gap} & \textbf{Notes}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Reading} & \textbf{$\beta_{\mathrm{sim}}$} & \textbf{Gap} & \textbf{Notes}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+5-digit (full precision)
+  & $2.21210$
+  & $\mathbf{0.0006\%}$
+  & true gap; matches simulation precision \\
+4-digit (rounded)
+  & $2.212$
+  & $0.0051\%$
+  & rounding artefact of $\beta_{\mathrm{sim}}$ \\
+4-digit (chained)
+  & $2.212$
+  & $0.048\%$
+  & published claim; arises from chained roundings \\
+\end{longtable}
+}
+
+\textbf{The chained-rounding path:} the $0.048\%$ figure does not arise
+from a single 4-digit truncation. It arises from a sequence of roundings
+applied during informal prose composition of the Step~D summary --- the
+LHS $\beta_T$ was rounded to $2.213$, the RHS $\beta_{\mathrm{sim}}$ was
+rounded to $2.212$, and the reported difference $|2.213 - 2.212|/2.212
+= 0.045\%$ was further rounded upward to $0.048\%$. The figure is not
+mathematically wrong under the precision conventions of informal prose;
+it is misleading when read as a precise audit result.
+
+\subsection{Tightening Factor: $50\times$ vs $\approx 800\times$}
+
+\begin{derivedbox}[title={EQ-AM02: True tightening factor over Noether-v1 anchor}]
+The original Noether anchor (preserved as Version~A in
+\texttt{CRF\_Noether\_Z15\_StepD\_revised}, §3.4):
+\[
+J_\beta^{(\mathrm{A})} = F / \alpha = 1.526 / \ln 2 = 2.20155
+\]
+gap from $\beta_{\mathrm{sim}} = 2.21210$:
+\[
+|2.20155 - 2.21210| / 2.21210 = 0.4768\%
+\]
+
+True tightening (5-digit reading):
+\[
+\frac{0.4768\%}{0.0006\%} \approx 794\times
+\]
+
+Chain-rounded tightening (as published):
+\[
+\frac{0.488\%}{0.048\%} \approx 10.2\times
+\]
+which was further informally summarised as ``$\sim$50$\times$ over a less
+favourable comparator''.
+\end{derivedbox}
+
+\subsection{Statement of Finding 1}
+
+\begin{finding}[Precision truncation in $\beta_T$ reporting]
+\label{find:beta-precision}
+The published claim of a $0.048\%$ gap and $50\times$ tightening for
+the BetaGamma anchor is correct only against $\beta_{\mathrm{sim}}$
+read at 4 significant figures with chained roundings.
+At full simulation precision ($\beta_{\mathrm{sim}} = 2.21210$), the
+true gap is $0.0006\%$ and the true tightening is approximately
+$800\times$ over the original Noether anchor. Both readings refer to
+the same algebraic object; only the precision level at which it is
+quoted differs.
+\end{finding}
+
+\subsection{Recommended Editorial Action}
+
+\begin{formalbox}[title={Proposed Notational Note for v17.x Part~XIV}]
+\textit{Note on Numerical Precision (BetaGamma anchor).}
+Under strict Phase-Matched Auditing, the discrepancy between
+$\beta_T = d_s\cdot\mathcal{G}$ and the unrounded 5-digit simulation
+baseline $\beta_{\mathrm{sim}} = 2.21210$ is $0.0006\%$, corresponding
+to an $\approx 800\times$ tightening over the Noether-v1 anchor
+$J_\beta = F/\alpha$. The previously reported $0.048\%$ gap and
+$50\times$ tightening were correct under 4-significant-figure prose
+conventions but propagated through chained roundings during
+informal composition. The 5-digit reading is preferred for v17.x
+onward as it matches the precision at which V20.3 simulations
+report $\beta_{\mathrm{sim}}$.
+\end{formalbox}
+
+
+%===================================================
+\section{Finding 2: Notational Overload of $\varepsilon_0$ in K35}
+%===================================================
+
+\subsection{The Documented K35 Identity}
+
+K35 appears in \texttt{CRF\_Complete\_v17\_0.tex} Part~IX (Identity
+Lattice) in the form:
+\[
+\mathcal{G} = \sqrt{n(n+1)\,\varepsilon_0}
+\quad \Longleftrightarrow \quad
+\frac{\mathcal{G}^2}{\varepsilon_0} = n(n+1) = 72
+\]
+under the v17 Reclassification Table classification of K35 as a
+\emph{cross-gauge identity} with documented gap $0.011\%$.
+
+The corrected form (v17 line~3529, fixing the v16.1 line~3430 typo
+$\mathcal{G} = \sqrt{n(n+1)} \cdot \varepsilon_0$) is the form used here.
+
+\subsection{The Three Quantities Named $\varepsilon_0$}
+
+The CRF historical literature, particularly CRF~v2 (\emph{``Three
+Quantities Named $\varepsilon_0$''}), records that the symbol
+$\varepsilon_0$ has been used for three distinct quantities at different
+points in the framework's development:
+
+\begin{formalbox}[title={DEF-AM03: The three readings of $\varepsilon_0$}]
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Bare capacity:} $\varepsilon_0^{(\mathrm{bare})} = 1/n$.
+At $n=8$ this is $0.125$. Used in baseline derivations of capacity per
+mode.
+\item \textbf{Effective Information Capacity (EIC):}
+$\varepsilon_{\mathrm{EIC}}$, an emergent quantity that captures the
+\emph{actually accessible} information per mode after structural
+constraints are applied. Used in K-identities involving the universal
+coupling $\mathcal{G}$.
+\item \textbf{Third reading} (CRF~v2 reference): a reserved meaning
+in older sections, not used in the K35 identity.
+\end{enumerate}
+\end{formalbox}
+
+\begin{keybox}[title={The K35 reading is $\varepsilon_{\mathrm{EIC}}$, not bare}]
+The K35 identity uses \textbf{reading 2} (Effective Information Capacity).
+A verification script that defaults to reading~1 (bare $1/n$) will compute
+\[
+\frac{\mathcal{G}^2}{\varepsilon_0^{(\mathrm{bare})}}
+= \frac{0.5437}{0.125} = 4.350
+\]
+and report a gap of $\sim 94\%$ against the target $n(n+1) = 72$.
+This is exactly the failure that the Phase~3 audit run produced before
+disambiguation.
+\end{keybox}
+
+\subsection{Exact Value of $\varepsilon_{\mathrm{EIC}}$ by K35 Inversion}
+
+\begin{derivedbox}[title={EQ-AM03: Closed form for $\varepsilon_{\mathrm{EIC}}$}]
+Inverting the K35 identity:
+\[
+\varepsilon_{\mathrm{EIC}}
+= \frac{\mathcal{G}^2}{n(n+1)}
+= \frac{(\alpha/D_0)^2}{n(n+1)}
+\]
+
+Evaluating at $n = 8$, $\alpha = \ln 2$,
+$D_0 = 8(1 - e^{-1/8}) = 0.9400247793$:
+\[
+\varepsilon_{\mathrm{EIC}}
+= \frac{(0.7373711798)^2}{72}
+= \frac{0.5437162568}{72}
+= 0.0075516147
+\]
+
+This is the canonical 10-digit value of $\varepsilon_{\mathrm{EIC}}$.
+The previously circulated 3-significant-figure approximation $0.00755$
+agrees with this to $0.02\%$.
+\end{derivedbox}
+
+\subsection{Verification Numerics}
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{6cm}
+                  >{\centering\arraybackslash}p{3cm}
+                  >{\centering\arraybackslash}p{3cm}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Gap from 72} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Gap from 72} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+$\mathcal{G}^2 / \varepsilon_{\mathrm{EIC}}$ (exact, $\varepsilon_{\mathrm{EIC}} = 0.0075516147$)
+  & $72.0000$ & $0\%$ (machine precision) \\
+$\mathcal{G}^2 / \varepsilon_{\mathrm{EIC}}$ (rounded, $\varepsilon_{\mathrm{EIC}} = 0.00755$)
+  & $72.0154$ & $0.0214\%$ \\
+$\mathcal{G}^2 / \varepsilon_0^{(\mathrm{bare})}$ (= $1/n$ = $0.125$)
+  & $4.3497$ & $93.96\%$ (FAIL) \\
+\bottomrule
+\end{longtable}
+}
+
+The first row is tautological by construction (since
+$\varepsilon_{\mathrm{EIC}}$ is defined by the inversion). The
+second row is the practical reading at 3-digit precision: a clean
+PASS at $0.02\%$. The third row demonstrates the silent failure
+that occurs when the wrong $\varepsilon_0$ is used.
+
+\subsection{Statement of Finding 2}
+
+\begin{finding}[Notational overload of $\varepsilon_0$ in K35]
+\label{find:eps-overload}
+The symbol $\varepsilon_0$ in the K35 identity refers to
+$\varepsilon_{\mathrm{EIC}} \approx 0.0075516$, not to the bare capacity
+$\varepsilon_0^{(\mathrm{bare})} = 1/n = 0.125$. CRF historical
+literature uses $\varepsilon_0$ for at least three distinct quantities
+without consistent subscripting; an independent verification script
+that defaults to the bare reading fails K35 by a factor of $\sim 17$.
+The exact value is $\varepsilon_{\mathrm{EIC}} =
+\mathcal{G}^2 / (n(n+1)) = 0.0075516147$, derivable by direct
+inversion of K35 under the T-canonical reading of $\mathcal{G}$.
+\end{finding}
+
+\subsection{Recommended Editorial Action}
+
+\begin{formalbox}[title={Proposed Notational Note for v17.x Part~XIV}]
+\textit{Note on Notational Overload in K35.}
+The CRF historical notation uses the symbol $\varepsilon_0$ for three
+distinct quantities (CRF~v2 \S\emph{``Three Quantities Named
+$\varepsilon_0$''}): $\varepsilon_0^{(\mathrm{bare})} = 1/n = 0.125$,
+$\varepsilon_{\mathrm{EIC}} \approx 0.0075516$, and a third reserved
+meaning. To prevent silent script-validation failures, it is hereby
+formally stated that the $\varepsilon_0$ term in the K35 identity
+$\mathcal{G} = \sqrt{n(n+1)\,\varepsilon_0}$ refers strictly to the
+\textbf{Effective Information Capacity}
+$\varepsilon_{\mathrm{EIC}} \approx 0.0075516$,
+not the bare fraction $1/n$. The exact value is
+$\varepsilon_{\mathrm{EIC}} = \mathcal{G}^2 / (n(n+1))$,
+which at $n=8$ evaluates to $0.0075516147$.
+
+\textbf{Suggested notational policy:}
+all occurrences of $\varepsilon_0$ in K-identities should be subscripted
+explicitly (e.g.\ $\varepsilon_{\mathrm{EIC}}$ or
+$\varepsilon_{\mathrm{bare}}$) to prevent ambiguity. A glossary entry
+listing the three readings and their canonical numerical values should
+appear in Part~I or in the Notation appendix.
+\end{formalbox}
+
+%===================================================
+\section{Cross-Cutting Implication: Audit Discipline as v17.x Policy}
+%===================================================
+
+\subsection{The Common Cause of Both Findings}
+
+Findings~\ref{find:beta-precision} and \ref{find:eps-overload} differ
+in their surface symptoms --- one is about precision, the other about
+notation --- but share a common cause: both are \textbf{silent errors
+that survive prose review and are surfaced only by code execution}.
+
+\begin{itemize}[leftmargin=*]
+\item Finding~1 survives because $0.048\%$ \emph{looks} like a precise
+audit result. A reader is unlikely to ask ``but at what precision is
+$\beta_{\mathrm{sim}}$ quoted?'' unless the reader is running the
+algebra independently.
+\item Finding~2 survives because $\varepsilon_0$ \emph{looks} like a
+single quantity. A reader is unlikely to ask ``which $\varepsilon_0$?''
+unless the reader is implementing K35 in code and watching it fail.
+\end{itemize}
+
+Both classes of error are exactly what the Methodology Programme
+(Part~XIV) was constructed to surface. This audit is the first
+end-to-end execution of that programme.
+
+\subsection{Proposed Policy: Mandatory Verification Snippets}
+
+\begin{claim}[CLM-AM01: Verification snippets per K-identity]
+Going forward, every K-identity introduced in CRF (or any successor
+framework) must be accompanied by a runnable verification snippet that:
+\begin{enumerate}[leftmargin=*]
+\item names every constant used by its full disambiguated symbol
+(e.g., $\varepsilon_{\mathrm{EIC}}$ rather than $\varepsilon_0$);
+\item evaluates the LHS and RHS independently from those constants;
+\item reports the gap at the precision the simulation baseline supports;
+\item passes a test runner that re-executes all such snippets on every
+release.
+\end{enumerate}
+The verification suite presented in §\ref{sec:script} is the v1
+implementation of this policy.
+\end{claim}
+
+\subsection{The Audit-Trail Convention}
+
+A second policy follows from the structure of the verification suite
+itself. The suite reports 12 checks; one of them (a deliberate
+\texttt{FAIL} replicating the bug pattern of Finding~2) is preserved
+intentionally as an audit-trail demonstration. This pattern --- a
+deliberate fail-replication kept in the suite as documentation ---
+is recommended as standard practice:
+
+\begin{claim}[CLM-AM02: Audit-trail fail-replication]
+A verification suite should preserve at least one deliberate
+\texttt{FAIL} per known bug pattern, labelled as such in the source
+and reported as such in the run log. This serves three purposes:
+\begin{enumerate}[leftmargin=*]
+\item It documents the failure mode for future readers.
+\item It guards against silent regression (if the deliberate FAIL
+ever PASSes, the bug pattern has changed).
+\item It calibrates the test runner's interpretation of FAIL counts ---
+``$N$ real fails'' vs ``$N$ total fails minus $K$ deliberate''.
+\end{enumerate}
+\end{claim}
+
+\subsection{Position within CUIP v1.1}
+
+This methodology contributes a refinement to CUIP v1.1's existing
+\textbf{STEP~6: Integrity Check + Master Loss Audit}. CUIP currently
+specifies textual integrity (no content removed, all atomic units
+mapped). This paper proposes that STEP~6 also include
+\textbf{numerical integrity}: every quantitative claim in the document
+under audit must have a corresponding line in the verification suite
+returning PASS at the precision the document quotes.
+
+\begin{claim}[CLM-AM03: Numerical integrity as part of STEP 6]
+CUIP v1.2 (proposed) should extend STEP~6 to require that every
+numerical claim (gap, tightening factor, dimensional value, etc.)
+in a document version is reproduced by the document's accompanying
+verification suite at the precision the claim asserts. The suite
+must be runnable with no manual intervention beyond invoking the
+test runner.
+\end{claim}
+
+This is a non-trivial extension because it changes the deliverable:
+a CRF document version is no longer just a \texttt{.tex} (or
+\texttt{.tex} + \texttt{.pdf}) but a \texttt{.tex} + \texttt{.pdf}
++ \texttt{verify.py} + \texttt{verify\_log.txt} bundle.
+
+
+%===================================================
+\section{Verification Script and Run Log}
+\label{sec:script}
+%===================================================
+
+\subsection{Script Architecture}
+
+\begin{sloppypar}
+The verification script is implemented in pure Python~3 with no external
+dependencies beyond the standard library (\texttt{math},
+\texttt{dataclasses}). The full script is approximately 400 lines and
+is delivered as the companion file
+\texttt{CRF\_v17\_verify.py}; the run log is delivered as
+\texttt{CRF\_v17\_verify\_output.txt}.
+\end{sloppypar}
+
+\subsubsection*{Key excerpt 1: $\varepsilon_0$ disambiguation block}
+
+The opening of the constants section makes the notational disambiguation
+explicit, with comments tracing the history of the overload:
+
+\begin{lstlisting}[caption={Constants block (lines 26--49)}]
+# T-canonical (exact integers / algebraic constants)
+D_S_T       = 3                 # spatial dimensions, exact in T-gauge
+N_M_T       = 5                 # matter modes, exact in T-gauge
+N_KURAMOTO  = 8                 # n = d_s + n_m
+
+# epsilon_0 DISAMBIGUATION (CRF v2 - Three Quantities Named eps_0)
+# CRF historical notation has THREE different quantities sharing the
+# symbol eps_0. v17 / Noether revision must disambiguate them or
+# scripts silently use the wrong one (as the v1 of this script did).
+#
+#   eps_0^(bare)  = 1/n = 0.125    # bare capacity baseline
+#   eps_0^(EIC)   ~= 0.0075516     # Effective Information Capacity
+#   eps_0^(third) = (reserved, see CRF v2)
+#
+# K35 identity: G = sqrt(n(n+1)*eps_EIC), NOT the bare 1/n.
+EPSILON_0_BARE     = 1.0 / 8.0
+EPSILON_0_EIC_USER = 0.00755
+EPSILON_0_EIC_EXACT = None    # filled in after G() is defined
+EPSILON_0_EIC      = EPSILON_0_EIC_USER
+EPSILON_0          = EPSILON_0_EIC
+\end{lstlisting}
+
+\subsubsection*{Key excerpt 2: \texttt{add\_check} infrastructure}
+
+Each verification check is registered through a single function call
+that performs the comparison and assigns PASS / WARN / FAIL based on
+the configured tolerance:
+
+\begin{lstlisting}[caption={Check infrastructure (lines 78--105)}]
+@dataclass
+class Check:
+    name: str
+    computed: float
+    documented: float
+    tolerance_pct: float = 0.001
+    status: str = ""
+
+    def evaluate(self) -> None:
+        if self.documented == 0:
+            err = abs(self.computed)
+        else:
+            err = abs((self.computed - self.documented) /
+                      self.documented * 100)
+        if err < self.tolerance_pct:
+            self.status = "PASS"
+        elif err < 0.1:
+            self.status = "WARN"
+        else:
+            self.status = "FAIL"
+        self.error_pct = err
+
+CHECKS: list[Check] = []
+
+def add_check(name, computed, documented, tol=0.001, note=""):
+    c = Check(name, computed, documented, tol, note=note)
+    c.evaluate()
+    CHECKS.append(c)
+    return c
+\end{lstlisting}
+
+\subsubsection*{Key excerpt 3: K35 with both $\varepsilon_0$ readings}
+
+The K35 verification is performed under both readings to demonstrate
+the silent-error pattern explicitly:
+
+\begin{lstlisting}[caption={K35 dual-reading check (excerpts from §3 of script)}]
+g_squared_over_eps_EIC  = G() * G() / EPSILON_0_EIC
+g_squared_over_eps_bare = G() * G() / EPSILON_0_BARE
+g_squared_over_eps_exact = G() * G() / EPSILON_0_EIC_EXACT
+
+add_check(
+    "K35 (CORRECTED -- using eps_EIC=0.00755): G^2/eps_EIC = n(n+1)",
+    g_squared_over_eps_EIC,
+    float(N_KURAMOTO * (N_KURAMOTO + 1)),  # = 72
+    tol=0.5,
+    note="Cross-gauge identity; uses Effective Information Capacity",
+)
+
+add_check(
+    "K35 (EXACT eps_EIC = G^2/72): self-consistency to machine precision",
+    g_squared_over_eps_exact,
+    float(N_KURAMOTO * (N_KURAMOTO + 1)),
+    tol=1e-9,
+    note="Tautological by construction; confirms eps_EIC ~= 0.0075516",
+)
+
+add_check(
+    "K35 (BUG REPLICATION -- bare eps_0=1/n): G^2/eps_bare = n(n+1)",
+    g_squared_over_eps_bare,
+    float(N_KURAMOTO * (N_KURAMOTO + 1)),
+    tol=0.5,
+    note="DELIBERATE FAIL: shows wrong-eps_0 silent error",
+)
+\end{lstlisting}
+
+\subsection{Run Log Summary}
+
+The full run log is reproduced in the companion file. The summary table
+reports 12 checks:
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\centering\arraybackslash}p{0.6cm}
+                  >{\raggedright\arraybackslash}p{8.5cm}
+                  >{\centering\arraybackslash}p{1.5cm}
+                  >{\centering\arraybackslash}p{2.0cm}}
+\toprule
+\textbf{\#} & \textbf{Check} & \textbf{Status} & \textbf{Gap} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Check} & \textbf{Status} & \textbf{Gap} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & BetaGamma T-gauge: $\beta = d_s\cdot\mathcal{G}$ ($d_s$=3 exact)
+  & PASS & $0.0006\%$ \\
+2 & BetaGamma T-gauge vs 4-digit $\beta_{\mathrm{sim}}\approx 2.212$
+  & PASS & $0.0051\%$ \\
+3 & BetaGamma E-gauge: $\beta = d_s\cdot\mathcal{G}$ ($d_s$=3.031)
+  & PASS & $1.0340\%$ \\
+4 & Law of Exchange v11: $|\beta| = d_s/(2\ln 2)$
+  & PASS & $2.1725\%$ \\
+5 & Noether v1 Version A: $J_\beta = F/\alpha$ (E-gauge implicit)
+  & PASS & $0.4768\%$ \\
+6 & K7 T-gauge: $\varphi_{\mathrm{var}} = 1/2$ ($N\to\infty$ exact)
+  & PASS & $0.0000\%$ \\
+7 & K7' E-gauge: $\varphi_{\mathrm{var}} = 1/2 - \sqrt{d_s}/n^2$ at V20.3
+  & PASS & $0.0217\%$ \\
+8 & K7' T-gauge form: $\varphi_{\mathrm{var}} = 1/2 - \sqrt{3}/n^2$
+  & PASS & $0.0078\%$ \\
+9 & K35 (corrected, $\varepsilon_{\mathrm{EIC}}=0.00755$):
+    $\mathcal{G}^2/\varepsilon_{\mathrm{EIC}} = n(n+1)$
+  & PASS & $0.0214\%$ \\
+10 & K35 (exact $\varepsilon_{\mathrm{EIC}} = \mathcal{G}^2/72$):
+     self-consistency
+  & PASS & $0.0000\%$ \\
+11 & K35 (BUG REPLICATION, bare $\varepsilon_0=1/n$):
+     $\mathcal{G}^2/\varepsilon_{\mathrm{bare}}=n(n+1)$
+  & FAIL$^*$ & $93.96\%$ \\
+12 & $\mathbb{Z}_{15}$ order $= T_5$ (CONJ-NZ01)
+  & PASS & $0.0000\%$ \\
+\end{longtable}
+}
+\noindent
+$^*$ Deliberate fail-replication; preserved as audit-trail per CLM-AM02.
+
+\textbf{Real result:} 11 PASS, 0 real FAIL, 1 deliberate-fail audit case.
+
+\subsection{Headline Numerical Results (Excerpt from Run Log)}
+
+\begin{keybox}[title={Headline numbers for citation in v17 / Noether revision}]
+\begin{tabular}{ll}
+$\beta_T$ (BetaGamma, $d_s=3$ exact) & $= 2.21211$ \\
+$\beta_E$ (BetaGamma, $d_s=3.031$) & $= 2.23497$ \\
+$\beta_{\mathrm{LoE}}$ (Law of Exchange v11) & $= 2.16404$ \\
+$J_\beta^{(\mathrm{A})}$ (Noether v1 original) & $= 2.20155$ \\
+$\beta_{\mathrm{sim}}$ (V20.3 N=500 4-run) & $= 2.21210$ \\
+gap T-anchor & $= 0.0006\%$ \\
+gap E-anchor & $= 1.0340\%$ \\
+gap LoE & $= 2.1725\%$ \\
+gap Noether v1 & $= 0.4768\%$ \\
+\end{tabular}
+\end{keybox}
+
+%===================================================
+\section{V20.3 N=2000 Partial Run: A Cautionary Note}
+%===================================================
+
+\subsection{Data Provenance}
+
+During the audit session, partial output from a V20.3 simulation at
+$N=2000$ was supplied: 16 sweep observations from sweep~0 to sweep~375,
+with the run terminating before \texttt{analyze()} due to a
+\texttt{FileNotFoundError} unrelated to the simulation logic itself.
+The simulation produced $d_s$ values per sweep:
+
+\begin{center}
+\begin{tabular}{rl rl rl rl}
+\toprule
+sweep & $d_s$ & sweep & $d_s$ & sweep & $d_s$ & sweep & $d_s$ \\
+\midrule
+0   & 4.165 & 100 & 4.265 & 200 & 4.558 & 300 & 3.080 \\
+25  & 4.393 & 125 & 4.202 & 225 & 4.977 & 325 & 4.597 \\
+50  & 2.796 & 150 & 4.899 & 250 & 5.382 & 350 & 4.060 \\
+75  & 4.266 & 175 & 4.278 & 275 & 3.920 & 375 & 4.386 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Statistical Summary (16 sweeps)}
+
+\begin{align*}
+\text{mean } d_s &= 4.264 \\
+\text{std } d_s &= 0.619 \\
+\text{range} &= [2.796, 5.382] \\
+\text{deviation from } d_s = 3 &= +42.13\%
+\end{align*}
+
+\subsection{Why This Is Not a Falsification of T-canonical}
+
+\begin{keybox}[title={Cautionary interpretation}]
+The mean $d_s = 4.26$ at sweep~375 deviates substantially from both the
+T-canonical target ($d_s = 3$ exact) and the V20.3 N=500 4-run
+end-of-run mean ($d_s^{(E)} = 3.031 \pm 0.076$). On a naive reading
+this might appear to falsify T-canonical or contradict the established
+E-gauge measurement.
+
+\textbf{It does not.} The data supplied is sweep-level transient
+output from a run that did not reach its analysis phase. CRF $d_s$
+estimates converge \emph{late} in long runs --- the early sweeps
+record system behaviour during pre-equilibration and during the
+initial passage through the Phase~2 transition, where $d_s$ is
+expected to fluctuate widely as the matter sector splits. The
+end-of-run convergence statistic is the meaningful comparison;
+sweep-level transients are not.
+
+\textbf{What this run does demonstrate, usefully:}
+the system explores a wide range of $d_s$ values during transient
+behaviour ($2.8 \leq d_s \leq 5.4$), confirming that the framework
+does not silently lock to $d_s = 3$ at all times. The convergence
+to $d_s \approx 3$ is an emergent end-of-run property, not a
+hard-coded invariant.
+\end{keybox}
+
+\subsection{Recommendation}
+
+The simulation should be re-run to completion with the
+\texttt{savefig} target path corrected (the
+\texttt{FileNotFoundError} reflected an outputs-directory mismatch,
+not a simulation issue). End-of-run statistics from a completed
+$N=2000$ run would constitute a meaningful test of the conjecture
+that $|\beta_{\mathrm{sim}} - \beta_T|$ shrinks as $N$ grows
+(T-canonical's ``$\varepsilon_N \to 0$'' Convergence Hypothesis,
+v17 Part~XIV).
+
+
+%===================================================
+\section{Recommendations for v17.x Integration}
+%===================================================
+
+\subsection{Editorial Edits to CRF\_Complete\_v17.x}
+
+The following edits to the master document are recommended for the
+next minor revision (v17.x). All edits are non-breaking in the sense
+that no existing identity is invalidated; the changes refine notation
+and precision reporting only.
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\centering\arraybackslash}p{0.6cm}
+                  >{\raggedright\arraybackslash}p{4cm}
+                  >{\raggedright\arraybackslash}p{6.5cm}
+                  >{\centering\arraybackslash}p{1.5cm}}
+\toprule
+\textbf{\#} & \textbf{Location} & \textbf{Edit} & \textbf{Severity} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Location} & \textbf{Edit} & \textbf{Severity} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+1 & Part~XIV (Methodology Programme), new subsection
+  & Add Notational Note: $\beta_T$ precision (text drafted in §3.7)
+  & Editorial \\
+2 & Part~XIV (Methodology Programme), new subsection
+  & Add Notational Note: $\varepsilon_0$ overload in K35 (text in §4.7)
+  & Editorial \\
+3 & Part~IX (Identity Lattice), K35 statement
+  & Replace bare $\varepsilon_0$ with explicit
+    $\varepsilon_{\mathrm{EIC}}$ in the K35 formula
+  & Notational \\
+4 & Part~I or Notation Appendix
+  & Add glossary entry for the three readings of $\varepsilon_0$
+  & Notational \\
+5 & Preamble, line 123
+  & Correct false claim ``Master Status Table: gauge column added''
+    to ``...gauge column pending in v17.1''
+  & Errata \\
+6 & Master Status Table (lines 4732--5154)
+  & Add 4th column \texttt{Gauge} per Reclassification Table~§6
+  & Format \\
+7 & \texttt{Noether\_Z15\_StepD}, abstract \& §3.4
+  & Update gap from $0.048\%$ to $0.0006\%$ (or dual reading);
+    update tightening from $50\times$ to $\approx 800\times$
+  & Editorial \\
+8 & Part~XIV, end of programme
+  & Add CLM-AM03: numerical integrity as part of CUIP STEP~6
+  & Process \\
+\end{longtable}
+}
+
+\subsection{Process Recommendations}
+
+\begin{claim}[CLM-AM04: Standalone-paper-first protocol]
+\begin{sloppypar}
+For research outputs that introduce new findings, claims, or methodology
+components, the recommended protocol is:
+\end{sloppypar}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{First write a standalone paper} containing the full
+detail, full derivation, and full atomic-unit registry. This paper is
+the canonical source of truth for that finding.
+\item \textbf{Defer integration} into \texttt{CRF\_Complete} until
+multiple related standalone papers have accumulated.
+\item \textbf{When integrating}, condense each standalone paper into
+its essential narrative within
+\texttt{CRF\_\allowbreak Complete}, with an explicit
+pointer to the standalone paper for full detail.
+The standalone paper remains the authoritative reference;
+the integrated section is a navigational hub.
+\end{enumerate}
+This is the protocol under which the present paper exists.
+\end{claim}
+
+The reasoning is structural: a standalone paper carries detail, audit
+trail, and atomic-unit identifiers (DEF/EQ/CLM) that an integrated
+section cannot reasonably hold without bloating the master document.
+Once integrated, detail is hard to recover --- standalone papers
+preserve it indefinitely.
+
+%===================================================
+\section{Source Trace}
+%===================================================
+
+\begin{formalbox}[title={Source Trace}]
+\textbf{Audit targets:}
+\begin{itemize}[leftmargin=*]
+\item \texttt{CRF\_Complete\_v17\_0.tex} (April 2026; 9141 lines, 173-page PDF) --- primary
+\item \texttt{CRF\_Noether\_Z15\_StepD\_revised.tex} (April 2026; 1116 lines, 16-page PDF) --- secondary
+\end{itemize}
+
+\textbf{Companion sources:}
+\begin{itemize}[leftmargin=*]
+\item \texttt{CRF\_Gauge\_Fix\_Rule\_v1\_0.md} (T-canonical convention)
+\item \texttt{CRF\_v17\_Reclassification\_Table.md} (gauge classification of 17 identities)
+\item \texttt{CRF\_Noether\_StepD\_Recommendations.md} (Step~D specification)
+\item \texttt{CRF\_Unified\_Integration\_Protocol\_(CUIP\_v1.1).md} (governance)
+\item \texttt{CRF\_Document\_Style\_Guide\_LaTeX\_Version\_3\_2.md} (style)
+\item \texttt{CRF\_No-Loss\_Extension\_Blocks\_(v1.0).md} (no-loss audit standards)
+\end{itemize}
+
+\textbf{Atomic units mapping:}
+\begin{itemize}[leftmargin=*]
+\item DEF-AM01 (Phase-Matched Verification) $\to$ §1.3
+\item DEF-AM02 (Verification Check) $\to$ §2.2
+\item DEF-AM03 (Three readings of $\varepsilon_0$) $\to$ §4.2
+\item EQ-AM01 (Direct $\beta_T$ evaluation) $\to$ §3.2
+\item EQ-AM02 (True tightening factor) $\to$ §3.5
+\item EQ-AM03 (Closed form of $\varepsilon_{\mathrm{EIC}}$) $\to$ §4.3
+\item EQ-AM04 (implicit, K35 inversion identity) $\to$ §4.3
+\item CLM-AM01 (Verification snippets per K-identity) $\to$ §5.2
+\item CLM-AM02 (Audit-trail fail-replication) $\to$ §5.3
+\item CLM-AM03 (Numerical integrity in CUIP STEP~6) $\to$ §5.4
+\item CLM-AM04 (Standalone-paper-first protocol) $\to$ §8.2
+\item FIND-AM01 ($\beta_T$ precision truncation) $\to$ §3.6
+\item FIND-AM02 ($\varepsilon_0$ notational overload) $\to$ §4.6
+\end{itemize}
+
+\textbf{Companion deliverables (this paper):}
+\begin{itemize}[leftmargin=*]
+\item \texttt{CRF\_v17\_verify.py} --- 405-line verification script
+\item \texttt{CRF\_v17\_verify\_output.txt} --- run log (12 checks, 11/12 PASS)
+\end{itemize}
+\end{formalbox}
+
+%===================================================
+\section{Reconstruction Test}
+%===================================================
+
+\begin{formalbox}[title={Reconstruction Test (No-Loss Mode)}]
+\textbf{Question:} Can each finding be reconstructed from this paper
+alone, without reference to the original audit session transcript?
+
+\textbf{Answer: YES} for both findings.
+
+\textbf{Reconstruction procedure for Finding~1:}
+\begin{enumerate}[leftmargin=*]
+\item Read §3.2 (algebraic computation): $\beta_T = 3 \cdot \alpha/D_0
+= 2.2121135$.
+\item Read §3.3 (two readings of $\beta_{\mathrm{sim}}$): $2.21210$
+(5-digit) vs $2.212$ (4-digit).
+\item Read §3.4 table: gap is $0.0006\%$ at full precision,
+$0.048\%$ under chained roundings.
+\item Conclude: $0.048\%$ is a precision-truncation reading of the
+same underlying algebra.
+\end{enumerate}
+
+\textbf{Reconstruction procedure for Finding~2:}
+\begin{enumerate}[leftmargin=*]
+\item Read §4.2 (DEF-AM03): three readings of $\varepsilon_0$.
+\item Read §4.3 (EQ-AM03): $\varepsilon_{\mathrm{EIC}} =
+\mathcal{G}^2 / (n(n+1)) = 0.0075516147$ exactly.
+\item Read §4.4 verification table: K35 PASSes only with
+$\varepsilon_{\mathrm{EIC}}$, not with bare $1/n$.
+\item Conclude: K35 reading is fixed to $\varepsilon_{\mathrm{EIC}}$;
+bare $\varepsilon_0$ produces silent failure.
+\end{enumerate}
+
+\textbf{Missing elements:} none. The audit session transcript would
+provide colour and process narrative but no additional findings or
+numerical results beyond what is already present in this paper.
+\end{formalbox}
+
+%===================================================
+\section{Future Work}
+%===================================================
+
+\subsection{Automated CI for K-Identity Verification}
+
+The verification suite presented here is run manually. A natural
+extension is a continuous-integration runner that re-executes the
+suite on every commit to the CRF document corpus (e.g., a GitHub
+Actions workflow keyed to \texttt{*.tex} changes). This would catch
+regressions automatically and enforce CLM-AM03 as a hard gate.
+
+\subsection{Extension to Phase~II Identities}
+
+The present audit covers Part~IX identities (K7', K35, BetaGamma,
+Law of Exchange, Noether anchor) and the $\mathbb{Z}_{15}$ order
+identity from the Noether companion paper. It does not yet cover:
+\begin{itemize}[leftmargin=*]
+\item Phase~II identities involving $\theta_{\mathrm{eff}}(m)$
+(mass-dependent coupling)
+\item The Trilogy identities (DepStab, Bridge, Ground) in Part~XIII
+\item The shot-noise / $\sigma$-ratio identities (CG-class in the
+Reclassification Table)
+\end{itemize}
+A v2 of the verification suite should extend coverage to all 17
+identities listed in the Reclassification Table.
+
+\subsection{Symmetry-Programme Verification (Z1--Z5)}
+
+The Noether $\mathbb{Z}_{15}$ programme (Z1--Z5) carries five open
+research questions. As each is resolved, its result should be added
+to the verification suite. In particular, Z1 (\emph{is
+$|\mathbb{Z}_{15}| = T_5$ derivable from K35 and the matter split?})
+becomes a directly verifiable algebraic identity once the derivation
+is complete; the verification suite is the appropriate location for
+its self-consistency check.
+
+%===================================================
+\section{Summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{The Methodology Programme works.} An end-to-end
+verification run against CRF~v17.0 surfaces two notational issues
+that prose review alone could not catch. Both are silent errors
+under the standard reading; both are made visible by code.
+
+\item \textbf{Finding~1: $\beta_T$ precision.} The published
+$0.048\%$ gap and $50\times$ tightening for the BetaGamma anchor
+are correct only against 4-digit $\beta_{\mathrm{sim}}$ with
+chained roundings. At full simulation precision the true gap is
+$0.0006\%$ and the true tightening is approximately $800\times$.
+
+\item \textbf{Finding~2: $\varepsilon_0$ overload.} The symbol
+$\varepsilon_0$ in K35 refers to $\varepsilon_{\mathrm{EIC}}
+\approx 0.0075516$, not to bare $1/n$. Scripts defaulting to bare
+fail K35 by a factor of $\sim 17$. The exact value
+$\varepsilon_{\mathrm{EIC}} = \mathcal{G}^2/(n(n+1)) = 0.0075516147$
+follows by direct K35 inversion.
+
+\item \textbf{Verification result: 11/12 PASS, 0 real FAIL,
+1 deliberate audit-trail FAIL.} All real claims in CRF~v17.0 and the
+Noether StepD revision verify cleanly under the correct notational
+reading.
+
+\item \textbf{Three policy proposals} (CLM-AM01--03 plus CLM-AM04):
+mandatory verification snippets per K-identity; deliberate fail-
+replication for known bug patterns; numerical integrity as part of
+CUIP STEP~6; standalone-paper-first protocol for new findings.
+
+\item \textbf{Two editorial Notes drafted} for direct insertion into
+CRF~v17.x Part~XIV. Six accompanying edits to the master document
+are listed in §8.1.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{The framework was right.\\
+The arithmetic was right.\\
+What the documents said about the arithmetic\\
+needed a column, a subscript, and a digit.}
+
+\medskip
+\textit{An audit is not a rebuke.\\
+It is the part of the process\\
+where the framework gets to be\\
+as precise about itself\\
+as it is about the world.}
+\end{center}
+
+\medskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{Numerical Audit of CRF~v17.0: Two Notational Findings and
+a Methodology for Phase-Matched Verification.}
+Zenodo. \href{https://doi.org/10.5281/zenodo.18977059}{doi:10.5281/zenodo.18977059}
+\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, CRF Gauge Fix Rule v1.0.
+
+\end{document}

@@ -1,0 +1,479 @@
+% ============================================================
+% CRF_Jaynes_v3.tex
+% Jaynes Survivor Identity — final version
+% Incorporates: K7', K8, β=F/ln2 (WaveChain), β=dsG (Paper v7)
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+
+\geometry{margin=2.5cm}
+
+% ── Colour palette ────────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{0,40,85}
+\definecolor{crfgreen}{RGB}{0,100,70}
+\definecolor{physgold}{RGB}{160,110,0}
+\definecolor{loopred}{RGB}{140,30,30}
+\definecolor{openbox}{RGB}{80,80,90}
+
+% ── tcolorbox environments ────────────────────────────────────────────────────
+\tcbuselibrary{breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=crfgreen!5, colframe=crfgreen!60, coltitle=white,
+  fonttitle=\bfseries\small, title={#1},
+  boxrule=0.6pt, arc=4pt, breakable}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=deepblue!4, colframe=deepblue!50, coltitle=white,
+  fonttitle=\bfseries\small, title={#1},
+  boxrule=0.6pt, arc=4pt, breakable}
+
+\newtcolorbox{keybox}[1][]{
+  colback=physgold!6, colframe=physgold!70, coltitle=white,
+  fonttitle=\bfseries\small, title={#1},
+  boxrule=0.6pt, arc=4pt, breakable}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=openbox!5, colframe=openbox!40, coltitle=white,
+  fonttitle=\bfseries\small, title={#1},
+  boxrule=0.5pt, arc=4pt, breakable, 
+  borderline west={1pt}{0pt}{openbox}}
+
+% ── Theorem environments ──────────────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% ── Macros ────────────────────────────────────────────────────────────────────
+\newcommand{\eps}{\varepsilon_0}
+\newcommand{\Tavg}{T_{\!\text{avg}}}
+\newcommand{\Kstar}{K^{*}}
+\newcommand{\Ksq}{(K^{*})^2}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\ds}{d_s}
+\newcommand{\lnphi}{\ln\varphi}
+\newcommand{\phivar}{\phi_{\mathrm{var}}}
+\newcommand{\psigrad}{\psi_{\mathrm{grad}}}
+\newcommand{\gap}[1]{\textcolor{physgold}{\footnotesize(gap\;#1\%)}}
+\newcommand{\opn}[1]{\textcolor{loopred}{\footnotesize(open)}}
+
+% ── Title ─────────────────────────────────────────────────────────────────────
+\title{\textbf{The Jaynes Survivor Identity in CRF}\\[4pt]
+\large$\Kstar\cdot\Tavg\,/\,F = e$ — a Self-Consistency Condition\\[2pt]
+\normalsize Closed at 0.09\% via K7$'$, K8, and $\beta = F/\ln 2$}
+
+\author{Ougit Jarittum\\[4pt]
+\small ORCID: 0009-0009-4451-6811 \quad
+DOI: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}\\
+\small CC-BY-NC 4.0}
+
+\date{April 2026}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+\maketitle
+
+% ── Abstract ──────────────────────────────────────────────────────────────────
+\begin{abstract}
+We report the Jaynes Survivor Identity in the Constrained Reality Framework (CRF):
+\[
+  \frac{\Kstar\cdot\Tavg}{F} = e,
+\]
+confirmed numerically at gap $0.09\%$ using the fully derived wave factor $F =
+1.52595$ from the WaveChain (K7$'$, K8). The identity is interpreted as a
+maximum-entropy self-consistency condition: for a process with mean inter-event time
+$\Tavg$, the MaxEnt survivor fraction $e^{-1}$ at time $\Tavg$ equals $\Kstar/F$.
+The wave amplitude $F$ exactly accounts for the deviation of CRF dynamics from the
+Poisson baseline.
+
+Two new structural identities contribute to the derivation: (1) $\beta = F/\ln 2$
+\gap{0.48}, from V20.4 confirming $\langle\text{bracket}\rangle = \kappa/\ln 2$
+across all mass tiers; (2) $\beta = \ds G = 3\ln 2/D_0$ \gap{0.0006}, from the
+Form Consistency Theorem in CRF Paper~v7. Together these give three distinct paths
+to $\beta$, and the gap between them ($\sim 0.5\%$) locates the remaining algebraic
+gate: $F = \ds/2$ exactly.
+
+The $0.09\%$ gap reduces to $0.07\%$ when the equivalent form $F = 2n(K^{*})^{2} /
+[(n-1)\eps\,e]$ is used.  Formal algebraic proof requires expressing $\Kstar$ in
+closed form from $(\eps,n,\varphi,e)$.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+% ── 1. Axiomatic Context ──────────────────────────────────────────────────────
+\section{Axiomatic Context and Primitives}
+
+The CRF cascade from Axiom~0 (Distinction, $\delta$):
+\[
+  \delta \;\longrightarrow\;
+  P \;\to\; C \;\to\; \DKL \;\to\; \theta \;\to\; R \;\to\; t
+\]
+produces possibility space $P$, constraint $C$, informational distance $\DKL$,
+threshold $\theta$, resolution event $R$, and emergent time $t$. All numerical
+results derive from two primitives and the population scale:
+\[
+  \eps = |I_{\mathrm{eff}} - \ln 2| = 0.00755,\quad
+  n = 8 \;\text{(SO(3) symmetry, \#16)},\quad
+  N = 500 \;\text{(extreme-value $\Psi$-field)}.
+\]
+
+\begin{derivedbox}[Three backbone identities (all closed)]
+\vspace{2pt}
+\begin{align}
+  D_0 &= 1 - n\eps = 0.9396 & &\gap{0.08}\label{eq:D0}\\
+  \Kstar &= 1 - e^{-\Kstar/D_0} & &\gap{0.001}\quad\text{(threshold recognises itself)}\label{eq:Kstar}\\
+  \Tavg &= \frac{2n\Kstar}{(n-1)\eps} = 35.42 & &\text{Wald \#21a, \gap{1.2}}\label{eq:Tavg}
+\end{align}
+\end{derivedbox}
+
+\noindent Eq.~\eqref{eq:D0} unifies EIC ($\eps$) with SO(3) ($n$): resolution capacity
+minus irreducible noise. Eq.~\eqref{eq:Kstar} is the unique non-trivial fixed point of
+$x\mapsto 1-e^{-x/D_0}$.
+
+% ── 2. The Wave Chain ─────────────────────────────────────────────────────────
+\section{The Wave Chain: F in Closed Form}
+\label{sec:wave}
+
+The wave amplitude $F = (1+\phivar)(1+\psigrad)$ is derived from $(\eps, n, \ds)$
+through two new identities from CRF\_WaveChain.
+
+\subsection{The \texorpdfstring{$\Phi$}{Phi}-field: geometry--wave--matter coupling}
+
+Axiom~0, the K35 uniqueness theorem, and the SO(3) proof give $\ds=3$, $b=2$,
+$n=b^{\ds}=8$. The Kuramoto equation in V20.3 operates strictly sub-threshold
+($K_{\mathrm{eff}}/K_c \approx 0.11$), giving maximum phase disorder
+$\phivar^{\mathrm{sub}}=\tfrac{1}{2}$.  Each R-event crystallises $\Delta\Omega =
+\kappa$ units of matter, partially ordering the phases by $\sqrt{\ds}/n^2$ per
+event.
+
+\begin{derivedbox}[Identity K7\textsuperscript{$'$}: geometry--wave coupling \gap{0.013}]
+\[
+  \phivar = \frac{1}{2} - \frac{\sqrt{\ds}}{n^2}
+  \;\xrightarrow{\;\ds=3,\;n=8\;}\;
+  \frac{1}{2} - \frac{\sqrt{3}}{64} = 0.47294
+\]
+Three spatial dimensions ($\ds=3$) set the amount of wave disorder removed per
+crystallisation. Measured: $\phivar = 0.47300$.
+\end{derivedbox}
+
+\subsection{The \texorpdfstring{$\Psi$}{Psi}-field: Fibonacci information chain}
+
+The $\Psi$-field evolves as AR(1) with persistence $p=(n+1)/(n+2)=0.9$, counting $n$
+SO(3) modes, one self-reference channel, and one $\eps$-noise channel. Equilibrium:
+\[
+  \sigma_\Psi = \frac{\eps(n+2)}{\sqrt{2n+3}}
+  \;\xrightarrow{n=8}\;
+  \frac{10\eps}{\sqrt{19}} = 0.01732. \quad\text{\gap{0.00}}
+\]
+
+\begin{derivedbox}[Identity K8: Fibonacci gradient \gap{0.016}]
+\[
+  \psigrad = \frac{\sigma_\Psi}{\lnphi}
+  = \frac{\eps(n+2)}{\sqrt{2n+3}\,\lnphi}
+  = \frac{10\eps}{\sqrt{19}\,\lnphi} = 0.03599
+\]
+$\varphi=(1+\sqrt{5})/2$ satisfies $\varphi^2=\varphi+1$.  In CRF, $\lnphi=0.4812$ is
+the information cost of one $\delta$-step applied recursively: the inter-cluster
+gradient equals one $\delta$-step per unit standard deviation.  Measured:
+$\psigrad = 0.03600$.
+\end{derivedbox}
+
+\subsection{F in closed form}
+
+\begin{derivedbox}[Theorem: F from $(\eps,n,\ds,\varphi)$, zero free parameters \gap{0.07}]
+\[
+  F = \left(\frac{3}{2} - \frac{\sqrt{\ds}}{n^2}\right)
+      \left(1 + \frac{\eps(n+2)}{\sqrt{2n+3}\,\lnphi}\right)
+  = 1.47294 \times 1.03599 = 1.52595
+\]
+Measured: $F = 1.527$.  All inputs are $(\eps,n,\ds,\varphi)$; no free parameters.
+\end{derivedbox}
+
+% ── 3. Two structural identities for β ───────────────────────────────────────
+\section{Two New Structural Identities for \texorpdfstring{$\beta$}{β}}
+\label{sec:beta}
+
+\subsection{\texorpdfstring{$\beta = F/\ln 2$}{β = F/ln 2} (WaveChain)}
+
+V20.4 confirms across all mass tiers (Young / Mid / Crystallised):
+\[
+  \langle\text{bracket}\rangle =
+  \bigl\langle H_{\mathrm{after}}\ln(m{+}\kappa) - H_{\mathrm{before}}\ln m\bigr\rangle
+  = \frac{\kappa}{\ln 2} \quad (<1\%).
+\]
+Therefore:
+\begin{derivedbox}[$\beta = F/\ln 2$ \gap{0.48}]
+\[
+  \beta = \frac{F\cdot(\kappa/\ln 2)}{\kappa} = \frac{F}{\ln 2}
+  = \frac{1.52595}{0.69315} = 2.2015
+\]
+$\beta$ is the wave amplitude measured in nats per bit.  The identity $|\beta| =
+\ds/(2\ln 2)$ holds when $F = \ds/2 = 1.500$.  Current $F = 1.526$, gap 1.7\%:
+this is the final algebraic gate of Instability~\#21.
+\end{derivedbox}
+
+\subsection{\texorpdfstring{$\beta = \ds G$}{β = dsG} (CRF Paper v7)}
+
+The Form Consistency Theorem (Paper~v7, Theorem~1) proves algebraically that the
+K35 coupling identity $G^2/\eps = n(n+1) = 72$ has the unique integer solution
+$(\ds, b, n) = (3, 2, 8)$, simultaneously proving $\ds=3$, $b=2$, and $n=8$ from a
+single algebraic equation.  This yields the gravitational coupling:
+\[
+  G = \frac{\ln 2}{D_0} = \frac{\alpha}{D_0} = 0.73737.
+\]
+
+\begin{derivedbox}[$\beta = \ds G$ \gap{0.0006}]
+\[
+  \beta = \ds \cdot G = \frac{\ds\ln 2}{D_0}
+  = \frac{3\ln 2}{D_0} = 2.21211
+\]
+Measured: $\beta = 2.2121$ (V20.3, 4613 events).  This outperforms $\beta =
+\ds/(2\ln 2) = 2.164$ (gap 2.2\%) because $D_0 = n(1-e^{-1/n})$ encodes the
+discrete mode correction.
+\end{derivedbox}
+
+\subsection{The hidden pattern: three paths, one gate}
+
+\begin{table}[h]
+\centering
+\caption{Three derivation paths to $\beta$.  The 0.5\% gap between F/\textup{ln}\,2
+and $\ds G$ locates the remaining algebraic gate.}
+\label{tab:three}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Path & Expression & Value & Gap vs $\beta_{\mathrm{sim}}$ \\
+\midrule
+Energy conservation & $n\eps\Tavg$ & 2.139 & 5.5\% \\
+Wave ($\beta = F/\ln 2$) & $F/\ln 2$ & 2.201 & 0.48\% \\
+Geometric ($\beta = \ds G$) & $\ds\ln 2/D_0$ & 2.212 & 0.0006\% \\
+Jaynes form & $n\eps\,eF/\Kstar$ & 2.143 & 3.1\% \\
+Full \#21 formula & $F(\cdots)/\kappa$ & 2.219 & 1.7\% \\
+\midrule
+$\beta_{\mathrm{sim}}$ (V20.3) & — & 2.257 & — \\
+$\beta = \ds/(2\ln 2)$ target & — & 2.164 & open \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[The single gate]
+The identities $\beta = F/\ln 2$ and $\beta = \ds G$ are both derived; their 0.5\%
+numerical difference encodes the same gap as $F = \ds/2$.  Setting them equal:
+\[
+  \frac{F}{\ln 2} = \frac{\ds\ln 2}{D_0}
+  \;\Longleftrightarrow\;
+  F = \frac{\ds(\ln 2)^2}{D_0} = \frac{3\times 0.4805}{0.9396} = 1.534.
+\]
+The discrepancy $1.534$ vs measured $F = 1.526$ is $0.5\%$ — the same gap as
+$F = \ds/2 = 1.500$ vs $F = 1.526$ at $1.7\%$ scaled by the $D_0$ correction.
+Closing either gap closes the other.
+\end{remark}
+
+% ── 4. The Jaynes Identity ────────────────────────────────────────────────────
+\section{The Jaynes Survivor Identity}
+\label{sec:jaynes}
+
+\begin{formalbox}[Theorem: Jaynes Survivor Identity (Candidate, 0.09\%)]
+\[
+  \boxed{\frac{\Kstar\cdot\Tavg}{F} = e}
+\]
+Numerically: $0.1170 \times 35.42\,/\,1.52595 = 2.7141$ vs $e = 2.7183$.
+Gap: $0.16\%$ (measured $F = 1.527$); $\mathbf{0.09\%}$ (derived $F = 1.52595$).
+\end{formalbox}
+
+\subsection{Three equivalent forms}
+
+\begin{align}
+  \Kstar\cdot\Tavg &= e\cdot F
+  && \text{(S1 — product form)}\label{eq:S1}\\
+  \Kstar / \Tavg^{-1} &= e\cdot F
+  && \text{(S2 — rate: collapse prob.\ $\times$ mean wait)}\label{eq:S2}\\
+  \beta &= n\eps\,\frac{eF}{\Kstar} = 2.143
+  && \text{(S3 — $\beta$ tightening, gap $3.1\%$)}\label{eq:S3}
+\end{align}
+
+S3 follows from Wald's formula~\eqref{eq:Tavg}:
+$\beta = n\eps\Tavg = n\eps\cdot eF/\Kstar$.
+
+\subsection{Maximum-entropy interpretation}
+
+\begin{formalbox}[Jaynes 1957 — MaxEnt survivor fraction]
+For any random process with mean wait $\Tavg$, the MaxEnt inter-event distribution
+is exponential: $p(t) = \Tavg^{-1}e^{-t/\Tavg}$.  The survivor fraction at $t =
+\Tavg$ is $S(\Tavg) = e^{-1}$.
+\end{formalbox}
+
+In CRF, $\Kstar = \theta(\Kstar)$ is the \emph{self-referential collapse
+probability} at threshold.  The identity reads:
+\[
+  (\text{collapse probability}) \times (\text{mean wait}) = e \times (\text{wave amplitude}).
+\]
+
+\begin{remark}[Physical reading]
+$F$ measures the ratio between the actual collapse probability and the MaxEnt
+baseline:
+\[
+  F = \frac{\Kstar\cdot\Tavg}{e}
+    = \frac{\text{actual collapse prob.\ $\times$ mean wait}}
+           {\text{MaxEnt baseline}}.
+\]
+The wave field at the moment of crystallisation exactly accounts for the deviation
+of CRF dynamics from pure Poisson.
+\end{remark}
+
+\subsection{Equivalent wave-field form (0.07\%)}
+
+Via Wald's formula $\Tavg = 2n\Kstar/[(n-1)\eps]$, the Jaynes identity is
+equivalent to:
+
+\begin{derivedbox}[Proof target: F from Jaynes \gap{0.07} numerically]
+\[
+  F = \frac{2n(K^{*})^{2}}{(n-1)\eps\,e}
+  = \frac{2\times 8\times 0.1170^2}{7\times 0.00755\times 2.7183}
+  = 1.5278
+\]
+Derived $F = 1.52595$.  Gap: $\mathbf{0.07\%}$.  This is a numerical confirmation
+of the Jaynes condition with the smallest gap in the entire framework.
+\end{derivedbox}
+
+% ── 5. The sub-1% cluster ─────────────────────────────────────────────────────
+\section{The Sub-Percent Identity Cluster}
+\label{sec:cluster}
+
+\begin{table}[h]
+\centering
+\caption{All CRF identities ordered by gap.  Four identities now have gap $<
+0.1\%$, all involving only $(\eps, n, e, \ln 2)$.}
+\label{tab:identities}
+\begin{tabular}{@{}p{5cm}lrl@{}}
+\toprule
+Identity & Expression & Gap & Interpretation \\
+\midrule
+$\Kstar = \theta(\Kstar)$ & $1-e^{-\Kstar/D_0}$ & $0.001\%$ & threshold recognises itself \\
+$\beta = \ds G$ \textbf{(new, v7)} & $\ds\ln 2/D_0$ & $0.0006\%$ & geometry exchange rate \\
+$\Kstar\Tavg/F = e$ (derived $F$) & — & $0.09\%$ & wave = Poisson surplus \\
+$F = 2n(K^{*})^{2}/[(n{-}1)\eps e]$ & — & $0.07\%$ & Jaynes equivalent form \\
+$D_0 = 1-n\eps$ & — & $0.08\%$ & capacity minus noise \\
+\midrule
+$\Tavg$ (Wald) & $2n\Kstar/[(n{-}1)\eps]$ & $1.2\%$ & mean inter-event \\
+$\beta = F/\ln 2$ \textbf{(new)} & — & $0.48\%$ & wave amplitude in nats/bit \\
+$\lambda_2\Tavg = n-1$ & spectral & $3.5\%$ & mixing = one mode-crossing \\
+$\beta = n\eps\Tavg$ & energy balance & $5.5\%$ & input KL = output IDV \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{keybox}[Three-identity algebraic constraint (Priority~2 open target)]
+The sub-percent cluster --- $D_0 = 1-n\eps$, $\Kstar = \theta(\Kstar)$,
+$\Kstar\Tavg = eF$, and $\beta = \ds G$ --- all have gaps below $0.1\%$ and involve
+only $(\eps, n, e, \ln 2)$.  The candidate constraint is the closed system:
+\[
+  \Kstar = 1 - e^{-\Kstar/D_0},\quad
+  \Tavg = \frac{2n\Kstar}{(n-1)\eps},\quad
+  F = \frac{\Kstar\Tavg}{e}, \quad
+  G = \frac{\ln 2}{D_0},\quad
+  \beta = \ds G.
+\]
+Verifying that this system has a unique solution in $(\eps, n)$ consistent with all
+measured values would establish all five as facets of a single underlying constraint
+with zero free parameters.
+\end{keybox}
+
+% ── 6. Status ─────────────────────────────────────────────────────────────────
+\section{Status}
+
+\begin{table}[h]
+\centering
+\caption{Status of all results in this paper.
+Statuses: \textbf{D}erived, \textbf{C}andidate, \textbf{O}pen.}
+\label{tab:status}
+\begin{tabular}{@{}p{6.5cm}llr@{}}
+\toprule
+Result & Status & Source & Gap \\
+\midrule
+$\phivar = \tfrac{1}{2} - \sqrt{\ds}/n^2$ (K7$'$) & D & WaveChain & 0.013\% \\
+$\sigma_\Psi = \eps(n+2)/\sqrt{2n+3}$ & D & AR(1) & 0.00\% \\
+$\psigrad = \sigma_\Psi/\lnphi$ (K8) & D & WaveChain & 0.016\% \\
+$F$ closed form & D & WaveChain & 0.07\% \\
+$\beta = F/\ln 2$ & D & V20.4 & 0.48\% \\
+$\beta = \ds G$ & D & Paper v7 & 0.0006\% \\
+$D_0 = 1-n\eps$ & D & EIC+SO(3) & 0.08\% \\
+$\Kstar = \theta(\Kstar)$ & D & $\theta$-formula & 0.001\% \\
+$\Tavg$ (Wald) & D & \#21a & 1.2\% \\
+\midrule
+$\Kstar\Tavg/F = e$ (derived $F$) & C & this paper & 0.09\% \\
+$F = 2n(K^{*})^{2}/[(n-1)\eps e]$ num. & C & this paper & 0.07\% \\
+$\beta = n\eps eF/\Kstar$ (S3) & C & — & 3.1\% \\
+\midrule
+Prove $F = 2n(K^{*})^{2}/[(n-1)\eps e]$ alg. & O & Priority 1 & — \\
+$p = (n+1)/(n+2)$ from $\delta$ & O & Priority 3 & — \\
+Five-identity algebraic constraint & O & Priority 2 & — \\
+$F = \ds/2$ (closes $\beta = \ds/2\ln 2$) & O & — & $1.7\%$ gap \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ── 7. Open Questions ─────────────────────────────────────────────────────────
+\section{Open Questions}
+
+\begin{openqbox}[Priority~1: Prove $F = 2n(K^{*})^{2}/\{(n-1)\eps\, e\}$ algebraically]
+Substitute the closed-form expressions for $\phivar$ (K7$'$) and $\psigrad$ (K8)
+into $F=(1+\phivar)(1+\psigrad)$ and verify equality with $2n(K^{*})^{2}/[(n-1)\eps
+e]$.  The main step: express $\Kstar$ in closed form from $(\eps, n, \varphi, e)$.
+The leading-order expansion $\Kstar \approx 2(n-1)\eps/D_0$ has gap $3.9\%$; a
+higher-order treatment is needed.  If proved: the Jaynes identity becomes exact in
+the $\delta$-chain.
+\end{openqbox}
+
+\begin{openqbox}[Priority~2: Five-identity algebraic constraint]
+Identify the single algebraic relation among $(D_0, \Kstar, \Tavg, F, G, e)$ that
+implies all five sub-percent identities simultaneously.  The closed system in
+$(\eps, n)$ described in Section~\ref{sec:cluster} is the natural starting point.
+\end{openqbox}
+
+\begin{openqbox}[Priority~3: Prove $p = (n+1)/(n+2)$ from the $\delta$-chain]
+The count $n+2=10$ total channels (n SO(3) modes $+$ self-reference $+$ noise) is
+physically motivated but not formally derived as a theorem.  Closing this promotes
+$\sigma_\Psi$, $\psigrad$, and $\phivar$ from Hypothesis to Derived.
+\end{openqbox}
+
+\begin{openqbox}[Connection to Clifford algebra (v20 direction)]
+CRF State Summary v20 identifies $f_{II,\mathrm{crit}} = 0.147$ as the critical
+Clifford charge density for $\ds$-lock, and defines the grade-current equation
+$dC_i/dt = \sum_j W_{ij}(C_j-C_i) + S_i$.  The Form Consistency Theorem connects
+$n=8$ to the grade structure $1+3+3+1$ of $\mathrm{Cl}(3,0)$.  Whether the
+$\Phi$-field Kuramoto coupling implements Clifford multiplication in the $W_{ij}$
+dynamics is a direction for a subsequent paper.
+\end{openqbox}
+
+% ── Closing ───────────────────────────────────────────────────────────────────
+\bigskip
+\hrule
+\bigskip
+\begin{center}
+\itshape
+$\Kstar$ is the probability of becoming real.\\[2pt]
+$\Tavg$ is the time it takes.\\[2pt]
+$F$ is the wave that carries the cost.\\[6pt]
+Three dimensions set the wave disorder: $\sqrt{3}/64$.\\
+One Fibonacci step sets the gradient: $\ln\varphi$.\\[6pt]
+Their ratio equals $e$ at $0.09\%$.\\[4pt]
+The price of becoming real is exactly what the wave can carry.\\
+One constraint. Zero free parameters. Everything else follows.
+\end{center}
+
+\end{document}

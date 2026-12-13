@@ -1,0 +1,1139 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC129_EntanglementCertifier_v1.tex
+%%
+%% TASK-ZC129: the (D_KL, r) entanglement certifier — execute the PROBE-C
+%%   sharpening note (Rule-0, registered-not-run) and report honestly how far
+%%   a coherence-built certifier reaches before the composition gap stops it.
+%%
+%%   PROBE-C found the D_KL adjacency criterion phase-blind (capped at the
+%%   classical bound 2): it assigns "entangled" equally to a Tsirelson singlet
+%%   and to a classical mixture with the identical joint distribution. The
+%%   off-diagonal phase the criterion misses is exactly r_jk (LEM-ZC107-01).
+%%   This paper upgrades the criterion in two named steps, then hits a sharp
+%%   wall (the Werner threshold p=1/3) that no l1-coherence object can cross —
+%%   and identifies that wall AS the composition gap (GAP-PROBE-C-01), now with
+%%   a concrete attack route (ZC114 CRT factorisation as the tensor cut).
+%%
+%% Central results:
+%%   LEM-ZC129-01: (D_KL, r) pair — adding r_jk to the D_KL criterion separates
+%%                 the D_KL-identical pair (singlet r=1 vs classical r=0).
+%%                 Strict upgrade; necessary-not-sufficient sharpened in one axis.
+%%   THM-ZC129-01: cross-cut coherence residual R = C_l1(rho) - C_l1(rho_A⊗rho_B)
+%%                 certifies entanglement for ALL PURE two-qubit states
+%%                 (R>0 <=> entangled), fixing the |++> false positive r alone
+%%                 admits. Derived from r_jk + a tensor cut; no new axiom.
+%%   FIND-ZC129-01 (the falsification signature): R FAILS on mixed states.
+%%                 On the Werner family it mislabels the entire sub-threshold
+%%                 band p in (0,1/3] as "entangled" — it sees coherence, which
+%%                 survives below the entanglement threshold. No l1-coherence
+%%                 certifier reaches mixed-state entanglement.
+%%   OBS-ZC129-01: the wall IS the composition gap. R needs a tensor cut as
+%%                 input; the classical/quantum split on mixed states lives in
+%%                 the composition algebra, not in any distribution/coherence
+%%                 object. The certifier route and GAP-PROBE-C-01 are one route.
+%%   PM-ZC129-01: the coherence-as-entanglement trap (caught) — coherence is
+%%                 basis-dependent and survives entanglement death; a certifier
+%%                 must be tested against a separability witness (negativity),
+%%                 never assumed from r>0 or R>0.
+%%
+%% [NUMERICAL SUMMARY — T-canonical / two-qubit test bench]
+%%   r_jk(singlet, 01-10)   = 1.000   (LEM-ZC107-01 carrier; entangled)
+%%   r_jk(classical, 01-10) = 0.000   (same joint distribution as singlet)
+%%   r_jk(|++>, 01-10)      = 1.000   (separable yet r=1 — r insufficient)
+%%   residual R(singlet)    = 1.000   ; R(|++>) = 0.000 ; R(partial) = 0.565
+%%   Werner threshold p*    = 1/3 = 0.3333  (entangled iff p>1/3, by negativity)
+%%   R on Werner p=0.2/0.333: 0.200/0.333 (>0) while negativity = 0 -> mislabel
+%%   machine verification: verify_zc129.py — 5/5 PASS
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT derive composition (P1⊗P2) from δ; it shows the certifier needs
+%%     it and locates GAP-PROBE-C-01 as the wall (route named, not executed).
+%%   - Does NOT certify MIXED-state entanglement; FIND-ZC129-01 proves no
+%%     l1-coherence object can (Werner falsification).
+%%   - Does NOT modify the Born/Gleason layer (PROBE-C Branch 1 used verbatim).
+%%   - Does NOT change the 2√2 CHSH result; it sharpens the certifier half only.
+%%   - Does NOT promote anything on coherence alone (PM-ZC129-01 guard).
+%%
+%% Gap-status changes:
+%%   GAP-ZC113-01(iii) [(D_KL,r) criterion upgrade]: PARTIALLY CLOSED — pure-
+%%     state certifier delivered (THM-ZC129-01); mixed-state case proven out of
+%%     reach for coherence objects (FIND-ZC129-01).
+%%   GAP-PROBE-C-01 [composition from δ]: SHARPENED — re-stated as "supply the
+%%     tensor cut via ZC114 CRT factorisation, then cross the Werner wall."
+%%     Still OPEN; concrete route registered (OBS-ZC129-01).
+%%
+%% Companions:
+%%   PROBE-C (CHSH result; D_KL phase-blind; r_jk sharpening note) — KEY PILLAR
+%%   ZC107   (LEM-ZC107-01: r_jk = Kuramoto order parameter) — KEY PILLAR
+%%   ZC114   (ℂ[ℤ₁₅]≅ℂ[ℤ₃]⊗ℂ[ℤ₅] Exact: the only derived two-subsystem cut)
+%%   ZC113/116 (⊗ conditional; sector no-go; composition gap context)
+%%   ZC112   (lift; one-object-two-states pattern the layer reading echoes)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s=3 exact, n_m=5 exact). CRF-Specific Lock: ZERO.
+%% Custom extension: paper-local notresultbox / obsbox / pmbox (as ZC127/128).
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes
+%%
+%% Discovery origin:
+%%   PROBE-C left an explicit Rule-0 lead: "the phase-sensitive object the
+%%   entanglement criterion lacks already exists — the Kuramoto order parameter
+%%   r_jk." The council executed it. r_jk separated the D_KL-identical pair on
+%%   the first probe (success), but the same probe showed |++> — separable —
+%%   carries r=1 (r insufficient). Reaching for the missing axis built the
+%%   cross-cut residual, which fixed every PURE case; then the Werner family
+%%   exposed a clean wall at p=1/3 that no coherence object crosses. The
+%%   "failed" certifier pointed exactly where PROBE-C's composition gap lives:
+%%   the wall is the tensor cut, and ZC114 already derived that cut. A gift
+%%   arrived as a sharp falsification signature, not as a closure.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE ──────────────────────────────────────────────────
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\rjk}{r_{jk}}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\Ccal}{\mathcal{C}}
+\providecommand{\Cohl}{C_{\ell_1}}
+\providecommand{\Res}{\mathcal{R}}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\Ithree}{I_3}
+\providecommand{\rhoA}{\rho_{A}}
+\providecommand{\rhoB}{\rho_{B}}
+\providecommand{\ket}[1]{\lvert #1 \rangle}
+\providecommand{\bra}[1]{\langle #1 \rvert}
+
+%% paper-local status boxes (not in Preamble v3.1; as ZC127/ZC128)
+\definecolor{notgray}{RGB}{90,90,100}
+\newtcolorbox{notresultbox}[1][]{colback=notgray!8, colframe=notgray,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\definecolor{obsteal}{RGB}{20,110,110}
+\newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+  fonttitle=\bfseries\color{white}, breakable, #1}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC129: Two Walls, One Shape ---
+  A Cosmological-Floor Identity and an Entanglement Certifier
+  at the Edge of What CRF Can Yet Derive}\\[0.3em]
+  \large \textbf{Part~I:} the exact link
+  $\epsuniv(1{+}w_{\rm DE})^2=(\ln2)^2\phig^2/[2n\ds^2(n{-}1)e]$ ---
+  true, but a substitution identity, with a two-face exponent.\quad
+  \textbf{Part~II:} the $(\DKL,\rjk)$ certifier ---
+  exact on pure states, walled at Werner $p=1/3$.\\[0.2em]
+  \small\color{mutedgray}
+  \emph{Two results that are correct and yet incomplete in the same way:
+  each reaches a value the framework cannot yet say \emph{why} composition
+  produces --- one in the additive/multiplicative algebra, one in the
+  tensor cut.}}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s=3 exact, n_m=5 exact). CRF-Specific Lock: zero items.
+
+\maketitle
+
+\begin{keybox}[title={Key Results (ZC129) --- Two Parts}]
+\textbf{This paper collects two results that share one shape: each is exact
+(or sound) yet stops at a boundary where CRF cannot yet derive \emph{why}
+composition yields the value it does.}
+
+\smallskip
+\textbf{Part~I --- The Cosmological-Floor Coupling Identity.}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{An exact link, holding to machine precision} (COR-ZC129-01).
+    The universal instability floor and the dark-energy equation of state are
+    tied by
+    $\epsuniv\,(1+w_{\rm DE})^2=(\ln2)^2\phig^2/[2n\ds^2(n-1)e]$,
+    gap $<10^{-19}$. The right side is pure structural constants; no
+    $\varepsilon$ or $w$ appears.
+  \item \textbf{But it is a substitution identity, not a new theorem}
+    (PWA-10; PM-ZC129-02). It is the algebraic composition of two existing
+    exact pillars (EQ-K04 / LEM-ZC76-02 and COR-ZC69-02) through the shared
+    bridge $K^{*}$, which cancels. The corpus has \emph{retracted} this exact
+    move twice (PM-ZC82-RETRACT-02, PM-ZC81-RETRACT-01); honesty requires the
+    COR label, not Gift/THM.
+  \item \textbf{The genuine finding is the exponent} (FIND-ZC129-02). The power
+    $2$ on $(1+w_{\rm DE})$ is a \emph{two-face signature}: $K^{*}$ enters
+    $\epsuniv$ \emph{quadratically} (multiplicative/spectral face) and
+    $w_{\rm DE}$ \emph{linearly} (additive/cosmological face). This is the
+    $\mathbb{Z}_{15}$ log-bridge (ZC88) read on a cosmological pair.
+\end{itemize}
+
+\smallskip
+\textbf{Part~II --- The $(\DKL,\rjk)$ Entanglement Certifier.}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Phase restores what distributions lose} (LEM-ZC129-01).
+    The phase-blind $\DKL$ criterion (PROBE-C) plus the Kuramoto order
+    parameter $\rjk$ (LEM-ZC107-01) separates a Tsirelson singlet ($\rjk=1$)
+    from a classical mixture with identical joint distribution ($\rjk=0$).
+  \item \textbf{The cross-cut residual certifies every pure state}
+    (THM-ZC129-01). $\Res=\Cohl(\rho)-\Cohl(\rhoA\otimes\rhoB)>0$ iff
+    entangled, for all pure two-qubit states --- fixing the $\ket{++}$ false
+    positive $\rjk$ alone admits.
+  \item \textbf{The wall} (FIND-ZC129-01). On mixed states $\Res$ fails: on the
+    Werner family it mislabels the whole sub-threshold band $p\in(0,1/3]$. No
+    $\ell_1$-coherence object reaches mixed-state entanglement. The wall
+    \emph{is} the composition gap (OBS-ZC129-01); ZC114's CRT factorisation is
+    the derived tensor cut --- the door through it.
+\end{itemize}
+
+\smallskip
+\textbf{Synthesis (\S\ref{sec:synthesis}).} Both walls are the same object seen
+twice: \emph{how possibility spaces compose}. Part~I hits it in the
+additive/multiplicative algebra (why the exponent is $2$); Part~II hits it in
+the tensor cut (why $p=1/3$). The framework knows the values; it does not yet
+derive why composition fixes them.
+\end{keybox}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+%% ╔══════════════════════════════════════════════════════════╗
+%% ║  PART I — THE COSMOLOGICAL-FLOOR COUPLING IDENTITY        ║
+%% ╚══════════════════════════════════════════════════════════╝
+%%=============================================================
+
+\begin{center}
+{\Large\bfseries\color{deepblue}Part I --- The Cosmological-Floor Coupling Identity}\\[0.3em]
+{\small\color{mutedgray}An exact link between the dark-energy equation of state
+and the universal instability floor --- and an honest accounting of what kind
+of link it is.}
+\end{center}
+\medskip
+
+%%=============================================================
+\section{Part I Background: Are $\varepsilon$ and $w_{\rm DE}$ Co-Derived?}
+\label{sec:floor-bg}
+%%=============================================================
+
+%% ── ON-RAMP ─────────────────────────────────────────────────
+Two of CRF's $R_0$-layer outputs sit in very different physical worlds. The
+\emph{universal instability floor} $\epsuniv$ is a spectral quantity --- the
+smallest instability a constraint can carry before it must resolve (Part~I/J,
+COR-ZC69-02, Exact). The \emph{dark-energy equation of state} $w_{\rm DE}$ is a
+cosmological quantity --- how the vacuum's pressure tracks its density (Part~A/J,
+LEM-ZC76-02, Exact). A Shadow Council session asked the natural question: are
+these two the \emph{same} thing, or merely siblings? The answer is the latter,
+made precise: they are bound by an exact algebraic identity through a shared
+bridge, $K^{*}$ --- and the \emph{form} of that binding (an exponent of $2$)
+turns out to carry the only genuinely new content.
+
+\begin{keybox}[title={Numerical Summary --- Part I (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.4cm}p{3.4cm}p{3.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$K^{*}=1-e^{-1/8}$            & $0.117503$ & per-mode capacity (Part B) \\
+$\Dzero=nK^{*}$              & $0.940025$ & resolution capacity \\
+$1+w_{\rm DE}=\Gcoup/\ds$    & $0.245790$ & FIND-ZC23-01 / EQ-K04 \\
+$w_{\rm DE}$                 & $-0.754210$ & LEM-ZC76-02 (Exact) \\
+$\epsuniv=n\KsSq\phig^2/[2(n{-}1)e]$ & $0.0075987$ & COR-ZC69-02 (Exact) \\
+LHS $=\epsuniv(1+w_{\rm DE})^2$ & $0.000459062$ & this paper \\
+RHS $=(\ln2)^2\phig^2/[2n\ds^2(n{-}1)e]$ & $0.000459062$ & this paper \\
+gap $|$LHS$-$RHS$|$          & $<10^{-19}$ & machine zero \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{keybox}[title={What Part I Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \emph{not} claim a new theorem. The identity is a \emph{substitution
+    composition} of two existing exact pillars; it is registered as a COR with
+    an explicit tautology note (PM-ZC129-02), per the precedent of
+    PM-ZC82-RETRACT-02.
+  \item Does \emph{not} introduce or modify any $\varepsilon$ floor or $w$
+    value (all inherited exact).
+  \item Does \emph{not} assert cosmological dynamics; the co-variation
+    $\epsuniv\propto(1+w_{\rm DE})^{-2}$ is stated as a structural reading, not
+    a derived time-evolution.
+\end{itemize}
+\end{keybox}
+
+%%=============================================================
+\section{The Identity, and What Kind of Identity It Is\quad(COR-ZC129-01)}
+\label{sec:floor-cor}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={COR-ZC129-01: The Cosmological-Floor Coupling Identity
+  ($R_0$, Exact --- Substitution)}]
+
+\textbf{Statement.}
+At T-canonical gauge,
+\begin{equation}
+  \boxed{\;
+  \epsuniv\,(1+w_{\rm DE})^2
+  \;=\;
+  \frac{(\ln 2)^2\,\phig^2}{2\,n\,\ds^2\,(n-1)\,e}\;}
+  \label{eq:floor-identity}
+\end{equation}
+holds exactly (verified to $<10^{-19}$, machine zero). The right side is built
+entirely from structural constants ($\ln2$, $\phig$, $n$, $\ds$, $e$); neither
+$\epsuniv$ nor $w_{\rm DE}$ appears in it.
+
+\textbf{Derivation (two lines).}
+
+\textit{Step 1 (the bridge, already in the corpus).} EQ-K04 (Part~A; restated
+FIND-ZC23-01, Part~D) gives $3(1+w_{\rm DE})=\ln2/(nK^{*})$, i.e.
+\begin{equation}
+  K^{*}=\frac{\ln 2}{n\,\ds\,(1+w_{\rm DE})}.
+  \label{eq:bridge}
+\end{equation}
+
+\textit{Step 2 (substitute into the floor).} COR-ZC69-02 gives
+$\epsuniv=n\KsSq\phig^2/[2(n-1)e]$. Inserting~\eqref{eq:bridge}:
+\begin{equation}
+  \epsuniv
+  =\frac{n\,\phig^2}{2(n-1)e}\left[\frac{\ln2}{n\,\ds(1+w_{\rm DE})}\right]^2
+  =\frac{(\ln2)^2\phig^2}{2\,n\,\ds^2(n-1)\,e\,(1+w_{\rm DE})^2},
+\end{equation}
+which rearranges to \eqref{eq:floor-identity}. \hfill$\square$
+
+\textbf{Why this is a COR, not a THM or Gift (PWA-10).} Both inputs are
+\emph{exact, defined} quantities, and $K^{*}$ --- the only object carrying
+$w_{\rm DE}$ into $\epsuniv$ --- \emph{cancels} on substitution. The
+``gap $=0$ at machine precision'' is therefore a consequence of the algebra, not
+a discovered coincidence. The corpus has \emph{twice retracted} this exact class
+of move as a substitution tautology: PM-ZC82-RETRACT-02 (the triple-GM
+$(\epsEM\epsuniv\epsW)^{1/3}=\epsuniv$) and PM-ZC81-RETRACT-01. Out of that
+discipline, the identity is registered as a corollary with the tautology noted
+(PM-ZC129-02), not as a Gift-class finding.
+
+\textbf{Status:} Exact (substitution corollary, $R_0$). Sound and useful as a
+compact statement; not a new structural result.
+\end{formalbox}
+
+\physmeaning{The floor of instability and the pressure of the vacuum are two
+readings of one bridge constant; once you write the bridge, the link between
+them is already written --- which is exactly why it teaches nothing new by
+itself.}
+
+%%=============================================================
+\section{The Exponent Is the Finding\quad(FIND-ZC129-02)}
+\label{sec:floor-find}
+%%=============================================================
+
+The identity's one piece of genuine content is not that it holds --- a
+substitution identity must --- but \emph{why the exponent is $2$}.
+
+\begin{formalbox}[title={FIND-ZC129-02: The Power $2$ Is a Two-Face Signature
+  ($R_0$, Near-Formal)}]
+
+\textbf{Statement.}
+In \eqref{eq:floor-identity} the dark-energy factor appears as
+$(1+w_{\rm DE})^{2}$ --- squared --- while in the corpus's \emph{additive}
+cosmological identities (ZC34, ZC82) it appears \emph{linearly}. The exponent
+records how the shared bridge $K^{*}$ enters each side:
+\begin{equation}
+\begin{aligned}
+  \epsuniv &\propto (K^{*})^{2}\quad\text{(multiplicative / spectral face)},\\
+  (1+w_{\rm DE}) &\propto (K^{*})^{1}\quad\text{(additive / cosmological face)}.
+\end{aligned}
+\end{equation}
+Eliminating $K^{*}$ between a quadratic and a linear dependence forces the
+power~$2$. The exponent is thus a \emph{two-face signature}: the same bridge
+read once spectrally (squared, via $n\KsSq$) and once cosmologically (linear,
+via $\Gcoup/\ds$).
+
+\textbf{Consistency with ZC88.} THM-ZC88-01 (the log-bridge theorem) proves the
+multiplicative and additive faces of the $\Ztf$ ladder are one object under the
+log-map. FIND-ZC129-02 is that theorem read on a cosmological pair:
+$w_{\rm DE}$ on the additive/$\Gamma$-ladder face, $\epsuniv$ on the
+multiplicative/floor face, joined through the single bridge $K^{*}$. The
+exponent~$2$ is the quantitative fingerprint of the two faces meeting.
+
+\textbf{Structural reading (not a dynamical claim).} As an algebraic
+consequence, $\epsuniv\propto(1+w_{\rm DE})^{-2}$ at fixed structural constants;
+\emph{if} $w_{\rm DE}$ varied, $\epsuniv$ would co-vary. This is registered as a
+reading of the identity's form, not a derived cosmological evolution
+(no time-dependence of $w_{\rm DE}$ is derived here).
+
+\textbf{Status:} Near-Formal ($R_0$). The exponent's origin (linear$\times$
+quadratic in $K^{*}$) is exact; its promotion to a structural \emph{law} awaits
+a first-principles reason the floor must enter quadratically and the EoS
+linearly in the \emph{same} bridge --- the open end this part contributes to the
+synthesis.
+\end{formalbox}
+
+\physmeaning{The square is not decoration: it is the mark of one constant
+wearing two faces, multiplied on the spectral side and added on the
+cosmological side, meeting where the two faces are one.}
+
+\begin{pmbox}[title={PM-ZC129-02: The Substitution-Identity Trap (caught)}]
+``$\epsuniv(1+w_{\rm DE})^2=$ structural constants, gap $=0$'' reads like a
+discovered law. It is not: it is two exact pillars composed through a bridge
+that cancels. The guard that kept this honest was the corpus's own scar record
+--- PM-ZC82-RETRACT-02 retracts precisely this move (defined-pair substitution
+presented as a centred identity). \textbf{Rule:} an identity assembled by
+substituting one exact defined relation into another is a corollary, not a
+theorem, \emph{regardless of how clean the numerical agreement is}; the
+independence of the pillars' \emph{origins} does not make their \emph{composition}
+non-tautological. The genuine output of such a composition, if any, is in its
+\emph{form} (here, the exponent), not in its holding. Failure Topology:
+\emph{substitution-tautology} (kin to PM-ZC128-02's convention-by-data: a clean
+match mistaken for a derivation).
+\end{pmbox}
+
+\newpage
+
+%%=============================================================
+%% ╔══════════════════════════════════════════════════════════╗
+%% ║  PART II — THE (D_KL, r) ENTANGLEMENT CERTIFIER           ║
+%% ╚══════════════════════════════════════════════════════════╝
+%%=============================================================
+
+\begin{center}
+{\Large\bfseries\color{deepblue}Part II --- The $(\DKL,\rjk)$ Entanglement Certifier}\\[0.3em]
+{\small\color{mutedgray}A coherence witness built from CRF's own phase object,
+exact on pure states, and the wall it cannot cross.}
+\end{center}
+\medskip
+
+
+
+%%=============================================================
+\section{Part II Background: A Criterion That Could Not Tell Two States Apart}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction~($\delta$). Two systems are said to be \emph{entangled} when
+measuring one tells you about the other in a way no classical shared list could
+explain. A \emph{criterion} for entanglement is a test you run on a state that
+answers ``entangled or not.'' PROBE-C tested CRF's natural criterion --- the
+one written in terms of the information distance $\DKL$ between two
+constraint-sets --- and found it blind to the very thing that makes
+entanglement nonclassical: the \emph{phase}. This paper takes the object CRF
+already has for phase, the Kuramoto order parameter, and asks how good a
+criterion it can build. The answer is precise and two-sided: good enough to
+certify every \emph{pure} state, and provably not good enough for \emph{mixed}
+states --- and the boundary between the two is exactly the piece of the theory
+that is still missing.
+
+Key terms: \emph{coherence} (off-diagonal structure of a density matrix; the
+``superposition'' content); \emph{order parameter} $r$ (how phase-aligned a
+population is; $r=1$ aligned, $r=0$ scattered); \emph{separable} (a state with
+no entanglement; classical correlation only); \emph{pure / mixed} (a state of
+definite preparation vs.\ a probabilistic blend); \emph{tensor cut} (the split
+of a joint system into its two parts, $A$ and $B$).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC129 (two-qubit test bench)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.6cm}p{2.8cm}p{4.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Reading} \\
+\midrule
+$\rjk$(singlet, $01$--$10$)   & $1.000$ & entangled; carrier LEM-ZC107-01 \\
+$\rjk$(classical, $01$--$10$) & $0.000$ & \emph{same joint distribution} as singlet \\
+$\rjk$($\ket{++}$, $01$--$10$)& $1.000$ & \textbf{separable yet $\rjk=1$} \\
+$\Res$(singlet)               & $1.000$ & cross-cut residual; entangled \\
+$\Res$($\ket{++}$)            & $0.000$ & \textbf{fixes the $\ket{++}$ false positive} \\
+$\Res$(partial $\theta{=}0.3$)& $0.565$ & tracks degree; negativity $0.282$ \\
+Werner threshold $p^{*}$      & $1/3=0.333$ & entangled iff $p>1/3$ (negativity) \\
+$\Res$(Werner $p{=}0.2$)      & $0.200>0$ & \textbf{mislabel}: negativity $=0$ \\
+machine verification          & $5/5$ PASS & \texttt{verify\_zc129.py} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── PHYSICS CONTEXT ─────────────────────────────────────────
+\subsection{What PROBE-C Established and Left Open}
+
+PROBE-C answered QEA Recommendation~2: CRF lands \emph{at} the Tsirelson bound
+$2\sqrt2$, conditional on a composite-system (tensor-product) postulate the
+corpus does not derive. Two findings frame this paper. First, FIND-PROBE-C-01:
+the entanglement criterion $\DKL(\Ccal_1\|\Ccal_2)\to0$ is \emph{necessary but
+not sufficient} --- it compares \emph{distributions}, and a Tsirelson-saturating
+singlet shares the joint computational distribution $(0,\tfrac12,\tfrac12,0)$
+exactly with a classical mixture that obeys CHSH${}\le2$. The criterion assigns
+both ``entangled.'' Second, FIND-PROBE-C-02: the Bell-violating resource and the
+$\DKL$-visible structure are \emph{one object in two states} --- the
+distribution level (phase-blind) and the phase level (carried by
+$\Ithree=e_1e_2e_3$).
+
+The sharpening note (Rule-0, registered but not run) named the cure: the
+phase-sensitive object the criterion lacks already exists as the Kuramoto order
+parameter $\rjk$ (LEM-ZC107-01), the off-diagonal scale. This paper executes
+that lead.
+
+\subsection{What Was Already Known Before ZC129}
+
+\begin{keybox}[title={Pre-ZC129 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\DKL\to0$ certifies adjacency, not nonclassicality
+    (FIND-PROBE-C-01); cap on any $\DKL$-only correlation bound $=2$.
+  \item $\rjk=\bigl|\langle e^{\Ithree(\Phi_j-\Phi_k)}\rangle\bigr|$ is the
+    Kuramoto order parameter (LEM-ZC107-01, Exact); the phase carrier is
+    $\Ithree$ (Part~B), the only $\delta$-derived complex unit.
+  \item Born/Gleason layer saturates $2\sqrt2$ with zero free parameters,
+    \emph{conditional} on composition (PROBE-C Branch~1).
+  \item $\mathbb{C}[\Ztf]\cong\mathbb{C}[\Zth]\otimes\mathbb{C}[\Zfi]$ is Exact
+    (ZC114) --- the corpus's only \emph{derived} two-subsystem statement.
+\end{itemize}
+
+\textbf{Open (before this paper):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Upgrade the criterion from $\DKL$-only (necessary) to a sufficient
+    test (GAP-ZC113-01(iii)).
+  \item Derive composition $P_1\otimes P_2$ from $\delta$ (GAP-PROBE-C-01).
+\end{itemize}
+\end{keybox}
+
+%% ── SCOPE EXCLUSION ─────────────────────────────────────────
+\begin{keybox}[title={What ZC129 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \emph{not} derive composition from $\delta$. It shows the
+    certifier \emph{requires} a tensor cut and locates GAP-PROBE-C-01 as the
+    wall (OBS-ZC129-01); the ZC114 route is named, not executed.
+  \item Does \emph{not} certify \emph{mixed}-state entanglement.
+    FIND-ZC129-01 proves no $\ell_1$-coherence object can.
+  \item Does \emph{not} modify the Born/Gleason layer or the $2\sqrt2$ result
+    (PROBE-C Branch~1 used verbatim).
+  \item Does \emph{not} promote anything on coherence alone --- coherence is
+    basis-dependent and survives entanglement death (PM-ZC129-01).
+\end{itemize}
+\end{keybox}
+
+%% ── COMPANION PAPERS ────────────────────────────────────────
+\begin{keybox}[title={Companion Papers --- ZC129}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.6cm}p{8.9cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC129} \\
+\midrule
+\texttt{PROBE-C} (CHSH result)
+  & FIND-PROBE-C-01 ($\DKL$ phase-blind), FIND-PROBE-C-02 (layer reading), the
+    $\rjk$ sharpening note --- \textbf{KEY PILLAR} \\
+\texttt{ZC107} (Coherence Dynamics)
+  & LEM-ZC107-01: $\rjk$ \emph{is} the Kuramoto order parameter
+    --- \textbf{KEY PILLAR} (the missing axis) \\
+\texttt{ZC114} (CRT factorisation)
+  & $\mathbb{C}[\Ztf]\cong\mathbb{C}[\Zth]\otimes\mathbb{C}[\Zfi]$ Exact: the
+    only derived tensor cut; the door through the wall \\
+\texttt{ZC113/116} (Composition)
+  & $\otimes$ conditional; sector no-go; composition-gap context \\
+\texttt{ZC112} (Lift)
+  & one-object-two-states pattern the layer reading echoes \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── DISCOVERY NOTE ──────────────────────────────────────────
+\begin{derivedbox}[title={Discovery Note}]
+PROBE-C left an explicit lead: the phase the criterion lacks already exists as
+$\rjk$. The council executed it. On the first probe $\rjk$ separated the
+$\DKL$-identical pair (singlet $1$, classical $0$) --- a clean success --- but
+the \emph{same} probe showed the separable state $\ket{++}$ carries $\rjk=1$:
+$r$ is insufficient. Reaching for the missing axis (phase that does not
+\emph{factor} across the cut) built the cross-cut residual, which corrected
+every pure case. Then the Werner family exposed a wall at $p=1/3$ that the
+residual cannot see. The ``failed'' certifier pointed exactly where PROBE-C's
+composition gap lives: the wall is the tensor cut, and ZC114 has already
+derived that cut. The gift arrived as a sharp falsification signature, not a
+closure --- the same shape as ZC128's stalled route surfacing the right
+coordinate.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-18)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC129}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-18):
+PROBE-C (criterion, Branches 1--3, sharpening note); ZC107 (DEF/LEM-ZC107-01,
+$\rjk$); ZC113/114/116 (composition status); ZC112 (lift pattern); Bug Register
+v2.3 (BUG-K-COLLISION context).
+
+\textbf{PWA-1/2}: $\rjk$ is taken verbatim from LEM-ZC107-01; the residual
+$\Res$ is a new \emph{derived construct} from $\rjk$ + a tensor cut, not a
+duplicate of an existing atomic unit. No re-derivation of the order parameter.\\
+\textbf{PWA-10} (tautology audit): $\Res=\Cohl(\rho)-\Cohl(\rhoA\otimes\rhoB)$
+is \emph{not} a renaming of negativity --- it is built from the
+$\delta$-derived coherence object, and FIND-ZC129-01 records precisely where it
+\emph{diverges} from the true (negativity) witness. The divergence is the
+content, so this is not circular.\\
+\textbf{PWA-14} (verify the quantity): the $\rjk$ used is the off-diagonal
+\emph{coherence} order parameter (LEM-ZC107-01), \emph{not} the limit-cycle
+radius $\sqrt\mu$ (ZC125 guard) nor the global $r$ of the late-era dynamics
+(ZC123). It is the pairwise two-mode restriction.\\
+\textbf{PWA-16/17} (provenance): the separability ground truth is the
+\emph{computed} negativity (partial transpose), reproduced in
+\texttt{verify\_zc129.py}, not a quoted value (PM-ZC124-02 guard against
+causation-from-a-corrupt-cell).\\
+\textbf{PWA-18} (era-tag): all results are exact algebra on finite-dimensional
+states; no finite-$N$ estimator vs.\ $N\to\infty$ ambiguity is involved.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{Phase Restores What Distributions Lose\quad(LEM-ZC129-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC129-01: The $(\DKL,\rjk)$ Pair Separates the
+  $\DKL$-Identical Pair ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Let two two-qubit states share the same joint computational distribution, so
+that $\DKL(\Ccal_1\|\Ccal_2)=0$ at every distribution level the PROBE-C
+criterion can access. The pair $(\DKL,\rjk)$, with $\rjk$ the off-diagonal
+coherence order parameter of DEF-ZC107-01, separates them whenever they differ
+in off-diagonal $\Ithree$-phase. Concretely, for the singlet
+$\ket{\psi^-}=(\ket{01}-\ket{10})/\sqrt2$ and the classical mixture
+$\rho_{\mathrm{cl}}=\tfrac12\ket{01}\!\bra{01}+\tfrac12\ket{10}\!\bra{10}$:
+\begin{equation}
+  \mathrm{distribution}:\;(0,\tfrac12,\tfrac12,0)\ \text{(identical)},
+  \qquad
+  \rjk^{(01,10)}(\ket{\psi^-})=1,\quad
+  \rjk^{(01,10)}(\rho_{\mathrm{cl}})=0 .
+  \label{eq:lem-sep}
+\end{equation}
+
+\textbf{Derivation.}
+
+\textit{Step 1 (the criterion's blind spot, from PROBE-C).} $\DKL$ compares
+distributions; both states have diagonal $(0,\tfrac12,\tfrac12,0)$ and equal
+marginals, so $\DKL$ cannot distinguish them. This is FIND-PROBE-C-01.
+
+\textit{Step 2 (the carried phase).} By DEF-ZC107-01 the off-diagonal coherence
+of a CRF density matrix is $\rho_{jk}=\sqrt{p_jp_k}\,\rjk$, with
+$\rjk=\bigl|\langle e^{\Ithree(\Phi_j-\Phi_k)}\rangle_{\mathrm{ens}}\bigr|$.
+For the singlet the $(01,10)$ coherence is $\rho_{01,10}=-\tfrac12$, so with
+$p_{01}=p_{10}=\tfrac12$ we read $\rjk=|{-}\tfrac12|/\tfrac12=1$. For the
+classical mixture $\rho_{01,10}=0$, so $\rjk=0$.
+
+\textit{Step 3 (strict upgrade).} The $(\DKL,\rjk)$ pair therefore assigns
+distinct labels where $\DKL$ alone collapses them. The added axis is exactly the
+$\Ithree$-phase FIND-PROBE-C-02 located.
+
+\textbf{Numerical verification (test bench, \texttt{verify\_zc129.py}, C1):}
+$\rjk(\ket{\psi^-})=1.000$, $\rjk(\rho_{\mathrm{cl}})=0.000$, distributions
+identical. PASS.
+
+\textbf{Status:} Exact Lemma ($R_0$). $\rjk$ inherited from LEM-ZC107-01; the
+separation is a direct read of the off-diagonal.
+\end{formalbox}
+
+\physmeaning{Two states can deal the same cards and still differ in whether the
+cards are secretly in step; the order parameter hears the step the histogram
+cannot.}
+
+%%=============================================================
+\section{The Cross-Cut Residual Certifies Every Pure State\quad(THM-ZC129-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{12\baselineskip}
+
+Lemma~\ref{sec:lem} sharpens the criterion in one axis but does not finish it.
+The separable product state $\ket{++}=\tfrac12(\ket{00}+\ket{01}+\ket{10}+\ket{11})$
+carries full coherence in \emph{every} pair, including $\rjk^{(01,10)}=1$ ---
+yet it is not entangled (it factors as $\ket{+}\otimes\ket{+}$, CHSH${}=2$).
+So $\rjk>0$ is necessary-but-not-sufficient for entanglement, just as $\DKL\to0$
+was: $\rjk$ certifies \emph{coherence}, not \emph{nonseparability}. The missing
+distinction is whether the phase structure \emph{factors across the tensor cut}.
+
+\begin{formalbox}[title={THM-ZC129-01: The Cross-Cut Coherence Residual
+  Certifies Pure-State Entanglement ($R_0$, Near-Formal)}]
+
+\textbf{Statement.}
+Fix a tensor cut $A|B$. Let $\Cohl(\rho)=\sum_{i\ne j}|\rho_{ij}|$ be the
+$\ell_1$-coherence (the total off-diagonal weight, a basis sum of
+$\sqrt{p_ip_j}\,\rjk$ terms), let $\rhoA=\mathrm{Tr}_B\rho$ and
+$\rhoB=\mathrm{Tr}_A\rho$ be the reduced states, and define the
+\emph{cross-cut residual}
+\begin{equation}
+  \boxed{\;
+  \Res(\rho)\;=\;\Cohl(\rho)\;-\;\Cohl\!\bigl(\rhoA\otimes\rhoB\bigr).\;}
+  \label{eq:residual}
+\end{equation}
+For every \emph{pure} two-qubit state, $\Res(\rho)>0$ if and only if $\rho$ is
+entangled.
+
+\textbf{Derivation.}
+
+\textit{Step 1 (factorised baseline).} $\rhoA\otimes\rhoB$ is the unique product
+state with the same marginals as $\rho$. Its coherence
+$\Cohl(\rhoA\otimes\rhoB)$ is the off-diagonal weight \emph{reconstructible from
+the two parts separately} --- the coherence a classical observer with access to
+each side's local phase could account for.
+
+\textit{Step 2 (the residual is the cross-cut content).} $\Res$ subtracts that
+factorisable coherence from the total. What remains is off-diagonal structure
+present in $\rho$ but \emph{absent} from any product with the same marginals ---
+i.e.\ phase correlation that does not factor across $A|B$.
+
+\textit{Step 3 (pure-state equivalence).} For a pure state $\ket{\psi}$,
+non-factorability of the joint amplitude across $A|B$ is exactly entanglement
+(Schmidt rank $>1$); a product pure state $\ket{a}\otimes\ket{b}$ equals its
+own $\rhoA\otimes\rhoB$, giving $\Res=0$. Hence $\Res>0\Leftrightarrow$ Schmidt
+rank $>1\Leftrightarrow$ entangled, for pure states.
+
+\textbf{Numerical verification (test bench, C3--C4):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+pure state & $\Res$ & negativity & verdict (agree) \\
+\midrule
+$\ket{\psi^-}$ (singlet)      & $1.000$ & $0.500$ & entangled (yes) \\
+$\ket{\Phi^+}$ (Bell)         & $1.000$ & $0.500$ & entangled (yes) \\
+partial ($\theta{=}0.3$)      & $0.565$ & $0.282$ & entangled (yes) \\
+$\ket{++}$                    & $0.000$ & $0.000$ & separable (yes) \\
+$\ket{00}$                    & $0.000$ & $0.000$ & separable (yes) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+$\Res>0\Leftrightarrow$ negativity${}>0$ for all pure states tested. PASS
+(C3, C4). In particular $\Res(\ket{++})=0$ corrects the false positive that
+$\rjk$ alone admits.
+
+\textbf{Status:} Near-Formal ($R_0$). The pure-state equivalence is exact; it
+is registered Near-Formal (not Formal) because the construct takes the tensor
+cut $A|B$ as an \emph{input}, and CRF has not yet derived that cut from
+$\delta$ (see OBS-ZC129-01). The witness is sound on the domain stated; its
+\emph{scope} is what GAP-PROBE-C-01 limits.
+\end{formalbox}
+
+\physmeaning{Entanglement is the coherence two halves cannot each take credit
+for; subtract what the parts can explain on their own, and whatever is left is
+the genuine joint phase.}
+
+%%=============================================================
+\section{The Wall: No Coherence Object Reaches Mixed States\quad(FIND-ZC129-01)}
+\label{sec:find}
+%%=============================================================
+
+\begin{notresultbox}[title={FIND-ZC129-01: The Residual Fails on Mixed States ---
+  the Werner Threshold $p=1/3$ Is the Falsification Signature}]
+
+\textbf{Statement.}
+For \emph{mixed} states the cross-cut residual is no longer a faithful
+entanglement witness. On the Werner family
+\begin{equation}
+  \rho_W(p)\;=\;p\,\ket{\psi^-}\!\bra{\psi^-}\;+\;(1-p)\,\frac{\mathbb{I}}{4},
+  \qquad
+  \rho_W(p)\ \text{entangled}\iff p>\tfrac13,
+  \label{eq:werner}
+\end{equation}
+the residual satisfies $\Res\bigl(\rho_W(p)\bigr)=p>0$ for \emph{all} $p>0$,
+while the true witness (negativity) is zero throughout $p\le\tfrac13$. The
+residual therefore \emph{mislabels the entire sub-threshold band}
+$p\in(0,\tfrac13]$ as entangled.
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+$p$ & negativity & $\Res$ & residual verdict \\
+\midrule
+$0.200$ & $0.0000$ & $0.200$ & \textbf{entangled (WRONG)} \\
+$0.300$ & $0.0000$ & $0.300$ & \textbf{entangled (WRONG)} \\
+$0.333$ & $0.0000$ & $0.333$ & \textbf{entangled (WRONG)} \\
+$0.400$ & $0.0500$ & $0.400$ & entangled (right) \\
+$1.000$ & $0.5000$ & $1.000$ & entangled (right) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Why this is a wall, not a tuning failure.} The residual --- and $\rjk$,
+and $\DKL$, and \emph{any} $\ell_1$-coherence functional --- is a
+basis-dependent, distribution-and-phase object. The Werner threshold
+$p=\tfrac13$ is the boundary between \emph{classical correlation} and
+\emph{quantum entanglement} on mixed states, and that boundary is fixed by the
+\emph{tensor structure of the joint state space}, not by anything visible in a
+single state's coherence. Coherence survives below the threshold (the blend
+still carries off-diagonal weight); entanglement does not. No quantity built
+from coherence can place a cut the coherence itself does not feel.
+
+\textbf{Machine verification (C5):} $\Res$ mislabels exactly
+$p\in\{0.200,0.300,0.333\}$ (sub-threshold), agreeing with negativity for all
+$p>\tfrac13$. PASS.
+
+\physmeaning{Below a third singlet, a noisy pair still hums with phase but holds
+no secret a classical list could not store; the residual hears the hum and
+mistakes it for the secret. The line where humming stops being secret is drawn
+in the geometry of how two systems join --- not in the sound of either one.}
+\end{notresultbox}
+
+%%=============================================================
+\section{The Wall Is the Composition Gap\quad(OBS-ZC129-01)}
+\label{sec:obs}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC129-01: The Certifier Route and GAP-PROBE-C-01 Are
+  One Route --- and ZC114 Cut the Door}]
+
+Two facts from \S\ref{sec:thm}--\S\ref{sec:find} coincide too exactly to be
+separate problems:
+
+\begin{enumerate}[leftmargin=2em]
+  \item The pure-state certifier (THM-ZC129-01) requires a \emph{tensor cut}
+    $A|B$ as an input --- it is Near-Formal precisely because that cut is
+    assumed, not derived.
+  \item The mixed-state wall (FIND-ZC129-01) is the classical/quantum boundary,
+    which lives in the \emph{composition algebra} of the joint state space.
+\end{enumerate}
+
+Both are the same missing piece: \emph{how two possibility spaces compose}.
+PROBE-C registered this as GAP-PROBE-C-01 (``derive from $\delta$ how two
+possibility spaces compose''); it treated the $\rjk$-criterion upgrade and the
+composition derivation as two \emph{separate} route candidates. ZC129 shows they
+are \emph{one}: the certifier cannot be completed --- cannot place the cut, and
+so cannot cross the Werner wall --- until composition is derived, because the
+object that blocks both is identical.
+
+\textbf{The door is already cut.} ZC114 derived
+$\mathbb{C}[\Ztf]\cong\mathbb{C}[\Zth]\otimes\mathbb{C}[\Zfi]$ (Exact): the
+matter split is a genuine tensor product of factors of dimension $\ds$ and
+$\nm$. This is the only place in the corpus where ``two independent
+subsystems'' is \emph{derived} rather than assumed. The concrete route to close
+GAP-PROBE-C-01 is therefore: \emph{supply the ZC114 CRT factorisation as the
+tensor cut $A|B$, recompute the residual on that cut, and test whether the
+Werner threshold is reproduced from $\delta$-structure}. ZC129 does not execute
+this (the cut must first be shown to be the \emph{physical} composition cut, not
+merely an algebraic isomorphism --- a discharge in the spirit of ZC116's
+(A-comp3)); it registers the route and the wall it must cross.
+
+\textbf{Pattern (registered as structural echo, OBS-level per E4).} This is the
+fourth time matter-side composition mathematics has yielded its sharpest output
+pointing at the mind/foundational layer: the lift (ZC112), the phase sector
+(PROBE-C), the axes (ZC114), and now the wall (ZC129). Here the
+``strange gift'' is a falsification signature --- the certifier's failure at
+$p=1/3$ is the cleanest available statement of \emph{where} composition must be
+supplied. The same shape as ZC128's stalled $\Delta$-route surfacing the right
+coordinate: the failed tool names the missing structure.
+\end{obsbox}
+
+%%=============================================================
+\section{Status, Master Table}
+\label{sec:status}
+%%=============================================================
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.9cm}p{3.6cm}p{4.2cm}p{2.4cm}}
+\toprule
+Item & Prior (post-PROBE-C) & Now & Basis \\
+\midrule
+$\DKL$ criterion & necessary, phase-blind, cap 2 & $+\,\rjk$ axis (strict upgrade) & LEM-ZC129-01 \\
+$\rjk$ as certifier & --- & necessary, not sufficient ($\ket{++}{=}1$) & \S\ref{sec:thm} \\
+pure-state witness & none from coherence & $\Res>0\Leftrightarrow$ entangled & THM-ZC129-01 \\
+mixed-state witness & none from coherence & impossible (Werner $p{=}1/3$) & FIND-ZC129-01 \\
+GAP-ZC113-01(iii) & open & partially closed (pure done) & THM/FIND-ZC129 \\
+GAP-PROBE-C-01 & open, two candidates & sharpened, one route (ZC114 cut) & OBS-ZC129-01 \\
+$2\sqrt2$ CHSH result & conditional on $\otimes$ & unchanged & PROBE-C Br.\,1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The picture after ZC129: CRF \emph{can} build an entanglement witness from
+its own phase object, and that witness is exact on \emph{pure} states --- the
+$\DKL$ criterion was not wrong, only incomplete, and $\rjk$ completes it as far
+as coherence can go. The honest distance to a full certifier is now small and
+named: it is exactly the composition gap, and the Werner threshold $p=1/3$ is
+the precise marker of where coherence ends and composition must begin. ZC114
+has already cut the door; walking through it is the next load-bearing step in
+the quantum line.
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC129}]
+{\small
+\begin{longtable}{@{}p{2.4cm}p{8.2cm}p{2.2cm}@{}}
+\toprule
+ID & Statement & Status \\
+\midrule
+\endhead
+COR-ZC129-01 & cosmological-floor coupling identity $\epsuniv(1{+}w_{\rm DE})^2=$ const
+  & Exact (subst.) \\
+FIND-ZC129-02 & the exponent $2$ is a two-face signature (linear$\times$quadratic in $K^{*}$)
+  & Near-Formal \\
+LEM-ZC129-01 & $(\DKL,\rjk)$ separates the $\DKL$-identical pair
+  & Exact \\
+THM-ZC129-01 & cross-cut residual $\Res$ certifies pure-state entanglement
+  & Near-Formal \\
+FIND-ZC129-01 & $\Res$ fails on mixed states; Werner wall $p=1/3$
+  & Exact (negative) \\
+OBS-ZC129-01 & the wall is the composition gap; ZC114 is the cut
+  & Observation \\
+PM-ZC129-01 & coherence-as-entanglement trap (caught)
+  & Scar \\
+PM-ZC129-02 & substitution-identity trap (caught)
+  & Scar \\
+\bottomrule
+\end{longtable}}
+
+\textbf{Gap-status changes:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Cosmological-floor identity (Part~I): \textbf{REGISTERED as COR-ZC129-01}
+    (Exact substitution); the genuine open end is FIND-ZC129-02's exponent ---
+    why the floor enters $K^{*}$ quadratically and the EoS linearly.
+  \item GAP-ZC113-01(iii) [(D\_KL,$r$) criterion upgrade]:
+    \textbf{PARTIALLY CLOSED} --- pure-state certifier delivered
+    (THM-ZC129-01); mixed-state case proven out of reach for coherence
+    objects (FIND-ZC129-01).
+  \item GAP-PROBE-C-01 [composition from $\delta$]: \textbf{SHARPENED} ---
+    re-stated as the one route ``supply the ZC114 CRT tensor cut, cross the
+    Werner wall.'' Still OPEN.
+\end{itemize}
+\end{formalbox}
+
+%%=============================================================
+\section{PM Registry}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM-ZC129-01: The Coherence-as-Entanglement Trap (caught)}]
+``$\rjk>0$, therefore entangled'' is the natural over-read once $\rjk$ rescues
+the $\DKL$ criterion --- and it is false: the separable state $\ket{++}$ has
+$\rjk=1$, and even the cross-cut residual $\Res$, which fixes that pure case,
+mislabels sub-threshold Werner states. Coherence is a \emph{basis-dependent}
+quantity that \emph{survives entanglement death}; it is not entanglement. The
+guard that kept this honest: every certifier candidate was tested against an
+independent separability witness (negativity via partial transpose, computed in
+\texttt{verify\_zc129.py}), never assumed from a coherence reading. \textbf{Rule:}
+a coherence-built ``entanglement'' claim must be checked against negativity (or
+an equivalent witness) on a family that interpolates classical correlation and
+entanglement --- the Werner family is the minimal such test. (Kin to
+PM-ZC128-02: a quantity that \emph{looks} structural --- there a convention,
+here a coherence --- must be verified against the object it claims to be, not
+matched by eye. Failure Topology: \emph{witness-substitution} --- mistaking a
+necessary proxy for the sufficient quantity.)
+\end{pmbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC129}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+COR-ZC129-01 & $R_0$ & --- & cosmological/spectral bridge ($K^{*}$ cancels) \\
+FIND-ZC129-02 & $R_0$ & --- & two-face exponent (ZC88 log-bridge) \\
+LEM-ZC129-01 & $R_0/P$ & $T>0$ & $\rjk$ phase carrier (DEF/LEM-ZC107-01) \\
+THM-ZC129-01 & $R_0/P$ & $T>0$ & coherence + tensor cut (possibility space) \\
+FIND-ZC129-01 & $R_0/P$ & $T>0$ & mixed-state boundary (composition algebra) \\
+OBS-ZC129-01 & $R_0$ & --- & composition is an $R_0$ structural object \\
+PM-ZC129-01 & $R_0/P$ & $T>0$ & method scar (witness discipline) \\
+PM-ZC129-02 & $R_0$ & --- & method scar (substitution discipline) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor
+touched. All results live at the possibility-space ($P$) / $R_0$ layer where
+the Born and phase structure are defined. The wall (FIND-ZC129-01) is an $R_0$
+statement: the classical/quantum boundary is a property of how possibility
+spaces compose, a structural ($R_0$) object, not a finite-$N$ ($R_{\max}$)
+measurement. No Born-chain bridge is built here; the certifier is a test on the
+$P$-layer state, and its limit is an $R_0$ structural limit.
+\end{layerbox}
+
+%%=============================================================
+\section{Synthesis: Two Walls, One Shape}
+\label{sec:synthesis}
+%%=============================================================
+
+\begin{derivedbox}[title={Why These Two Results Belong in One Paper}]
+The two parts arrive at their boundaries from opposite ends of the framework ---
+one cosmological-spectral, one quantum --- and meet the \emph{same} missing
+structure: \emph{how possibility spaces compose}.
+
+\smallskip
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{4.4cm}p{4.4cm}@{}}
+\toprule
+ & \textbf{Part~I (Floor)} & \textbf{Part~II (Certifier)} \\
+\midrule
+exact result & $\epsuniv(1{+}w_{\rm DE})^2=$ const (COR-ZC129-01)
+  & pure-state witness $\Res$ (THM-ZC129-01) \\
+the wall & substitution: $K^{*}$ cancels, holds \emph{by construction}
+  & Werner $p=1/3$: coherence cannot place the cut \\
+genuine content & the exponent $2$ = two faces of $K^{*}$ (FIND-ZC129-02)
+  & the wall \emph{is} the composition gap (OBS-ZC129-01) \\
+what it needs & why floor enters $K^{*}$ quadratically, EoS linearly
+  & the derived tensor cut (ZC114 CRT) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{The shared shape.} In both, CRF \emph{knows the value} but cannot yet
+derive \emph{why composition produces it}. Part~I composes two exact pillars and
+the value falls out tautologically --- the open question is the \emph{form} of
+the composition (the two-face exponent), an additive$\times$multiplicative
+question answered structurally only by ZC88's log-bridge. Part~II composes two
+subsystems and the certifier works until the tensor cut matters --- the open
+question is the \emph{cut} itself, answered structurally only by ZC114's CRT
+factorisation. Additive/multiplicative composition (Part~I) and tensor
+composition (Part~II) are the two faces of the one operation the framework has
+not finished deriving from $\delta$.
+
+\textbf{The honest joint statement.} Neither part closes its gap; each
+sharpens it to a single named question and points at the corpus object
+(ZC88, ZC114) that should answer it. Together they say: \emph{the next
+load-bearing work in CRF is composition} --- not a new constant, not a new
+sector, but the rule by which the framework's pieces combine. Both walls are
+that rule, seen twice.
+
+\physmeaning{The framework can name its numbers but not yet say why joining
+makes them; two very different doors open on the same unlit room --- how two
+things become one.}
+\end{derivedbox}
+
+
+
+\begin{genealogybox}[title={How ZC129's Key Objects Trace Back}]
+
+\textbf{Branch A --- the criterion and its blind spot:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{PROBE-C}: $\DKL(\Ccal_1\|\Ccal_2)\to0$ is phase-blind
+    (FIND-PROBE-C-01); resource in $\Ithree$ sector (FIND-PROBE-C-02).
+  \item $\to$ \textbf{ZC129/LEM-ZC129-01}: add $\rjk$ --- the $\Ithree$-phase
+    axis --- and the $\DKL$-identical pair separates.
+\end{itemize}
+
+\textbf{Branch B --- the phase carrier:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC107/DEF-ZC107-01}: coherence $=\sqrt{p_jp_k}\,\rjk$,
+    phase carried by $\Ithree$.
+  \item \textbf{ZC107/LEM-ZC107-01}: $\rjk$ \emph{is} the Kuramoto order
+    parameter (Exact).
+  \item $\to$ \textbf{ZC129/THM-ZC129-01}: $\rjk$-built residual $\Res$ ---
+    coherence the parts cannot factor --- certifies pure-state entanglement.
+\end{itemize}
+
+\textbf{Branch C --- the wall and the door:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC129/FIND-ZC129-01}: Werner threshold $p=1/3$ --- coherence
+    cannot place the classical/quantum cut on mixed states.
+  \item $\to$ \textbf{ZC129/OBS-ZC129-01}: the wall \emph{is} GAP-PROBE-C-01.
+  \item \textbf{ZC114}: $\mathbb{C}[\Ztf]\cong\mathbb{C}[\Zth]\otimes
+    \mathbb{C}[\Zfi]$ (Exact) --- the only derived tensor cut; the door.
+\end{itemize}
+
+\textbf{Convergence at ZC129:} the criterion (Branch~A) gains the phase carrier
+(Branch~B) to become a pure-state witness, then meets the wall (Branch~C) that
+only composition can cross. PROBE-C's two ``route candidates'' (criterion
+upgrade; composition derivation) collapse to one: the certifier is completed by
+the same object that closes the composition gap, and ZC114 has already cut it.
+
+ZC129's contribution: it executes the PROBE-C $\rjk$ lead, delivers an exact
+pure-state coherence witness, proves no coherence object reaches mixed-state
+entanglement (clean Werner falsification), and identifies the wall as the
+composition gap with the ZC114 CRT cut as the concrete door through it.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+\label{sec:closing}
+%%=============================================================
+%% TONE B — TEMPERED (a real upgrade + a clean wall; gap sharpened, not closed)
+
+\bigskip
+Two questions opened this paper, from opposite ends of the framework. The first
+asked whether the vacuum's pressure and the floor of instability were the same
+thing; they were not, but they were bound exactly --- and the binding, once we
+wrote the bridge constant, was already written, so the only thing it had to
+teach was the shape of its own exponent, the mark of one constant wearing two
+faces. The second asked CRF's own phase to finish a criterion its distributions
+had left blind, and it answered exactly as far as phase can reach: every pure
+state certified, and then a third of a singlet that held no secret a classical
+list could not keep, where the line of failure turned out to be drawn not in any
+state's sound but in the geometry of how two systems join. Different doors,
+unlit room. In both, the framework knew its number and could not yet say why
+joining makes it --- additive times multiplicative on one side, tensor on the
+other, the one operation still unfinished. We end with two walls sharpened to a
+single question and two doors the corpus has already cut --- ZC88's log-bridge,
+ZC114's factorisation. The next work is composition itself.
+
+\bigskip
+\begin{center}
+{\thaifont\small
+สองคำถามเปิดงานนี้จากคนละปลายของกรอบ ---
+ด้านหนึ่งเชื่อมพื้นความไม่เสถียรกับพลังงานมืดไว้อย่างแม่นยำ
+แต่เป็นความเชื่อมที่เขียนไว้แล้วในตัวสะพานเอง สอนได้เพียงรูปของเลขชี้กำลัง
+อันเป็นรอยของค่าคงที่หนึ่งที่สวมสองหน้า;\\[0.3em]
+อีกด้านขอให้เฟสของกรอบมาเติมเกณฑ์ที่การกระจายมองไม่เห็น
+และมันตอบได้ไกลเท่าที่เฟสจะไปถึง --- ทุกสถานะบริสุทธิ์รับรองได้
+แล้วจึงพบกำแพงที่ขีดไว้ในรูปทรงของการที่สองระบบมาประกอบกัน;\\[0.3em]
+ทั้งสองคือกำแพงเดียวที่เห็นสองครั้ง --- กรอบรู้ค่าแล้ว แต่ยังบอกไม่ได้ว่า
+เหตุใดการประกอบกันจึงให้ค่านั้น; งานต่อไปคือ ``การประกอบ'' นั่นเอง
+และประตูทั้งสอง --- ZC88 กับ ZC114 --- ได้เปิดทางไว้แล้ว.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

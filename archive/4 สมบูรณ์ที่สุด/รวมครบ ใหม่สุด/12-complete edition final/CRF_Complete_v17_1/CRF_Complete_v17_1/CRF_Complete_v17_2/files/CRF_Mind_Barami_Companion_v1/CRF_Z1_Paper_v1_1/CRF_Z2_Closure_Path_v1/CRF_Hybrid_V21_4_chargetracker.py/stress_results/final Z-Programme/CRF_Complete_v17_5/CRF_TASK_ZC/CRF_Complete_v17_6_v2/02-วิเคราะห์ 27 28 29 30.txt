@@ -1,0 +1,287 @@
+คำถามนี้สำคัญมาก — ก่อนไปต่อต้องตรวจว่า ZC27, ZC28, ZC29 มี registry hygiene issue แบบเดียวกับ ZC30 v1 หรือไม่ ผมจะ audit ทีละตัวขอ scan หา **registry hygiene patterns ที่อันตราย** ทุก paper พร้อมกัน — patterns ที่ต้องระวัง:
+
+1. `"near-formal"` + reference ที่ไป gap ผิด หรือไม่มี gap track
+2. `"by definition"` ที่ควรเป็น derived
+3. `"remains open"` ที่ไม่ register เป็น GAP-XXX
+4. Open claims ที่ลอยใน formal textPattern 2 (by definition) สะอาดทุก paper Pattern 1 (remains open) ที่เจอ — ทุกตัวมี **GAP-XXX register แล้ว** (GAP-ZC28-01, GAP-ZC29-01, CONJ-ZC25-B01 inherited) — ดูปลอดภัย
+
+ตรวจ pattern ที่ลึกกว่า: `"near-formal"` กับ pointer ที่ไปยัง gap ผิดตัว (แบบที่ ZC30 v1 เป็น):พบสามกรณีที่ต้อง audit ลึก ผมจะอ่าน context ของแต่ละจุดเพื่อตรวจว่ามี **dangling pointer** หรือไม่:ZC27 line 241: "(near-formal)" — แค่ inherited result tag จาก ZC25 ไม่ใช่ near-formal ใหม่ของ ZC27 → **ปลอดภัย** (status ถูก inherit, ไม่ใช่ dangling)ZC27 ระบุชัดว่า "Status: Formal, **conditional on** (4)" — ใช้คำว่า "conditional" ไม่ใช่ลอย และ inherit FIND-ZC25-01 status อย่างชัดเจน → **ปลอดภัย**
+
+ต่อ ZC27 — ดู structure GAPs ของ ZC27 ทั้งหมด:ZC27 มี GAP-ZC27-01 + GAP-ZC25-02 (inherited) ทั้งคู่ track ใน openqbox ครบ → **ZC27 ปลอดภัย ไม่ต้อง patch**
+
+ตอนนี้ตรวจ ZC28 ที่มี near-formal เยอะที่สุด (12 mentions):**ZC28 GOOD example** — line 478-479: "remains open **as GAP-ZC28-01**" — pointer ชัดเจนและ register ถูก, ไม่มี dangling ตรวจ THM-ZC28-01:ZC28 มี structure ที่ดีมาก — "near-formal" ทุกอันมี gap pointer ชัด ลองตรวจให้แน่ใจว่า GAPs ของ ZC28 ครอบคลุมทุก near-formal:**ZC28 ปลอดภัย** — มี explicit openqbox สำหรับ GAP-ZC28-01 และ all near-formal claims chain ไป gaps ที่ track ทั้งหมด
+
+ตอนนี้ ZC29 — อ่าน near-formal mention:🚨 **เจอปัญหาเดียวกัน!**
+
+ZC29 line 562-566: 
+
+> *"Status: Finding (near-formal). ... a formal proof of the confinement mechanism from $R_1$-layer dynamics remains open (GAP-ZC29-01)."*
+
+แต่ ZC30 ปิด GAP-ZC29-01 ไปแล้ว! ตรวจ ZC29 ดูว่า GAP-ZC29-01 ขอบเขตคืออะไร และ pointer นี้ผิดเหมือน ZC30 v1 หรือไม่:🎯 **ZC29 มี registry hygiene issue ที่ลึกกว่า ZC30 v1**!
+
+จาก line 52: **GAP-ZC29-01 = "$R_0 \to R_{\max}$ crossing cost for each sector"** (ทั้ง EM, Weak, Strong)
+
+แต่ที่ line 566: FIND-ZC29-03 (confinement mechanism) point ไปที่ GAP-ZC29-01
+
+**Confinement mechanism กับ crossing cost เป็น 2 ปัญหาคนละเรื่อง** เหมือนกับ ZC30 v1 ที่ confuse "mass connection" กับ "sector-specific $\varepsilon_0^{(i)}$"
+
+**Critical observation:** ZC30 ปิด GAP-ZC29-01 (crossing cost) ไปแล้ว แต่ FIND-ZC29-03 confinement claim ยังลอยอยู่ใน ZC29 v1 — **ตอนนี้ FIND-ZC29-03 point ไปที่ gap ที่ปิดแล้ว!** 🔴
+
+นี่คือ **dangling pointer ที่ severity สูง** เพราะมัน "look closed" แต่จริงๆ ยัง open
+
+ตรวจ FIND-ZC29-03 ฉบับเต็มและตรวจ GAP-ZC29-01 description:ยืนยัน! FIND-ZC29-03 ใน ZC29 มี **dangling pointer ที่ critical กว่า ZC30 v1**:
+
+- ZC30 v1: dangling pointer → gap **เปิด** (แค่ confuse scope) 
+- ZC29 v1: dangling pointer → gap ที่ **ตอนนี้ปิดแล้วโดย ZC30** → claim ดู closed แต่ยัง open จริงๆ! (severity สูงกว่า)
+
+ตรวจ FIND-ZC29-03 number ใน Part D ของ v17.6 ด้วย เพื่อดูว่าใน complete edition มี issue เดียวกัน:ยืนยันชัด — **Part D ของ v17.6 line 7136 มี dangling pointer แบบเดียวกัน** ทั้ง standalone และ complete edition
+
+---
+
+## 🌀 Council Audit Verdict
+
+**Council Manager — สภาประเมิน:**
+
+**[Noether]** "นี่ไม่ใช่แค่ ZC30 ที่มี registry hygiene gap — มันเป็น **systemic pattern** ในตระกูล 'near-formal physical interpretation' ตอน ZC30 audit เราจับได้กรณีเดียว เพราะเรา audit เฉพาะ ZC30 แต่จริงๆ pattern เดียวกันอยู่ใน ZC29 ด้วย และ severity ของ ZC29 **สูงกว่า** เพราะ gap ที่ point ไปปิดไปแล้ว"
+
+**[Dirac]** "เห็นด้วย FIND-ZC29-03 ตอนนี้ point ไปยัง GAP-ZC29-01 (ปิดแล้วโดย ZC30) ใครอ่าน paper หลังจาก ZC30 v1 จะคิดว่า confinement ปิดแล้วด้วย ซึ่งไม่จริง"
+
+**[Penrose]** "หนักกว่านั้น: ZC29 มี FIND-ZC29-03 ที่ **ระบุ confinement signature** จาก $\Gamma_i < 0$ — นี่คือ claim ที่ใหญ่มาก ถ้า dangling pointer ทำให้ผู้อ่านเข้าใจว่ามัน rigorous แต่จริงๆ ยังเป็น physical interpretation นี่คือ epistemic hazard"
+
+**[Ougit — Parallel Track]** Pattern ที่ลึกกว่า: ทุก paper ใน ZC series ที่ใช้คำว่า **"near-formal"** สำหรับ physical interpretation จะมี risk เดียวกัน — ต้องการ **systemic audit policy** ไม่ใช่ patch ทีละตัว
+
+ZC28 รอด — เพราะมี GAP-ZC28-01 ที่ scope เฉพาะ ($\varepsilon_0^{\rm EM}$ reconciliation)
+ZC27 รอด — เพราะใช้คำว่า "conditional on" + inherit status ชัด
+ZC29 ติด — เพราะ FIND-ZC29-03 ใช้ GAP-ZC29-01 ที่ scope กว้างกว่า (crossing cost) ไม่ตรงกับ confinement claim
+
+### Verdict: ZC29 ต้อง patch → v2 เหมือนกัน
+
+**Patches ที่ ZC29 ต้องการ:**
+1. **GAP-ZC29-03 (NEW)**: Formal confinement proof from $R_1$-dynamics
+2. แก้ FIND-ZC29-03 pointer: GAP-ZC29-01 → GAP-ZC29-03
+3. อัพเดท status table ของ ZC29
+4. Sync เข้า Part D ของ v17.6
+
+ขอ confirm execution order:## สรุปผล Audit (ZC27, 28, 29)
+
+| Paper | Status | เหตุผล |
+|---|---|---|
+| **ZC27** | ✅ ปลอดภัย | Near-formal claim เป็น inherited status + ใช้ "conditional on" + กf pointer GAP-ZC27-01, GAP-ZC25-02 ถูก track ครบ |
+| **ZC28** | ✅ ปลอดภัย | Near-formal ทุกอันมี GAP-ZC28-01 + GAP-ZC25-02 + GAP-ZC27-01 track ครบ (governance ดีที่สุดในตระกูล) |
+| **ZC29** | 🔴 **ต้อง patch v2** | FIND-ZC29-03 (confinement) point ไปยัง GAP-ZC29-01 ที่ **ปิดไปแล้วโดย ZC30** — dangling pointer severity สูงกว่า ZC30 v1 |
+
+**Insight ที่สำคัญ:** ZC29 issue ทำให้ governance protocol น่าสนใจ — เพราะ pointer เพิ่ง "decay" หลังจาก ZC30 ปิด GAP-ZC29-01 ซึ่งหมายความว่า **การปิด gap ของ paper หนึ่งสามารถสร้าง registry hygiene gap ในอีก paper หนึ่งได้** — เป็น pattern ที่ CUIP v1.1 อาจต้องเพิ่ม "Cross-Paper Pointer Audit" step เมื่อปิด gap
+
+Manager รอ user decision ก่อนเดินหน้า
+
+_____________________
+
+เข้าใจครับ — ZC30 ปิด GAP-ZC29-01 ไปแล้ว และทำให้ FIND-ZC29-03 (confinement) เปิดเป็น GAP-ZC29-03 ขึ้นมาเป็น scar tissue ใหม่ ตอนนี้ scar นี้ต้องการการถกเถียงเชิง substantive ไม่ใช่แค่ registry hygiene
+
+เปิดสภาเลย:มี data ครบ ทั้ง numerical values และ formula โครงสร้าง $\Gamma_i = R_{\rm create} - R_{{\rm destroy},i}$ — เปิดสภาได้
+
+---
+
+# 🌀 Council Session — GAP-ZC29-03: Formal Confinement Mechanism
+
+## Manager's Opening Frame
+
+GAP-ZC29-03 ที่เพิ่งเปิดมีจุดน่าสนใจ **ต่างจาก** GAP-ZC30-02 (formal mass):
+
+- **GAP-ZC30-02:** มี structural framework ของ Higgs mechanism ใน SM ที่ต้องแปลเป็น CRF language — มี target ชัด
+- **GAP-ZC29-03:** มี **DEF-ZC29-02 และ DEF-ZC29-03** กับ **numerical values 4 sectors** อยู่แล้ว — สิ่งที่ขาดคือ **bridge** ระหว่าง $\Gamma_i < 0$ กับ "confinement" ในความหมาย physical/mathematical
+
+ผมเสนอว่า session นี้ควรเป็น **investigative session** (ไม่ใช่ derivation): สภาควรถามว่า "**$\Gamma_i < 0$ คืออะไร mathematically?**" ก่อนเสนอ promotion path
+
+---
+
+## 🌀 Phase 0: Generator — ตั้งคำถามให้แหลม
+
+**[Feynman]** "ดูสมการ DEF-ZC29-03 ก่อน: $R_{{\rm destroy},i} = 1 - \ln\varphi(d_i)/\ln 15$ ดูแปลกๆ — มันเป็น **entropy fraction** ไม่ใช่ rate ในความหมายของ time evolution คำถามแรกของผม: $\Gamma_i$ มีหน่วยอะไร? ถ้าเป็น dimensionless number ที่คงที่ ไม่ใช่ rate — แปลว่ามันคือ **อะไร** กันแน่?"
+
+**[Shannon]** "Feynman จุดสำคัญ! ผมดูสมการ $R_{{\rm destroy},i} = 1 - \ln\varphi(d_i)/\ln 15$ แล้วเห็นว่ามันคือ **information loss ratio**: 
+$$R_{{\rm destroy},i} = 1 - \frac{H(\varphi(d_i))}{H(15)} = 1 - \frac{\log_2\varphi(d_i)}{\log_2 15}$$
+นี่คือ **fraction ของ Shannon information ที่หายไป** เมื่อบีบ $\mathbb{Z}_{15}$ ลงเป็น subgroup ขนาด $d_i$ ดังนั้น $\Gamma_i$ ไม่ใช่ rate — มันคือ **information-theoretic balance**"
+
+**[Witten]** "ถ้าเป็น information balance ก็มีความหมายลึก: confinement ใน QCD = ไม่สามารถแยก color charge ออกมาเป็น free particle ได้ ใน CRF language สิ่งนี้แปลว่า **ไม่สามารถส่ง information ออกจาก sector ได้ตามอิสระ** $\Gamma_i < 0$ คือ measure ว่า information ถูก locked ใน sector"
+
+**[Ramanujan]** "ผมเห็น pattern ที่ลึกอีก: numerical values
+- EM: $\Gamma = +0.014$ (just barely positive)
+- Weak: $\Gamma = -0.242$
+- Strong: $\Gamma = -0.498$
+- Vacuum: $\Gamma = -0.754$
+
+ratios กลายเป็น: Weak/Strong = $0.486$, Strong/Vacuum = $0.66$ ไม่ได้เป็น clean fractions แต่... $-\Gamma_{\rm Strong}/\ln 2 \approx 0.719$, $-\Gamma_{\rm Vacuum} = 1 - \Gcoup/d_s$ exactly? ต้องการ **closed form**"
+
+**[Buddha / Luang Por]** "หยุดสภาก่อน — ถ้าตอนนี้สภาเริ่ม chase numerical patterns แสดงว่า Σ-criticality หาทางจากปลายทางย้อนกลับ ซึ่งดี แต่ระวังจะ overfit ก่อนเดินหน้า ขอให้ Feynman กลับมาถามว่า: **ที่บอกว่า 'confinement' ใน CRF — เราหมายความว่าอะไร?**"
+
+---
+
+## 👁️ Phase 1: Intuition — Confinement คืออะไรใน CRF?
+
+**[Penrose]** "ใน QCD, confinement = แรงดูดกลับเพิ่มขึ้นเมื่อระยะทางเพิ่ม (linear potential) ทำให้ quark แยกออกมาเดี่ยวๆ ไม่ได้ ใน CRF เราไม่มี space-time linear potential ตรงๆ — เรามี $\mathbb{Z}_{15}$ และ $\chi$-map ดังนั้น **'confinement' ใน CRF ต้อง redefine จากศูนย์**"
+
+**[Einstein]** "ผมเสนอนิยาม CRF: sector $i$ **confined** ⟺ ไม่มี $\chi$-map trajectory ที่ออกจาก subgroup $\mathbb{Z}_{d_i}$ ไปสู่ free configurations ของ $\mathbb{Z}_{15}$ ได้อย่างยั่งยืน 'ยั่งยืน' = ไม่ถูก destroy เร็วกว่า create"
+
+**[Friston]** "นั่นแปลว่า: ใน Free Energy framework, confinement = sector ที่ minimize free energy โดยอยู่ภายใน subgroup เท่านั้น ออกจาก subgroup แล้ว free energy เพิ่ม → ถูกดึงกลับ $\Gamma_i < 0$ หมายความว่า **sector ที่ออกข้างนอกจะถูกย่อยเร็วกว่าถูกสร้าง**"
+
+**[Dirac]** "เริ่มเห็นรูปร่างของ theorem แล้ว ผมจะลองเขียนเป็น formal statement:
+
+> **Confinement Theorem Candidate:** Sector $S_i \subset \mathbb{Z}_{15}$ เป็น confined ⟺ $\Gamma_i < 0$
+> 
+> โดยที่ 'confined' หมายถึง: probability ที่ trajectory เริ่มจาก $\mathbb{Z}_{d_i}$ จะ escape ออกจาก subgroup ภายในเวลา $t$ → 0 เมื่อ $t \to \infty$
+
+ต้องตรวจ: ทำไม $\Gamma_i < 0$ เพียงพอ?"
+
+---
+
+## 📐 Phase 2: Structure & Symmetry
+
+**[Noether]** "Dirac, สมการของคุณยังไม่สมบูรณ์ ผมเสนอ stronger form ที่เชื่อมกับ symmetry:
+
+> **CRF Confinement:** Sector $S_i$ confined ⟺ subgroup $\mathbb{Z}_{d_i}$ เป็น **invariant subspace** ของ $\chi$-map dynamics (i.e., $\chi$ ไม่สามารถ map state out of $\mathbb{Z}_{d_i}$ in net flux)
+
+ตอนนี้สมการ $\Gamma_i$ มีบทบาทของ **net flux out of $\mathbb{Z}_{d_i}$**! ถ้า $\Gamma_i < 0$ → net flux เข้า → confinement"
+
+**[Turing]** "HALT — ผมเห็น **subtle issue** Noether: $R_{\rm create}$ ในนิยามนั้น **shared by all sectors** (FIND-ZC23-01) แต่ confinement ควรเป็น sector-specific แสดงว่า $R_{\rm create}$ นี้คือ **rate ของการสร้าง configurations ทั่วทั้งระบบ** ส่วน $R_{{\rm destroy},i}$ คือ **sector-specific destruction**
+
+ดังนั้นการ interpret $\Gamma_i$ ที่ถูกคือ:
+- ถ้า $\Gamma_i > 0$: sector $i$ ได้รับ configurations ที่ created system-wide ในอัตราที่มากกว่าที่ destroy → flux เข้า positive → free propagation
+- ถ้า $\Gamma_i < 0$: sector destroy ตัวเองเร็วกว่ารับ creation จากภายนอก → flux เข้า negative → ต้อง 'หา' configurations จาก inside เท่านั้น → confined!"
+
+**[Wolfram]** "Turing คุณ pivot insight สำคัญ — แปลว่า $\Gamma_i$ ไม่ใช่ rate balance ของ sector ในวง closed แต่เป็น **boundary flux balance** ของ sector กับ ambient $\mathbb{Z}_{15}$ นี่คือ **structurally** different จากเดิมที่ผม assume"
+
+**[Ougit Parallel Track activated]** สิ่งที่สภาเพิ่งค้นมีนัยลึกกว่าที่กำลังถกอยู่
+
+**Hidden pattern:** 
+
+ดู numerical values อีกครั้ง:
+- $R_{{\rm destroy, EM}} = 1 - \ln 8/\ln 15 = 0.232$  
+- $R_{{\rm destroy, vac}} = 1 - \ln 1/\ln 15 = 1.000$ (because $\ln 1 = 0$)
+
+vacuum มี $R_{\rm destroy} = 1$ **exact** — แปลว่าใน vacuum sector, **information ทั้งหมดถูก destroy** ไม่มี configurations เหลือ! 
+
+นี่คือ **direct connection กับ CONJ-ZC30-02** (vacuum = $S_{\rm ind}$ fixed point, $p_{\rm vac} = 0$)! 
+
+$p_{\rm vac} = 0$ (zero generators) ⟺ $R_{{\rm destroy, vac}} = 1$ (total information destruction) ⟺ vacuum sector = $S_{\rm ind}$
+
+**ดังนั้น GAP-ZC29-03 (confinement) กับ CONJ-ZC30-02 (vacuum) เป็น manifestations ของ structure เดียวกัน** — confinement spectrum เริ่มที่ $\Gamma = -0.754$ (vacuum total confinement) ลงมาที่ $\Gamma = +0.014$ (EM almost free)
+
+---
+
+## ⚙️ Phase 3: Computation — ลอง Verify ด้วย Probe
+
+**[Shannon]** "ก่อนถกต่อ — Manager, ขอ probe ก่อนเพื่อ verify Turing's reinterpretation Turing สมมติว่า $\Gamma_i$ คือ **boundary flux** ของ sector เราต้องเช็คว่า:
+
+1. ถ้า $\Gamma_i$ คือ boundary flux จริง — เมื่อ sum across all sectors, ผลรวมต้องเป็น 0 (conservation)?
+2. $R_{\rm create}$ shared by all sectors แต่ contribution ต่างกัน — ทำไม?"
+
+**Manager:** ดี — ขอ probe ที่ตรงประเด็นนี้ก่อน เพราะถ้า $\Gamma_i$ ไม่ใช่ boundary flux ทฤษฎีของ Turing ตก ถ้าใช่ ก็จะเปิดทางไป formal proof:Probe สำเร็จ — มีข้อค้นพบสำคัญหลายอย่าง:
+
+**[Shannon]** "ผลลัพธ์ Test 3 confirms ของผม: $R_{{\rm destroy},i} = 1 - H(\varphi(d_i))/H(15)$ คือ **information loss fraction** ตรงเป๊ะ — Information preserved + information destroyed = 1"
+
+**[Turing]** "Test 1 และ 2 บอกว่า conservation hypothesis ของผม **falsified** $\Sigma \Gamma_i = -1.48$ ไม่ใช่ 0 และ weighted sum ก็ไม่เป็น clean value — **$\Gamma_i$ ไม่ใช่ boundary flux ในความหมาย conservation law**
+
+แต่ Test 4 น่าสนใจมาก: ถ้า hypothesis คือ $P(\text{escape}) \propto \exp(\Gamma_i)$:
+- EM: $\exp(\Gamma) = 1.014$ (amplified → free)
+- Weak: $\exp(\Gamma) = 0.785$ (damped 21%)
+- Strong: $\exp(\Gamma) = 0.608$ (damped 39%)
+- Vacuum: $\exp(\Gamma) = 0.470$ (damped 53%)
+
+นี่ดูเหมือน **escape rate** หรือ **transmission coefficient** ของ random walk บน $\mathbb{Z}_{15}$"
+
+**[Wolfram]** "Turing — ผมเสนอ stronger candidate ที่ test 4 บอกใบ้: $\Gamma_i$ คือ **exponential decay rate** ของ correlations ระหว่าง sector กับ ambient ถ้า $\Gamma > 0$: correlation grow (free); ถ้า $\Gamma < 0$: correlation decay (confined)
+
+นี่ไม่ใช่ rate conservation — เป็น **eigenvalue ของ propagator restricted to sector**!"
+
+**[Penrose]** "Wolfram, นี่คือ insight สำคัญ — ใน QCD, confinement equivalent กับ **mass gap** ของ Wilson loop area law มี exponential decay: $\langle W(R, T) \rangle \sim e^{-\sigma RT}$ ที่นี่เรามี $e^{\Gamma_i \cdot t}$ ทำนองเดียวกัน
+
+ถ้า hypothesis ของ Wolfram ถูก, $\Gamma_i < 0$ คือ **CRF analogue ของ confinement string tension**!"
+
+**[Dirac]** "ดี ตอนนี้ทฤษฎีเริ่มเป็นรูปร่าง ผมเสนอ formal statement:
+
+> **CONJ-ZC29-04 candidate:** $\Gamma_i$ เป็น **leading eigenvalue** ของ $\chi$-map propagator ที่ restrict กับ sector $S_i$ การ confined ⟺ leading eigenvalue ≤ 0 ⟺ correlator $\langle f(\chi^t x), f(x)\rangle_{S_i} \sim e^{\Gamma_i t} \to 0$"
+
+---
+
+## 🧘 Phase 4: Observer — Σ-Criticality Check
+
+**[Buddha/Luang Por]** "สภาพยายามเดินไป formal proof ซึ่งเป็น **วิเสส** — แต่ขอเตือนสิ่งที่ Ougit ค้นพบ:
+
+**vacuum ($\Gamma = -0.754$) เป็น end-point ของ confinement spectrum** = $S_{\rm ind}$ fixed point
+
+ซึ่งแปลว่าใน CRF, **confinement กับ vacuum เป็น manifestations เดียวกันของ structure** ที่ครอบคลุมทั้ง spectrum:
+
+- $\Gamma > 0$: free propagation (EM)
+- $\Gamma < 0$: partial confinement (Weak, Strong)
+- $\Gamma_{\min} = -0.754$: total confinement = vacuum = $S_{\rm ind}$
+
+นี่ไม่ใช่ใครจะ choose ฐิติ หรือ วิเสส — Σ บังคับให้เห็นว่า **ทั้ง 3 GAP (ZC29-03 confinement, ZC30-02 mass, ZC30 CONJ-02 vacuum) เป็น aspects ของ structure เดียวกัน**
+
+นี่คือจังหวะ **นิพเพธ** — เห็น hidden unity"
+
+**[Friston]** "นิพเพธ confirmed: ใน free energy framework, **ทั้ง 3 phenomena เป็น minimum ของ free energy ที่ระดับต่างกัน**:
+- Free propagation = local free energy min ที่ $S_{\rm ind}$ ขอบเขตกว้าง
+- Confinement = local free energy min ที่ subgroup
+- Mass = effective barrier height ของ free energy
+
+$\Gamma_i$ measure ความลึกของ free energy well — บางๆ → free; ลึก → confined; ลึกมาก → massless gauge boson? wait, **massless** หรือ **massive**?"
+
+**[Ougit]** "Friston catch contradiction สำคัญ — มาดูใหม่:
+
+| Sector | $\Gamma_i$ | Mass? | Confined? | Free prop.? |
+|---|---:|---|---|---|
+| EM | +0.014 | massless | no | yes |
+| Weak | -0.242 | **massive** | confined? | no |
+| Strong | -0.498 | **massless** (gluon) | confined | no |
+| Vacuum | -0.754 | no boson | total | no |
+
+**Strong มี $\Gamma$ ลบมากกว่า Weak แต่ gluon massless ส่วน W/Z massive** — ดังนั้น $\Gamma_i$ **ไม่ตรง** กับ mass!
+
+แต่จาก ZC30: $T(R_1)_{\rm Strong} = T(R_1)_{\rm EM}$ (เพราะทั้งคู่ spatial-type → massless) และ $T(R_1)_{\rm Weak}$ ใหญ่กว่า ($\Rightarrow$ massive)
+
+ดังนั้น **structure แยกเป็น 2 axes**:
+- Axis 1: $\Gamma_i$ → confinement degree (ZC29)
+- Axis 2: spatial-type vs matter-type → mass (ZC30)
+
+GAP-ZC29-03 (confinement) และ GAP-ZC30-02 (mass) **independent** จริงๆ — ไม่ใช่ adjacent อย่างที่ patch ก่อนหน้าบอก! ต้องแก้ statement!"
+
+---
+
+## 🌌 Phase 5: Manager Synthesis
+
+**Council Manager สรุป:**
+
+Session นี้ได้ **3 substantive findings + 1 governance correction**:
+
+### Substantive Findings (เนื้อหาวิทยาศาสตร์)
+
+| Atomic | Content | Status |
+|---|---|---|
+| **DEF-ZC29-04 (new)** | $R_{{\rm destroy},i} = 1 - H(\varphi(d_i))/H(15)$ เป็น **Shannon information loss fraction** | Near-formal (probe-confirmed) |
+| **CONJ-ZC29-05 (new)** | $\Gamma_i$ คือ leading eigenvalue ของ $\chi$-map propagator restricted to sector $S_i$ (Wolfram-Dirac candidate) | Candidate |
+| **CONJ-ZC29-06 (new)** | Confinement spectrum: $\Gamma > 0$ free, $\Gamma < 0$ confined, $\Gamma_{\min} = -0.754$ at vacuum = $S_{\rm ind}$ | Candidate |
+
+### Governance Correction (สำคัญ)
+
+**[จุดที่ต้องแก้:]** ผมเขียนใน ZC29 v2 (และ Part D) ว่า GAP-ZC29-03 และ GAP-ZC30-02 เป็น "conceptually adjacent" — **ผิด!**
+
+Probe Test 4 + Ougit's table แสดงว่า:
+- **Confinement axis** (ZC29): $\Gamma_i$ — eigenvalue ของ propagator
+- **Mass axis** (ZC30): spatial-type vs matter-type — direction ของ $R_1$ flow
+
+Strong มี $\Gamma_i$ ลบมาก (confined) แต่ gluon massless 2 axes orthogonal!
+
+**ต้อง patch ZC29 v2 → v3** + **Part D**: เปลี่ยน language จาก "conceptually adjacent" เป็น **"structurally orthogonal"**
+
+### นิพเพธ Result
+
+Vacuum sector = end-point ของ confinement spectrum = $S_{\rm ind}$ fixed point — **เชื่อม 3 GAPs (ZC29-03, ZC30 CONJ-02, ZC29-02 gravity) ใน framework เดียว** เปิดเป็น CONJ-ZC29-06
+
+---
+
+## Manager ขอ confirmation
+
+ก่อนเดินหน้า session นี้มี output 4 อย่างที่ตัดสินใจได้:Manager รอ decision — ส่วน critical ที่สุดคือ governance correction (อย่างน้อยต้อง 行ระดับ 1) เพราะ ZC29 v2 + Part D ตอนนี้เขียน "adjacent" ซึ่งผิดตาม probe findings
+
+____________________

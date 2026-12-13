@@ -1,0 +1,69 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+def run_crf_session(beta_val, noise_val, steps=2000, n_nodes=200):
+    LN2 = np.log(2)
+    EPS_0 = LN2 / 2
+    D_0 = 1.0
+    ALPHA = LN2
+    D_DIFF = LN2**2 / D_0
+    
+    omega = np.random.normal(0, EPS_0, n_nodes)
+    
+    for i in range(steps):
+        diff = np.abs(omega[:, None] - omega[None, :])
+        W = np.exp(-diff / EPS_0)
+        np.fill_diagonal(W, 0)
+        L = np.diag(W.sum(axis=1)) - W
+        
+        relational_flow = -D_DIFF * (L @ omega)
+        growth = ALPHA * omega
+        saturation = -beta_val * (omega**3)
+        xi = np.random.normal(0, noise_val, n_nodes)
+        
+        omega += (relational_flow + growth + saturation + xi)
+        
+        theta = 1 - np.exp(-(omega**2) / D_0)
+        omega[omega > theta] *= (1 - theta[omega > theta])
+
+    W = np.exp(-np.abs(omega[:, None] - omega[None, :]) / EPS_0)
+    prob_matrix = W / (W.sum(axis=1, keepdims=True) + 1e-9)
+    walk_len = 10
+    p_t = np.trace(np.linalg.matrix_power(prob_matrix, walk_len)) / n_nodes
+    d_s = -2 * np.log(p_t + 1e-9) / np.log(walk_len)
+    return d_s
+
+# ============================================================
+# FINE SWEEP EXECUTION (v1.7)
+# ============================================================
+beta_range = np.linspace(3.5, 4.0, 6)     # โฟกัสช่วง Beta สูงขึ้น
+noise_range = np.linspace(0.001, 0.005, 5) # Noise ต่ำมาก
+results = np.zeros((len(beta_range), len(noise_range)))
+
+print("Starting CRF Sweep v1.7...")
+for i, b in enumerate(beta_range):
+    for j, n in enumerate(noise_range):
+        ds_result = run_crf_session(b, n)
+        results[i, j] = ds_result
+    print(f"Beta {b:.2f} processed.")
+
+# ============================================================
+# VISUALIZATION
+# ============================================================
+plt.figure(figsize=(10, 8))
+plt.imshow(results, extent=[noise_range[0], noise_range[-1], beta_range[0], beta_range[-1]], 
+           origin='lower', aspect='auto', cmap='viridis')
+plt.colorbar(label='Measured Spectral Dimension ($d_s$)')
+plt.contour(results, levels=[3.0], colors='red', 
+            extent=[noise_range[0], noise_range[-1], beta_range[0], beta_range[-1]])
+plt.title("CRF Sweep v1.7: Searching for Stable 3D Attractor")
+plt.xlabel("Informational Heat (Noise)")
+plt.ylabel("Constraint Strength (Beta)")
+plt.show()
+
+ผล
+
+Starting CRF Sweep v1.7... Beta 3.50 processed. Beta 3.60 processed. Beta 3.70 processed. Beta 3.80 processed. Beta 3.90 processed. Beta 4.00 processed. 
+
+￼
+

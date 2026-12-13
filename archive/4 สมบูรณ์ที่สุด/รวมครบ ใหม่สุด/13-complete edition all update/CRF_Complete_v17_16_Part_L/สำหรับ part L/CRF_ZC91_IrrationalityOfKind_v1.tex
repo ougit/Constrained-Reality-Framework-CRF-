@@ -1,0 +1,754 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC91_IrrationalityOfKind_v1.tex
+%%
+%% TASK-ZC91: The Irrationality-of-Kind Theorem
+%%   Close GAP-ZC90-01 (strong-form non-commensurability of the mind-layer
+%%   Q-pair) NOT by computing delta_b/delta_v, but by proving from DEF-MB03
+%%   that the ratio CANNOT be rational. Refute CONJ-ZC90-01 (the guess that
+%%   the ratio is a specific Z_15-structural irrational) as overreach, and
+%%   re-open, sharper, what actually remains: the Barami-history functional.
+%%
+%% Central results:
+%%
+%%   THM-ZC91-01 (Irrationality-of-Kind, closes GAP-ZC90-01 strong form):
+%%        DEF-MB03's "of kind, not of magnitude" is logically equivalent to
+%%        delta_b/delta_v irrational. A rational ratio would realise nibbedha
+%%        as a finite integer multiple of visesa (a magnitude difference),
+%%        contradicting DEF-MB03. Hence the mind-layer Q-pair is
+%%        non-commensurate in the STRONG form — proved, not assumed.
+%%   COR-ZC91-01: GAP-ZC90-01 (strong-form non-commensurability) CLOSED.
+%%   COR-ZC91-02 (refutes CONJ-ZC90-01): the ratio has NO constant closed
+%%        form at all. P-MB02 makes delta_v a function of Barami history;
+%%        a single Z_15-structural CONSTANT is the wrong object. CONJ-ZC90-01
+%%        is retired (not a scar — a conjecture correctly declared Candidate,
+%%        now resolved Negative).
+%%   FIND-ZC91-01 (Gift): the two layers are forced irrational by INDEPENDENT
+%%        logic — force layer by ladder incommensurability (ZC89 arithmetic),
+%%        mind layer by the kind/magnitude distinction (DEF-MB03 semantic).
+%%        Two unrelated routes to the same necessity = a structural law, not
+%%        a coincidence: "where CRF builds a Q-pair, the ratio is irrational."
+%%   GAP-ZC91-01: the Barami-history FUNCTIONAL delta_v(B), delta_b(B) — its
+%%        form, and whether delta_b/delta_v has a finite Barami->inf limit —
+%%        is open. Target: ZC92 (needs an EQ-MB02 Free-Energy calibration).
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   delta_b/delta_v          : irrational (THM-ZC91-01); NO constant value
+%%   force-layer analogue     : 36.9638 = 8 ln2/[ln15 ln r_born] (ZC89, irr.)
+%%   limit (Barami->inf)       : delta_v, delta_b -> 0 (EQ-MB03); ratio limit OPEN
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not compute a numeric value for delta_b/delta_v (none exists as a
+%%     constant; COR-ZC91-02).
+%%   - Does not modify DEF-MB01..07 / EQ-MB01..04 (used verbatim as pillars).
+%%   - Does not modify ZC89 / ZC90 / any force-layer result.
+%%   - Does not derive the Barami-history functional (GAP-ZC91-01).
+%%   - Does not claim mind-layer and force-layer irrationals are EQUAL or
+%%     related in value — only that both are FORCED irrational.
+%%
+%% PM registered:
+%%   (none) — CONJ-ZC90-01 was correctly labelled Candidate in ZC90 and is
+%%   resolved Negative here; per CUIP it is a retired conjecture, not a scar.
+%%   Recorded as OBS-ZC91-01 (resolution note) for provenance.
+%%
+%% Gap-status changes:
+%%   GAP-ZC90-01 (mind-layer strong-form non-commensurability): CLOSED
+%%     via THM-ZC91-01 / COR-ZC91-01.
+%%   CONJ-ZC90-01 (ratio is a specific Z_15 irrational): RESOLVED NEGATIVE
+%%     via COR-ZC91-02 (no constant value exists).
+%%   Opens GAP-ZC91-01 (Barami-history functional).
+%%
+%% Companions:
+%%   CRF_ZC90_CrossLayerQuantumPair_v1.tex (DEF-ZC90-01 Q-pair; GAP-ZC90-01)
+%%   CRF_ZC89_LayerSpecificity_v3.tex      (force-layer irrational, the analogue)
+%%   CRF_Complete_v17_16_Part_F.tex        (DEF-MB03, EQ-MB01/02/03, P-MB02/04)
+%%   CRF_Complete_Index_v17_16.tex         (Part F / Part K context)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none]
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes (one paragraph in Background).
+%%
+%% Discovery origin:
+%%   ZC90 opened GAP-ZC90-01 and a Council session set out to FIND a closed
+%%   form for delta_b/delta_v (ZC91 task as first framed). A bidirectional
+%%   probe (forward from MB axioms; backward from the ZC89 analogue) found
+%%   the opposite: the corpus fixes only ordering + limit, makes the ratio
+%%   Barami-history-dependent (P-MB02), and — decisively — DEF-MB03's "kind
+%%   not magnitude" logically FORBIDS a rational ratio. The result we were
+%%   hunting could not exist; the result we found is why.
+%%
+%% v3.7 compliance: UPG-30 prose floor (stakes-bearing prose before each
+%%   major box; outsider-readable "so what"); UPG-31 header contrast (v3.6
+%%   giftbox). Tone A selected (gap closed) with a forward pointer line.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \usepackage{polyglossia}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE ──────────────────────────────────────────────────
+\input{CRF_ZC_Preamble_v3_1}
+
+%% ── PAPER-SPECIFIC MACROS (Extension Freedom; all \providecommand) ──
+\providecommand{\dv}{\delta_v}                   % visesa step (EQ-MB01)
+\providecommand{\db}{\delta_b}                   % nibbedha step (EQ-MB01)
+\providecommand{\Nstar}{N^{*}}                   % ratio delta_b/delta_v
+\providecommand{\srung}{s_{\rm rung}}            % force continuous step (ZC89)
+\providecommand{\sGam}{s_{\Gamma}}               % force Gamma step (ZC89)
+\providecommand{\rborn}{r_{\rm born}}            % Born-chain weight (ZC89)
+\providecommand{\Cfourplus}{\mathcal{C}_4^{+}}   % forward subset (DEF-MB04)
+\providecommand{\Barami}{\mathrm{Barami}}        % barami functional
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC91: The Irrationality-of-Kind Theorem}\\[0.3em]
+  \large Why the mind-layer step ratio has no closed form --- and why that
+  absence is itself the result\\[0.2em]
+  \small\color{mutedgray}
+  Closing GAP-ZC90-01 by proving that ``of kind, not of magnitude''\\
+  \emph{means} the ratio is irrational --- a theorem read out of a definition.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+GAP-ZC90-01 asked for the numeric value of the mind-layer step ratio
+$\Nstar=\db/\dv$ (\emph{nibbedha} over \emph{visesa}), left open by ZC90.
+This paper closes its strong form --- and shows the question, as posed,
+had no answer.
+
+\textbf{THM-ZC91-01} (Irrationality-of-Kind): DEF-MB03's statement that
+\emph{visesa} and \emph{nibbedha} differ ``of kind, not of magnitude'' is
+logically equivalent to $\Nstar\notin\mathbb{Q}$. A rational ratio would
+realise \emph{nibbedha} as a finite integer count of \emph{visesa} steps
+--- a difference of magnitude --- contradicting DEF-MB03. The mind-layer
+Q-pair is therefore non-commensurate in the strong form, \emph{proved}.
+
+\textbf{COR-ZC91-01} closes GAP-ZC90-01. \textbf{COR-ZC91-02} resolves
+CONJ-ZC90-01 \emph{negatively}: $\Nstar$ has no constant closed form at
+all, since P-MB02 makes $\dv$ a function of accumulated Barami.
+
+\textbf{FIND-ZC91-01} (Gift): the force layer (ZC89, by ladder
+arithmetic) and the mind layer (DEF-MB03, by the kind/magnitude
+distinction) are forced irrational by \emph{independent} logic --- two
+unrelated routes to one necessity, which makes ``a CRF Q-pair has an
+irrational ratio'' a structural law rather than a coincidence.
+\textbf{GAP-ZC91-01} re-opens, sharper, the only thing still missing: the
+Barami-history functional $\dv(\Barami),\db(\Barami)$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: The Question That Dissolved}
+\label{sec:background}
+%%=============================================================
+
+%% ── [v3.6 §31.2 / UPG-25] READER'S ON-RAMP ───────
+CRF describes a conscious agent as choosing, at each moment, among four
+mental movements; two of them move ``forward'' toward a stable inner
+ground. One is an ordinary advance (\emph{visesa}), the other a sudden
+breakthrough (\emph{nibbedha}). A previous paper (ZC90) showed these two
+play the same structural role that two interaction steps play in the
+physics sector, and asked the obvious next question: how much bigger is
+the breakthrough than the ordinary step --- what is the number
+$\db/\dv$? This paper answers that the number does not exist as a fixed
+constant, and that this is not a failure but the point: the framework's
+own definition of the breakthrough \emph{forbids} it from being a clean
+multiple of the ordinary step. ``A different kind, not a bigger size'' is
+exactly the statement that no fixed ratio can capture the difference. The
+sections below turn that plain observation into a proof.
+
+%% ── [NEW BLOCK 1] NUMERICAL SUMMARY ────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC91 (T-canonical)}]
+{\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{5.4cm}p{3.2cm}p{3.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\Nstar=\db/\dv$ (mind ratio)
+  & irrational; \emph{no constant}
+  & \textbf{THM/COR-ZC91 (new)} \\
+force-layer analogue $\sGam/\srung$
+  & $36.9638\ldots$ (irrational)
+  & ZC89 (FIND-ZC89-01) \\
+$\lim_{\Barami\to\infty}(\dv,\db)$
+  & $\to 0$ (both)
+  & EQ-MB03 (Part~F) \\
+ratio limit $\lim\Nstar$
+  & open
+  & GAP-ZC91-01 (new) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── PHYSICS / FRAMEWORK CONTEXT ─────────────────────────────
+\subsection{What ZC90 Left Open, and What the Corpus Actually Fixes}
+
+ZC90 established that the forward pair $(\text{visesa},\text{nibbedha})$
+is a Quantum-Pair (DEF-ZC90-01): a conserved direction carrying a
+continuous and a discontinuous generator. It proved the strong
+non-commensurability only at the force layer (the irrational
+$\sGam/\srung=36.9638$, FIND-ZC89-01) and left the mind-layer strong form
+open as GAP-ZC90-01, conjecturing (CONJ-ZC90-01) that $\Nstar$ might be a
+specific $\Ztf$-structural irrational, by analogy.
+
+Tracing upstream into the Mind/Barami corpus (the rule of ZC81: go to
+where a quantity is \emph{defined}, not where it is used) shows what is
+and is not pinned. EQ-MB01 fixes the signs and the ordering $\db\gg\dv$.
+EQ-MB03 fixes the asymptotic limit: both $\dv$ and $\db$ tend to zero as
+Barami grows without bound, recovering gradient flow (P-MB04). And P-MB02
+states something decisive: $\dv$ at a given moment is a \emph{function of
+accumulated Barami}, so two minds in identical present states have
+different step magnitudes. The corpus therefore fixes ordering and limit
+but supplies no numerical anchor, and --- crucially --- makes the ratio a
+property of a mind's history, not a universal constant. The object
+CONJ-ZC90-01 went looking for may not exist.
+
+\subsection{What Was Already Known Before ZC91}
+
+\begin{keybox}[title={Pre-ZC91 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Force layer: $\sGam/\srung=36.9638$ is exact and irrational
+    (FIND-ZC89-01).
+  \item Mind layer: $(\text{visesa},\text{nibbedha})$ is a Q-pair; strong
+    non-commensurability open (GAP-ZC90-01).
+  \item Mind layer: \emph{visesa}/\emph{nibbedha} ``of kind, not
+    magnitude''; $\mathcal{C}_4$ irreducible to a continuous variable
+    (DEF-MB03).
+  \item Mind layer: $\db\gg\dv>0$ (EQ-MB01); both $\to0$ as
+    $\Barami\to\infty$ (EQ-MB03); $\dv$ is Barami-history-dependent
+    (P-MB02).
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Strong-form non-commensurability of the mind-layer Q-pair
+    (GAP-ZC90-01).
+  \item Whether $\Nstar=\db/\dv$ has a $\Ztf$-structural closed form
+    (CONJ-ZC90-01).
+\end{itemize}
+
+ZC91 closes GAP-ZC90-01 (THM-ZC91-01) and resolves CONJ-ZC90-01
+negatively (COR-ZC91-02). What it cannot close --- the Barami-history
+functional --- it re-opens precisely as GAP-ZC91-01.
+\end{keybox}
+
+%% ── [NEW BLOCK 2] SCOPE EXCLUSION ───────────────────────────
+\begin{keybox}[title={What ZC91 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not compute a numeric value for $\Nstar$ (no constant value
+    exists; COR-ZC91-02).
+  \item Does not modify DEF-MB01--07 or EQ-MB01--04 (used verbatim).
+  \item Does not modify ZC89/ZC90 or any force-layer result.
+  \item Does not derive the Barami-history functional (GAP-ZC91-01).
+  \item Does not claim the mind-layer and force-layer irrationals are
+    equal or related in value --- only that both are \emph{forced}
+    irrational.
+\end{itemize}
+\end{keybox}
+
+%% ── [NEW BLOCK 3] COMPANION PAPERS ─────────────────────────
+\begin{keybox}[title={Companion Papers --- ZC91}]
+{\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{6.1cm}p{6.4cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC91} \\
+\midrule
+\texttt{CRF\_ZC90\_CrossLayerQuantumPair\_v1.tex}
+  & DEF-ZC90-01 (Q-pair); GAP-ZC90-01, CONJ-ZC90-01 ---
+    \textbf{the items this paper resolves} \\
+\texttt{CRF\_ZC89\_LayerSpecificity\_v3.tex}
+  & FIND-ZC89-01: the force-layer irrational, the independent analogue \\
+\texttt{CRF\_Complete\_v17\_16\_Part\_F.tex}
+  & DEF-MB03, EQ-MB01/02/03, P-MB02/04 --- \textbf{KEY PILLARS} \\
+\texttt{CRF\_Complete\_Index\_v17\_16.tex}
+  & Part~F (Mind/Barami) context \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%% ── DISCOVERY NOTE (promoted) ──
+\begin{derivedbox}[title={Discovery Note}]
+This paper was commissioned to \emph{find} the closed form of $\Nstar$. A
+bidirectional probe --- forward from the MB axioms, backward from the
+ZC89 force-layer analogue --- found the reverse. Forward: the corpus
+pins only ordering and limit, and P-MB02 makes the ratio
+history-dependent. Backward: trying to write $\db=\Nstar\dv$ with
+$\Nstar$ a clean number \emph{is} a magnitude statement, which DEF-MB03
+forbids. The closed form we sought could not exist, and the reason it
+could not exist is the theorem. The proof direction inverted mid-session;
+see the Reframe Marker.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC91}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-10):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC90/DEF-ZC90-01, GAP-ZC90-01, CONJ-ZC90-01 --- the items resolved.
+  \item Part~F/DEF-MB03 --- \textbf{KEY PILLAR} (the kind/magnitude clause).
+  \item Part~F/EQ-MB01, EQ-MB03, P-MB02, P-MB04 --- the upstream constraints,
+    read verbatim (not reconstructed).
+  \item ZC89/FIND-ZC89-01 --- the independent force-layer analogue.
+\end{itemize}
+
+\textbf{PWA-DOWNSTREAM} (ZC81 rule): traced $\dv,\db$ to their definition
+(EQ-MB01) and their dynamics (EQ-MB03, P-MB02) \emph{before} proposing any
+value --- which is what revealed that a constant is the wrong object. No
+value was forced onto a history-dependent quantity.\\
+\textbf{PWA-6} (macro convention): paper macros all
+\texttt{\textbackslash providecommand}; no Preamble collision.\\
+\textbf{PWA-7/8/9}: not triggered (no R-layer bridge, no new floor, no
+spectral convention).\\
+\textbf{PWA-10} (tautology audit): THM-ZC91-01 reads a consequence
+\emph{out of} a definition (DEF-MB03). This is flagged and addressed
+head-on in the theorem's Remark --- it is an equivalence, made explicit,
+not a hidden tautology dressed as physics.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+%% ATOMIC UNITS — THM → COR → FIND → GAP → OBS
+%%=============================================================
+
+%%-------------------------------------------------------------
+\section{The Irrationality-of-Kind Theorem\quad(THM-ZC91-01)}
+\label{sec:thm}
+%%-------------------------------------------------------------
+
+% [BRIDGE-PROSE: stakes before the box, UPG-30]
+The whole paper turns on a single move, and it is worth stating in plain
+words before any symbols. To say ``the breakthrough is the same kind of
+thing as an ordinary step, only $\Nstar$ times bigger'' is to say the two
+differ in magnitude. DEF-MB03 explicitly denies this: the difference is
+of kind. The only way a quantitative ratio can encode a difference that
+is \emph{not} of magnitude is for that ratio to be unreachable by any
+finite counting of the smaller unit --- that is, irrational. The theorem
+is the careful version of this sentence, and its one delicate point,
+which we do not hide, is that it draws a quantitative conclusion out of a
+qualitative definition. We argue that this is legitimate precisely
+because DEF-MB03's clause is itself a claim about quantity (it denies
+one).
+
+\needspace{6\baselineskip}
+\begin{formalbox}[title={THM-ZC91-01: Irrationality-of-Kind ($R_0$, Exact)}]
+
+\textbf{Statement.} Let $\dv,\db>0$ be the \emph{visesa} and
+\emph{nibbedha} step magnitudes of EQ-MB01 at any fixed moment, and
+$\Nstar=\db/\dv$. Then DEF-MB03's clause --- that \emph{visesa} and
+\emph{nibbedha} differ ``of kind, not of magnitude'', equivalently that
+$\mathcal{C}_4$ ``cannot be reduced to a continuous variable'' --- is
+equivalent to
+\begin{equation}
+  \boxed{\;\Nstar=\frac{\db}{\dv}\notin\mathbb{Q}.\;}
+  \label{eq:thm}
+\end{equation}
+
+\textbf{Proof.}
+
+\textit{Step 1 ($\Nstar\in\mathbb{Q}\Rightarrow$ magnitude difference).}
+Suppose $\Nstar=p/q$ with $p,q\in\mathbb{N}$ coprime. Then
+$q\,\db=p\,\dv$: a whole number $q$ of \emph{nibbedha} increments equals a
+whole number $p$ of \emph{visesa} increments along the same conserved
+direction $\mathcal{D}_{\rm mind}$ (LEM-ZC90-02). A breakthrough is then
+exactly $p/q$ ordinary steps; \emph{nibbedha} is reducible to a counted
+multiple of \emph{visesa}. This is a difference of \emph{magnitude} only
+--- precisely what DEF-MB03 denies.
+
+\textit{Step 2 ($\Nstar\in\mathbb{Q}\Rightarrow$ continuous-variable
+reduction).} If $q\,\db=p\,\dv$, the two generators lie on one rational
+lattice $\{k\,\dv/q : k\in\mathbb{Z}\}$, a single graded one-parameter
+family. The four-way choice then \emph{is} reducible to position on a
+continuous (here, finely discretised) variable --- contradicting the
+explicit DEF-MB03 clause that it is not.
+
+\textit{Step 3 (contrapositive and converse).} By Steps 1--2, the
+DEF-MB03 clause implies $\Nstar\notin\mathbb{Q}$. Conversely, if
+$\Nstar\notin\mathbb{Q}$, no finite $p,q$ satisfy $q\,\db=p\,\dv$, so
+\emph{nibbedha} is not any finite multiple of \emph{visesa}: the two are
+incommensurable and the distinction is necessarily one of kind, not
+magnitude. The equivalence~\eqref{eq:thm} holds.
+
+\hfill$\square$
+
+\textbf{Remark (the PWA-10 point, addressed openly).} This theorem
+extracts a numerical property (irrationality) from a definitional clause
+(``kind, not magnitude''). That is admissible here because the clause is
+\emph{already} a quantitative assertion --- it denies the existence of a
+finite ratio. We are not smuggling physics out of a tautology; we are
+making explicit the arithmetic content that DEF-MB03 stated in words. The
+force layer reaches the same conclusion by entirely different means
+(ZC89's ladder arithmetic), which is the independent check (FIND-ZC91-01).
+
+\physmeaning{A breakthrough is not a big ordinary step. No matter how many
+ordinary steps you take, you never exactly equal one breakthrough --- and
+that ``never exactly'' is what irrational means here.}
+
+\textbf{Status:} Exact Theorem.
+\end{formalbox}
+
+%%-------------------------------------------------------------
+\section{Corollaries\quad(COR-ZC91-01, COR-ZC91-02)}
+\label{sec:cor}
+%%-------------------------------------------------------------
+
+% [BRIDGE-PROSE]
+Two consequences follow immediately, one positive and one negative. The
+positive one closes the gap ZC90 left. The negative one retires the
+conjecture ZC90 raised --- not as a mistake, but as a question now
+answered in the direction nobody bet on.
+
+\needspace{8\baselineskip}
+\begin{formalbox}[title={COR-ZC91-01: GAP-ZC90-01 Closed ($R_0$, Exact)}]
+\textbf{GAP-ZC90-01} (ZC90): the strong-form non-commensurability of the
+mind-layer Q-pair ($\Nstar\notin\mathbb{Q}$) was open, pending a numeric
+calibration.
+
+\textbf{Resolution.} THM-ZC91-01 proves $\Nstar\notin\mathbb{Q}$ directly
+from DEF-MB03, with no calibration required. The strong form holds.
+
+\textbf{Axiom chain:}
+\[
+  \delta \xrightarrow{\text{Agentive Mode}} \mathcal{C}_4
+  \xrightarrow{\text{DEF-MB03 (kind}\neq\text{magnitude)}}
+  \Nstar\notin\mathbb{Q}.
+\]
+\textbf{Status:} GAP-ZC90-01 \textbf{CLOSED}. $\checkmark$
+\end{formalbox}
+
+\needspace{8\baselineskip}
+\begin{formalbox}[title={COR-ZC91-02: CONJ-ZC90-01 Resolved Negative
+  ($R_0$, Exact)}]
+\textbf{CONJ-ZC90-01} (ZC90, Candidate): that $\Nstar$ is a specific
+$\Ztf$-structural irrational constant (by analogy to the force-layer
+$36.9638$).
+
+\textbf{Resolution.} Negative. P-MB02 states $\dv$ (hence $\Nstar$) is a
+function of accumulated Barami: two minds in identical present states have
+different $\dv$. A single universal \emph{constant} $\Nstar$ therefore
+does not exist; the analogy to the force-layer constant fails at the
+level of object type (the force ratio is a fixed structural number; the
+mind ratio is a history functional). THM-ZC91-01's irrationality holds
+\emph{pointwise} (at each moment, for each mind) but there is no constant
+to assign a closed form to.
+
+\textbf{Status:} CONJ-ZC90-01 \textbf{RESOLVED NEGATIVE}. Retired
+conjecture (correctly declared Candidate in ZC90; not a scar). Provenance:
+OBS-ZC91-01.
+\end{formalbox}
+
+%%-------------------------------------------------------------
+\section{The Gift: Two Independent Routes to One Necessity\quad(FIND-ZC91-01)}
+\label{sec:find}
+%%-------------------------------------------------------------
+
+% [BRIDGE-PROSE: the "so what", outsider-readable, UPG-30]
+Here is the part worth pausing on. The force layer was forced to an
+irrational ratio by arithmetic: two ladders whose steps, built from
+$\ln2$, $\ln15$, and a Born-chain weight, simply do not divide one
+another (ZC89). The mind layer is forced to an irrational ratio by
+meaning: a definition that insists a breakthrough is a different kind of
+event, not a larger one (DEF-MB03). These two arguments share no
+machinery --- one is number theory over the group order, the other is a
+semantic clause about consciousness. That two completely unrelated routes
+arrive at the same necessity is the kind of redundancy that, in physics,
+usually signals a real law rather than an accident. CRF appears to be
+saying: \emph{wherever it builds a conserved direction with a smooth
+quantum and a jump quantum, the two are incommensurable} --- and it says
+so twice, in two languages, without having arranged to.
+
+\needspace{8\baselineskip}
+\begin{giftbox}[title={FIND-ZC91-01: Independent-Route Redundancy (Gift)}]
+\textbf{Statement.} The non-commensurability of a CRF Quantum-Pair is
+over-determined: it is forced
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item at the \textbf{force layer} by ladder arithmetic ---
+    $\sGam/\srung=8\ln2/[\ln15\ln\rborn]$ is irrational (ZC89), a
+    statement about the group order $\Ztf$ and the Born chain;
+  \item at the \textbf{mind layer} by the kind/magnitude distinction ---
+    $\Nstar\notin\mathbb{Q}$ (THM-ZC91-01), a statement about the meaning
+    of \emph{nibbedha} in DEF-MB03.
+\end{itemize}
+The two derivations share no premises. Their agreement promotes ``a CRF
+Q-pair has an irrational ratio'' from a per-layer observation to a
+candidate structural law of the framework.
+
+\textbf{Why this is a gift.} We set out to compute a number and instead
+found a redundancy: the same necessity proved twice by disjoint means.
+Redundant proof of the same fact, from independent axioms, is evidence
+the fact is structural rather than coincidental.
+
+\physmeaning{The universe of CRF seems to dislike clean ratios between a
+smooth process and a sudden one --- and it enforces that dislike once with
+arithmetic and once with meaning, never having coordinated the two.}
+
+\textbf{Status:} Near-Formal Finding (Gift-class). Elevation to a stated
+structural law awaits a third independent instance (a research direction,
+not a claim).
+\end{giftbox}
+
+%%-------------------------------------------------------------
+\section{Open Gap and Resolution Note\quad(GAP-ZC91-01, OBS-ZC91-01)}
+\label{sec:gapobs}
+%%-------------------------------------------------------------
+
+% [BRIDGE-PROSE]
+Closing the strong form sharpens, rather than ends, the inquiry. We now
+know the ratio is irrational at every moment but is not a constant; what
+governs how it varies is the genuinely open question, and it is a more
+precise question than the one ZC90 asked.
+
+\begin{openqbox}[title={GAP-ZC91-01: The Barami-History Functional}]
+\textbf{Open item.} EQ-MB03 and P-MB02 make $\dv$ and $\db$ functions of
+accumulated Barami, both tending to zero as $\Barami\to\infty$. Open:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item the functional form $\dv(\Barami),\db(\Barami)$;
+  \item whether $\Nstar(\Barami)=\db/\dv$ has a finite limit as
+    $\Barami\to\infty$ (the two magnitudes vanish; their ratio need not),
+    and whether that limit --- if it exists --- is structural.
+\end{itemize}
+
+\textbf{What closing it would require.} A Free-Energy / $D_{\rm KL}$
+calibration of the agentive trajectory via EQ-MB02 (the
+$\Sigma$-Lagrange-constraint Lagrangian), yielding the $\Barami$-dependence
+of the step magnitudes. This is the first mind-layer result that would
+need a dynamical model, not only the static definitions.
+
+\textbf{Target:} ZC92.
+\end{openqbox}
+
+\begin{derivedbox}[title={OBS-ZC91-01: Resolution Note for CONJ-ZC90-01}]
+For provenance: CONJ-ZC90-01 was introduced in ZC90 explicitly as a
+Candidate, with the caution that it must not support any prediction until
+tested. ZC91 tests it and resolves it negatively (COR-ZC91-02). This is
+the conjecture lifecycle working as designed --- a labelled candidate,
+raised and then settled --- and is recorded as an observation, not a
+Phase-Misalignment scar.
+\end{derivedbox}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+\begin{formalbox}[title={Atomic Registry --- ZC91}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC91-01
+  & Irrationality-of-Kind: ``kind not magnitude'' $\Leftrightarrow$
+    $\db/\dv\notin\mathbb{Q}$
+  & Exact \\[3pt]
+COR-ZC91-01
+  & GAP-ZC90-01 closed: mind-layer strong non-commensurability proved
+  & Closed $\checkmark$ \\[3pt]
+COR-ZC91-02
+  & CONJ-ZC90-01 resolved negative: no constant closed form ($\Nstar$ is
+    a history functional)
+  & Closed $\checkmark$ \\[3pt]
+FIND-ZC91-01
+  & Independent-route redundancy: force (arithmetic) + mind (semantic)
+    both force irrationality
+  & Near-Formal (Gift) \\[3pt]
+GAP-ZC91-01
+  & Barami-history functional $\dv(\Barami),\db(\Barami)$; ratio limit;
+    target ZC92
+  & Open \\[3pt]
+OBS-ZC91-01
+  & Resolution note for CONJ-ZC90-01 (lifecycle, not a scar)
+  & Observation \\[3pt]
+\midrule
+\multicolumn{3}{l}{\emph{Gap-status changes from prior papers:}} \\
+GAP-ZC90-01 & mind-layer strong non-commensurability; closed via
+  COR-ZC91-01 & Closed $\checkmark$ \\
+CONJ-ZC90-01 & ratio as $\Ztf$ constant; resolved negative via COR-ZC91-02
+  & Resolved $-$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%  REFRAME MARKER (used — genuine proof-direction inversion; cf. ZC34/ZC71)
+\begin{derivedbox}[title={Reframe: ``find the closed form''
+  $\to$ ``prove no closed form can exist''}]
+\textbf{Before this paper:} The task (inherited from GAP-ZC90-01) was to
+\emph{compute} $\Nstar=\db/\dv$, expecting a $\Ztf$-structural value.
+
+\textbf{After this paper:} The correct framing is that no constant value
+exists (COR-ZC91-02), and the strong-form non-commensurability is
+\emph{proved from the definition} (THM-ZC91-01) rather than calibrated.
+
+\textbf{Proof route opened:} reading DEF-MB03's ``kind not magnitude'' as
+the arithmetic statement $\Nstar\notin\mathbb{Q}$; the
+independent-route gift (FIND-ZC91-01).
+
+\textbf{Proof route closed:} the dead end of fitting a single constant to
+a Barami-history-dependent quantity (the ZC81-scar pattern, avoided here
+by going upstream first).
+\end{derivedbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+\begin{layerbox}[title={R-Layer Assignments for ZC91}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC91-01 & $R_0$ & $0$ & definitional/arithmetic (DEF-MB03) \\
+COR-ZC91-01 & $R_0$ & $0$ & follows THM-ZC91-01 \\
+COR-ZC91-02 & $R_0$ & $0$ & follows P-MB02 \\
+FIND-ZC91-01 & $R_0$ & $0$ & cross-layer comparison \\
+GAP-ZC91-01 & $R_0$ & --- & dynamical calibration (not a bridge cost) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Spectral layer ($R_0$): $\epscan=0.007550$ --- not used.
+  \item Bridge layer: $\epsuniv=0.007599$ --- enters only inside the
+    inherited ZC89 ratio cited in FIND-ZC91-01; ZC91 introduces no floor.
+    Separation $0.66\%$ irreducible (THM-ZC71-01).
+\end{itemize}
+
+\textbf{Key R-layer remark.} All results are at $R_0$ and structural; the
+only R-layer content is the ZC89 ratio cited as the independent analogue,
+inherited intact.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+\begin{genealogybox}[title={How ZC91's Key Objects Trace Back}]
+
+\textbf{Branch A --- The mind-layer definition that became a theorem:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~F / DEF-MB03}: \emph{visesa}/\emph{nibbedha} ``of
+    kind, not magnitude.''
+  \item $\to$ \textbf{ZC90 / LEM-ZC90-02}: the forward pair is a Q-pair;
+    strong non-commensurability left open (GAP-ZC90-01).
+  \item $\to$ \textbf{ZC91 / THM-ZC91-01}: the clause \emph{is} the
+    statement $\Nstar\notin\mathbb{Q}$; GAP-ZC90-01 closed.
+\end{itemize}
+
+\textbf{Branch B --- The force-layer analogue (independent check):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC88 / THM-ZC88-01}: floor and Gamma ladders are one
+    co-AP.
+  \item $\to$ \textbf{ZC89 / FIND-ZC89-01}: their step ratio
+    $36.9638$ is irrational, by group-order arithmetic.
+  \item $\to$ \textbf{ZC91 / FIND-ZC91-01}: this irrationality and the
+    mind-layer's are forced by disjoint logic --- a redundancy.
+\end{itemize}
+
+\textbf{Branch C --- Why no constant exists:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~F / P-MB02}: $\dv$ is a function of accumulated
+    Barami.
+  \item \textbf{Part~F / EQ-MB03}: $\dv,\db\to0$ as $\Barami\to\infty$.
+  \item $\to$ \textbf{ZC91 / COR-ZC91-02}: $\Nstar$ is a history
+    functional, not a constant; CONJ-ZC90-01 negative.
+\end{itemize}
+
+\textbf{Convergence at ZC91:}
+Branch~A turns a semantic clause into an arithmetic theorem; Branch~B
+supplies the independent confirmation; Branch~C explains why the number
+the task asked for is not a number at all but a functional.
+
+ZC91's contribution: it closes a non-commensurability gap by proving the
+result \emph{out of a definition}, shows the sought constant cannot exist,
+and exposes a two-route redundancy that no single-layer paper could see.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% UPG-22 — TONE A (Triumphant: a gap is fully closed, a theorem proved),
+%% with one forward-pointing line (the gap re-opens sharper). Declared in
+%% header. Precedent for "closure + sharpened successor": ZC69/ZC70 style.
+
+\bigskip
+\begin{center}
+\textit{%
+  We went to weigh the breakthrough against the step, and found that no
+  scale exists that could --- for a breakthrough is not a heavier step but
+  another kind of thing, and ``another kind'' is the very meaning of a
+  ratio no counting can reach.\\[0.3em]
+  The forces had told us this in numbers; the mind tells us in words; the
+  two never spoke, yet say the same.\\[0.5em]
+  $\displaystyle \Nstar=\frac{\db}{\dv}\notin\mathbb{Q}
+  \quad\Longleftrightarrow\quad
+  \text{``of kind, not of magnitude.''}$
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

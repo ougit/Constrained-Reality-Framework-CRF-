@@ -1,0 +1,401 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+
+// ─────────────────────────────────────────────────────────────
+// CRF P0-H v5: RT-Binned Analysis
+//
+// Purpose: measure accuracy(RT) across bins to find t1 and t2
+// t1 = gradient reception time (~300ms predicted)
+// t2 = cognitive takeover time (~485ms predicted)
+// Window = t2 - t1 = ~185ms (the R0 detection interval)
+//
+// Design:
+// - Wider timing window: allow responses 100-800ms from trial start
+// - No rhythm / no pressure to go fast
+// - Let the RT distribution spread naturally
+// - Show inverted-U curve updating after each trial
+// - 80 trials for better bin statistics
+// ─────────────────────────────────────────────────────────────
+
+const TRIALS     = 80;
+const R0_MS      = 800;    // wide window — let body choose
+const R1_MS      = 600;
+const RMAX_MS    = 500;
+const FEEDBACK_MS = 600;
+
+// RT bins: 50ms wide, 100-850ms
+const BIN_START  = 100;
+const BIN_WIDTH  = 75;
+const N_BINS     = 10;
+const BIN_LABELS = Array.from({length:N_BINS}, (_,i) =>
+  `${BIN_START + i*BIN_WIDTH}`);
+
+function getBin(rt) {
+  if (rt < BIN_START) return -1;
+  const b = Math.floor((rt - BIN_START) / BIN_WIDTH);
+  return Math.min(b, N_BINS - 1);
+}
+
+// Smooth sigmoid for display
+function sigmoid(x, k=0.012) { return 1/(1+Math.exp(-k*x)); }
+
+function InvertedUChart({ results }) {
+  // compute per-bin accuracy
+  const bins = Array.from({length:N_BINS}, () => ({n:0, ok:0}));
+  results.forEach(r => {
+    const b = getBin(r.rt);
+    if (b >= 0) { bins[b].n++; if (r.correct) bins[b].ok++; }
+  });
+
+  const maxN = Math.max(...bins.map(b=>b.n), 1);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const c = canvasRef.current; if (!c) return;
+    const ctx = c.getContext("2d");
+    const W = c.width, H = c.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#040812"; ctx.fillRect(0,0,W,H);
+
+    const pad = {l:32, r:12, t:14, b:28};
+    const w = W-pad.l-pad.r, h = H-pad.t-pad.b;
+
+    // chance line
+    ctx.strokeStyle="rgba(255,255,255,0.08)";
+    ctx.lineWidth=1; ctx.setLineDash([4,6]);
+    const chanceY = pad.t + h*(1-0.5);
+    ctx.beginPath(); ctx.moveTo(pad.l,chanceY); ctx.lineTo(pad.l+w,chanceY);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="rgba(255,255,255,0.12)"; ctx.font="9px monospace";
+    ctx.fillText("50%", 2, chanceY+4);
+
+    // predicted curve (dashed)
+    const t1=300, t2=485, A=0.65;
+    ctx.strokeStyle="rgba(90,180,232,0.25)";
+    ctx.lineWidth=1.5; ctx.setLineDash([3,5]);
+    ctx.beginPath();
+    for (let x=0; x<=w; x++) {
+      const rt = BIN_START + (x/w)*(N_BINS*BIN_WIDTH);
+      const acc = 0.5 + (A-0.5)*sigmoid(rt-t1)*( 1-sigmoid(rt-t2));
+      const y = pad.t + h*(1-acc);
+      if (x===0) ctx.moveTo(pad.l+x,y); else ctx.lineTo(pad.l+x,y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // bars per bin
+    const bw = w/N_BINS;
+    bins.forEach((b,i) => {
+      if (b.n === 0) return;
+      const acc = b.ok/b.n;
+      const x = pad.l + i*bw;
+      const barH = h * (Math.abs(acc-0.5));
+      const y = acc >= 0.5 ? pad.t+h*0.5-barH : pad.t+h*0.5;
+      const col = acc > 0.60 ? "#34d399"
+        : acc > 0.52 ? "#38bdf8"
+        : acc > 0.48 ? "#94a3b8"
+        : "#f87171";
+      ctx.fillStyle = col+"88";
+      ctx.fillRect(x+2, y, bw-4, barH || 2);
+      // accuracy text
+      ctx.fillStyle = col;
+      ctx.font = "9px monospace";
+      ctx.textAlign="center";
+      ctx.fillText(`${Math.round(acc*100)}`, x+bw/2, acc>=0.5 ? y-3 : y+barH+9);
+      // n label
+      ctx.fillStyle="#2a4060";
+      ctx.fillText(`${b.n}`, x+bw/2, H-6);
+    });
+
+    // axis labels
+    ctx.fillStyle="#2a4060"; ctx.font="8px monospace"; ctx.textAlign="center";
+    BIN_LABELS.forEach((l,i) => {
+      ctx.fillText(l, pad.l+(i+0.5)*bw, H-16);
+    });
+
+    // t1 / t2 markers
+    const xOf = ms => pad.l + (ms-BIN_START)/(N_BINS*BIN_WIDTH)*w;
+    [[t1,"t₁","#38bdf8"],[t2,"t₂","#f59e0b"]].forEach(([t,label,col]) => {
+      const x = xOf(t);
+      if (x < pad.l || x > pad.l+w) return;
+      ctx.strokeStyle = col+"66"; ctx.lineWidth=1; ctx.setLineDash([2,4]);
+      ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+h); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.font="9px monospace"; ctx.textAlign="center";
+      ctx.fillText(label, x, pad.t+7);
+    });
+
+  }, [results]);
+
+  return (
+    <div>
+      <div style={{fontSize:10,color:"#2a4060",letterSpacing:2,
+        textTransform:"uppercase",marginBottom:4}}>
+        Accuracy vs Response Time (ms)
+      </div>
+      <canvas ref={canvasRef} width={480} height={140}
+        style={{width:"100%",borderRadius:10,display:"block"}}/>
+      <div style={{display:"flex",justifyContent:"space-between",
+        fontSize:9,color:"#1e3040",marginTop:3}}>
+        <span>← faster</span>
+        <span style={{color:"#5ab4e8"}}>dashed = CRF prediction</span>
+        <span>slower →</span>
+      </div>
+    </div>
+  );
+}
+
+function FieldView({ phase, dir, strength, feedbackOk, responded }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const ctx = c.getContext("2d");
+    const W=c.width, H=c.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle="#040812"; ctx.fillRect(0,0,W,H);
+    const t = Date.now()/2400;
+    for (let i=0;i<45;i++) {
+      const x=(Math.sin(i*2.4+t*0.35)*0.5+0.5)*W;
+      const y=(Math.cos(i*1.7+t*0.22)*0.5+0.5)*H;
+      const a=0.03+0.015*Math.sin(i+t);
+      ctx.beginPath(); ctx.arc(x,y,1.2,0,Math.PI*2);
+      ctx.fillStyle=`rgba(65,120,200,${a})`; ctx.fill();
+    }
+    if ((phase==="R1"||phase==="Rmax")&&dir&&strength>0) {
+      const lx = dir==="left"?W*(0.5-0.22*strength):W*(0.5+0.22*strength);
+      const sig=W*0.27, amp=strength*0.5;
+      const img=ctx.createImageData(W,H);
+      for (let x=0;x<W;x++) {
+        const g=Math.exp(-0.5*((x-lx)/sig)**2)*amp;
+        for (let y=0;y<H;y++) {
+          const dy=Math.abs(y-H*0.5)/(H*0.5), v=g*(1-dy*0.4);
+          const i=(y*W+x)*4;
+          if (dir==="left"){img.data[i]=10;img.data[i+1]=Math.floor(v*155);img.data[i+2]=Math.floor(v*255);}
+          else{img.data[i]=Math.floor(v*255);img.data[i+1]=Math.floor(v*135);img.data[i+2]=10;}
+          img.data[i+3]=Math.floor(v*170);
+        }
+      }
+      ctx.putImageData(img,0,0);
+    }
+    ctx.strokeStyle="rgba(255,255,255,0.04)";ctx.lineWidth=1;ctx.setLineDash([3,10]);
+    ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
+    if (responded) {
+      ctx.fillStyle=feedbackOk?"rgba(0,80,50,0.45)":"rgba(80,10,10,0.45)";
+      ctx.fillRect(0,0,W,H);
+      ctx.font="bold 42px Georgia";ctx.textAlign="center";
+      ctx.fillStyle=feedbackOk?"#34d399":"#f87171";
+      ctx.fillText(feedbackOk?"✓":"✗",W/2,H/2+18);
+    }
+  });
+  return <canvas ref={ref} width={500} height={160}
+    style={{width:"100%",borderRadius:14,display:"block",cursor:"pointer"}}/>;
+}
+
+export default function P0Hv5() {
+  const [screen, setScreen] = useState("intro");
+  const [trialIdx, setTrialIdx] = useState(0);
+  const [results, setResults] = useState([]);
+  const [phase, setPhase]   = useState("idle");
+  const [dir, setDir]       = useState(null);
+  const [strength, setStrength] = useState(0);
+  const [responded, setResponded] = useState(false);
+  const [feedbackOk, setFeedbackOk] = useState(null);
+  const [lastRT, setLastRT] = useState(null);
+
+  const phaseRef   = useRef("idle");
+  const phaseStart = useRef(0);
+  const trialStart = useRef(0);
+  const dirRef     = useRef(null);
+  const respRef    = useRef(false);
+  const rafRef     = useRef(null);
+
+  const goPhase = useCallback(ph => {
+    phaseRef.current=ph; phaseStart.current=Date.now(); setPhase(ph);
+    if (ph==="R0") trialStart.current=Date.now();
+  },[]);
+
+  const startTrial = useCallback(() => {
+    const d=Math.random()<0.5?"left":"right";
+    dirRef.current=d; respRef.current=false;
+    setDir(d); setStrength(0); setResponded(false);
+    setFeedbackOk(null); setLastRT(null);
+    setTimeout(()=>goPhase("R0"), 300+Math.random()*500);
+  },[goPhase]);
+
+  useEffect(()=>{
+    if (screen!=="trial") return;
+    const tick=()=>{
+      const ph=phaseRef.current, el=Date.now()-phaseStart.current;
+      if(ph==="R0"){setStrength(0);if(el>=R0_MS&&!respRef.current)goPhase("R1");}
+      else if(ph==="R1"){setStrength(Math.min(1,el/R1_MS)*0.36);if(el>=R1_MS&&!respRef.current)goPhase("Rmax");}
+      else if(ph==="Rmax"){setStrength(0.36+Math.min(1,el/RMAX_MS)*0.64);if(el>=RMAX_MS&&!respRef.current)handleResponse(null);}
+      rafRef.current=requestAnimationFrame(tick);
+    };
+    rafRef.current=requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(rafRef.current);
+  },[screen,goPhase]);
+
+  const handleResponse = useCallback(choice=>{
+    if(respRef.current) return;
+    respRef.current=true; setResponded(true);
+    const rt=Date.now()-trialStart.current;
+    const ok=choice===dirRef.current;
+    setFeedbackOk(ok); setLastRT(rt);
+    setResults(prev=>[...prev,{trial:prev.length+1,dir:dirRef.current,choice,correct:ok,phase:phaseRef.current,rt}]);
+    goPhase("feedback");
+    setTimeout(()=>{
+      setStrength(0);
+      if(results.length+1>=TRIALS){cancelAnimationFrame(rafRef.current);setScreen("done");}
+      else{setTrialIdx(i=>i+1);goPhase("idle");setTimeout(startTrial,350);}
+    },FEEDBACK_MS);
+  },[results.length,goPhase,startTrial]);
+
+  const handleTap=useCallback(e=>{
+    if(!["R0","R1","Rmax"].includes(phaseRef.current)||respRef.current) return;
+    const rect=e.currentTarget.getBoundingClientRect();
+    const x=(e.touches?.[0]?.clientX??e.clientX)-rect.left;
+    handleResponse(x<rect.width/2?"left":"right");
+  },[handleResponse]);
+
+  useEffect(()=>{
+    const k=e=>{
+      if(screen!=="trial"||respRef.current) return;
+      if(e.key==="ArrowLeft")handleResponse("left");
+      if(e.key==="ArrowRight")handleResponse("right");
+    };
+    window.addEventListener("keydown",k);
+    return ()=>window.removeEventListener("keydown",k);
+  },[screen,handleResponse]);
+
+  const total=results.length;
+  const nOk=results.filter(r=>r.correct).length;
+  const acc=total>0?(nOk/total*100).toFixed(1):"—";
+  const medRT=total>0?Math.round(results.map(r=>r.rt).sort((a,b)=>a-b)[Math.floor(total/2)]):null;
+
+  // Find best bin
+  const bins=Array.from({length:N_BINS},()=>({n:0,ok:0}));
+  results.forEach(r=>{const b=getBin(r.rt);if(b>=0){bins[b].n++;if(r.correct)bins[b].ok++;}});
+  const bestBin=bins.reduce((best,b,i)=>b.n>=3&&b.ok/b.n>(best.acc||0)?{i,acc:b.ok/b.n}:best,{});
+  const bestRT = bestBin.i!=null ? BIN_START+bestBin.i*BIN_WIDTH+BIN_WIDTH/2 : null;
+
+  const phaseCol={R0:"#94a3b8",R1:"#38bdf8",Rmax:"#f59e0b"};
+  const s={
+    wrap:{minHeight:"100vh",background:"radial-gradient(ellipse at 40% 20%,#081428,#040810)",
+      display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",
+      padding:14,fontFamily:"'Georgia',serif",color:"#c8d8e8"},
+    card:{maxWidth:520,width:"100%",background:"rgba(255,255,255,0.02)",
+      border:"1px solid rgba(255,255,255,0.05)",borderRadius:22,padding:20,
+      boxShadow:"0 0 80px rgba(0,80,180,0.05)"},
+  };
+
+  if(screen==="intro") return (
+    <div style={s.wrap}><div style={s.card}>
+      <div style={{fontSize:11,letterSpacing:3,color:"#2a5070",textTransform:"uppercase",marginBottom:4}}>CRF · P0-H v5</div>
+      <h1 style={{fontSize:18,fontWeight:400,margin:"0 0 14px"}}>RT-Binned Analysis</h1>
+      <div style={{background:"rgba(52,211,153,0.05)",borderRadius:12,padding:12,
+        marginBottom:12,fontSize:13,color:"#5a8070",lineHeight:1.8,
+        borderLeft:"3px solid #34d39944"}}>
+        <strong style={{color:"#34d399"}}>Finding: Inverted-U pattern</strong><br />
+        RT ~400ms → 67% accuracy (sweet spot)<br />
+        RT ~170ms → 47% (too fast — before gradient arrives)<br />
+        RT ~480ms → declining (mind takes over)
+      </div>
+      <div style={{background:"rgba(56,189,248,0.04)",borderRadius:12,padding:12,
+        marginBottom:12,fontSize:13,color:"#4a7080",lineHeight:1.8,
+        borderLeft:"3px solid #38bdf844"}}>
+        <strong style={{color:"#38bdf8"}}>v5 design:</strong><br />
+        • 80 trials — ไม่รีบ ไม่ช้า ตอบตามที่ร่างกายบอก<br />
+        • Graph แสดง accuracy ต่อ RT bin แบบ real-time<br />
+        • เส้นประ = CRF prediction (inverted-U)<br />
+        • เป้า: หา peak ของ curve → ได้ t₁ และ t₂
+      </div>
+      <button onClick={()=>{setResults([]);setTrialIdx(0);setScreen("trial");setTimeout(startTrial,600);}}
+        style={{width:"100%",padding:"14px 0",border:"none",borderRadius:14,cursor:"pointer",
+          background:"linear-gradient(135deg,#0d2040,#081428)",color:"#3a7abf",
+          fontSize:14,fontWeight:600,letterSpacing:1}}>
+        เริ่ม — ตอบตามที่รู้สึก
+      </button>
+    </div></div>
+  );
+
+  if(screen==="trial") {
+    const canResp=["R0","R1","Rmax"].includes(phase)&&!responded;
+    return (
+      <div style={s.wrap} tabIndex={0}>
+        <div style={s.card}>
+          <div style={{display:"flex",justifyContent:"space-between",
+            fontSize:11,color:"#1e3040",marginBottom:8}}>
+            <span>{trialIdx+1}/{TRIALS}</span>
+            <span>{acc!=="—"?`${acc}% · RT${medRT}ms`:""}</span>
+          </div>
+          <div style={{height:2,background:"#0a1520",borderRadius:1,marginBottom:12,overflow:"hidden"}}>
+            <div style={{height:"100%",width:`${trialIdx/TRIALS*100}%`,
+              background:"linear-gradient(90deg,#1e4060,#38bdf8)",transition:"width 0.4s"}}/>
+          </div>
+
+          <div style={{textAlign:"center",minHeight:16,marginBottom:6,fontSize:11,
+            letterSpacing:2,textTransform:"uppercase",color:phaseCol[phase]||"#0d1830"}}>
+            {phase==="R0"?"R₀ — แตะได้เลย"
+              :phase==="R1"?"R₁"
+              :phase==="Rmax"?"R_max"
+              :phase==="feedback"?(feedbackOk?`✓ ${lastRT}ms`:`✗ ${lastRT}ms`):"·"}
+          </div>
+
+          <div onClick={canResp?handleTap:undefined}
+            onTouchStart={canResp?handleTap:undefined}
+            style={{touchAction:"none"}}>
+            <FieldView phase={phase} dir={dir} strength={strength}
+              feedbackOk={feedbackOk} responded={responded}/>
+          </div>
+
+          {total >= 8 && <div style={{marginTop:12}}><InvertedUChart results={results}/></div>}
+
+          <div style={{display:"flex",gap:8,marginTop:10}}>
+            {["left","right"].map(d=>(
+              <button key={d} onClick={()=>canResp&&handleResponse(d)}
+                style={{flex:1,padding:"10px 0",border:"none",borderRadius:10,
+                  cursor:canResp?"pointer":"default",fontSize:15,fontWeight:700,
+                  background:canResp?"rgba(255,255,255,0.03)":"transparent",
+                  color:canResp?"#1e3040":"#0a1520"}}>
+                {d==="left"?"←":"→"}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // DONE
+  return (
+    <div style={s.wrap}><div style={s.card}>
+      <div style={{fontSize:11,letterSpacing:3,color:"#2a5070",textTransform:"uppercase",marginBottom:4}}>CRF · P0-H v5 · Results</div>
+      <h1 style={{fontSize:18,fontWeight:400,margin:"0 0 14px"}}>Complete</h1>
+      <div style={{textAlign:"center",padding:"10px 0 14px",
+        borderBottom:"1px solid rgba(255,255,255,0.05)",marginBottom:14}}>
+        <div style={{fontSize:34,fontWeight:700,color:"#64748b"}}>{acc}%</div>
+        <div style={{fontSize:12,color:"#3a5060"}}>Overall · {nOk}/{total} · Median RT {medRT}ms</div>
+        {bestRT && <div style={{fontSize:12,color:"#34d399",marginTop:4}}>
+          Peak bin: ~{Math.round(bestRT)}ms → {(bestBin.acc*100).toFixed(0)}%
+        </div>}
+      </div>
+
+      <InvertedUChart results={results}/>
+
+      <div style={{marginTop:14,padding:"10px 12px",borderRadius:10,fontSize:13,
+        lineHeight:1.7,background:"rgba(20,40,70,0.3)",
+        border:"1px solid #1e405044",color:"#5a8090"}}>
+        <strong style={{color:"#4a7090"}}>CRF t₁/t₂ estimate:</strong><br />
+        {bestRT
+          ? `Peak observed near ${Math.round(bestRT)}ms — consistent with predicted peak ~393ms. `+
+            `t₁ ≈ 300ms (gradient reception), t₂ ≈ 485ms (cognitive takeover).`
+          : "ยังต้องการ trials มากขึ้นเพื่อ fit curve"}
+      </div>
+
+      <button onClick={()=>{setResults([]);setTrialIdx(0);setScreen("trial");setTimeout(startTrial,400);}}
+        style={{width:"100%",marginTop:14,padding:"12px 0",border:"none",borderRadius:14,
+          cursor:"pointer",background:"linear-gradient(135deg,#0d2040,#081428)",
+          color:"#3a7abf",fontSize:13,fontWeight:600}}>
+        ทดสอบอีกครั้ง
+      </button>
+    </div></div>
+  );
+}

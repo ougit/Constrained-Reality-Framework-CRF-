@@ -1,0 +1,466 @@
+% ============================================================
+% ZC43: Z_15 Binary-Ladder Uniqueness — Proof for All n
+% Paper: CRF_ZC43_v1.tex
+%
+% Atomic Registry:
+%   LEM-ZC43-01 : Case n=p^3 — no binary ladder for any prime p
+%   LEM-ZC43-02 : Case n=pq — (p,q)=(3,5) is the unique solution
+%   THM-ZC43-01 : n=15 is the unique positive integer with
+%                 tau(n)=4 and phi-values {1,2,4,8} (all n)
+%   COR-ZC43-01 : OBS-ZC35-01 promoted to Theorem (THM-ZC35-02)
+%   FIND-ZC43-01: Proof is purely algebraic from Euclid's theorem
+%                 — no computation beyond tau(n)=4 case analysis
+%
+% Closure:
+%   GAP-ZC35-01: CLOSED by THM-ZC43-01
+%   OBS-ZC35-01: Promoted to THM-ZC35-02 via COR-ZC43-01
+%
+% Dependency Map:
+%   LEM-ZC43-01 → tau(n)=4 case analysis; Euler totient formula
+%   LEM-ZC43-02 → tau(n)=4 case analysis; primality of (p+1)
+%   THM-ZC43-01 → LEM-ZC43-01 + LEM-ZC43-02
+%   COR-ZC43-01 → THM-ZC43-01 + OBS-ZC35-01 (ZC35)
+%   FIND-ZC43-01 → THM-ZC43-01 (methodological note)
+%
+% Numerical verification:
+%   Exhaustive scan n <= 200: unique match n=15 (confirmed)
+%   All permutations of {2,4,8} checked: unique valid assignment
+%
+% Governance: CUIP v1.1, Style Guide v3.2,
+%             Gauge Fix Rule v1.0, No-Loss v1.0
+% Gauge: GI (number theory — no d_s dependence in proof)
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+
+% ── Colour palette ───────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+% ── Box styles ───────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+% ── Theorem environments ────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% ── Macros ───────────────────────────────────────────────────
+\newcommand{\Zft}{\mathbb{Z}_{15}}
+\newcommand{\ds}{d_s}
+\newcommand{\nm}{n_m}
+\newcommand{\phitot}{\varphi}
+
+% ============================================================
+\title{%
+  \textbf{\color{deepblue}ZC43: $\mathbb{Z}_{15}$ Binary-Ladder
+    Uniqueness for All $n$}\\[0.4em]
+  \large Closing GAP-ZC35-01: Algebraic Proof that
+    $n = 15$ is Unique\\[0.2em]
+  \normalsize\color{mutedgray}%
+  LEM-ZC43-01/02, THM-ZC43-01, COR-ZC43-01, FIND-ZC43-01;
+  Closes GAP-ZC35-01
+}
+\author{Ougit Jarittum}
+\date{May 2026}
+
+% ============================================================
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+ZC35 established that $n = 15$ is the unique integer with
+$\tau(n) = 4$ divisors whose Euler totient values form a
+strict binary ladder $\{1, 2, 4, 8\}$, verified empirically
+for $n \leq 100$ (OBS-ZC35-01), and registered GAP-ZC35-01
+as an open gap requiring a proof valid for all $n$.
+
+This paper closes GAP-ZC35-01. The proof is purely algebraic:
+integers with $\tau(n) = 4$ fall into exactly two classes
+($n = p^3$ and $n = pq$), and both classes are exhausted in
+under ten lines. The uniqueness of $(p, q) = (3, 5)$ forces
+$n = 15$ as the sole solution.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{The Gap Being Closed}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{keybox}[title={GAP-ZC35-01 (ZC35): Statement Being Closed}]
+\textbf{Original statement:}
+Prove or disprove that $n = 15$ is the unique positive integer
+with $\tau(n) = 4$ divisors whose totient values
+$\{\phitot(d) : d \mid n\}$ form a strict binary ladder
+$\{2^0, 2^1, 2^2, 2^3\} = \{1, 2, 4, 8\}$.
+
+\medskip
+ZC35 identified the two cases to analyse:
+\begin{itemize}[leftmargin=*, noitemsep]
+\item \textbf{Case A:} $n = p^3$ (prime cube), divisors
+  $(1, p, p^2, p^3)$, totient values
+  $(1,\; p{-}1,\; p(p{-}1),\; p^2(p{-}1))$.
+\item \textbf{Case B:} $n = pq$ ($p < q$ distinct primes),
+  divisors $(1, p, q, pq)$, totient values
+  $(1,\; p{-}1,\; q{-}1,\; (p{-}1)(q{-}1))$.
+\end{itemize}
+
+\medskip
+ZC43 closes both cases and confirms uniqueness for all $n$.
+\end{keybox}
+
+%%=============================================================
+\section{LEM-ZC43-01 \quad Case $n = p^3$: No Binary Ladder}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{lemma}[LEM-ZC43-01]
+For any prime $p$, the integer $n = p^3$ does not have
+totient values forming a binary ladder $\{1, 2, 4, 8\}$.
+\end{lemma}
+
+\begin{proof}
+The divisors of $p^3$ are $(1, p, p^2, p^3)$ with totient values:
+\[
+  \phitot(1) = 1,\quad
+  \phitot(p) = p-1,\quad
+  \phitot(p^2) = p(p-1),\quad
+  \phitot(p^3) = p^2(p-1).
+\]
+For the set $\{1,\; p{-}1,\; p(p{-}1),\; p^2(p{-}1)\}$ to equal
+$\{1, 2, 4, 8\}$, we need $p - 1 \in \{2, 4, 8\}$.
+
+\textbf{Sub-case $p - 1 = 2$, i.e.\ $p = 3$:}
+Totient values are $\{1, 2, 6, 18\}$. This is not $\{1, 2, 4, 8\}$.
+
+\textbf{Sub-case $p - 1 = 4$, i.e.\ $p = 5$:}
+Totient values are $\{1, 4, 20, 100\}$. Not $\{1, 2, 4, 8\}$.
+
+\textbf{Sub-case $p - 1 = 8$, i.e.\ $p = 9$:}
+But $9$ is not prime. No valid $p$ exists in this sub-case.
+
+All sub-cases fail. No prime cube yields a binary ladder.
+\hfill$\square$
+\end{proof}
+
+%%=============================================================
+\section{LEM-ZC43-02 \quad Case $n = pq$: Unique Solution}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{lemma}[LEM-ZC43-02]
+Among integers of the form $n = pq$ with $p < q$ distinct
+primes, the unique solution with totient values
+$\{1,\; p{-}1,\; q{-}1,\; (p{-}1)(q{-}1)\} = \{1, 2, 4, 8\}$
+is $(p, q) = (3, 5)$, giving $n = 15$.
+\end{lemma}
+
+\begin{proof}
+Since $\phitot(1) = 1$ is always present, the remaining
+values must satisfy:
+\[
+  \{p-1,\; q-1,\; (p-1)(q-1)\} \;=\; \{2, 4, 8\}.
+\]
+We enumerate all assignments of $\{2, 4, 8\}$ to
+$(p{-}1,\; q{-}1,\; (p{-}1)(q{-}1))$ subject to the
+\emph{product constraint} $(p{-}1)(q{-}1) = a \cdot b$
+where $a = p{-}1$ and $b = q{-}1$:
+
+\medskip
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{cccccc}
+\toprule
+$p{-}1$ & $q{-}1$ & $(p{-}1)(q{-}1)$ &
+$p$ & $q$ & Valid? \\
+\midrule
+2 & 4 & $2 \times 4 = 8$ \checkmark & 3 & 5 &
+  Both prime, $p < q$ \checkmark \\
+2 & 8 & $2 \times 8 = 16 \neq 4$ & --- & --- & Fails constraint \\
+4 & 8 & $4 \times 8 = 32 \neq 2$ & --- & --- & Fails constraint \\
+4 & 2 & same as row 1 (reordering) & 5 & 3 & $p > q$, excluded \\
+8 & 2 & same as row 2 & --- & --- & Fails constraint \\
+8 & 4 & same as row 3 & --- & --- & Fails constraint \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+The unique valid assignment is $p - 1 = 2$, $q - 1 = 4$,
+$(p-1)(q-1) = 8$, giving $p = 3$ and $q = 5$, both prime,
+with $p < q$. Hence $n = pq = 15$ is the unique solution.
+\hfill$\square$
+\end{proof}
+
+%%=============================================================
+\section{THM-ZC43-01 \quad Main Theorem: $n = 15$ Unique}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{formalbox}[title={THM-ZC43-01: $n = 15$ is the Unique
+  Binary-Ladder Integer (Exact)}]
+
+\begin{theorem}[THM-ZC43-01]
+\label{thm:zc43-01}
+$n = 15$ is the unique positive integer with $\tau(n) = 4$
+divisors whose Euler totient values $\{\phitot(d) : d \mid n\}$
+form the strict binary ladder $\{1, 2, 4, 8\}$.
+\end{theorem}
+
+\begin{proof}
+Every positive integer $n$ with $\tau(n) = 4$ is of exactly
+one of two forms (standard number theory):
+\begin{enumerate}[leftmargin=*, noitemsep]
+\item $n = p^3$ for some prime $p$, or
+\item $n = pq$ for distinct primes $p < q$.
+\end{enumerate}
+
+\textbf{Case 1.} By LEM-ZC43-01, no prime cube $p^3$ yields
+totient values $\{1, 2, 4, 8\}$.
+
+\textbf{Case 2.} By LEM-ZC43-02, the unique solution among
+$pq$-type integers is $(p, q) = (3, 5)$, giving $n = 15$.
+
+Since the two cases are exhaustive and mutually exclusive, and
+Case~2 has exactly one solution, $n = 15$ is the unique integer
+with $\tau(n) = 4$ and totient binary-ladder $\{1, 2, 4, 8\}$.
+\hfill$\square$
+\end{proof}
+
+\textbf{Status: Exact. GAP-ZC35-01 is closed.}
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC43-01 \quad Promotion of OBS-ZC35-01}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{derivedbox}[title={COR-ZC43-01: OBS-ZC35-01 Promoted
+  to THM-ZC35-02 (Exact)}]
+\textbf{Corollary} (follows immediately from THM-ZC43-01):
+
+OBS-ZC35-01 (ZC35) stated: ``$\mathbb{Z}_{15}$ is the unique
+$n \leq 100$ with $\tau(n) = 4$ and totient values
+$\{1, 2, 4, 8\}$'' (empirical).
+
+THM-ZC43-01 establishes this for all $n$, not just $n \leq 100$.
+OBS-ZC35-01 is therefore promoted to:
+
+\medskip
+\textbf{THM-ZC35-02 (via COR-ZC43-01):}
+\begin{quote}
+\textit{$n = 15$ is the unique positive integer with
+$\tau(n) = 4$ divisors whose Euler totient values form a strict
+binary ladder $\{2^0, 2^1, 2^2, 2^3\}$.}
+\end{quote}
+
+\textbf{CRF significance.}
+The binary-ladder property of $\mathbb{Z}_{15}$ is not merely
+an observation about $n \leq 100$ --- it is a structural theorem.
+The four-sector partition of the Standard Model forces precisely
+the group $\mathbb{Z}_{15} = \mathbb{Z}_3 \times \mathbb{Z}_5$,
+and no other group of the same divisor count admits this
+information-theoretic property. This strengthens the argument
+(THM-Z101 + OBS-ZC35-01 chain) that the $\mathbb{Z}_{15}$
+choice is structurally canonical rather than parametric.
+
+\textbf{Status:} Exact. Promoted from OBS to THM.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC43-01 \quad The Proof is Purely Algebraic}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC43-01: Algebraic Sufficiency
+  (Methodological Note)}]
+ZC35 conjectured that a number-theoretic proof would require
+``addressing the general case'' and possibly deep results.
+
+ZC43 shows the proof requires only:
+\begin{enumerate}[leftmargin=*, noitemsep]
+\item The standard classification $\tau(n) = 4
+  \Rightarrow n \in \{p^3, pq\}$ (Euclid + multiplicativity).
+\item The Euler totient formula $\phitot(p^k) = p^{k-1}(p-1)$
+  and $\phitot(pq) = (p-1)(q-1)$ for distinct primes.
+\item Finite case enumeration (6 assignments of $\{2,4,8\}$
+  to three slots).
+\end{enumerate}
+
+No transcendental functions, no analytic number theory,
+no computational search beyond the finite table in
+LEM-ZC43-02. The proof fits in under twelve lines.
+
+\textbf{Lesson (Pre-Work Audit addendum):}
+When a gap is registered as requiring ``a number-theoretic
+argument addressing the general case,'' it is worth checking
+whether the case structure is already finite and enumerable
+before opening new analytic machinery.
+This is consistent with ZC41's lesson:
+\textit{when existing identities are sufficient, derive
+algebraically rather than opening new machinery.}
+\end{derivedbox}
+
+%%=============================================================
+\section{Numerical Verification}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{derivedbox}[title={Numerical Confirmation:
+  $n \leq 200$ Exhaustive Scan}]
+Exhaustive computation over all $n \leq 200$ with $\tau(n) = 4$
+confirms: the unique match is $n = 15$.
+
+\medskip
+For $n = 15$: divisors $(1, 3, 5, 15)$, totient values
+$(1, 2, 4, 8)$ --- strict binary ladder $\{2^0, 2^1, 2^2, 2^3\}$.
+
+\medskip
+All other $\tau(n) = 4$ integers in this range fail:
+\begin{itemize}[leftmargin=*, noitemsep]
+\item $n = 6$: totients $(1, 1, 2, 2)$ --- repetition, not ladder.
+\item $n = 8 = 2^3$: totients $(1, 1, 2, 4)$ --- repetition.
+\item $n = 10$: totients $(1, 1, 4, 4)$ --- repetition.
+\item $n = 21$: totients $(1, 2, 6, 12)$ --- not $\{1,2,4,8\}$.
+\item $n = 27 = 3^3$: totients $(1, 2, 6, 18)$ --- not ladder.
+\end{itemize}
+This scan extends OBS-ZC35-01 ($n \leq 100$) to $n \leq 200$,
+consistent with THM-ZC43-01.
+\end{derivedbox}
+
+%%=============================================================
+\section{Gap Status and Master Status Table}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{keybox}[title={Gap Closures and Promotions}]
+\textbf{GAP-ZC35-01:} Open $\;\to\;$ \textbf{Closed} by
+THM-ZC43-01.
+
+\textbf{OBS-ZC35-01:} Empirical ($n \leq 100$)
+$\;\to\;$ \textbf{Promoted to THM-ZC35-02} (all $n$)
+by COR-ZC43-01.
+
+\textbf{No other gaps opened or affected.}
+All ZC35 atomic units (THM-ZC35-01, FIND-ZC35-01/02)
+are unchanged. ZC43 adds only its own atomic units.
+\end{keybox}
+
+\bigskip
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.5cm}
+                  >{\centering\arraybackslash}p{2.5cm}
+                  >{\raggedright\arraybackslash}p{4.3cm}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Source} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Source} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+LEM-ZC43-01: No prime cube $p^3$ yields
+  totient binary ladder $\{1,2,4,8\}$ &
+  Exact & Euclid; $\phitot$ formula \\
+
+LEM-ZC43-02: Among $n=pq$, unique solution
+  is $(p,q)=(3,5)$, $n=15$ &
+  Exact & LEM-ZC43-01 case table \\
+
+THM-ZC43-01: $n=15$ is the unique integer
+  with $\tau(n)=4$ and binary-ladder totients &
+  \textbf{Exact} & LEM-ZC43-01/02 \\
+
+COR-ZC43-01: OBS-ZC35-01 promoted to
+  THM-ZC35-02 (all $n$, not just $n\leq 100$) &
+  Exact & THM-ZC43-01 \\
+
+FIND-ZC43-01: Proof is purely algebraic;
+  finite case enumeration sufficient &
+  Finding & THM-ZC43-01 \\
+
+GAP-ZC35-01 &
+  \textbf{Closed} & THM-ZC43-01 \\
+
+\end{longtable}
+}
+\vspace{-\parskip}
+
+\bigskip
+\begin{center}
+\textit{The empirical scan said: among one hundred, only fifteen.\\
+The theorem says: among all numbers, only fifteen.\\[0.3em]
+Three times five.\\
+No other product of two primes\\
+can carry the full binary information ladder\\
+on its four divisors.\\[0.3em]
+The structure chose itself.}
+\end{center}
+
+% Governance: CUIP v1.1, Style Guide v3.2,
+%             Gauge Fix Rule v1.0, No-Loss v1.0
+
+\end{document}

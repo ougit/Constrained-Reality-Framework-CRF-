@@ -1,0 +1,127 @@
+# CRF Bug & Hazard Register — v2
+### Issues surfaced by Shadow Council (June 2026, ZC99 v2 → ZC122 sessions)
+### v2 update: BUG-KAPPA-COLLISION resolved by the ZC117–122 floor-block arc
+
+**Purpose:** Keep a single, separate record of latent bugs and governance
+hazards discovered "along the current" so none are lost between sessions.
+Each entry: what, where, severity, status, fix path. None of these block
+ZC100; they are queued repairs.
+
+---
+
+## BUG-KAPPA-COLLISION (Severity: HIGH → **RESOLVED (N)** — namespacing hazard)
+
+**What.** The symbol `κ` (`\kappa`) denotes **three genuinely distinct
+objects** across the corpus, plus several re-expressions and at least one
+mislabeled count. A reader (or a future paper) cannot tell which κ is meant
+without local context. This is the same class of hazard the label-namespacing
+discipline (`-zcNN` suffixes) exists to prevent — but for a Greek symbol in
+prose/equations rather than a LaTeX label.
+
+**The three genuine objects:**
+
+| Proposed name | Value | Meaning | Origin / status |
+|---|---|---|---|
+| **κ_C** (coupling) | 0.15007 | Mass-Constraint coupling; ties to crystallisation threshold (θ(κ_C)=0.14755 ≈ f_II,crit) | `ln(n)/(n√d_s) = √d_s·α/n`, **K7 DERIVED**, gap 0.047% (Part B) |
+| **κ_R** (running) | 0.10447 | Log-linear running scale of D_KL across Z15 subgroups | Extracted from lepton poles (ZC99 v2); HYP form below |
+| **κ_T** (thermo) | (dim'l) | Thermodynamic constant `k_B ln2 / H_material` | Different physical dimension (Part A/B) |
+
+**Re-expressions (NOT separate objects, but add to the confusion):**
+- κ_C also appears as `ln²(n)/(n√d_s·D_0)=0.332` and `n√d_s/D_0=14.74`
+  (intermediate K-forms).
+- "Each event adds κ = 0.15" (node firing) is **κ_C reused**, not a 4th object.
+- "κ = 4.12 times on average" is a **count mislabeled as κ** (Part B); should
+  not use the symbol κ at all.
+- "κ = 36.96" — K-form intermediate, context-specific.
+
+**Where (non-exhaustive):**
+- Part B line ~2981: `κ = ln(n)/(n√d_s) = 0.150071` (K7) — κ_C.
+- Part B line ~704: `κ = 0.15007`, "Mass-C coupling" — κ_C.
+- Part B line ~2803: `Q_pred = √(λ₂/(κ n(n−1)))` uses κ=0.15 — κ_C.
+- Part B: "Each event adds κ = 0.15" — κ_C (node context).
+- Part B: "κ = 4.12 times" — mislabeled count.
+- ZC99 (v1/v2): `κ = 0.4176` (v1, WRONG) / `0.10447` (v2) — κ_R.
+- Part A/B: `κ = k_B ln2/H_material` — κ_T.
+
+**Fix path (the κ-BLOCK).** Resolve exactly as the ε floor-lattice (ZC83)
+resolved the multiple ε's: give each its own subscripted name and collect them
+in one ordered block. Proposed canonical block:
+> **κ_C** (coupling, K7), **κ_R** (running, ZC99/ZC100), **κ_T** (thermodynamic).
+The mislabeled count and intermediate K-forms get renamed off the symbol κ.
+**The deep payoff** (Ougit): κ_C and κ_R share ONE functional form
+`f(N) = ln(N)/(N√d_s)` evaluated at N∈{8,15} — see CONJ-ZC100-01. If that
+N-assignment is derived, the κ-block is not just a naming fix but a STRUCTURAL
+family, exactly like the ε-lattice.
+
+**Status:** **RESOLVED (N)** — June 2026, by the ZC117–122 floor-block arc
+(Part N of the Complete Edition, v17.18). The fix-path prophecy above (Ougit,
+"if that N-assignment is derived, the κ-block is not just a naming fix but a
+STRUCTURAL family") was discharged exactly as written:
+
+- **ZC117 (Conjugate Faces)** found the echo num(κ_R) = ln 15.
+- **LEM-ZC118-01 (Exact)** proved that for every finite abelian group G the
+  group and character bases are mutually unbiased, so the Maassen–Uffink face
+  floor is ln|G| — depending only on the order.
+- **THM-ZC118-01 (Near-Formal)** established the floor-block law
+  `f(N) = ln(N)/(N√d_s)` under (C1) the amortization premise and (C2) the
+  carried per-dimension root 1/√d_s. κ_C (N=8) and κ_R (N=15) are then the
+  *same* law at two sector-indexed points — not three colliding symbols but
+  one mechanism with one argument.
+- **ZC119–121** evaluated the integral, built the floor-block registry, and
+  read the unit-rate clock; **ZC122** closed the fixed point.
+
+The κ-block is therefore a STRUCTURAL family, exactly like the ε-lattice
+(ZC83) it was modelled on. The remaining residual GAP-ZC101-02 (0.23% on κ_R)
+is now *re-read* as the two-face uncertainty floor, not closed — tracked in the
+Index gap registry as **Re-read (N)**.
+
+**Scar preserved:** the original HIGH-severity collision entry above is kept
+verbatim as the problem statement; this resolution does not erase it. The
+mislabeled count and intermediate K-forms (lines 28–34) still warrant renaming
+off the symbol κ in a future Part B touch — that sub-item remains OPEN and is
+NOT covered by the floor-block resolution (it is a cosmetic relabel, not a
+mechanism).
+
+---
+
+## BUG-PARTC-HG03 (Severity: LOW — local algebraic mislabel, value correct)
+
+**What.** In Part C, FIND-HG03 (triangular-number partition of S(3)), the
+subscript identities read:
+> "T_6 = d_s·(n − d_s − 1) = 3 × 7"
+
+The VALUE is fine (T_6 = 6·7/2 = 21, and 3×7 = 21), but the algebraic
+identity `d_s·(n − d_s − 1)` is **wrong**: at n=8, d_s=3 it equals
+3·(8−3−1) = 3·4 = **12 ≠ 21**. So "T_6 = d_s(n−d_s−1)" is a false structural
+claim; the "7" in "3×7" is just the factor of the triangular number T_6=21,
+not n−d_s−1 (which is 4).
+
+**Why it matters.** Minor in isolation (the partition 21+36+15=72 is correct),
+but it was the seed of a Council error: the spurious "7 = n−d_s−1" nearly
+produced a false mechanism (κ_R = G/7). Worth correcting so the structural
+identity column is trustworthy.
+
+**Where.** Part C, `\begin{finding}[Triangular number partition...; FIND-HG03]`,
+the line `T_6 = d_s·(n−d_s−1) = 3×7`.
+
+**Fix path.** Either (i) supply the CORRECT structural identity for T_6=21
+(if one exists in CRF variables — candidates: T_6 with 6 = n−d_s−... needs
+checking; or 21 = 3·7 = d_s·(2d_s+1) since 2·3+1=7 ✓ — this works!), or
+(ii) drop the false identity and state T_6=21 as a triangular number only.
+NOTE: **21 = d_s·(2d_s+1)** is a valid CRF identity (2d_s+1 = 7 at d_s=3, and
+2d_s+1 is the Key-Identity partner since 3d_s = 2^d_s+1 ⇒ at d_s=3 both =9... 
+check: 2d_s+1=7, distinct from 3d_s=9). So the clean fix is T_6 = d_s(2d_s+1).
+
+**Status:** OPEN. Queued erratum for Part C.
+
+---
+
+## Cross-cutting lesson (PM-COUNCIL-01, scar)
+
+Both bugs above fed a single Council failure mode in this session: a spurious
+"7" (from BUG-PARTC-HG03's false identity) was conflated across three unrelated
+expressions (n−d_s−1=4, 2^d_s−1=7, 2d_s+1=7) and dressed as a mechanism for
+κ_R = G/7 (0.82%). Machine verification caught it. The guard (now PWA-14, and
+reinforced here): **a near-hit whose "explanation" requires an integer that
+turns out to have a different/false origin is an artefact, not a structure.**
+Verify the integer's provenance before believing the mechanism.

@@ -1,0 +1,223 @@
+# =========================
+# META-OPTIMIZATION (CRF CORE)
+# =========================
+
+def compute_drift(X, newX):
+    return np.mean(np.linalg.norm(newX - X, axis=1))
+
+def neighbor_stability(idx_old, idx_new):
+    same = 0
+    for i in range(len(idx_old)):
+        same += len(set(idx_old[i]) & set(idx_new[i]))
+    return same / (len(idx_old) * len(idx_old[0]))
+
+def step_with_params(X, curv_w, press, mass_scale, threshold):
+    global node_history
+
+    dists, idx = get_neighbors(X)
+    density = compute_density(dists)
+    curv = compute_curvature(X, idx, density)
+
+    pres = np.zeros_like(X)
+    rep  = np.zeros_like(X)
+
+    for i in range(N):
+        center = np.mean(X[idx[i]], axis=0)
+        direction = (X[i] - center) / (np.linalg.norm(X[i] - center) + EPS)
+        pres[i] = direction * density[i]
+
+        for j in idx[i]:
+            if i == j: continue
+            diff = X[i] - X[j]
+            dist = np.linalg.norm(diff) + EPS
+            if dist < 0.2:
+                rep[i] += diff * (0.2 - dist)
+
+    newX = np.copy(X)
+    active_events = 0
+
+    for i in range(N):
+        force_vec = curv[i] * curv_w + pres[i] * press
+        magnitude = np.linalg.norm(force_vec)
+
+        if magnitude < threshold:
+            continue
+
+        node_history[i] += 1
+        effective_mass = 1.0 + node_history[i] * mass_scale
+
+        mag2 = min(np.sum(X[i]**2), 5.0)
+
+        move_vec = (
+            force_vec
+            + repel * rep[i]
+            - (beta_base * effective_mass**1.2) * mag2 * X[i]
+            + noise * np.random.randn(D)
+        )
+
+        newX[i] = X[i] + (move_vec / effective_mass)
+        active_events += 1
+
+    drift = compute_drift(X, newX)
+
+    return np.clip(newX, -3, 3), active_events, drift, idx
+
+
+# =========================
+# OBJECTIVE FUNCTION (CRF TRUTH CONDITION)
+# =========================
+
+def evaluate_system(ds, drift, stability, active):
+    # 🎯 CRF condition:
+    # - ds ~ 3
+    # - drift ต่ำ
+    # - stability สูง
+    # - active ต้องไม่ 0
+
+    score = 0
+
+    score += -abs(ds - 3.0) * 2.0
+    score += -drift * 5.0
+    score += stability * 3.0
+
+    if active < N * 0.1:
+        score -= 5.0  # ตายเกินไป ❌
+
+    return score
+
+
+# =========================
+# META LOOP
+# =========================
+
+curv_w = 0.12
+press  = 0.02
+mass_scale = 0.08
+threshold  = 0.03
+
+best_score = -1e9
+best_params = None
+
+for meta in range(20):  # จำนวนรอบ tuning
+
+    print(f"\n=== META ITER {meta} ===")
+
+    # reset system
+    Omega = np.random.randn(N, D) * 0.5
+    node_history = np.zeros(N)
+
+    prev_idx = None
+    drift_hist = []
+    stability_hist = []
+    active_hist = []
+
+    for t in range(300):
+        Omega, ev, drift, idx = step_with_params(
+            Omega, curv_w, press, mass_scale, threshold
+        )
+
+        drift_hist.append(drift)
+        active_hist.append(ev)
+
+        if prev_idx is not None:
+            stab = neighbor_stability(prev_idx, idx)
+            stability_hist.append(stab)
+
+        prev_idx = idx
+
+    ds = estimate_ds(Omega)
+
+    drift_avg = np.mean(drift_hist[-50:])
+    stab_avg  = np.mean(stability_hist[-50:])
+    active_avg = np.mean(active_hist[-50:])
+
+    score = evaluate_system(ds, drift_avg, stab_avg, active_avg)
+
+    print(f"ds={ds:.3f}, drift={drift_avg:.4f}, stab={stab_avg:.3f}, active={active_avg:.0f}, score={score:.3f}")
+
+    if score > best_score:
+        best_score = score
+        best_params = (curv_w, press, mass_scale, threshold)
+
+    # 🔥 ADAPT (CRF learning)
+    curv_w  += np.random.uniform(-0.02, 0.02)
+    press   += np.random.uniform(-0.01, 0.01)
+    mass_scale += np.random.uniform(-0.02, 0.02)
+    threshold  += np.random.uniform(-0.01, 0.01)
+
+    # clamp
+    curv_w = np.clip(curv_w, 0.05, 0.2)
+    press  = np.clip(press, 0.005, 0.05)
+    mass_scale = np.clip(mass_scale, 0.02, 0.2)
+    threshold  = np.clip(threshold, 0.01, 0.08)
+
+
+print("\n🔥 BEST PARAMS FOUND:")
+print(best_params)
+print("BEST SCORE:", best_score)
+
+ผล
+
+=== META ITER 0 ===
+ds=3.499, drift=0.0020, stab=0.847, active=1171, score=1.535
+
+=== META ITER 1 ===
+ds=3.675, drift=0.0021, stab=0.896, active=893, score=1.328
+
+=== META ITER 2 ===
+ds=3.466, drift=0.0024, stab=0.867, active=1198, score=1.658
+
+=== META ITER 3 ===
+ds=3.693, drift=0.0023, stab=0.823, active=1200, score=1.071
+
+=== META ITER 4 ===
+ds=3.685, drift=0.0023, stab=0.830, active=1199, score=1.109
+
+=== META ITER 5 ===
+ds=3.104, drift=0.0028, stab=0.880, active=1174, score=2.417
+
+=== META ITER 6 ===
+ds=6.038, drift=1.0234, stab=0.167, active=1200, score=-10.694
+
+=== META ITER 7 ===
+ds=2.047, drift=0.0921, stab=0.161, active=1200, score=-1.883
+
+=== META ITER 8 ===
+ds=2.223, drift=0.0801, stab=0.161, active=1200, score=-1.469
+
+=== META ITER 9 ===
+ds=2.030, drift=0.1144, stab=0.173, active=1200, score=-1.993
+
+=== META ITER 10 ===
+ds=2.556, drift=0.2309, stab=0.185, active=1200, score=-1.486
+
+=== META ITER 11 ===
+ds=2.206, drift=0.1597, stab=0.177, active=1200, score=-1.856
+
+=== META ITER 12 ===
+ds=2.617, drift=0.2512, stab=0.183, active=1200, score=-1.473
+
+=== META ITER 13 ===
+ds=2.583, drift=0.1792, stab=0.175, active=1200, score=-1.204
+
+=== META ITER 14 ===
+ds=3.331, drift=0.1600, stab=0.162, active=1200, score=-0.976
+
+=== META ITER 15 ===
+ds=6.332, drift=1.1064, stab=0.163, active=1200, score=-11.707
+
+=== META ITER 16 ===
+ds=6.025, drift=0.8272, stab=0.166, active=1200, score=-9.687
+
+=== META ITER 17 ===
+ds=6.763, drift=1.1650, stab=0.168, active=1200, score=-12.849
+
+=== META ITER 18 ===
+ds=4.474, drift=0.3005, stab=0.163, active=1200, score=-3.960
+
+=== META ITER 19 ===
+ds=5.951, drift=1.0148, stab=0.167, active=1200, score=-10.474
+
+🔥 BEST PARAMS FOUND:
+(np.float64(0.13556937163702967), np.float64(0.020341740446042044), np.float64(0.06828245360003926), np.float64(0.018596844675801385))
+BEST SCORE: 2.4170001884459835

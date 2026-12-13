@@ -1,0 +1,155 @@
+%%=============================================================
+%% CRF_ZC207_SeedMaterial_v1.tex
+%% Raw, step-by-step findings for the K=5 extension of GAP-ZC205-01 /
+%% ZC206's "densest knot" thread. Written in ZC206's register: every
+%% step shows its formula and its exact verification, nothing asserted
+%% without a number behind it. Status tags per CRF convention.
+%% Source session: continuation of CRF_ZC205_Addendum_GAP01_v1.tex and
+%% CRF_ZC206_Addendum_GAP01_v1.tex.
+%%=============================================================
+
+\section*{Step 0 --- what this document is}
+
+ZC206 closed GAP-ZC206-01/KC-ZC206-01a at $K{=}4$. This document is the
+$K{=}5$ extension requested to seed ZC207: same objects, same tests, one
+carrier more. Every step below is exact (full enumeration, no sampling),
+computed across several checkpointed runs (single-call time limits made one
+continuous run impossible; state was pickled and resumed --- this does not
+affect correctness, only wall-clock bookkeeping).
+
+%%=============================================================
+\section*{Step 1 --- closed form for the Lagrangian count $N(K)$}
+%%=============================================================
+
+\textbf{FIND-ZC207-01 (Exact).} The maximal-context count at each $K$
+tested so far:
+\[
+N(1){=}3,\quad N(2){=}15,\quad N(3){=}135,\quad N(4){=}2295,\quad
+N(5){=}75735.
+\]
+Ratios $N(K{+}1)/N(K)$: $5, 9, 17, 33$ --- exactly $2^2{+}1,\,2^3{+}1,\,
+2^4{+}1,\,2^5{+}1$. This gives the closed form
+\[
+\boxed{N(K) = \prod_{i=1}^{K} (2^i+1)}
+\]
+verified exactly against all five computed values (not fitted --- the
+formula was read off the ratios, then checked to reproduce every $N(K)$
+independently). This is the standard formula for the number of Lagrangian
+(maximal totally isotropic) subspaces of a $2K$-dimensional symplectic
+space over $\mathbb{F}_2$ --- i.e., the size of the Lagrangian Grassmannian
+of $\mathrm{Sp}(2K,2)$. \textbf{Reading:} the $k$-carrier maximal-context
+census (ZC203 $k{=}2$, ZC205 $k{=}3,4$, this document $k{=}5$) has been
+computing a standard symplectic-geometry object all along, without that
+identification being made explicit anywhere in the corpus before now.
+Predicted (not yet computed) continuation: $N(6){=}4{,}922{,}775$,
+$N(7){=}635{,}037{,}975$, $N(8){=}163{,}204{,}759{,}575$ --- growth is
+too fast for brute enumeration past $K{\approx}6$ by the method used here;
+a construction that uses $N(K)$ directly (rather than re-deriving it) is
+needed for $K{\geq}6$.
+
+%%=============================================================
+\section*{Step 2 --- full $K{=}5$ enumeration}
+%%=============================================================
+
+\textbf{Method.} Same RREF-over-$\mathbb{F}_2^{10}$ construction as
+$K{\leq}4$ (choose $5$ pivot columns from $10$, free-bit search on the
+rest, filter by pairwise isotropy $\beta{=}0$). Exact cost, computed
+in advance rather than guessed: $\binom{10}{5}{=}252$ pivot choices,
+$109{,}221{,}651$ total isotropy checks (this number is exact, not an
+order-of-magnitude estimate). Benchmarked throughput
+${\sim}80\text{--}100{,}000$ checks/sec single-threaded Python $\Rightarrow$
+${\sim}20$--$25$ minutes total. \textbf{Cost is front-loaded}: the very
+first pivot tuple alone (columns $\{0,1,2,3,4\}$) carries $25$ free bits
+($33{,}554{,}432$ checks by itself, roughly $30\%$ of the whole job) ---
+later pivots shrink fast ($24,23,22,\ldots$ free bits). This explains why
+a naive fixed-time-slice sample can look completely unrepresentative (see
+Step 3).
+
+\textbf{Result:} $N(5) = 75{,}735$, matching Step 1's formula exactly.
+
+%%=============================================================
+\section*{Step 3 --- $b{=}1$ (fully entangled) count at $K{=}5$}
+%%=============================================================
+
+\textbf{Caution, registered as it happened.} An initial run classified the
+\emph{first} $200$ of the $75{,}735$ contexts (in pivot-enumeration order)
+and found \emph{zero} $b{=}1$ cases. This is a direct instance of the
+front-loading noted in Step 2: the first pivot tuples are structurally
+biased (low-numbered pivot columns), not a representative sample. A
+second run on $300$ contexts chosen uniformly at random found $192/300
+\approx 64\%$ $b{=}1$ --- consistent with the full result below. Recorded
+here as a standing reminder: \emph{enumeration order is not sampling
+order}, a distinct failure mode from anything in the Bug Register so far.
+
+\textbf{Exact result (full census, all $75{,}735$ contexts):}
+\[
+b{=}1 \text{ count} = 47{,}142 \qquad (62.25\%), \qquad
+\text{separable} = 28{,}593 \qquad (37.75\%).
+\]
+For comparison, the $b{=}1$ fraction by $K$: $K{=}3$: $54/135{=}40.0\%$;
+$K{=}4$: $1134/2295{\approx}49.4\%$; $K{=}5$: $47142/75735{\approx}62.25\%$
+--- monotonically increasing so far, not yet fitted to a formula
+(\textbf{Open}, flagged for ZC207: is there a closed form for the $b{=}1$
+fraction analogous to Step 1's $N(K)$?).
+
+%%=============================================================
+\section*{Step 4 --- KG2 pair-content profile at $K{=}5$: four classes, not two}
+%%=============================================================
+
+At $K{=}4$ the $b{=}1$ class split into exactly \emph{two} KG2 profiles
+(the $972/162$ split of ZC205/ZC206). At $K{=}5$, with $\binom{5}{2}{=}10$
+pairs per context, the same per-pair content-size invariant produces
+\textbf{four} distinct profiles, exact counts:
+
+\begin{center}
+\begin{tabular}{lrl}
+profile (sorted, $10$ entries) & count & reading \\
+\hline
+$(32,32,64^{\times8})$ & $29{,}160$ & $2$ pairs split, $8$ non-split \\
+$(32^{\times4},64^{\times6})$ & $9{,}720$ & $4$ pairs split, $6$ non-split \\
+$(64^{\times10})$ & $7{,}776 = 6^5$ & \textbf{every pair non-split} (new at $K{=}5$) \\
+$(32^{\times10})$ & $486 = 2\cdot3^5$ & every pair split (the $K{=}4$ ``$162$''-type) \\
+\end{tabular}
+\end{center}
+
+Sum check: $29160+9720+7776+486 = 47142$, exact match to Step 3's total.
+\textbf{FIND-ZC207-02 (Exact).} The $b{=}1$ class does not bifurcate the
+same way at every $K$ --- $K{=}4$ gave a clean $2$-way split, $K{=}5$ gives
+$4$-way. The new $(64^{\times10})$ class (``every pair simultaneously
+non-split'') has no $K{=}4$ analogue at all: at $K{=}4$ the $972$-class
+always had exactly $2$ split pairs out of $6$, never zero. \textbf{Open,
+handed to ZC207:} does the number of profile classes grow with $K$
+following its own pattern (e.g.\ $1,1,2,4,\ldots$ for $K{=}2,3,4,5$ --
+note $K{\le}3$ was checked flat/constant in ZC205, so the $2\to4$ jump
+happens specifically between $K{=}4$ and $K{=}5$), and what group-theoretic
+structure (recall FIND-ZC205-05/06's $\mathbb{Z}_2\times B_3$ and $S_4\times
+\mathrm{Diag}$ machinery) organises the four $K{=}5$ classes the way it
+organised the two $K{=}4$ ones?
+
+%%=============================================================
+\section*{Step 5 --- what has NOT been done yet at $K{=}5$ (explicit, not implied)}
+%%=============================================================
+
+\begin{itemize}
+\item No $S_5$-orbit decomposition of any $K{=}5$ profile class (the direct
+  analogue of FIND-ZC205-02/03/06).
+\item No local-symmetry ($\mathbb{Z}_2\times B_3$, diagonal or per-carrier)
+  orbit analysis at $K{=}5$.
+\item No diagonal-read (THM-ZC206-03/07 style) test for $T_i$-recognition
+  in any $K{=}5$ class.
+\item No identification of which (if any) $K{=}5$ class is the ``densest
+  knot'' analogue that gave ZC206 its name.
+\item The new $7776=6^5$ and $486=2\cdot3^5$ closed-form-looking counts
+  are unexplained --- pattern-matched to clean numbers but not derived
+  from anything. Flag per DEF-RN07: values matching is not a map until
+  proven.
+\end{itemize}
+
+%%=============================================================
+\section*{Reproduction}
+%%=============================================================
+Step 1--2: \texttt{zc205\_k5\_feasibility.py}, \texttt{zc205\_k5\_resumable.py}
+(checkpointed across $6$ calls; raw output \texttt{k5\_lags\_final.pkl},
+$75{,}735$ tuples). Step 3--4: \texttt{zc205\_k5\_split\_bench.py}
+(benchmark/order-bias check), \texttt{zc205\_k5\_classify\_resumable.py}
+(checkpointed across $6$ calls, exact full census).

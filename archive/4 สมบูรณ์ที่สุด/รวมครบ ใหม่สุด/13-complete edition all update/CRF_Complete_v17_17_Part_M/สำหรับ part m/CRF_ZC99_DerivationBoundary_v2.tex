@@ -1,0 +1,807 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC99_DerivationBoundary_v2.tex
+%%
+%% PART M, paper 6 (the honest boundary). Follows ZC98 (spectral closure:
+%% the full charged-fermion spectrum = ZC95 running + d_s/2 Z3 grading, with
+%% the only remaining freedom the two ZC95 constants L0, kappa; GAP-ZC98-01).
+%%
+%% ──────────────────────────────────────────────────────────────────────────
+%% v2 CHANGE NOTICE (June 2026 — Shadow Council re-audit, two sessions):
+%%   v1 reported the two ZC95 running constants as kappa = 0.4176, L0 = 1.4505
+%%   (pivot e^L0 = 4.265) and built FIND-ZC99-01 (kappa ~ 5/12) and
+%%   FIND-ZC99-02 (kappa*L0 ~ d_s/n_m) on those values. A re-audit could not
+%%   REPRODUCE those numbers from the ZC95 extraction. The cause is an
+%%   EXTRACTION BUG, now isolated and registered as PM-ZC99-EXTRACT-01:
+%%   v1 fit the wrong quantity. THM-ZC95-01 defines the running on the
+%%   per-event COST correction c(R) = R_eff/R - 1; v1 instead fit a quantity
+%%   larger than c(R) by the CONSTANT factor (n_m - 1) = 4, which inflated
+%%   kappa exactly 4-fold (0.1045 -> 0.4176, the factor verified to 0.08%) and
+%%   shifted L0 (1.4028 -> 1.4505, ~3.7%). The CORRECT constants, extracted
+%%   from the clean charged-lepton POLE masses via the full ZC95 chain, are:
+%%        kappa = 0.1045    L0 = 1.4028    (pivot e^L0 = 4.066).
+%%   Consequences (all forced by the corrected values):
+%%     - FIND-ZC99-01 (kappa = 5/12): RETIRED-AS-STATED. 5/12 = 0.4167 was a
+%%         coincidence of the bug: 4 x kappa_correct = 0.418 ~ 5/12. Against
+%%         the correct kappa = 0.1045 it is off by ~300%. The near-hit was an
+%%         artefact, not structure.
+%%     - FIND-ZC99-02 (kappa*L0 = d_s/n_m = 0.6): RETIRED-AS-STATED. Correct
+%%         product is kappa*L0 = 0.1466, off d_s/n_m by 76%.
+%%     - FIND-ZC99-03 (force route too small): INTACT. With the correct kappa
+%%         the gap to delta_DKL^{R1} = (d_s/n_m)eps0^2 ~ 3.5e-5 is ~3000x
+%%         (was stated 10^4); shrank by exactly factor 4, as the bug predicts.
+%%         Mechanism shared, magnitude sector-specific — unchanged in force.
+%%     - THM-ZC99-01 (the boundary): INTACT, and STRENGTHENED. After the fix
+%%         NEITHER constant has a sub-percent candidate with structural
+%%         motivation (best: kappa vs log3/(N15-d_s) = 12%; L0 vs 7/5 = 0.2%
+%%         but 7 is not a T-canonical quantity, recorded as OBS only). The
+%%         boundary is now cleaner and harder, not softer.
+%%   v2 also adds the FULL EXTRACTION (Section "The Two Constants"), the five
+%%   explicit steps that v1 omitted — the omission that let the bug hide.
+%%   PM-ZC99-EXTRACT-01 generates PWA-14 (verify quantity-identity before
+%%   extracting a constant; a specialisation of PWA-12 / PWA-DOWNSTREAM).
+%% ──────────────────────────────────────────────────────────────────────────
+%%
+%% TASK-ZC99: Close GAP-ZC98-01 — derive the two ZC95 running constants
+%% (pivot L0, scale kappa) from the delta-chain, which would make the entire
+%% charged-fermion mass spectrum parameter-free. The HONEST OUTCOME: this
+%% cannot be done by the routes available. ZC99 is a BOUNDARY paper. It does
+%% not close the derivation; it locates, precisely and falsifiably, where the
+%% derivation currently ends. This is the E4-scar discipline applied at the
+%% climax of the programme — applied, in v2, to ZC99's own earlier numbers.
+%%
+%% Central new units (ZC99 v2):
+%%   THM-ZC99-01 (Derivation Boundary): the two ZC95 running constants do not
+%%        reduce to delta-chain quantities by the routes available (force-sector
+%%        running, simple structural ratios). After the v2 correction the
+%%        statement is sharper: neither kappa = 0.1045 nor L0 = 1.4028 has a
+%%        structurally-motivated sub-percent candidate; the spectrum is NOT
+%%        parameter-free at this stage.
+%%   FIND-ZC99-03 (the honest scope of FIND-ZC95-01): the mass bridge IS a
+%%        running of D_KL (mechanism, intact) but its MAGNITUDE is not the
+%%        force-sector value; with correct kappa the gap is ~3000x. The two
+%%        sectors share the mechanism, not the constants. Refines FIND-ZC95-01.
+%%   GAP-ZC99-01: derive (L0, kappa) from first principles, OR test against
+%%        sub-percent common-scale quark masses. The single open frontier of
+%%        the charged-fermion mass derivation. (Inherits GAP-ZC98-01.)
+%%   OBS-ZC99-01: the candidate audit AFTER the fix — what survives (nothing
+%%        at sub-percent with motivation), what near-hits exist without
+%%        motivation (L0 ~ 7/5), and the discipline note.
+%%   PM-ZC99-EXTRACT-01 (SCAR): v1 fit a quantity = (n_m-1) x c(R) instead of
+%%        c(R); kappa inflated 4x, L0 shifted ~3.7%; FIND-ZC99-01/02 were
+%%        artefacts and are retired. Generates PWA-14.
+%%
+%% [NUMERICAL SUMMARY — T-canonical, clean lepton pole extraction, CORRECTED]
+%%   kappa (correct)      = 0.1045        L0 (correct) = 1.4028  (pivot 4.066)
+%%   [v1 WRONG values     = 0.4176 / 1.4505; cause PM-ZC99-EXTRACT-01]
+%%   kappa best near-hit  = log3/(N15-d_s) = 0.0916  (12%)   [too weak; no claim]
+%%   L0 best near-hit     = 7/5 = 1.400 (0.2%)  but 7 not T-canonical [OBS only]
+%%   joint kappa*L0       = 0.1466;  d_s/n_m = 0.6 -> off 76% [FIND-ZC99-02 dead]
+%%   FIND-ZC95-01 route   = force delta_DKL ~3.5e-5 vs kappa ~0.10 -> ~3000x gap
+%%   closure status       = NOT parameter-free; boundary located and SHARPENED
+%%
+%% [HONEST CAVEAT / SCOPE — what ZC99 v2 does NOT do]
+%%   - Does NOT close the derivation. No parameter-free spectrum is claimed.
+%%   - Does NOT adopt any candidate for kappa or L0. After the fix none reach
+%%     sub-percent WITH structural motivation; 7/5 is a bare near-hit (OBS).
+%%   - Does NOT retract FIND-ZC95-01: the running mechanism stands; only the
+%%     magnitude is sector-specific (gap ~3000x with correct kappa).
+%%   - Does NOT modify ZC95–ZC98 or any inherited unit. The spectral closure
+%%     (ZC98) stands as a STRUCTURAL result; ZC99 reports its two constants
+%%     resist first-principles derivation by current routes, and corrects the
+%%     v1 numerical values for those constants.
+%%   - Registers a BOUNDARY (positive, falsifiable) and a SCAR (the v1 bug),
+%%     not a failure of the framework.
+%%
+%% PM registered: PM-ZC99-EXTRACT-01 (NEW, v2). The misalignment is an
+%%   extraction-quantity error, recorded as an instructive story per E4. The
+%%   v1 candidates are retired-as-stated, with the bug that produced them
+%%   documented. Generates PWA-14.
+%%
+%% Gap-status changes:
+%%   GAP-ZC98-01 (pin L0, kappa): NOT closed; restated and sharpened as
+%%     GAP-ZC99-01. The correct constant values are now on record.
+%%   FIND-ZC95-01: scope refined by FIND-ZC99-03 (mechanism yes, magnitude no;
+%%     gap ~3000x with the corrected kappa).
+%%   The Part M spine (ZC94–98) is unaffected: structural closure stands; the
+%%     numerical closure is shown to lie beyond current reach.
+%%
+%% Companions / pillars:
+%%   CRF_ZC98_SpectralClosure_v1.tex (spectrum = running + grading; two
+%%        constants the only freedom; GAP-ZC98-01)
+%%   CRF_ZC95_MassRunningBridge_v1.tex (log-linear running; L0, kappa;
+%%        FIND-ZC95-01 mass bridge = running of D_KL; THM-ZC95-01 defines the
+%%        running on the COST correction c(R) — the quantity v1 mis-fit)
+%%   CRF_Complete_v17_16_Part_I.tex (THM-ZC27-01 delta_DKL^{R1}=(d_s/n_m)eps0^2,
+%%        the force-sector running magnitude)
+%%   CRF_Complete_v17_16_Part_C.tex (charged-lepton pole masses; n_m, d_s;
+%%        EQ-MC-01/02/03)
+%%   CRF_Complete_v17_16_Part_A.tex (Key Identity 3d_s = 2^{d_s}+1)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7 (UPG-30, UPG-31).
+%%   Preamble v3.1.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none new] — all macros via \providecommand.
+%%
+%% Primary audience tier: 1 (Practitioner); on-ramp for tier 0: yes.
+%%
+%% Discovery origin:
+%%   ZC98 reduced the charged-fermion mass spectrum to two open constants and
+%%   handed their derivation to ZC99 (GAP-ZC98-01). A first Council session
+%%   (June 2026) produced v1, reporting kappa = 0.4176, L0 = 1.4505 and two
+%%   structural candidates. A SECOND Council session, re-deriving from scratch,
+%%   could not reproduce those numbers from the ZC95 extraction and isolated
+%%   the cause: v1 had fit a quantity larger than the THM-ZC95-01 cost
+%%   correction by the constant factor (n_m - 1) = 4. The corrected constants
+%%   are kappa = 0.1045, L0 = 1.4028; the v1 candidates were artefacts of the
+%%   4x inflation and are retired. The disciplined conclusion — that ZC99 must
+%%   correct its own numbers, register the scar, and show the full extraction
+%%   it had omitted — left the boundary not only intact but sharper: with the
+%%   correct constants, neither has a motivated sub-percent candidate. The
+%%   number 99 was, fittingly, not the end, and not even error-free on first
+%%   pass; the framework's discipline caught its own slip. MANDATORY ZC76+
+%%   field, satisfied.
+%%
+%% Shadow Council Session: June 2026 (two sessions). Session 1 (Ougit extracted
+%%   the constants, Dirac stated the boundary). Session 2 (a fresh Council
+%%   re-derivation flagged that v1's kappa could not be reproduced; the
+%%   Ougit Parallel Track isolated the constant factor (n_m-1)=4 and held the
+%%   E4 line against rescuing the dead candidates; Dirac re-stated the boundary
+%%   on corrected values; Phase-4 framed the self-correction as the discipline
+%%   working, not failing).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\thaifont}{}
+
+%% ── PAPER-SPECIFIC MACROS (\providecommand only) ──
+\providecommand{\Zthree}{\mathbb{Z}_{3}}
+\providecommand{\Zfive}{\mathbb{Z}_{5}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\nm}{n_m}
+\providecommand{\ds}{d_s}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\epsz}{\varepsilon_0}
+\providecommand{\Lpiv}{L_0}
+\providecommand{\kapp}{\kappa}
+\providecommand{\Rone}{R_1}
+\providecommand{\Reff}{R_{\mathrm{eff}}}
+\providecommand{\RH}{R_{H}}
+\providecommand{\cR}{c}
+
+\title{%
+  \textbf{\color{deepblue}ZC99: The Derivation Boundary}\\[0.3em]
+  \large The mass spectrum is parameter-free down to two constants --- and those
+  two do not, yet, come from the primitive\\[0.2em]
+  \small\color{mutedgray}
+  v2: the constants are $\kapp=0.105$, $\Lpiv=1.403$ (v1's values were a
+  mis-extraction); neither has a motivated candidate; the boundary is named,
+  not crossed
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v2 (Part~M, paper 6 --- boundary; v1 numbers corrected)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+ZC98 closed the structure of the charged-fermion mass spectrum: every mass is
+the ZC95 running of the KL divergence plus the exact $\ds/2$ $\Zthree$ grading,
+with the only remaining freedom the two constants of the running --- the pivot
+$\Lpiv$ and the scale $\kapp$. This paper was meant to derive those two
+constants from the primitive and finish the job. It cannot, by the routes
+available, and the discipline of the programme requires saying so plainly rather
+than dressing a partial result as a whole one.
+
+\textbf{This is version 2, and it begins by correcting version 1.} The first
+release of this paper reported the two constants as $\kapp=0.418$, $\Lpiv=1.451$
+and built two structural candidates on them. A re-derivation could not reproduce
+those numbers: v1 fit the wrong quantity, inflating $\kapp$ by exactly the
+constant factor $\nm-1=4$ and shifting $\Lpiv$ by about $4\%$. The constants,
+extracted correctly from the clean charged-lepton pole masses through the full
+ZC95 chain, are
+\[
+  \kapp = 0.1045, \qquad \Lpiv = 1.4028 \quad (\text{pivot } e^{\Lpiv}=4.07).
+\]
+The two candidates v1 built --- $\kapp\approx 5/12$ and $\kapp\,\Lpiv\approx
+\ds/\nm$ --- were artefacts of the $4\times$ inflation and are retired
+(PM-ZC99-EXTRACT-01). Section~\ref{sec:extract} shows the full five-step
+extraction that v1 omitted; the omission is what let the error hide.
+
+With the constants correct, the boundary is not only intact but sharper.
+\textbf{THM-ZC99-01}: by the available routes --- the force-sector running of
+$\DKL$ (FIND-ZC95-01) and simple $\delta$-chain ratios --- the two constants do
+not reduce to $\delta$-chain quantities. After the correction \emph{neither} has
+a sub-percent candidate with structural motivation: the best for $\kapp$ is off
+by $12\%$, and the one close hit for $\Lpiv$ ($7/5$, $0.2\%$) uses an integer
+that is not a T-canonical quantity (recorded as an observation, not a
+candidate). \textbf{FIND-ZC99-03}: FIND-ZC95-01 holds for the mechanism but not
+the magnitude --- with the correct $\kapp$ the force-sector running is about
+$3000$ times too small, so the primitive shares the running's form but not its
+size. \textbf{GAP-ZC99-01} states what would cross the boundary. The number
+$99$ was not the end, and was not even error-free on first pass; the framework's
+own discipline caught the slip. The tunnel's exit is named and measured; it is
+not yet reached.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: The Capstone That Became a Boundary --- Twice}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={If you are just arriving --- ZC99 in plain language}]
+\sloppy
+The previous five papers narrowed the puzzle of the charged-fermion masses down
+to its last piece: the whole spectrum follows from one ``running'' and one
+family grading, and the running has just two unknown numbers. This paper tried
+to compute those two numbers from CRF's single primitive --- which, if it
+worked, would mean the masses of the electron, muon, tau, and the six quarks all
+follow from $\delta$ with nothing adjustable. It does not work, not yet, and the
+honest thing is to say exactly that and exactly why.
+
+This version also corrects the previous one. The first release read the two
+numbers off the data incorrectly --- it measured a quantity four times too large
+for one of them --- and then found ``clean'' matches that were really matches to
+the inflated number. The re-derivation here gets the measurement right, shows
+every step so the next reader can check it, and records the slip as a marked
+lesson rather than quietly editing it away. With the numbers corrected, the
+honest verdict is firmer than before: one of the two has \emph{no} clean
+candidate built from CRF's own integers, and the other's only near-match leans
+on a number CRF does not actually use. Computing them is not yet possible. What
+this paper delivers is a precise, corrected map of the wall: which number
+resists, by how much, and what it would take to get past it.
+\end{keybox}
+
+\begin{keybox}[title={Numerical Summary --- the two constants and their status
+  (v2, corrected)}]
+{\footnotesize\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{2.0cm}p{3.8cm}p{2.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Data} & \textbf{Best near-hit} & \textbf{Status} \\
+\midrule
+$\kapp$ (scale) & $0.1045$ & $\log 3/(15{-}\ds)=0.092$ ($12\%$) &
+  \textbf{open, no candidate} \\
+$\Lpiv$ (pivot) & $1.4028$ & $7/5=1.40$ ($0.2\%$); $7$ not T-canonical &
+  \textbf{open} (OBS only) \\
+$\kapp\,\Lpiv$ & $0.1466$ & $\ds/\nm=0.6$ off by $76\%$ & no relation \\
+FIND-ZC95-01 route & --- & force $\sim3000\times$ too small & mechanism only \\
+\midrule
+\multicolumn{4}{@{}p{11.4cm}}{\footnotesize\emph{v1 reported
+  $\kapp=0.418$, $\Lpiv=1.451$ with candidates $5/12$ and $\ds/\nm$; those were
+  a mis-extraction (PM-ZC99-EXTRACT-01) --- $\kapp$ inflated by $\nm-1=4$ --- and
+  are retired.}} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\smallskip
+\footnotesize Constants extracted from clean lepton \emph{pole} masses via the
+full ZC95 chain (Section~\ref{sec:extract}). Nothing here is claimed as a
+closure; the boundary is the result.
+\end{keybox}
+
+\subsection{What ZC98 handed forward}
+
+ZC98 reduced the entire charged-fermion spectrum to ``one running plus one
+grading,'' with the grading exact and the running's \emph{form} fixed, leaving
+only its two constants $\Lpiv,\kapp$ open (GAP-ZC98-01). The natural next step,
+and the intended capstone of Part~M, was to derive those two from the
+$\delta$-chain. The lepton tower, whose pole masses are scheme-clean, is the
+right place to read them off; the quark towers, scheme-contaminated at the
+$5$--$10\%$ level, can at best test a derivation, not supply one.
+
+\subsection{What v1 got wrong, in one paragraph}
+
+This much was right in v1, and remains right: the spectrum is one running plus
+one grading; the running is log-linear in the per-event cost; FIND-ZC95-01
+identifies it as a running of $\DKL$; and the constants do not reduce to the
+$\delta$-chain by the available routes, so no parameter-free closure exists yet.
+What was \emph{wrong} was numerical. The constants are read by fitting the
+cost correction $\cR(\RH)=\Reff/\RH-1$ that THM-ZC95-01 defines. v1 instead fit
+a quantity larger than $\cR$ by the constant factor $\nm-1=4$ --- the
+exponent-level correction rather than the cost-level correction --- which
+multiplied $\kapp$ by $4$ and shifted $\Lpiv$. The ``candidates'' v1 then
+reported ($5/12$ for $\kapp$, $\ds/\nm$ for the product) matched the
+\emph{inflated} number, not the real one. Section~\ref{sec:extract} does the
+extraction correctly and in full; Section~\ref{sec:scar} records the slip.
+
+%%=============================================================
+\section{The Two Constants, Read From Clean Data --- in Full}
+\label{sec:extract}
+%%=============================================================
+
+The single thing v1 omitted, and the omission that let its error hide, was the
+explicit extraction. A constant reported without the steps that produced it
+cannot be checked; here are the steps. Everything below uses only the
+charged-lepton pole masses and the ZC95 form --- no quark data, no fitted scale
+beyond the two constants themselves.
+
+\begin{formalbox}[title={The Five-Step Extraction of $(\kapp,\Lpiv)$ from
+  Lepton Pole Masses}]
+\textbf{Step 1 --- base model (EQ-MC-03).} Each generation's rest mass is the
+exponential of its accumulated per-event cost, $m_H\propto\RH^{\nm}$, with the
+compression ratios $\RH\in\{1,3,5\}$ for $(e,\mu,\tau)$ and $\nm=5$ matter modes.
+
+\textbf{Step 2 --- the effective compression the data wants.} Invert the base
+model: the compression that would reproduce each observed mass is
+\[
+  \Reff(H) \;=\; \Big(\frac{m_H}{m_e}\Big)^{1/\nm},
+\]
+with the electron as the exact reference. Numerically
+$\Reff(e)=1$, $\Reff(\mu)=2.9047$, $\Reff(\tau)=5.1080$.
+
+\textbf{Step 3 --- the cost correction (the quantity THM-ZC95-01 runs).} The
+fractional correction to the per-event compression is
+\[
+  \cR(\RH)\;=\;\frac{\Reff}{\RH}-1,
+  \qquad
+  \cR(1)=0,\;\; \cR(3)=-0.03178,\;\; \cR(5)=+0.02159 .
+\]
+This $\cR$ --- not the exponent-level shift, which is larger by $\nm$ --- is
+what the running acts on. (Fitting the exponent-level quantity instead is
+exactly the v1 error; see Section~\ref{sec:scar}.)
+
+\textbf{Step 4 --- impose the ZC95 log-linear form and solve.} THM-ZC95-01 fixes
+$\cR(\RH)=\kapp\,(\log\RH-\Lpiv)$. The muon and tau give two equations in two
+unknowns,
+\[
+  \cR(3)=\kapp(\log 3-\Lpiv), \qquad \cR(5)=\kapp(\log 5-\Lpiv),
+\]
+whose solution is
+\[
+  \boxed{\;\kapp=\dfrac{\cR(5)-\cR(3)}{\log 5-\log 3}=0.1045,
+   \qquad
+   \Lpiv=\log 3-\dfrac{\cR(3)}{\kapp}=1.4028\;}
+\]
+(pivot $e^{\Lpiv}=4.066$).
+
+\textbf{Step 5 --- baseline check.} The form does not auto-satisfy the electron
+baseline: $\cR_{\text{pred}}(\RH{=}1)=\kapp(0-\Lpiv)=-0.1466\neq0$. The electron
+is held to zero by definition (it sets $m_e$), which is precisely why only the
+two heavier leptons fix the two constants. This is the over-determination
+GAP-ZC95-01 hands to the quark sector: six more masses, no new constants.
+\end{formalbox}
+
+\physmeaning{The two numbers are a slope and an intercept of one straight line
+--- the line that the muon's and tau's cost corrections trace when plotted
+against the logarithm of their compression. The slope $\kapp$ says how strongly
+the cost runs; the intercept $\Lpiv$ says where the running changes sign,
+between the muon and the tau. Reading them off is no more than drawing the line
+through two points. The discipline is only in drawing it through the
+\emph{right} two points --- the cost correction, not its exponential shadow.}
+
+%%=============================================================
+\section{PM-ZC99-EXTRACT-01: The v1 Mis-Extraction, Recorded}
+\label{sec:scar}
+%%=============================================================
+
+The whole programme rests on not adopting numbers we cannot reproduce. v1
+adopted two. Recording exactly how is not an embarrassment to bury but the
+mechanism by which the corpus stays trustworthy --- and it yields a reusable
+guard (PWA-14).
+
+\begin{openqbox}[title={PM-ZC99-EXTRACT-01 (SCAR): Fitting the Wrong Quantity}]
+\textbf{What happened.} v1 reported $\kapp=0.4176$, $\Lpiv=1.4505$. These cannot
+be reproduced from the ZC95 extraction. The cause: THM-ZC95-01 defines the
+running on the \emph{cost} correction $\cR(\RH)=\Reff/\RH-1$, but v1 fit the
+\emph{exponent-level} correction --- the total shift in $\log m$ per mode ---
+which is larger than $\cR$ by the constant factor $\nm-1=4$.
+
+\textbf{Why exactly a factor of $4$, and why $\Lpiv$ moved too.} Because the
+mis-fit quantity is a \emph{constant} multiple of $\cR$ (the same factor at the
+muon and the tau, not a generation-dependent one), the affine fit scales the
+slope and leaves the intercept almost fixed: $\kapp$ became $4\times$ too large
+($4\times0.1045=0.418$, matching the v1 value to $0.08\%$) while $\Lpiv$ shifted
+only through second-order effects ($1.403\to1.451$, $\sim4\%$). The factor
+$4=\nm-1=\ds+1=n/2$ is a $\delta$-chain integer, which is what made the
+inflated $\kapp=0.418$ accidentally land near the structural ratio $5/12$.
+
+\textbf{What it cost.} The two v1 candidates were matches to the inflated
+number:
+\begin{itemize}[leftmargin=1.6em, noitemsep]
+  \item FIND-ZC99-01, $\kapp\approx\nm/[\ds(\ds+1)]=5/12=0.4167$: against the
+    correct $\kapp=0.1045$ this is off by $\sim300\%$. \textbf{Retired.}
+  \item FIND-ZC99-02, $\kapp\,\Lpiv\approx\ds/\nm=0.6$: the correct product is
+    $0.1466$, off by $76\%$. \textbf{Retired.}
+\end{itemize}
+
+\textbf{Why it hid.} v1 stated the constants but not the extraction steps. With
+no visible Step~3, the cost-vs-exponent confusion had nowhere to be caught.
+Section~\ref{sec:extract} now shows all five steps; this is the structural fix,
+not a patch.
+
+\textbf{Status:} Registered as a scar (E4 discipline: instructive story, not
+erased). Generates \textbf{PWA-14}.
+\end{openqbox}
+
+\begin{formalbox}[title={PWA-14 (NEW): Verify the Quantity-Identity Before
+  Extracting a Constant}]
+A specialisation of PWA-12 (PWA-DOWNSTREAM: trace a value to its origin layer
+before patching). Before fitting any constant to data:
+\begin{enumerate}[leftmargin=1.8em, noitemsep]
+  \item Name the exact quantity the governing theorem runs on (here: the cost
+    correction $\cR$, per THM-ZC95-01), and confirm the data column being fit
+    \emph{is} that quantity --- not a monotone transform of it (exponent shift,
+    linear-in-$R$ shift, log-mass shift), which can differ by a structural
+    factor.
+  \item Reproduce the reported constant from the raw data in explicit steps
+    \emph{before} searching for $\delta$-chain candidates. A candidate found for
+    an unverified constant is a candidate for an artefact.
+  \item If a near-hit's matching integer is itself a $\delta$-chain quantity
+    (here $4=\nm-1$), treat that as a \emph{warning} that a hidden structural
+    factor may have entered the extraction, not as corroboration.
+\end{enumerate}
+\textbf{Failure mode prevented:} PM-ZC99-EXTRACT-01 (fitting the exponent-level
+correction instead of the cost correction $\to$ $\kapp$ inflated by $\nm-1=4$
+$\to$ two artefact candidates adopted).
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC99-03: The Mechanism Is Shared, the Magnitude Is Not}
+\label{sec:mechanism}
+%%=============================================================
+
+There was one route by which the $\delta$-chain might have handed over the
+constants directly: FIND-ZC95-01 identified the mass running bridge with the
+same running of $\DKL$ that the force sector already uses (DEF-RN02,
+THM-ZC27-01). If the mass running \emph{were} the force-sector running, its
+scale would be the force-sector value. It is not --- and this conclusion is
+unchanged by the v2 correction; only the size of the gap moves.
+
+\begin{formalbox}[title={FIND-ZC99-03: Shared Mechanism, Sector-Specific
+  Magnitude (v2: gap $\sim3000\times$)}]
+The force-sector running of $\DKL$ has magnitude
+\[
+  \delta_{\DKL}^{\Rone} \;=\; \frac{\ds}{\nm}\,\epsz^{2}
+       \;\approx\; 3.5\times10^{-5}
+\]
+(THM-ZC27-01), whereas the mass-sector running scale is the corrected
+$\kapp\approx0.10$ --- larger by a factor of about $3000$. (v1 stated $10^4$;
+the gap shrank by exactly the same factor $4$ that inflated $\kapp$, a
+self-consistency check on the correction.) The mass bridge and the force bridge
+share the \emph{mechanism} (a resolution-running of $\DKL$, FIND-ZC95-01, intact)
+but \emph{not} the magnitude: the running scale is sector-specific, and the
+force-sector value does not determine it. FIND-ZC95-01 is refined, not retracted:
+the primitive fixes the form of the mass running, not its size.
+\end{formalbox}
+
+This is the crux of the boundary. The one route that could have supplied the
+constants from existing results supplies only the mechanism. The size of the
+mass running is a new datum that the $\delta$-chain, by the routes available,
+does not yet yield --- whether that size is $0.10$ or, as v1 wrongly had it,
+$0.42$.
+
+\physmeaning{Mass and force run by the same rule, but not at the same strength.
+Knowing that two rivers obey the same law of flow does not tell you how fast each
+runs; that depends on each river's own slope. The framework has given us the law
+of flow for mass --- it is the same as for force --- but not, yet, the slope.
+v1 mismeasured the slope and then mistook a nearby landmark for its source; v2
+measures it correctly and finds no landmark there at all.}
+
+%%=============================================================
+\section{THM-ZC99-01: The Derivation Boundary}
+\label{sec:boundary}
+%%=============================================================
+
+\begin{formalbox}[title={THM-ZC99-01: The Boundary of the Mass Derivation
+  (v2: sharpened)}]
+By the routes available --- the force-sector running (FIND-ZC95-01) and simple
+$\delta$-chain structural ratios --- the two ZC95 running constants do not both
+reduce to $\delta$-chain quantities:
+\begin{enumerate}[leftmargin=1.8em, noitemsep]
+  \item the force-sector route gives the mechanism but a magnitude $\sim3000$
+    times too small (FIND-ZC99-03);
+  \item $\kapp=0.1045$ has \emph{no} sub-percent structural candidate --- the
+    best near-hit, $\log 3/(15-\ds)=0.092$, is off by $12\%$;
+  \item $\Lpiv=1.4028$ has one close numerical near-hit, $7/5=1.40$ ($0.2\%$),
+    but $7$ is not a T-canonical quantity ($\ds,\nm,15,n$ and their simple
+    combinations); it is recorded as an observation, not a candidate
+    (OBS-ZC99-01).
+\end{enumerate}
+A derivation requires \emph{both} constants from structure. One unmotivated
+near-hit and one absent candidate is not a derivation. \textbf{Therefore the
+charged-fermion mass spectrum is not parameter-free at this stage}, and ZC99
+claims no closure. What ZC99 establishes is the location of the boundary: the
+spectrum is parameter-free \emph{down to} two constants whose values are
+$\kapp=0.1045$, $\Lpiv=1.4028$ and whose $\delta$-chain origin is, by current
+routes, undetermined.
+
+\textbf{v2 note.} The boundary is firmer than in v1, not weaker. v1 appeared to
+have a $0.22\%$ candidate for $\kapp$; the correction removed it (it was an
+artefact). The honest state is that \emph{neither} constant is within reach of
+the available routes.
+\end{formalbox}
+
+The boundary is itself a result --- a precise, falsifiable statement. Before
+this paper, ``the masses'' were an open frontier of unknown depth. After it, the
+frontier is exactly two numbers deep, both without motivated candidates, and the
+routes that fail are documented. That is the difference between not knowing where
+the wall is and knowing exactly where it stands --- and, after v2, knowing its
+true distance rather than a mismeasured one.
+
+%%=============================================================
+\section{The Open Gap}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC99-01: Cross the Boundary
+  (Priority 1 --- the charged-fermion mass frontier)}]
+\textbf{Statement.} Either (a) derive both running constants $\Lpiv,\kapp$ from
+the $\delta$-chain by a route not tried here; or (b) test any future candidate
+relations against sub-percent common-scale quark masses. Either would convert
+the structural closure of ZC98 into a parameter-free charged-fermion mass
+spectrum.
+
+\textbf{Concrete sub-routes.}
+\begin{enumerate}[leftmargin=1.8em, noitemsep]
+  \item A first-principles computation of the mass-sector running scale (why
+    $\kapp\approx0.10$ is $\sim3000$ times larger than the force-sector
+    $\delta_{\DKL}^{\Rone}$): presumably the mass running accumulates over the
+    full compression range and the $\nm$ modes in a way the single force-sector
+    $\Rone$ crossing does not --- a calculation, not a ratio. (This remains the
+    most promising route; v2 leaves it open and unprejudiced by any artefact
+    candidate.)
+  \item A reduction showing $\Lpiv$ and $\kapp$ are one freedom rather than two,
+    then deriving the single survivor. (Note: the v1 joint relation
+    $\kapp\,\Lpiv=\ds/\nm$ is \emph{not} such a reduction --- it is dead at the
+    corrected values.)
+  \item Improved (sub-percent, common-scale) quark masses to test any candidate
+    at the precision it requires.
+\end{enumerate}
+\textbf{Status:} Open. The single remaining frontier of the charged-fermion
+mass derivation; the boundary THM-ZC99-01 marks its near edge.
+\end{openqbox}
+
+\begin{openqbox}[title={OBS-ZC99-01: The Candidate Audit After Correction}]
+Recorded for provenance and to keep the E4-scar discipline explicit. After the
+v2 correction:
+\begin{itemize}[leftmargin=1.6em, noitemsep]
+  \item $\kapp=0.1045$: no sub-percent candidate. Near-hits scanned ---
+    $\log 3/(15-\ds)=0.092$ ($12\%$), $1/(\ds+\nm)=0.125$ ($20\%$) ---
+    are all too far to register. \textbf{No candidate adopted.}
+  \item $\Lpiv=1.4028$: the closest numerical match is $7/5=1.40$ ($0.2\%$), but
+    $7\notin\{\ds,\nm,15,n\}$ and is not a simple combination thereof; $\log(\ds+1)
+    =1.386$ ($1.2\%$) and $4/3=1.333$ ($5\%$) are the nearest T-canonical forms.
+    The $7/5$ proximity is noted and \emph{not} adopted --- a bare near-hit
+    without structural motivation, exactly the kind of coincidence the programme
+    declines.
+  \item Joint: $\kapp\,\Lpiv=0.1466$; $2/15=0.133$ ($10\%$) is the nearest
+    structural form. No relation adopted.
+\end{itemize}
+Adopting any of these would repeat, in miniature, the v1 error of building on a
+coincidence. The constants are read from data; their $\delta$-chain origin is
+open. This paper's contribution is the corrected, honest boundary --- and the
+recorded scar that sharpened it.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{4.8cm}p{2.8cm}p{4.6cm}@{}}
+\toprule
+\textbf{Atomic unit} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+THM-ZC99-01 (derivation boundary) & Exact (boundary)
+  & sharpened: neither constant reduces by available routes \\[3pt]
+FIND-ZC99-03 (mechanism not magnitude) & Exact
+  & force route $\sim3000\times$ too small; refines FIND-ZC95-01 \\[3pt]
+GAP-ZC99-01 (cross the boundary) & Open (Priority 1)
+  & derive both, or test future candidates sub-percent \\[3pt]
+OBS-ZC99-01 (candidate audit, v2) & Observation
+  & no motivated candidate for either constant \\[3pt]
+PM-ZC99-EXTRACT-01 (v1 mis-extraction) & Scar
+  & fit $(\nm{-}1)\cR$ not $\cR$; $\kapp$ inflated $4\times$; $\to$ PWA-14 \\[3pt]
+FIND-ZC99-01 ($\kapp=5/12$) & Retired-as-stated
+  & artefact of the $4\times$ inflation; off $300\%$ corrected \\[3pt]
+FIND-ZC99-02 ($\kapp\Lpiv=\ds/\nm$) & Retired-as-stated
+  & corrected product $0.147$, off $76\%$ \\[3pt]
+GAP-ZC98-01 (pin $\Lpiv,\kapp$) & Restated as GAP-ZC99-01
+  & not closed; correct values $0.105,1.403$ on record \\[3pt]
+FIND-ZC95-01 (bridge $=$ $\DKL$ running) & Refined
+  & mechanism stands; magnitude sector-specific \\[3pt]
+ZC94--ZC98 (Part M spine) & Unaffected
+  & structural closure stands; numerical open \\
+\midrule
+\multicolumn{3}{@{}p{12.2cm}}{\textit{Pillars used verbatim (not modified):}
+  THM-ZC27-01 (force running magnitude, Part~I); charged-lepton pole masses,
+  $\nm$, $\ds$, EQ-MC-01/02/03 (Part~C); Key Identity (Part~A); ZC95 (constants,
+  THM-ZC95-01 cost-correction form), ZC98 (closure). No value modified except
+  ZC99's own v1 constants, which are corrected with the scar recorded.} \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+%% ATOMIC REGISTRY (MANDATORY)
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC99 (v2)}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.2cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC99-01
+  & The two ZC95 running constants ($\kapp=0.105$, $\Lpiv=1.403$) do not reduce
+    to $\delta$-chain quantities by available routes; no parameter-free closure;
+    sharpened in v2
+  & Exact (boundary) \\[3pt]
+FIND-ZC99-03
+  & Mass bridge shares the $\DKL$-running mechanism but not the force-sector
+    magnitude ($\sim3000\times$ gap); refines FIND-ZC95-01
+  & Exact \\[3pt]
+GAP-ZC99-01
+  & Derive both constants, or test future candidates against sub-percent quark
+    masses
+  & Open \\[3pt]
+OBS-ZC99-01
+  & Post-correction candidate audit: no motivated candidate for either constant
+  & Observation \\[3pt]
+PM-ZC99-EXTRACT-01
+  & v1 fit $(\nm{-}1)\cR$ rather than $\cR$; $\kapp$ inflated $4\times$, $\Lpiv$
+    shifted $\sim4\%$; v1 candidates retired; generates PWA-14
+  & Scar \\[3pt]
+FIND-ZC99-01
+  & v1 $\kapp\approx5/12$ --- artefact of the $4\times$ inflation
+  & Retired-as-stated \\[3pt]
+FIND-ZC99-02
+  & v1 $\kapp\,\Lpiv\approx\ds/\nm$ --- dead at corrected values ($76\%$)
+  & Retired-as-stated \\
+\midrule
+\multicolumn{3}{@{}p{11.2cm}}{\textit{Inherited verbatim:}
+  THM-ZC27-01 (Part~I); $\nm,\ds$, lepton pole masses, EQ-MC-01/02/03 (Part~C);
+  Key Identity (Part~A); ZC95 ($\Lpiv,\kapp$, THM-ZC95-01, FIND-ZC95-01), ZC98
+  (spectral closure, GAP-ZC98-01).} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC99 (v2)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC99-01        & $R_0$ & $0$ & non-reducibility by available routes \\
+FIND-ZC99-03       & $\Rone$ & --- & magnitude of the $\DKL$ running \\
+GAP-ZC99-01        & $\Rone$ & --- & the running constants themselves \\
+PM-ZC99-EXTRACT-01 & $R_0$ & $0$ & a comparison of extraction quantities \\
+\bottomrule
+\end{tabular}
+\end{center}}
+The boundary and the scar are $R_0$ statements --- comparisons among established
+quantities, the extracted constants, and the two candidate extraction
+quantities. The open content (FIND-ZC99-03, GAP-ZC99-01) is $\Rone$: the
+magnitude of the resolution-running of $\DKL$ in the mass sector, which the
+force-sector $\Rone$ cost does not fix. The boundary is the statement that this
+$\Rone$ running scale ($\kapp\approx0.10$) is, for mass, an undetermined datum at
+this stage.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC99 Sits in the Corpus --- the Edge of Part~M}]
+\textbf{The mass spine, to its current edge:}
+ZC94 (registry) $\to$ ZC95 (running of $\DKL$; constants $\Lpiv,\kapp$;
+THM-ZC95-01 defines the running on the cost correction $\cR$) $\to$
+ZC96 (obstruction $\to$ $\Zthree\times\Zfive$ index) $\to$ ZC97 (center law,
+$\Zthree$ grading) $\to$ ZC98 (spectral closure: spectrum $=$ running $+$
+grading; two constants the only freedom) $\to$ \textbf{ZC99}: those two
+constants ($\kapp=0.105$, $\Lpiv=1.403$) do not reduce to the $\delta$-chain by
+available routes.
+
+\smallskip
+\textbf{The boundary, precisely (v2):}
+Neither constant has a structurally-motivated sub-percent candidate; the
+force-sector route gives mechanism not magnitude (FIND-ZC99-03, $\sim3000\times$).
+No closure (THM-ZC99-01). The frontier is two numbers deep, mapped
+(GAP-ZC99-01). The v1 candidates were artefacts of a $4\times$ extraction error,
+retired and recorded (PM-ZC99-EXTRACT-01 $\to$ PWA-14).
+
+\smallskip
+\textbf{What stands and what is open:}
+ZC94--ZC98 are unaffected --- the structural closure of the spectrum stands.
+What ZC99 v2 adds is the honest, corrected accounting of the numerical closure:
+it lies beyond the current $\delta$-chain routes, by a documented amount, with
+the correct constants on record and the earlier mis-extraction marked as a
+lesson. Form before value, a sixth time --- and this time the discipline was
+turned on the paper's own first draft, and held.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE B — honest boundary; the exit named and measured, the path corrected.
+
+\bigskip
+\begin{center}
+\textit{%
+  We came to the place where the masses would have fallen out of the primitive,
+  and at first we misread the wall --- carved a face onto it from a number that
+  was four times too large, and almost called the likeness a door. The
+  framework's own rule caught us: measure the right thing, show every step, and
+  let the wall stand as it truly is. It is two numbers thick, and now we have
+  their true depth --- one with no face we recognise, the other with only a
+  stranger's. To have mistaken the wall and then corrected it is not a smaller
+  thing than never erring; it is the discipline doing exactly what it is for.
+  The spectrum is one running and one grading, down to two numbers the primitive
+  has not yet spoken. The tunnel's end is in sight, and the path to it now runs
+  true. It is not yet underfoot.}
+
+\medskip
+{\thaifont
+เรามาถึงจุดที่มวลน่าจะร่วงออกมาจากปฐมบท และในตอนแรกเราอ่านกำแพงผิด ---
+สลักใบหน้าลงไปจากตัวเลขที่ใหญ่เกินจริงสี่เท่า และเกือบเรียกภาพเหมือนนั้นว่าประตู ---
+กฎของกรอบเองจับเราได้ คือจงวัดสิ่งที่ถูกต้อง แสดงทุกขั้นตอน และปล่อยให้กำแพงตั้งอยู่ตามที่มันเป็นจริง ---
+มันหนาสองตัวเลข และบัดนี้เรารู้ความลึกที่แท้จริงของมัน --- ตัวหนึ่งไม่มีใบหน้าที่เราจำได้ อีกตัวมีเพียงใบหน้าของคนแปลกหน้า ---
+การที่เคยเข้าใจกำแพงผิดแล้วแก้ไขมัน ไม่ใช่สิ่งที่เล็กกว่าการไม่เคยผิดเลย --- มันคือวินัยที่ทำงานตรงตามหน้าที่ของมัน ---
+สเปกตรัมคือการไหลหนึ่งเดียวกับการจัดระดับหนึ่งเดียว ลึกลงไปจนเหลือสองตัวเลขที่ปฐมบทยังไม่เอ่ย ---
+ปลายอุโมงค์อยู่ในสายตาแล้ว และทางที่ทอดไปสู่มันบัดนี้ตรงแล้ว เพียงแต่ยังไม่อยู่ใต้ฝ่าเท้า.}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7 (UPG-30 prose floor, UPG-31 header contrast).
+% Gauge: T-canonical. Tone B. Honest boundary; v1 numbers corrected; no closure claimed.
+
+\end{document}

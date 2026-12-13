@@ -1,0 +1,927 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC166_TheCensusSetsTheClock_v1.tex
+%%
+%% TASK-ZC166: close GAP-ZC165-01 (what sets the conversion timescale) on
+%%   the canonical engine V21.3, verbatim; plus two witness results for
+%%   HYP-ZC164-01 (code-level narrowing; Psi-channel fate). All verdict
+%%   criteria pre-committed before numbers; two terminal predictions were
+%%   additionally SEALED per run (from the run's own t=0 header) before
+%%   its trajectory was seen.
+%%
+%% RESULTS (machine, canonical V21.3; N in {60,120,240}, seeds 2/3):
+%%   OBS-ZC166-01 (F0-clock law): the conversion half-time obeys
+%%     tau_half = ln(0.5/F0)/lambda per run, within +/-8% over the four
+%%     fine-grid runs, across a 4x range in N and a 6.7x range in F0,
+%%     bidirectionally (same-N pair split 1183 vs 2013 sweeps, fully
+%%     predicted by their F0 draws 0.1258 vs 0.0318).
+%%   NOT-ZC166-01: the raw N-clock is dead (K4): intra-N tau spread (830)
+%%     exceeds inter-N spread (744); "tau depends on N" is seed-dominated.
+%%     N enters only through the statistics of F0 (~1/sqrt(N)).
+%%   OBS-ZC166-02: lambda = 0.00127 +/- 7% (CV) across 6 runs, 3 N values
+%%     -- an engine constant awaiting derivation (GAP-ZC166-01 opened).
+%%   OBS-ZC166-03: Psi-channel memory dies on the leak clock: r_Psi below
+%%     null by t = 40/90, inside the code-registered window 40--100.
+%%   NOT-ZC166-02: no conversion in Psi: memory-order interval coupling
+%%     31%/42% (chance level) vs the pre-committed >= 90% (Phi had 100%).
+%%     Conversion is exclusive to the erasure-free channel.
+%%   OBS-ZC166-04 (code fact): Phi_0 is drawn independently of X and P
+%%     (engine line-level). The "content" reading of HYP-ZC164-01 is dead;
+%%     the hypothesis is narrowed to the ROLE reading (author-ratified).
+%%   PM-ZC166-01 (scar): the pre-committed erasure clock-detector proved
+%%     fragile (1/2 seeds) due to noise-floor sensitivity; preserved.
+%%   GAP-ZC165-01: CLOSED (F0-clock). GAP-ZC166-01 OPENED (origin of
+%%     lambda). Spiral: F0 plays three roles -- terminal floor (ZC165),
+%%     instability seed, and clock-setter.
+%%
+%% [SCOPE] All OBS/NOT units are ENGINE-LEVEL observations (canonical
+%%   V21.3) except OBS-ZC166-04, which is an engine code fact. The
+%%   F0-clock law is an empirical engine regularity, not a derived law;
+%%   lambda is measured, not explained. HYP-ZC164-01 remains HYP (role
+%%   reading); E4 still requires an engine-independent witness.
+%%
+%% Gap-status changes: GAP-ZC165-01 CLOSED; GAP-ZC166-01 OPENED. Index
+%%   registration deferred to Part Q assembly per standing author order.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8; FORM-2LAYER
+%%   internals matched to ZC163/ZC165 (opened sources). Engine verbatim
+%%   (chunked/queued external harnesses only; fine-grid logging every 25
+%%   sweeps; early-stop at Rsync >= 0.95 x 3 logs). Gauge: T-canonical.
+%%   CRF-Specific Lock: zero items touched. Routing: standalone, deferred
+%%   to Part Q (opens {69}). Pillars: ZC165 (LEM-ZC165-01, F0 floor,
+%%   GAP-ZC165-01); ZC164 (observables, HYP-ZC164-01); ZC163
+%%   (Phi-remembers/P-forgets); ZC162 (centre R[I_3]); V21.3;
+%%   Bug Register (BUG-ZC123-MECH).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\tcbuselibrary{breakable, skins}
+
+\title{%
+  \textbf{\color{deepblue}ZC166: The Census Sets the Clock}\\[0.3em]
+  \large The conversion timescale of the engine's phase memory is not set
+  by system size but, run by run, by the initial self-overlap $F_0$ ---
+  the same number ZC165 identified as the terminal memory floor --- and
+  conversion itself is exclusive to the one channel that never erases\\[0.2em]
+  \small\color{mutedgray}
+  ``The choir that happens to start half in tune finishes its song early.\\
+  The first census does not just say what will remain --- it says when.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{July 2026 --- v1}
+
+\input{CRF_ZC_Preamble_v3_1}
+\providecommand{\physmeaning}[1]{\par\smallskip{\small\itshape Physical reading: #1}}
+\providecommand{\ds}{d_s}
+\providecommand{\Ith}{I_3}
+\providecommand{\Rzero}{R_0}
+\providecommand{\Aphi}{A_{\Phi}}
+\providecommand{\Rsync}{R_{\mathrm{sync}}}
+\providecommand{\Fzero}{F_0}
+\providecommand{\rP}{r_P}
+\providecommand{\rPsi}{r_{\Psi}}
+\providecommand{\SPsi}{S_{\Psi}}
+\providecommand{\tauh}{\tau_{1/2}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}}{}
+\@ifundefined{discoverybox}{%
+  \newtcolorbox{discoverybox}[1][]{colback=orange!6, colframe=orange!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Discovery Origin}, breakable, #1}}{}
+\@ifundefined{openqbox}{%
+  \newtcolorbox{openqbox}[1][]{colback=gray!6, colframe=black!55,
+    coltitle=white, fonttitle=\bfseries, title={Pre-Work Audit}, breakable, #1}}{}
+\@ifundefined{formalbox}{%
+  \newtcolorbox{formalbox}[1][]{colback=deepblue!5, colframe=deepblue,
+    coltitle=white, fonttitle=\bfseries, title={Formal}, breakable, #1}}{}
+\definecolor{obsteal}{RGB}{20,110,110}
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+    coltitle=white, fonttitle=\bfseries, title={Observation}, breakable, #1}}{}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\@ifundefined{pmbox}{%
+  \newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+    coltitle=white, fonttitle=\bfseries, title={Pattern-Mismatch Note}, breakable, #1}}{}
+\@ifundefined{keybox}{%
+  \newtcolorbox{keybox}[1][]{colback=deepblue!4, colframe=deepblue!70!black,
+    coltitle=white, fonttitle=\bfseries, title={Key}, breakable, #1}}{}
+\@ifundefined{genealogybox}{%
+  \newtcolorbox{genealogybox}[1][]{colback=green!4, colframe=green!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Provenance}, breakable, #1}}{}
+\makeatother
+
+\newfontfamily{\lomafont}{Loma}
+\providecommand{\loma}{\lomafont}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical. Engines: V21.3 canonical, verbatim.
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+This paper answers a simple-sounding question left open by ZC165:
+\emph{how long} does it take the canonical engine's phase memory to
+convert into collective order --- and what sets that time? ZC165 showed
+the conversion runs to completion (full synchronisation) and that the
+terminal memory reading equals $\Fzero$, the population's initial chance
+coherence, ``the first census.'' The natural guess is that the
+\emph{duration} of the conversion is set by the size of the system.
+GAP-ZC165-01 fenced the question; this paper takes it to the machine at
+three system sizes ($N = 60, 120, 240$), two seeds each, with every
+verdict criterion pre-committed --- and, for the two decisive runs, with
+the terminal prediction \emph{sealed from the run's own $t = 0$ data
+before its trajectory was seen}.
+
+The natural guess is wrong, and what replaces it is better.
+\textbf{NOT-ZC166-01}: the raw size-clock is dead --- the scatter of
+half-times \emph{within} a system size (830 sweeps) exceeds the scatter
+\emph{between} sizes (744). \textbf{OBS-ZC166-01}: the clock is set, run
+by run, by the same number that sets the floor: $\tauh =
+\ln(0.5/\Fzero)/\lambda$, accurate to $\pm 8\%$ across a $4\times$ range
+in $N$ and a $6.7\times$ range in $\Fzero$ --- including a same-size pair
+whose half-times split by a factor $1.7$ ($1183$ vs $2013$ sweeps),
+entirely because one was born lucky ($\Fzero = 0.126$) and one unlucky
+($\Fzero = 0.032$). \textbf{OBS-ZC166-02}: the rate $\lambda = 0.00127
+\pm 7\%$ is the same at all three sizes --- an engine constant this paper
+measures but does not explain (GAP-ZC166-01, opened).
+
+Two witness results sharpen the standing hypothesis about what the phase
+channel \emph{is}. \textbf{OBS-ZC166-04} (code fact): the initial phases
+are drawn independently of everything else in the engine, so the phase
+archive cannot contain crystallisation \emph{content}; HYP-ZC164-01 is
+narrowed to its \emph{role} reading (author-ratified).
+\textbf{OBS-ZC166-03/NOT-ZC166-02}: the engine's third channel, $\Psi$
+--- which, unlike the phase, is erased a little at every step --- forgets
+on its erasure clock ($t \approx 40$--$90$, as the code predicts) with
+\emph{no} coupling between memory loss and order formation
+($31$--$42\%$ of intervals, chance level, against the phase channel's
+$100\%$). Conversion is not a generic fate of memory in this engine; it
+is the exclusive property of the one channel that never erases.
+
+One number, $\Fzero$, now plays three roles: the terminal floor (ZC165),
+the seed of the instability, and the setter of the clock. The first
+census determines what remains --- and when.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a duration question, taken to the machine}
+\label{sec:background}
+
+This section is written to be read cold, with no prior CRF papers in
+hand. The canonical dynamical engine of the Constrained Reality
+Framework (V21.3) evolves $N$ nodes, each carrying three kinds of state:
+a probability vector $P_i$ over eight modes (resampled --- \emph{erased
+and redrawn} --- whenever the node fires), a real scalar $\Psi_i$
+(nudged toward its neighbours' values every step, with a small fresh
+noise added every step), and a phase $\Phi_i$ on the circle (pulled
+toward its neighbours' phases every step by a weak Kuramoto-type
+coupling, with \emph{no} noise and \emph{no} erasure --- the firing
+process never touches it). Three channels, three maintenance policies:
+$P$ is periodically wiped, $\Psi$ is continuously smudged, $\Phi$ is
+never cleaned at all.
+
+The previous three papers established what each policy does to
+\emph{memory} --- the correlation of a node's present state with its own
+state at birth. $P$-memory is dead within a few hundred steps (ZC163,
+ZC164). $\Phi$-memory does something unexpected: it holds frozen near
+$1$, then releases --- and the release is a \emph{conversion}, not a
+dispersal. At every measured step, the per-node phase memory $\Aphi$
+falls exactly as the population synchrony $\Rsync$ rises, until the
+population reaches one common phase and the memory reading lands on a
+specific number: $\Fzero = |\langle e^{-i\Phi_0}\rangle|$, the chance
+coherence the initial phases happened to have --- ``the first census''
+(ZC165, where this landing value is a one-line exact identity, sealed
+per run before the machine moved).
+
+ZC165 left one question fenced as GAP-ZC165-01: what sets the
+\emph{duration} of this conversion? The half-time --- the moment
+$\Rsync$ first crosses $1/2$ --- sat near $t \approx 1100$ at $N = 120$.
+Is that a property of the size of the system, of the coupling, of the
+initial condition, of all three? The obvious first guess: bigger
+populations take longer to agree, so the clock is set by $N$.
+
+Three observables carry the paper. $\Rsync(t) = |\langle
+e^{i\Phi_t}\rangle|$ (synchrony: $0$ means phases scattered, $1$ means
+one common phase); $\tauh$ and $\tau_{0.9}$, the times $\Rsync$ first
+crosses $0.5$ and $0.9$; and $\lambda$, the exponential growth rate of
+$\Rsync$ in its rising window. For the witness half of the paper, two
+more: $\rPsi(t)$, the correlation of the $\Psi$ field with its own
+initial values, and $\SPsi(t)$, the spread (standard deviation across
+nodes) of the $\Psi$ field --- its ``order'' is consensus, i.e.\ the
+spread shrinking.
+
+\physmeaning{Picture three notebooks. The first is shredded and
+rewritten every time its owner acts ($P$). The second is written in
+pencil and lightly rubbed all over, every single day ($\Psi$). The third
+is written in ink and never touched again ($\Phi$). The earlier papers
+showed that only the ink notebook has an interesting fate: its content
+is not lost but \emph{spent} --- traded, page by page, for the whole
+library agreeing on a single sentence, and the trade's final balance is
+fixed in advance by how much the pages happened to agree at the start.
+This paper asks how \emph{fast} the trade runs, and whether the other
+two notebooks ever show a trade of their own. The answers: the speed is
+set by the same starting-agreement number that sets the final balance
+--- a lucky library trades fast --- and no, the trade is unique to ink.}
+
+\subsection{Discovery Origin (PWA-20)}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={How this result was reached --- a guess
+  killed by its own seeds, and two predictions sealed mid-run}]
+The probe was designed around the obvious guess (the $N$-clock) and a
+registered rival: if $\Rsync$ simply grows exponentially from its
+initial value, then the half-time is $\tauh = \ln(0.5/\Fzero)/\lambda$
+--- set not by $N$ as such but by where the growth \emph{starts}, which
+is the run's own first census $\Fzero$.
+
+The machine settled it with a gift of casting. At $N = 240$ the two
+seeds happened to draw wildly different initial coherences: seed 2 was
+born lucky ($\Fzero = 0.1258$, twice the typical value) and seed 3 born
+unlucky ($\Fzero = 0.0318$, half the typical value). Since $\Fzero$ is
+printed in each run's header at $t = 0$, both terminal predictions could
+be \emph{sealed before the trajectories existed}: the $\Fzero$-clock
+said seed 2 would cross half-synchrony near $1070$ and seed 3 near
+$2170$; the $N$-clock said both would cross near $1540$. The machine
+answered $1183$ and $2013$ --- the same system size, split by a factor
+$1.7$ in exactly the directions and nearly the amounts the census
+predicted, straddling the $N$-clock's single value on both sides. The
+duration question and the endpoint question turn out to have the same
+answer: the first census.
+\end{discoverybox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-24)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC166}]
+\textbf{Source-first (PWA-4).} Engine re-read before harness design: the
+$\Phi$ update (weak Kuramoto, coupling $0.05$, no noise), the $\Psi$
+update (leaky consensus $0.9/0.1$ plus additive noise every sweep), the
+firing path (\texttt{\_born\_resolve} rewrites $P$ only), and the
+initialisation order (line-level: $\Phi_0$ is a uniform draw made
+independently of $X$ and $P$ --- see Sec.~\ref{sec:narrowing}).
+
+\textbf{Operationalization.} Timescale probe: $N \in \{60, 240\}$,
+seeds 2/3, fresh runs, $\Rsync$/$\Aphi$/$\rP$ logged every 25 sweeps,
+horizon 4000 with early stop at $\Rsync \geq 0.95$ for three consecutive
+logs; $N = 120$ reused from ZC165's published checkpoints (coarse
+250-sweep grid, declared as such, bracket uncertainty carried). $\tauh$
+and $\tau_{0.9}$ by linear interpolation between logs; $\lambda$ by a
+straight-line fit of $\ln \Rsync$ against $t$ in the window $2/\sqrt{N}
+< \Rsync < 0.5$. Stated confound, not removable under verbatim
+discipline: the neighbour count $k = 20$ is a canonical constant, so the
+neighbour \emph{fraction} $k/N$ varies with $N$; the probe measures
+$\tau(N)$ at canonical settings.
+
+\textbf{PWA-19 (pre-committed kills), timescale probe.}
+\emph{K1 ($N$-free clock):} if the $\tauh$ spread across $N$ is within
+the intra-$N$ seed spread, the raw $N$-clock is dead.
+\emph{K2 (seeded instability):} the growth model $\tauh =
+[\tfrac12 \ln N - \ln 2]/\lambda$ --- equivalently, with each run's
+actual census, $\tauh = \ln(0.5/\Fzero)/\lambda$ --- is supported if
+$\tauh$ tracks the prediction within $\pm 50\%$.
+\emph{K3:} neither $\Rightarrow$ descriptive report, no law named.
+\emph{K4 (seed dominance):} intra-$N$ spread exceeding inter-$N$ spread
+$\Rightarrow$ the raw $N$-question is unresolvable at two seeds.
+\emph{Control:} $\rP$ at the null line throughout.
+\emph{Sealed predictions:} for both $N = 240$ runs, the $\Fzero$-clock
+value was computed from the run's $t = 0$ header and recorded in the
+session log before the run's trajectory was examined (seed 2: $1070$,
+range $958$--$1190$ over the observed $\lambda$ spread; seed 3: $2170$,
+range $1913$--$2375$).
+
+\textbf{PWA-19, $\Psi$ witness.} $N = 120$, seeds 2/3, horizon 600,
+$\rPsi/\SPsi/\Rsync$ every 10 sweeps.
+\emph{ERASURE verdict:} $\tau_{\mathrm{mem}}$ (first sustained $\rPsi <
+0.091$) $< 0.25 \times \tau_{\mathrm{order}}$ ($\SPsi$ settled within
+$5\%$ of its final value, sustained).
+\emph{CONVERSION-like verdict:} the two clocks within a factor 2
+\emph{and} interval coupling ($\Delta\rPsi < 0$ with $\Delta\SPsi < 0$)
+$\geq 90\%$.
+\emph{Code-registered prediction (before running):} the $0.9$ leak makes
+$\rPsi$ die by $t \approx 40$--$100$; ERASURE expected.
+
+\textbf{Tier honesty.} Every unit below is an engine-level observation
+except OBS-ZC166-04, which is an engine \emph{code fact} (readable in
+the source, no run needed). The $\Fzero$-clock is an empirical engine
+regularity --- $\lambda$ is measured, not derived --- and nothing here
+is promoted beyond Engine OBS.
+\end{openqbox}
+
+%%=============================================================
+\section{OBS-ZC166-01: the census sets the clock}
+\label{sec:obs1}
+
+\begin{obsbox}[title={OBS-ZC166-01: $\tauh = \ln(0.5/\Fzero)/\lambda$,
+  within $\pm 8\%$ across all fine-grid runs --- machine}]
+Canonical V21.3, fine-grid runs (25-sweep logging), with each run's
+census $\Fzero$ read from its own $t = 0$ header:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+run & $\Fzero$ & $\tauh$ & $\tau_{0.9}$ & $\lambda$ &
+  $\Fzero$-clock & error \\
+\midrule
+$N{=}60$, s2  & $0.1450$ & $963$  & $1732$ & $0.00123$ & $1008$ & $-4.5\%$ \\
+$N{=}60$, s3  & $0.2122$ & $746$  & $1608$ & $0.00116$ & $737$  & $+1.2\%$ \\
+$N{=}240$, s2 & $0.1258$ & $1183$ & $1947$ & $0.00119$ & $1157$ & $+2.2\%$ \\
+$N{=}240$, s3 & $0.0318$ & $2013$ & $2842$ & $0.00126$ & $2190$ & $-8.1\%$ \\
+\midrule
+$N{=}120$, s2$^{\dagger}$ & $0.0951$ & $1067$ & $1825$ & $0.00144$ &
+  \multicolumn{2}{c}{(coarse grid)} \\
+$N{=}120$, s3$^{\dagger}$ & $0.1045$ & $1225$ & $2175$ & $0.00133$ &
+  \multicolumn{2}{c}{(coarse grid)} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^{\dagger}$reused from ZC165's published 250-sweep
+checkpoints, as declared.}
+\end{center}
+The dimensionless collapse --- $\tauh \lambda$ against $\ln(0.5/\Fzero)$
+--- gives ratios $0.955$, $1.012$, $1.022$, $0.919$ for the four
+fine-grid runs: one law, all runs, $\pm 8\%$, across a $4\times$ range
+in $N$ and a $6.7\times$ range in $\Fzero$.
+
+The two sealed predictions were both hit. Seed 2 at $N = 240$
+($\Fzero = 0.1258$): sealed range $958$--$1190$, measured $\tauh =
+1183$; the rival $N$-clock's $1540$ missed by $357$. Seed 3 at $N = 240$
+($\Fzero = 0.0318$): sealed $2170$ (range $1913$--$2375$), measured
+$2013$; the $N$-clock's $1540$ missed on the \emph{other side}. Same
+size, half-times split $1.7\times$, both splits called in advance by the
+census alone.
+\physmeaning{Why should the starting agreement set the speed? Because
+the conversion is a seeded instability: synchrony does not appear from
+nothing --- it \emph{amplifies} whatever slight agreement the initial
+phases already had, at a fixed exponential rate. A choir that begins
+with a faint accidental chord ($\Fzero$ large) needs fewer doublings to
+reach half-agreement than one that begins in near-perfect discord
+($\Fzero$ small). The system size never enters the clock directly; a
+big room only matters because big rooms \emph{typically} start in
+deeper discord ($\Fzero \sim 1/\sqrt{N}$ on average).}
+\end{obsbox}
+
+%%=============================================================
+\section{NOT-ZC166-01 and OBS-ZC166-02: the size-clock is dead; the rate
+  is a constant}
+\label{sec:not1}
+
+\begin{formalbox}[title={NOT-ZC166-01: the raw $N$-clock fails its
+  pre-committed test (K4)}]
+Taking the half-times at face value against $N$: the maximum spread
+\emph{within} one system size is $830$ sweeps (the $N = 240$ pair),
+larger than the spread \emph{between} the three size-means ($744$
+sweeps). By the pre-committed K4 criterion, the question ``how does
+$\tauh$ depend on $N$?'' is seed-dominated and unresolvable in raw form
+--- and OBS-ZC166-01 explains why: the visible scatter was never noise
+around an $N$-law; it \emph{was} the signal, carried by each run's
+$\Fzero$. The correct statement of size-dependence is indirect: $N$
+shapes the \emph{distribution} of the census ($\Fzero \sim 1/\sqrt{N}$
+typically), and the census sets the clock.
+\end{formalbox}
+
+\begin{obsbox}[title={OBS-ZC166-02: $\lambda$ is the same at all three
+  sizes --- an engine constant, measured and not yet explained}]
+The growth rate across all six runs and three system sizes:
+$\lambda \in [0.00116, 0.00144]$, mean $0.00127$, coefficient of
+variation $7\%$ --- with no trend in $N$ (the two $N = 240$ values,
+$0.00119$ and $0.00126$, sit inside the $N = 60$ pair's range). Within
+this probe's resolution the engine has \emph{one} conversion rate,
+independent of size and of the census. What sets it --- presumably some
+combination of the Kuramoto coupling ($0.05$), the KL-weighting
+statistics, and the neighbour count --- is not derived here and is not
+guessed at: \textbf{GAP-ZC166-01} is opened for the origin of
+$\lambda$.
+\end{obsbox}
+
+%%=============================================================
+\section{OBS-ZC166-03 and NOT-ZC166-02: the smudged channel forgets
+  without trading}
+\label{sec:psi}
+
+\begin{obsbox}[title={OBS-ZC166-03: $\Psi$-memory dies on the erasure
+  clock, exactly where the code says --- machine}]
+The $\Psi$ channel is nudged toward neighbour consensus every sweep
+($0.9$ of itself $+$ $0.1$ of a neighbour average) \emph{and} receives
+fresh additive noise every sweep --- continuous partial erasure, in
+contrast to the never-erased $\Phi$. The code-registered prediction
+(made before running): this leak kills per-node $\Psi$-memory by $t
+\approx 40$--$100$. Measured: $\rPsi$ falls from $+0.91$ at $t = 10$ to
+below the null line, sustained, at $t = 40$ (seed 2) and $t = 90$
+(seed 3) --- inside the registered window, both seeds. Meanwhile the
+spread $\SPsi$ collapses from its initial $0.104/0.093$ to an identical
+noise-consensus floor of $0.0178/0.0179$: the two seeds forget their
+different pasts into the \emph{same} equilibrium, as continuous erasure
+should produce.
+\end{obsbox}
+
+\begin{formalbox}[title={NOT-ZC166-02: no conversion in $\Psi$ ---
+  memory loss and order formation are uncoupled}]
+The load-bearing discriminator: in the phase channel, memory fell
+\emph{in step with} order rising at $100\%$ of measured intervals
+(ZC165: 30/30). In $\Psi$, the corresponding coupling ($\Delta\rPsi < 0$
+together with $\Delta\SPsi < 0$) holds at $25/59 = 42\%$ (seed 2) and
+$18/59 = 31\%$ (seed 3) of intervals --- chance level for two series of
+which one is mostly noise-flat at its floor. The pre-committed
+CONVERSION-like verdict ($\geq 90\%$) fails decisively in both seeds.
+The pre-committed ERASURE clock-test passed in seed 2 ($\tau_{\mathrm{mem}}
+/\tau_{\mathrm{order}} = 0.08 < 0.25$) and narrowly failed in seed 3
+($0.30$) --- a detector fragility recorded as PM-ZC166-01, not massaged
+away.
+
+\textbf{The three-channel fate table is now complete:}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llll@{}}
+\toprule
+channel & maintenance policy & fate of birth memory & conversion? \\
+\midrule
+$P$    & wiped at every firing      & dissolved into uniform measure &
+  no (ZC163/164) \\
+$\Psi$ & smudged every sweep        & dead by $t \approx 40$--$90$;
+  common floor & no ($31$--$42\%$) \\
+$\Phi$ & never erased               & \textbf{traded for order;
+  residue $= \Fzero$} & \textbf{yes ($100\%$)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Conversion is not what memory generically does in this engine. It is the
+exclusive property of the one channel that is never cleaned.
+\physmeaning{The pencil notebook, rubbed a little every day, ends up
+grey everywhere --- and both libraries' pencil notebooks end up the
+\emph{same} grey, regardless of what was written. Nothing was traded;
+it just faded, and the fading had nothing to do with the library
+reaching agreement. Only the ink notebook conducts the trade of memory
+for order. Erasure and conversion are different deaths, and the engine
+contains a clean specimen of each.}
+\end{formalbox}
+
+%%=============================================================
+\section{OBS-ZC166-04: the archive holds a birth ticket, not a blueprint
+  --- HYP-ZC164-01 narrowed}
+\label{sec:narrowing}
+
+\begin{formalbox}[title={OBS-ZC166-04 (code fact) and the ratified
+  narrowing of HYP-ZC164-01 to its role reading}]
+Engine source, initialisation path: the phases are created as
+\texttt{self.Phi = np.random.rand(N) * 2$\pi$} --- a uniform draw made
+\emph{after}, and statistically \emph{independent of}, the geometric
+positions $X$ and the sector vectors $P$. Consequence, decidable without
+running anything: the phase archive contains \textbf{no information
+about the crystallised configuration}. Its frozen content is the birth
+draw itself --- a ticket stub, not a blueprint.
+
+This kills one of the two readings that HYP-ZC164-01 (``$\Phi$ is the
+archive of the crystallisation event, the dynamic face of the centre
+$\mathbb{R}[\Ith]$'') had left entangled. The \emph{content} reading ---
+that the archive records \emph{what} crystallised --- is dead at the
+code level. The \emph{role} reading --- that the engine's one $U(1)$
+degree of freedom occupies the structural position of the centre: the
+protected channel, untouched by Resolution, whose frozen birth record is
+the only memory the engine converts rather than destroys --- survives
+untouched and is what the last three papers' results actually bear on.
+The author ratified this narrowing in session; HYP-ZC164-01 is
+henceforth read in role form only. It remains HYP: everything supporting
+it is still one engine, one domain, and the E4 requirement of an
+engine-independent witness stands.
+\end{formalbox}
+
+%%=============================================================
+\section{The spiral: one number, three roles}
+\label{sec:spiral}
+
+ZC165 and this paper began as different questions --- \emph{where does
+the conversion end?} and \emph{how long does it take?} --- and returned
+the same answer read at two angles. The initial self-overlap
+$\Fzero = |\langle e^{-i\Phi_0}\rangle|$, a single number fixed by the
+birth draw, is now seen in three roles at once:
+\begin{enumerate}[leftmargin=2em]
+\item \textbf{the floor} --- the exact terminal value of the phase
+  memory under full synchronisation (LEM-ZC165-01; hit by the machine at
+  both seeds in ZC165);
+\item \textbf{the seed} --- the initial amplitude of the order parameter
+  from which synchrony grows ($\Rsync(0) = \Fzero$ by definition);
+\item \textbf{the clock} --- the setter of the conversion half-time,
+  $\tauh = \ln(0.5/\Fzero)/\lambda$ (OBS-ZC166-01).
+\end{enumerate}
+These are not three coincidences but one mechanism seen whole: the
+conversion is the exponential amplification of the birth draw's own
+chance coherence, so the same number states where the amplification
+starts (seed), how long it needs (clock), and what the memory
+measurement can still return when it finishes (floor). The first census
+is the whole story of the archive: its residue, its fuse, and its
+schedule.
+\physmeaning{In one sentence for the outside reader: \emph{how much a
+crowd accidentally agrees at the start determines how fast it will reach
+full agreement and how much of anyone's original opinion will be legible
+at the end --- and in this engine, all three are the literal same
+number.}}
+
+%%=============================================================
+\section{The scar: a detector that was too delicate}
+\label{sec:scars}
+
+\begin{pmbox}[title={PM-ZC166-01: the pre-committed erasure clock-test
+  returned 1/2 --- detector fragility, preserved}]
+The $\Psi$ witness pre-committed ERASURE as $\tau_{\mathrm{mem}} < 0.25
+\times \tau_{\mathrm{order}}$, with $\tau_{\mathrm{order}}$ defined as
+$\SPsi$ settling within $5\%$ of its final value, sustained. Seed 2
+passed cleanly ($40$ vs $530$; ratio $0.08$). Seed 3 returned $90$ vs
+$300$ --- ratio $0.30$, a narrow miss. Inspection of the traces shows
+why: $\SPsi$ is essentially \emph{at} its floor by $t \approx 30$--$50$
+in both seeds, and the ``settling time'' detector is dominated by
+ordinary noise fluctuation around that floor, returning $530$ vs $300$
+for two runs whose real behaviour is the same. The mistake was
+designing a threshold detector on a quantity that spends its life
+inside its own noise band. Per scar discipline the criterion is
+reported as it returned ($1/2$), the verdict of the paper leans on the
+robust discriminator instead (the conversion-coupling test, $0/2$
+decisively), and the lesson is kept: \emph{pre-commit clocks on
+quantities with a clean approach, not on floor-dwellers.} The
+pre-committed code-level prediction for the memory clock itself
+($t \approx 40$--$100$) was hit in both seeds.
+\end{pmbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+The chain runs from ZC165's fence to the closed clock and the two
+witness results. Read top to bottom; the right column names where each
+step is settled.
+
+\begin{chainbox}[title={From a fenced duration question to the census
+  clock --- the logical flow of ZC166}]
+{\scriptsize
+\setlength{\arraycolsep}{1pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\ \ }l@{}}
+\textbf{(0)} & \text{what sets the conversion timescale?}
+  & \text{fenced}
+  & \text{ZC165; GAP-ZC165-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{register rivals: } N\text{-clock vs } \tauh = \ln(0.5/\Fzero)/\lambda} \\[3pt]
+\textbf{(1)} & \text{probe } N \in \{60,240\}\text{, s2/s3; } N{=}120 \text{ reused}
+  & \text{pre-commit K1--K4}
+  & \text{PWA record} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{gift of casting: } N{=}240 \text{ draws } \Fzero = 0.126/0.032 \text{ --- rivals diverge}} \\[3pt]
+\textbf{(2)} & \text{seal both predictions from } t{=}0 \text{ headers}
+  & 1070 \,/\, 2170
+  & \text{session log} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{run; measured half-times}} \\[3pt]
+\textbf{(3)} & \tauh = 1183 / 2013 \text{ (}N\text{-clock: } 1540\text{)}
+  & \text{both seals hit}
+  & \text{OBS-ZC166-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{collapse all fine-grid runs: } \tauh\lambda \text{ vs } \ln(0.5/\Fzero)} \\[3pt]
+\textbf{(4)} & \text{collapse ratios } 0.92\text{--}1.02\text{; intra-}N > \text{inter-}N
+  & \text{law} \pm 8\%\text{; K4 kills } N
+  & \text{OBS-01; NOT-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\lambda \text{ across } 3 \text{ sizes: one constant}} \\[3pt]
+\textbf{(5)} & \lambda = 0.00127 \pm 7\%\text{, no } N\text{-trend}
+  & \text{measured, not derived}
+  & \text{OBS-02; GAP-ZC166-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{witnesses for HYP-ZC164-01: code, then the smudged channel}} \\[3pt]
+\textbf{(6)} & \Phi_0 \perp (X,P) \text{ by construction}
+  & \text{content reading dead}
+  & \text{OBS-04; narrowing} \\[3pt]
+\textbf{(7)} & \Psi\text{: } \tau_{\mathrm{mem}} = 40/90\text{; coupling } 31\text{--}42\%
+  & \text{no conversion in } \Psi
+  & \text{OBS-03; NOT-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{synthesis}} \\[3pt]
+\textbf{(8)} & \Fzero\text{: floor} + \text{seed} + \text{clock; conversion only in } \Phi
+  & \text{gap closed}
+  & \text{Sec.~\ref{sec:spiral}}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Line (0) is the inherited fence; line (1)
+registers both rival clocks and all kill criteria before any number.
+Lines (2)--(3) are the paper's decisive move: the lucky/unlucky
+$\Fzero$ pair at one system size lets both rivals make different sealed
+predictions for the same runs, and the machine picks the census twice,
+on opposite sides of the $N$-clock's value. Line (4) is the collapse
+that turns two hits into a law across all runs, and the pre-committed
+K4 killing the raw size-question. Line (5) isolates what remains
+unexplained ($\lambda$) and fences it. Lines (6)--(7) are the two
+witness results that narrow the standing hypothesis and complete the
+three-channel fate table. Line (8) is the synthesis: one number, three
+roles.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.4cm}
+                  >{\centering\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{6.0cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+OBS-ZC166-01 ($\Fzero$-clock law)
+  & Engine OBS $\checkmark$
+  & $\tauh = \ln(0.5/\Fzero)/\lambda$ within $\pm 8\%$; two sealed
+    predictions hit, bidirectionally, at one system size \\[3pt]
+NOT-ZC166-01 (raw $N$-clock)
+  & Engine NOT $\checkmark$
+  & K4: intra-$N$ spread $830 >$ inter-$N$ $744$; $N$ enters only via
+    the statistics of $\Fzero$ \\[3pt]
+OBS-ZC166-02 ($\lambda$ constant)
+  & Engine OBS $\checkmark$
+  & $\lambda = 0.00127$, CV $7\%$, three sizes; origin unexplained \\[3pt]
+OBS-ZC166-03 ($\Psi$ memory clock)
+  & Engine OBS $\checkmark$
+  & $\rPsi$ dead at $t = 40/90$; code-registered window $40$--$100$
+    hit both seeds; common floor $\SPsi = 0.0178/0.0179$ \\[3pt]
+NOT-ZC166-02 (no conversion in $\Psi$)
+  & Engine NOT $\checkmark$
+  & coupling $31$--$42\%$ vs pre-committed $\geq 90\%$ (phase channel:
+    $100\%$); conversion exclusive to the erasure-free channel \\[3pt]
+OBS-ZC166-04 ($\Phi_0$ independence)
+  & Code fact $\checkmark$
+  & $\Phi_0 \perp (X, P)$ by construction; decidable without running \\[3pt]
+HYP-ZC164-01
+  & HYP, \textbf{narrowed}
+  & content reading dead (OBS-ZC166-04); role reading only,
+    author-ratified; E4 witness still required \\[3pt]
+GAP-ZC165-01 (timescale fence)
+  & \textbf{CLOSED}
+  & the census sets the clock; Index annotation deferred to Part~Q
+    assembly \\[3pt]
+GAP-ZC166-01 (origin of $\lambda$)
+  & \textbf{OPENED}
+  & what sets $\lambda \approx 0.00127$; no candidate law named \\[3pt]
+PM-ZC166-01
+  & Scar (recorded)
+  & erasure clock-detector fragile on a floor-dwelling quantity
+    ($1/2$); verdict carried by the robust coupling test ($0/2$) \\
+\end{longtable}}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC166 (longtable; breaks
+  across pages by design)}]
+{\small
+\begin{longtable}{@{}p{0.19\textwidth} p{0.66\textwidth} p{0.09\textwidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\footnotesize continued\dots} \\
+\endfoot
+\bottomrule
+\endlastfoot
+OBS-ZC166-01 & The conversion half-time is set per run by the initial
+  self-overlap: $\tauh = \ln(0.5/\Fzero)/\lambda$, dimensionless
+  collapse ratios $0.955/1.012/1.022/0.919$ over the four fine-grid runs
+  ($N = 60, 240 \times$ seeds 2/3); both $N = 240$ terminal predictions
+  sealed from $t = 0$ headers before their trajectories were seen, and
+  hit ($1183$ vs sealed range $958$--$1190$; $2013$ vs $1913$--$2375$),
+  straddling the rival $N$-clock's $1540$ on both sides.
+  & Eng.\ OBS \\[4pt]
+NOT-ZC166-01 & The raw size-clock is dead by the pre-committed K4
+  criterion: intra-$N$ half-time spread ($830$ sweeps, the $N = 240$
+  pair) exceeds the inter-$N$ spread of size-means ($744$). Size acts on
+  the clock only through the distribution of the census, $\Fzero \sim
+  1/\sqrt{N}$ typically.
+  & Eng.\ NOT \\[4pt]
+OBS-ZC166-02 & The exponential growth rate of synchrony is a single
+  engine constant across sizes: $\lambda \in [0.00116, 0.00144]$, mean
+  $0.00127$, CV $7\%$, six runs, three sizes, no $N$-trend. Measured,
+  not derived; origin fenced as GAP-ZC166-01.
+  & Eng.\ OBS \\[4pt]
+OBS-ZC166-03 & $\Psi$-channel per-node memory dies on the erasure clock:
+  $\rPsi$ below the null line, sustained, at $t = 40$ (seed 2) and $90$
+  (seed 3), inside the code-registered window $40$--$100$; the spread
+  $\SPsi$ collapses to an identical two-seed floor $0.0178/0.0179$
+  (noise--consensus equilibrium).
+  & Eng.\ OBS \\[4pt]
+NOT-ZC166-02 & No memory-to-order conversion in $\Psi$: interval
+  coupling ($\Delta\rPsi < 0 \wedge \Delta\SPsi < 0$) at $42\%/31\%$
+  (seeds 2/3), chance level, versus the pre-committed CONVERSION-like
+  threshold of $\geq 90\%$ and the phase channel's measured $100\%$.
+  Conversion is exclusive to the erasure-free channel.
+  & Eng.\ NOT \\[4pt]
+OBS-ZC166-04 & Code fact, decidable without any run: the initial phases
+  are drawn uniformly and independently of $X$ and $P$
+  (\texttt{self.Phi = np.random.rand(N)*2$\pi$}, after and independent
+  of the geometric and sector initialisation). The phase archive
+  contains no crystallisation content; its frozen record is the birth
+  draw itself.
+  & Code fact \\[4pt]
+PM-ZC166-01 & Scar: the pre-committed ERASURE clock-test
+  ($\tau_{\mathrm{mem}} < 0.25\,\tau_{\mathrm{order}}$) returned $1/2$
+  because the $\tau_{\mathrm{order}}$ detector thresholds a quantity
+  that lives inside its own noise band ($\SPsi$ at floor from $t
+  \approx 30$--$50$). Reported as returned; verdict carried by the
+  robust coupling discriminator. Lesson: pre-commit clocks on
+  quantities with a clean approach, not on floor-dwellers.
+  & Scar \\
+\end{longtable}}
+
+\smallskip
+\noindent\textbf{Used verbatim (not re-derived):} the canonical engine
+V21.3 in full ($\Phi$/$\Psi$/$P$ updates, firing path, initialisation
+order, global RNG usage) --- no dynamics modified, external logging
+harnesses only; LEM-ZC165-01 and the $\Fzero$ floor result as the
+established endpoint (ZC165); the observables $\rP/\Aphi/\Rsync$ and
+seeds as declared in ZC164/165, with the ZC165 $N = 120$ checkpoints
+reused as published; GAP-ZC165-01 as the question; HYP-ZC164-01 (and
+behind it ZC162's centre $\mathbb{R}[\Ith]$) as the fenced reading;
+BUG-ZC123-MECH as the code fact that Resolution never writes $\Phi$.
+
+\noindent\textbf{No duplicate atomic units found.} All seven units are
+new at the ZC166 index: the clock law, the size-clock kill, and the
+$\lambda$ constant are the arc's first timescale statements; the $\Psi$
+fate pair is the first measurement of the third channel's memory; the
+independence code fact, though implicit in the source since V21.3's
+creation, had never been registered as a unit; the scar is this
+session's.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC166}]
+{\small
+\begin{center}
+\begin{tabular}{@{}p{0.20\textwidth} p{0.16\textwidth} p{0.10\textwidth} p{0.42\textwidth}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+OBS-ZC166-01 & R-event layer & measured & $\tauh, \lambda, \Fzero$ per run, six runs \\
+NOT-ZC166-01 & R-event layer & measured & intra- vs inter-$N$ spreads \\
+OBS-ZC166-02 & R-event layer & measured & $\lambda$ across three sizes \\
+OBS-ZC166-03 & R-event layer & measured & $\rPsi, \SPsi$ to $t = 600$, two seeds \\
+NOT-ZC166-02 & R-event layer & measured & interval coupling fractions \\
+OBS-ZC166-04 & engine source & zero & initialisation path, line-level \\
+PM-ZC166-01 & --- & --- & detector design scar \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Key R-layer remark.} The arc's economics are now explicit. The
+phase channel is the engine's only \emph{conservative} memory: never
+taxed by Resolution, never leaked by its own update, its birth capital
+can only be \emph{spent}, and ZC165--166 show it is spent on exactly one
+purchase --- collective order --- at a fixed exchange rate ($\lambda$,
+one constant for the whole engine) with both the change returned
+($\Fzero$, the floor) and the transaction time
+($\ln(0.5/\Fzero)/\lambda$) written on the initial receipt. The other
+two channels never trade: one is expropriated at every firing ($P$), one
+pays a small erasure tax every sweep and ends where every history ends,
+at the common noise floor ($\Psi$). What remains unpriced is the
+exchange rate itself: $\lambda$ is the engine's number, measured at
+$0.00127$, and GAP-ZC166-01 asks the causes-first question --- what
+structure forces it.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\label{sec:prov}
+
+\begin{genealogybox}[title={How ZC166's key objects trace back}]
+\textbf{The question} is ZC165's GAP-ZC165-01, the fenced duration of
+the memory-to-order conversion; behind it, ZC164's conversion coupling
+and ZC163's two-channel asymmetry.
+
+\textbf{The clock law} is an engine regularity in the seeded-instability
+species: registered as a rival hypothesis in the pre-work audit, given
+two sealed per-run predictions from $t = 0$ data, and confirmed by
+collapse across all fine-grid runs. It is Engine OBS and is not promoted.
+
+\textbf{The witnesses} descend from the session's ratified witness
+program for HYP-ZC164-01: Witness-0 (the code fact, OBS-ZC166-04) and
+Witness-1 (the $\Psi$ fate, OBS-ZC166-03/NOT-ZC166-02). The narrowing of
+HYP-ZC164-01 to its role reading was ratified by the author in session
+upon presentation of the code fact.
+
+\textbf{The engine} is canonical V21.3, byte-exact (40{,}725 bytes),
+verbatim; fine-grid harnesses log externally every 25 (timescale) or 10
+($\Psi$) sweeps; the $N = 120$ points reuse ZC165's published
+checkpoints as declared.
+
+\textbf{Governance.} Template v4, Preamble v3.1, Style Guide v3.8.
+Gauge: T-canonical. CRF-Specific Lock: zero items touched. Engine
+verbatim. Council-exclusion checklist applied; paper body carries CRF
+lexicon only. Routing: ZC166 standalone, deferred to Part~Q (opens
+\texttt{\{69\}}). Gap-status changes this paper: GAP-ZC165-01 closed,
+GAP-ZC166-01 opened; Index annotations deferred to Part~Q assembly per
+standing author order. An instrument-adequacy audit memo (V21.3 vs the
+memory/centre question family) was produced in the same session as a
+working document; its conclusions --- three structural ceilings, the
+unmeasured $\Phi\!\to\!$metric write channel, and a design-doc-first
+V22 proposal --- are session records, not units of this paper.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC166 (canonical
+  V21.3, machine)}]
+\small
+Timescale probe: fine grid (25-sweep logs, early stop $\Rsync \geq
+0.95 \times 3$): $N{=}60$ s2: $\Fzero{=}0.1450$, $\tauh{=}963$,
+$\tau_{0.9}{=}1732$, $\lambda{=}0.00123$; s3: $0.2122$, $746$, $1608$,
+$0.00116$. $N{=}240$ s2: $0.1258$, $1183$, $1947$, $0.00119$; s3:
+$0.0318$, $2013$, $2842$, $0.00126$. $N{=}120$ (ZC165 checkpoints,
+coarse): s2: $0.0951$, $1067$, $1825$, $0.00144$; s3: $0.1045$, $1225$,
+$2175$, $0.00133$. Collapse $\tauh\lambda / \ln(0.5/\Fzero)$: $0.955$,
+$1.012$, $1.022$, $0.919$. Sealed predictions ($N{=}240$): s2 $1070$
+[$958$--$1190$] $\to$ measured $1183$; s3 $2170$ [$1913$--$2375$] $\to$
+$2013$; $N$-clock rival $1540$ missed both sides. $\lambda$: mean
+$0.00127$, CV $7\%$. K4: intra-$N$ $830 >$ inter-$N$ $744$. Controls:
+$\rP$ at null, all runs. $\Psi$ witness ($N{=}120$, 10-sweep logs,
+$t \leq 600$): $\SPsi(0) = 0.1041/0.0930$; $\tau_{\mathrm{mem}} =
+40/90$ (registered window $40$--$100$); $\tau_{\mathrm{order}} =
+530/300$; ratios $0.08/0.30$; coupling $25/59$ ($42\%$) and $18/59$
+($31\%$); $\SPsi$ floor $0.0178/0.0179$; $\rPsi(600) =
+-0.138/-0.161$.
+\end{keybox}
+
+%%=============================================================
+\section*{Closing Poem}
+\label{sec:closing}
+
+\begin{center}
+\itshape
+Ask the choir how long the song will take:\\
+it will not count its singers.\\[0.6em]
+It will listen, once, to the accident of the first breath ---\\
+how nearly discord was already a chord ---\\
+and from that single overheard number\\
+name the hour of agreement,\\
+name the residue of every private note.\\[0.6em]
+Three notebooks; one trade.\\
+The shredded page dissolves. The pencilled page goes grey.\\
+Only the page written once in ink, and never touched,\\
+is rich enough to be spent.\\[0.6em]
+The census sets the clock.
+\end{center}
+
+\end{document}

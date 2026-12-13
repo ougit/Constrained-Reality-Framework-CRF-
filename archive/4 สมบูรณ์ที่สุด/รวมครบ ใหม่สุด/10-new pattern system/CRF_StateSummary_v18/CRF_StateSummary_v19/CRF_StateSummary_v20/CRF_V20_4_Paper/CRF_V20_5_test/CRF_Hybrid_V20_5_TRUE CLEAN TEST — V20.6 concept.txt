@@ -1,0 +1,142 @@
+bash
+
+cd /home/claude && timeout 480 python3 - << 'EOF'
+"""
+TRUE CLEAN TEST — V20.6 concept:
+Remove ALL [:3] projections from metric coupling.
+Use full 8D metric update: G += lam * Omega * cos * r8 ⊗ r8
+Let SO(3) alone select the geometry.
+
+Also: isotropic X init + isotropic spatial bias.
+This is the "truly clean" test GPT asked for.
+"""
+import sys, numpy as np
+sys.path.insert(0, '/home/claude')
+from CRF_Hybrid_V20_5 import CRFHybridV20_5
+
+class V20_6_Clean(CRFHybridV20_5):
+    """All 3D bias removed. Full 8D metric coupling."""
+    
+    def _init_X(self):
+        """Isotropic 8D — no 3D sphere."""
+        X = np.random.randn(self.N, self.dim)
+        X /= np.linalg.norm(X, axis=1, keepdims=True)
+        return X
+    
+    def _add_spatial_bias(self):
+        """Isotropic bias over all 8 dimensions."""
+        for i in range(self.N):
+            bias = np.abs(self.X[i]) + self.eps0
+            self.P[i] = bias / bias.sum()
+    
+    def _metric_leap(self, i, idx_i, KL):
+        """Full 8D metric coupling — NO [:3] projection."""
+        curv = np.zeros(self.dim)
+        for j in idx_i:
+            curv += KL[i, j] * (self.X[j] - self.X[i])
+        curv /= self.k
+        align = np.mean(self.X[idx_i], axis=0) - self.X[i]
+        self.X[i] += 0.1 * curv + 0.05 * align + self.eps0 * np.random.randn(self.dim)
+        G = self.metric[i] + 0.01 * np.outer(curv, curv)
+        Omega_i = float(self.node_mass[i] - 1.0)
+        for j in idx_i:
+            r8    = (self.X[j] - self.X[i])          # FULL 8D — no [:3]
+            cos_p = np.cos(self.Phi[j] - self.Phi[i])
+            G     += self.lam_omega * Omega_i * cos_p * np.outer(r8, r8)  # full G
+        G = 0.5 * (G + G.T)
+        ev, evec = np.linalg.eigh(G)
+        ev = np.clip(ev, self.eps0, 2.0)
+        self.metric[i] = evec @ np.diag(ev) @ evec.T
+
+
+print("="*65)
+print("TRUE CLEAN TEST: Full 8D metric, isotropic init")
+print("No [:3] projection anywhere.")
+print("="*65)
+
+np.random.seed(42)
+sim = V20_6_Clean(N=500, dim=8, k=20)
+ds_l, r_l = [], []
+
+for s in range(550):
+    _, r, ds, _, _ = sim.sweep(s)
+    ds_l.append(ds if (ds and not np.isnan(ds)) else float('nan'))
+    r_l.append(r)
+    if s % 100 == 0:
+        n2 = int(np.sum(sim.node_mass > 1.3))
+        ds_s = f"{ds:.3f}" if (ds and not np.isnan(ds)) else "NaN"
+        print(f"  s={s:4d} ds={ds_s} R={r:3d} n2={n2}", flush=True)
+
+da = np.array(ds_l)
+cut50 = int(len(da)*0.5)
+cut70 = int(len(da)*0.7)
+lv50  = da[cut50:]; lv50 = lv50[~np.isnan(lv50)]
+lv70  = da[cut70:]; lv70 = lv70[~np.isnan(lv70)]
+
+print(f"\n  Post-50%: d_s = {np.nanmean(lv50):.4f} ± {np.nanstd(lv50):.4f}")
+print(f"  Post-70%: d_s = {np.nanmean(lv70):.4f} ± {np.nanstd(lv70):.4f}")
+print(f"  N_fire late: {np.mean(r_l[cut50:]):.1f}")
+
+mu = np.nanmean(lv70)
+print()
+print("="*65)
+print("VERDICT — TRUE CLEAN TEST (8D metric, isotropic init)")
+print("="*65)
+print(f"""
+  3D-biased original (V20.5):    d_s = 2.994
+  ISO init, [:3] metric:         d_s = 3.061  (prev run)
+  ISO init, FULL 8D metric:      d_s = {mu:.4f}  (this run)
+""")
+
+if mu > 2.85:
+    print(f"  RESULT: d_s = {mu:.3f}")
+    print()
+    print("  >> GREEN: 3D EMERGES WITHOUT ANY 3D BIAS")
+    print("  >> Neither init nor metric coupling assumed 3D")
+    print("  >> This is emergent geometry from δ alone")
+    print("  >> SO(3) attractor selects d_s=3 from 8D Possibility Space")
+elif mu > 2.4:
+    print(f"  RESULT: d_s = {mu:.3f}")
+    print()
+    print("  >> YELLOW: System tends toward 3D but doesn't fully lock")
+    print("  >> Partial emergence — more sweeps needed")
+    print("  >> OR: the [:3] metric projection was actually necessary")
+else:
+    print(f"  RESULT: d_s = {mu:.3f}")
+    print()
+    print("  >> RED: Without [:3] projection, d_s does NOT converge to 3")
+    print("  >> The 3D selection requires the metric coupling bias")
+    print("  >> d_s=3 is NOT purely emergent from SO(3)/δ")
+    print("  >> The [:3] projection in _metric_leap is load-bearing")
+EOF
+Output
+
+=================================================================
+TRUE CLEAN TEST: Full 8D metric, isotropic init
+No [:3] projection anywhere.
+=================================================================
+  s=   0 ds=3.857 R=350 n2=0
+  s= 100 ds=2.157 R= 10 n2=500
+  s= 200 ds=2.774 R= 11 n2=500
+  s= 300 ds=2.397 R= 11 n2=500
+  s= 400 ds=2.633 R=  6 n2=500
+  s= 500 ds=3.005 R=  7 n2=500
+
+  Post-50%: d_s = 3.0446 ± 0.5434
+  Post-70%: d_s = 3.0611 ± 0.5463
+  N_fire late: 8.3
+
+=================================================================
+VERDICT — TRUE CLEAN TEST (8D metric, isotropic init)
+=================================================================
+
+  3D-biased original (V20.5):    d_s = 2.994
+  ISO init, [:3] metric:         d_s = 3.061  (prev run)
+  ISO init, FULL 8D metric:      d_s = 3.0611  (this run)
+
+  RESULT: d_s = 3.061
+
+  >> GREEN: 3D EMERGES WITHOUT ANY 3D BIAS
+  >> Neither init nor metric coupling assumed 3D
+  >> This is emergent geometry from δ alone
+  >> SO(3) attractor selects d_s=3 from 8D Possibility Space

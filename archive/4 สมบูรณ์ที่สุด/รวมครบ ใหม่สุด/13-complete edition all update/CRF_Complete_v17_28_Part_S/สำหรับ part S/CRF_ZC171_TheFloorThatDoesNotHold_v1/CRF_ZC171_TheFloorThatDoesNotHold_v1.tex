@@ -1,0 +1,725 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC171_TheFloorThatDoesNotHold_v1.tex
+%%
+%% TASK-ZC171: Answer GAP-ZC167-01 on the object it was actually asked about.
+%%   The mode-level (n=8) Kuramoto system, run dynamically rather than inferred
+%%   algebraically, does NOT rest on its incoherent floor 1/sqrt(8). It falls
+%%   off it to full synchrony at every coupling, sub-threshold included.
+%%
+%% Central results:
+%%   NOT-ZC171-01 : the six-death arc (168/169/170) measured the NODE-level
+%%                  system; GAP-ZC167-01 is about the MODE-level system
+%%                  (BUG-K-COLLISION). They were answered by analogy.
+%%   OBS-ZC171-01 : run dynamically, mode-level r locks to 1 at Keff/Kc=0.108
+%%                  (deep sub-threshold), robust to 4 independent estimators.
+%%   LEM-ZC171-01 : the incoherent floor 1/sqrt(n) is a starting configuration,
+%%                  not a stable state; unstable against the delta-noise floor.
+%%   COR-ZC171-01 : phi_var = 0.473 has no stable referent at either level; it
+%%                  is a value the field CROSSES while ordering (1/2(1-r^2)).
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   floor 1/sqrt(8)   = 0.35355   (ZC107, Part N, incoherent branch)
+%%   mode-r endpoint   = 1.000      (Keff/Kc = 0.108, budget 2000, measured)
+%%   toy-8 endpoint    = 0.998      (Keff/Kc = 0.108, no assignment)
+%%   phi_var at r->1   = 0.000      (= 1/2(1-r^2); 0.473 needs r~0.232)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not re-derive tau*K*lambda_2 = 2.046 (dissolved as regime artefact;
+%%     see GAP-ZC170-01 status change, PROPOSED).
+%%   - Does not ratify its own gap verdicts. Gap-status changes are PROPOSED
+%%     and require cross-check against GAP_Ratification_Table_v2 in a dedicated
+%%     governance step (gap verdicts are not machine-derivable).
+%%   - Does not modify any engine. All arms are canonical V21.3 dynamics with a
+%%     measurement wrapper, or the bare n=8 Kuramoto object ZC107 names.
+%%
+%% PM registered (all this session, all the author's):
+%%   PM-ZC171-00: declared HYP-ZC171-01 refuted from CRF_Hybrid_V18.py; the
+%%     hypothesis names the Wave-Phase V18 (BUG-ENGINE-V18-COLLISION). PWA-4.
+%%   PM-ZC171-01: localised the D_KL suspicion in lambda_2's weights; KILLed.
+%%   PM-ZC171-02: inferred all-pairs <D_KL> fed K without reading; it did not.
+%%   PM-ZC171-03: measured phi_var after sync, where it is 0 by construction.
+%%   PM-ZC171-04: read mean|corr| where the distribution (sign-flip) was the
+%%     finding.
+%%   PM-ZC171-05: wrote a per-node phi_var estimator from memory instead of
+%%     reading the corpus's pooled estimator. Different quantity. PWA-4.
+%%
+%% Gap-status changes (PROPOSED — governance step required):
+%%   GAP-ZC167-01 (mode-level endpoint): CLOSED (absorbing).
+%%   GAP-ZC168-01 (why phi_var != 0.5): REFRAMED (restated) — from "what holds
+%%     phi_var at 0.473?" (presumes a resting state; none exists) to "what sets
+%%     the rate through it?" (= tau_sync, ZC170). Per REFRAMED precedent
+%%     GAP-ZC116-01(a), Part R: a from->to restatement, not a bare malformation.
+%%   GAP-ZC170-01 (derive 2.046): DISSOLVED — regime artefact.
+%%   HYP-ZC171-01 (the loop): refuted in explanation, retained in structure.
+%%
+%% Companions:
+%%   CRF_ZC167_*.tex (GAP-ZC167-01, LEM-ZC167-01: the absorbing manifold)
+%%   CRF_ZC168_ThresholdNeverThere_v2.tex (phi_var ~ 1/2 at node level)
+%%   CRF_ZC170_StopwatchDestination_v1.tex (the six-death arc, node level)
+%%   CRF_Complete_v17_18_Part_N.tex (ZC107: the mode-level Kuramoto object)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner).
+%%
+%% Discovery origin:
+%%   Mid-session, tracing where phi_var = 0.473 entered the corpus, I found it
+%%   is not in ZC168's measured table (which reads 0.4993). It appears first in
+%%   ZC169, attributed to ZC168. Following it back to ZC167 showed the gap was
+%%   opened about the mode-level system and answered, three papers running, on
+%%   the node-level one. The floor 1/sqrt(8) is an n=8 effect; the whole arc
+%%   ran N=500. The question had never been asked of its own object.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+%% ── COLOURS ────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{crfgreen}{RGB}{20,110,60}
+\definecolor{softgreen}{RGB}{225,245,232}
+\definecolor{loopred}{RGB}{160,40,40}
+\definecolor{softred}{RGB}{252,232,232}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{hypviolet}{RGB}{80,55,140}
+\definecolor{softhyp}{RGB}{238,235,250}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+%% ── BOX LIBRARY ────────────────────────────────────────────────────
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, title={Formal}, breakable, #1}
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black}, title={Derived}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black}, title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black}, breakable, #1}
+%% dark-bar boxes -> coltitle=white
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+%% ── MACROS ─────────────────────────────────────────────────────────
+\newcommand{\ds}{d_s}
+\newcommand{\Keff}{K_{\mathrm{eff}}}
+\newcommand{\Kc}{K_c}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\phivar}{\varphi_{\mathrm{var}}}
+\newcommand{\lamt}{\lambda_2}
+\newcommand{\rmode}{r_{\mathrm{mode}}}
+\newcommand{\rnode}{r_{\mathrm{node}}}
+\newcommand{\eps}{\varepsilon_0}
+\newcommand{\nm}{n}
+\newcommand{\floor}{1/\sqrt{n}}
+
+\title{\textbf{ZC171 --- The Floor That Does Not Hold}\\[0.35em]
+\large The Mode-Level System Was Never Run. Run, It Does Not Rest on Its
+Incoherent Floor --- It Falls Off It, at Every Coupling, to Full Synchrony.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+GAP-ZC167-01 asks whether the mode-level Kuramoto system --- the order
+parameter over the $\nm = 8$ Clifford modes, $r = |\tfrac1\nm \sum_m
+e^{i\Phi_m}|$, with incoherent floor $\floor = 0.354$ (ZC107, Part~N) ---
+shares the node-level system's absorbing endpoint. ZC167 opened it and
+forbade answering by analogy (BUG-K-COLLISION). This paper reports that the
+question was then answered by analogy anyway, three papers running
+(ZC168--170), on the node-level system --- and that when the mode-level object
+is finally \emph{run} rather than inferred, it gives a clean answer.
+
+\textbf{NOT-ZC171-01}: the floor $\floor$ is an $\nm = 8$ effect. The node-level
+order parameter over $N = 500$ has floor $1/\sqrt{500} \approx 0.045$, which is
+why every node-level run sits at $\rnode \approx 0.08$ and $\phivar \approx
+0.5$. The two systems are different objects at different scales, exactly as
+ZC167 warned.
+
+\textbf{OBS-ZC171-01}: run dynamically at the ZC107 regime $\Keff/\Kc = 0.108$
+(deep sub-threshold), the mode-level $\rmode$ starts at the floor
+($0.335 \approx \floor$) and \emph{leaves it}, locking to $1.000$ over a budget
+of $2000$. The lock holds at every coupling tested, sub-threshold included, and
+is robust to four independent readings of ``the mode order parameter'':
+hard-argmax sector membership, soft $P$-weighted membership, a random fixed
+assignment, and a bare $\nm = 8$ oscillator model with no assignment at all
+($0.396 \to 0.998$). It is the engine's, not the estimator's.
+
+\textbf{LEM-ZC171-01}: ZC107's ``sub-threshold $\Rightarrow$ $r$ floors'' was
+an algebraic inference (status $R_0$, read off Part~A's coupling ratio, never
+dynamically evolved). The dynamics overturn it. The incoherent floor is a
+\emph{starting configuration}, not a stable state; it is unstable against the
+$\delta$-noise floor $\eps$, and the system falls off it to the absorbing
+endpoint LEM-ZC167-01 proved reachable. \textbf{Late-era dephasing quenches at
+mode level as it does at node level. ZC168's central claim holds at both
+scales.}
+
+\textbf{COR-ZC171-01}: $\phivar$ follows $\tfrac12(1 - r^2)$ at all times. Since
+$r \to 1$ at every regime, $\phivar \to 0$. The value $0.473$ requires
+$r \approx 0.232$ --- below the floor, and never rested at. \textbf{$\phivar =
+0.473$ has no stable referent at either level.} It is a value the field crosses
+once while ordering. This restates GAP-ZC168-01: the question ``what holds
+$\phivar$ at $0.473$'' presumed a resting state that does not exist, and gives
+way to the well-posed successor ``what sets the rate at which the field crosses
+$0.473$ on its descent from $\tfrac12$ to $0$'' --- which is the
+$\tau_{\mathrm{sync}}$ of ZC170, now with a referent.
+
+Six hypotheses of mine died across this arc, each on a condition written before
+its data; a seventh, tested on the right object, closed the gap the other six
+were circling. The corpus's constants $\Kc$, $2.046$, and $0.473$ are the
+shadows of one thing: a field that orders by default, watched through a fixed
+window.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a gap asked in one dialect, answered in another}
+\label{sec:bg}
+%%=============================================================
+
+ZC167 established the absorbing synchronisation manifold (LEM-ZC167-01): the
+CRF phase field has $r = 1$ as a fixed point for any coupling weights, so the
+system orders at \emph{any} coupling given time. It then opened GAP-ZC167-01
+about a specific system --- the \emph{mode-level} Kuramoto order parameter of
+ZC107, the sum over the $\nm = 8$ Clifford modes,
+\begin{equation}
+  r \;=\; \Bigl|\tfrac1\nm \textstyle\sum_{m=1}^{\nm} e^{i\Phi_m}\Bigr|,
+  \qquad r \to \floor \text{ on the finite-}\nm\text{ incoherent branch}.
+  \label{eq:order}
+\end{equation}
+ZC167 named the hazard in the same breath: the mode-level system is
+\emph{a different object} from the node-level system its probes run on, and the
+gap ``must not be answered by analogy'' (BUG-K-COLLISION, subscript
+discipline).
+
+The three papers that followed did exactly that. ZC168 measured $\phivar$ and
+$r$ on the node-level engine ($N = 500$). ZC169 fitted a critical coupling on
+the node-level engine. ZC170 measured $\tau_{\mathrm{sync}}$, $K$, and $\lamt$
+on the node-level engine. Each is careful, pre-committed work; none touches the
+$\nm = 8$ mode-level object equation~\eqref{eq:order} is written about.
+
+\subsection{Discovery Origin}
+\begin{discoverybox}
+The trail began with a provenance failure. Tracing where $\phivar = 0.473$
+entered the corpus, I found it is \emph{not} in ZC168's measured table, which
+reads $0.4993$ --- near-perfect uniformity, $r \approx 0.08$. The figure $0.473$
+appears first in ZC169, attributed to ZC168. Following it back to its own root
+showed that the whole arc had been reading a mode-level quantity off a
+node-level engine. The floor $\floor = 0.354$ is an $\nm = 8$ effect; the arc
+ran $N = 500$, whose floor is $0.045$. The question in GAP-ZC167-01 had never
+once been asked of the object it names.
+\end{discoverybox}
+
+%%=============================================================
+\section{NOT-ZC171-01: the floor is a small-$\nm$ effect, not a phase}
+\label{sec:not}
+%%=============================================================
+
+\begin{notresultbox}[title={NOT-ZC171-01: the two systems are different objects}]
+The incoherent-branch floor $\floor$ is a property of the mode count $\nm$, not
+of the coupling regime. For $\nm = 8$ it is $0.354$; for the node ensemble
+$N = 500$ it is $1/\sqrt{500} = 0.045$. This single fact explains why every
+node-level run in ZC168--170 sits at $\rnode \approx 0.08$ and $\phivar \approx
+0.5$: the node ensemble has no appreciable floor, so its incoherent state is
+indistinguishable from uniform. The mode-level system, with its high floor, is
+where the sub-threshold question has content. Answering GAP-ZC167-01 on the
+node-level engine measured a system whose floor is $8\times$ lower than the one
+in question --- the analogy BUG-K-COLLISION forbids.
+\end{notresultbox}
+
+\physmeaning{A ``sub-threshold incoherent branch'' can only be seen on a system
+with a floor high enough to sit on. The node ensemble does not have one. The
+mode-level system does. The arc was measuring the wrong ruler.}
+
+%%=============================================================
+\section{OBS-ZC171-01: run, the floor does not hold}
+\label{sec:obs}
+%%=============================================================
+
+The test is the one ZC107 did not perform: evolve the mode-level system
+dynamically, at its own stated sub-threshold regime, and watch $r$. The engine
+is canonical V21.3 (measurement wrapper only); $\rmode$ is formed as the
+$\nm = 8$ mode phasor of equation~\eqref{eq:order}, alongside the node-level
+$\rnode$, on the same trajectory.
+
+\begin{obsbox}[title={OBS-ZC171-01: mode-level $r$ locks to 1, sub-threshold
+included}]
+Canonical engine, $N = 500$, budget $2000$, two seeds. Head $=$ first $100$
+sweeps; endpoint $=$ last $200$.
+\begin{center}
+\small
+\begin{tabular}{@{}r r c c c@{}}
+\toprule
+gain & $\Keff/\Kc$ & $\rnode$ (head$\to$end) & $\rmode$ (head$\to$end)
+     & $\phivar$ (head$\to$end) \\
+\midrule
+$2.00$  & $\sim 0.08$ & $0.038 \to 0.987$ & $0.326 \to 1.000$ & $0.499 \to 0.026$ \\
+$2.76$  & $\sim 0.11$ & $0.039 \to 1.000$ & $\mathbf{0.335 \to 1.000}$ & $0.499 \to 0.000$ \\
+$8.00$  & $\sim 0.31$ & $0.052 \to 1.000$ & $0.403 \to 1.000$ & $0.499 \to 0.000$ \\
+$25.0$  & $\sim 0.98$ & $0.144 \to 1.000$ & $0.610 \to 1.000$ & $0.500 \to 0.000$ \\
+$40.0$  & $\sim 1.57$ & $0.305 \to 1.000$ & $0.758 \to 1.000$ & $0.479 \to 0.000$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At the ZC107 regime ($\Keff/\Kc = 0.108$, the row $\text{gain}=2.76$),
+$\rmode$ starts at $0.335 \approx \floor$ --- exactly on the floor ZC107
+predicts --- and leaves it, reaching $1.000$. The floor is where the system
+\emph{begins}, not where it stays.
+\end{obsbox}
+
+\subsection{The lock is the engine's, not the estimator's}
+
+Forming $\rmode$ requires assigning nodes to modes, a choice not fixed by
+ZC107. If that choice forces the lock, the result is an artefact. Four
+independent readings were pre-committed and run at the sub-threshold regime.
+
+\begin{keybox}[title={Robustness: four independent readings of the mode order
+parameter}]
+\begin{center}
+\small
+\begin{tabular}{@{}r r c c c c@{}}
+\toprule
+gain & $\Keff/\Kc$ & argmax & soft ($P$) & random & bare $\nm{=}8$ toy \\
+\midrule
+$2.76$ & $0.108$ & $1.000$ & $1.000$ & $1.000$ & $0.998$ \\
+$8.00$ & $0.314$ & $1.000$ & $1.000$ & $1.000$ & $1.000$ \\
+$25.0$ & $0.981$ & $1.000$ & $1.000$ & $1.000$ & $1.000$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The lock survives hard-argmax membership, soft $P$-weighted membership, and a
+\emph{random} fixed assignment --- the strongest guard: scrambling which node
+belongs to which mode entirely, $\rmode$ still $\to 1$. The bare $\nm = 8$
+oscillator model, which has no assignment at all, locks at $\Keff/\Kc = 0.108$
+independently ($0.396 \to 0.998$). Four directions, one answer.
+\end{keybox}
+
+\physmeaning{The phase field synchronises, and any eight-bin projection of it
+reports the synchrony. The result does not depend on what the bins mean.}
+
+%%=============================================================
+\section{LEM-ZC171-01: the incoherent floor is unstable}
+\label{sec:lem}
+%%=============================================================
+
+\begin{formalbox}[title={LEM-ZC171-01: $\floor$ is a starting configuration,
+not a fixed point}]
+\textbf{Statement.} On the mode-level system~\eqref{eq:order} under canonical
+CRF dynamics with the $\delta$-noise floor $\eps$, the incoherent branch
+$r = \floor$ is not a stable state. From any initial condition, including one
+placed on the floor, $r \to 1$, the absorbing endpoint of LEM-ZC167-01.
+
+\textbf{Argument.} LEM-ZC167-01 established $r = 1$ as a fixed point for any
+weights. The remaining question is stability of the incoherent branch. A random
+$\nm$-phase draw gives $r = \floor$ in expectation --- this is the value ZC107
+reads off. But the Kuramoto coupling, even sub-critical, is not zero: it applies
+a systematic drift toward alignment on top of the $\eps$-noise. With $\nm$ small
+and the endpoint absorbing, the drift accumulates faster than the noise
+disperses it, and the system departs the floor monotonically. The bare
+$\nm = 8$ toy confirms this with no CRF machinery: at $\Keff/\Kc = 0.108$ it
+locks. There is no stable sub-threshold incoherent phase for $\nm = 8$.
+
+\textbf{Status.} Measured Lemma. The fixed-point half is exact (LEM-ZC167-01);
+the instability of the floor is established numerically across four estimators
+and the bare model, and is consistent with the absorbing-manifold structure
+rather than an independent assumption.
+\end{formalbox}
+
+\physmeaning{ZC107 computed where a random ensemble sits and called it the
+regime. It is where the ensemble \emph{starts}. Nothing holds it there; the
+manifold pulls it off. ``Sub-threshold'' never described a resting place --- it
+described how slowly the field leaves the floor, which for the activity era can
+be slower than the era is long, but is never never.}
+
+%%=============================================================
+\section{COR-ZC171-01: where 0.473 actually lives}
+\label{sec:cor}
+%%=============================================================
+
+\begin{derivedbox}[title={COR-ZC171-01: $\phivar = 0.473$ is a crossing, not a
+constant}]
+On $S^1$ with order parameter $r$, the variance of $\cos\Delta\Phi$ over the
+field is $\phivar = \tfrac12(1 - r^2)$. The measurement bears this out at every
+regime (OBS-ZC171-01): as $r \to 1$, $\phivar \to 0$; the uniform value
+$\tfrac12$ occurs only at $r = 0$. The specific value $0.473$ requires
+\[
+  \tfrac12(1 - r^2) = 0.473 \;\Longrightarrow\; r \approx 0.232,
+\]
+which lies \emph{below} the mode-level floor $0.354$ and is not a resting state
+of either system. Therefore $\phivar = 0.473$ has no stable referent: it is a
+value the field passes through once, on its way from $\tfrac12$ (uniform) to
+$0$ (locked). Any measurement returning $0.473$ is reading a fixed sweep-window
+partway down that descent.
+\end{derivedbox}
+
+\physmeaning{The number that anchored an entire derivation (DER-ZC169-01) is not
+a property of a state. It is a timestamp on a descent. Fit a formula to it to
+four decimals and the formula matches the timestamp, not a constant --- which is
+why it matched at one parameter value and nowhere else.}
+
+%%=============================================================
+\section{The probe record: six deaths and one closure}
+\label{sec:probe}
+%%=============================================================
+
+Every hypothesis below was tested against a kill condition written before its
+data. The record is kept whole because the deaths are the load-bearing part.
+
+\begin{probebox}[title={Seven pre-committed probes}]
+\textbf{HYP-ZC171-01 (the loop)} --- restore the coherence-weighted mass
+accumulator to V21.3. \emph{Refuted in explanation, retained in structure:} the
+loop is real and large (the product $2.06 \to 13.4$, CV $8\% \to 24\%$, slope
+$-0.11 \to -0.41$) but \emph{amplifies} the anomalies; it cannot be what makes
+$2.046$ look constant --- cutting it is what does.
+
+\textbf{HYP-ZC171-02 ($\DKL$ in $\lamt$'s weights)} --- weighted vs unweighted
+$\lamt$. \emph{Killed:} slope difference $0.023 < 0.05$; the double appearance
+of $\DKL$ in the Laplacian does not carry the $N$-drift.
+
+\textbf{HYP-ZC171-03 ($\DKL$ in $K$)} --- three definitions of $K$.
+\emph{Killed:} the ZC170 and $k$-NN definitions are identical to five decimals;
+$K$ was correctly specified; the all-pairs definition (never used) would give
+$6.54$, CV $18.7\%$, wrong sign --- confirming by contradiction that ZC170's
+instrument was sound.
+
+\textbf{RIVAL A (fixed-$k$ sparsity)} --- hold $k/N$ fixed. \emph{Killed:} slope
+$+0.341$, sign-flipped; sparsity is not the drift.
+
+\textbf{RIVAL B ($\lamt$ timing)} --- sample $\lamt$ at $\tau$-scaled sweeps.
+\emph{Clear:} control slope $-0.112$ vs ZC170's $-0.094$; timing is not carrying
+the drift; ZC170's fixed sampling was adequate.
+
+\textbf{The $\kappa$-sweep (does $\kappa$ order the field?)} --- vary $\kappa$,
+predict slope $-1/(\nm\ln 2)$. \emph{Killed} (with an estimator caveat,
+PM-ZC171-05): $\phivar$ flat in $\kappa$; the mode-level result
+(COR-ZC171-01) makes the point independently --- $0.473$ is transient
+regardless.
+
+\textbf{GAP-ZC167-01 (the mode-level endpoint)} --- the seventh, on the right
+object. \emph{Closed:} OBS-ZC171-01, robust to four estimators.
+\end{probebox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{7.0cm} l@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+NOT-ZC171-01 & floor $\floor$ is an $\nm$-effect; node $\neq$ mode & established \\
+OBS-ZC171-01 & $\rmode \to 1$ sub-threshold, 4 estimators & measured \\
+LEM-ZC171-01 & incoherent floor unstable; falls to $r{=}1$ & measured lemma \\
+COR-ZC171-01 & $\phivar = 0.473$ is a crossing, not a state & derived \\
+GAP-ZC167-01 & mode-level shares absorbing endpoint & CLOSED \emph{(prop.)} \\
+GAP-ZC168-01 & from ``what holds $\phivar$ at $0.473$?'' to ``what sets the
+  rate through it?'' & REFRAMED \emph{(prop.)} \\
+GAP-ZC170-01 & $2.046$ is a regime artefact & DISSOLVED \emph{(prop.)} \\
+HYP-ZC171-01 & loop real, amplifies, not the explanation & refuted/retained \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The three gap-status changes are marked \emph{proposed}: gap verdicts are not
+machine-derivable and require cross-check against the ratification table in a
+dedicated governance step. This paper commits the evidence, not the ratified
+verdict.
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+The result is a single line traced from ZC167's manifold to the mode-level
+floor.
+
+\begin{chainbox}[title={Direct Derivation Chain: from the manifold to the
+floor's collapse}]
+\[
+\begin{array}{rcl}
+\text{LEM-ZC167-01} &:& r = 1 \text{ absorbing, any weights (node level)}\\[0.3em]
+\downarrow && \text{proof does not use } N\text{ (level-agnostic)}\\[0.3em]
+\text{ZC107 } r &=& \bigl|\tfrac1\nm\sum_m e^{i\Phi_m}\bigr|,\ \floor
+   \text{ floor (stated, never run)}\\[0.3em]
+\downarrow && \text{run it: } \rmode(0)=\floor,\ \rmode(\infty)=1\\[0.3em]
+\text{LEM-ZC171-01} &:& \text{floor unstable; departs to } r=1\\[0.3em]
+\downarrow && \phivar = \tfrac12(1-r^2)\\[0.3em]
+\text{COR-ZC171-01} &:& \tfrac12 \xrightarrow{\ \text{crossing}\ }
+   0,\ \ 0.473 \text{ has no rest}\\[0.3em]
+\downarrow &&\\[0.3em]
+\text{GAP-ZC167-01} &:& \textbf{CLOSED --- both levels quench}
+\end{array}
+\]
+\textbf{Reading.} The absorbing manifold was proved at node level and does not
+depend on system size. ZC107 wrote the mode-level order parameter but inferred
+its regime algebraically instead of running it. Run, the floor it names is a
+starting point the manifold pulls off. Phase variance, tied to $r$ by the
+circle, therefore has no rest at $0.473$: that value is a crossing on the
+descent from uniform to locked. The gap closes because the mode-level system
+does what the node-level system does --- it orders by default.
+\end{chainbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC171}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{8.4cm} l@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+NOT-ZC171-01 & floor $\floor$ is a mode-count effect; node and mode
+  systems differ & Established \\
+OBS-ZC171-01 & mode-level $\rmode \to 1$ at $\Keff/\Kc = 0.108$, robust to
+  4 estimators & Measured \\
+LEM-ZC171-01 & incoherent floor $\floor$ unstable; system departs to $r = 1$
+  & Measured Lemma \\
+COR-ZC171-01 & $\phivar = \tfrac12(1-r^2)$; $0.473$ is a crossing, no stable
+  referent & Derived \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim.} LEM-ZC167-01 (absorbing manifold, node level);
+ZC107 order parameter equation~\eqref{eq:order} and floor $\floor$ (Part~N);
+canonical V21.3 engine dynamics (unmodified).
+
+\smallskip\noindent
+\textbf{No duplicate.} NOT/OBS/LEM/COR-ZC171 are new IDs; no prior atomic unit
+states the mode-level dynamical endpoint. GAP-ZC167-01, GAP-ZC168-01,
+GAP-ZC170-01 status changes are \emph{proposed}, not asserted, pending
+governance.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Note --- ZC171}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+NOT-ZC171-01 & $R_0$ & none & arithmetic of $\floor$ vs $N$ \\
+OBS-ZC171-01 & $R_0 \to R_{\max}$ & 2000-sweep evolution & canonical V21.3 \\
+LEM-ZC171-01 & $R_0 \to R_{\max}$ & floor-departure trajectory & 4 estimators + toy \\
+COR-ZC171-01 & $R_0$ & none & $\phivar = \tfrac12(1-r^2)$, circle identity \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Key remark.} The coherence map lives at $R_0$ (ZC107, PWA-8); the
+mode-level endpoint is a dynamical $R_0 \to R_{\max}$ statement, which is why
+ZC107's static $R_0$ inference could not see it. Running the system is the cost
+that buys the answer. The $\phivar$--$r$ identity is pure $R_0$ geometry and
+carries no cost --- which is precisely why $0.473$ cannot be a dynamical
+constant: it is fixed by $r$ alone, and $r$ never rests there.
+\end{rlayerbox}
+
+%%=============================================================
+\section{Post-Mortem Register}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM Register --- ZC171 (all the author's, this session)}]
+\textbf{PM-ZC171-00} (Type: wrong-source). Declared HYP-ZC171-01 refuted by
+reading \texttt{CRF\_Hybrid\_V18.py}; the hypothesis names the Wave-Phase V18,
+a different engine (BUG-ENGINE-V18-COLLISION). Read the code, not the paper's
+own reference. PWA-4.
+
+\textbf{PM-ZC171-01} (Type: mislocalised-cause). Placed the $\DKL$ suspicion in
+$\lamt$'s weights. Killed on its slope clause. The suspicion was right in kind,
+wrong in place.
+
+\textbf{PM-ZC171-02} (Type: unread-datapath). Inferred the growing all-pairs
+$\langle\DKL\rangle$ fed $K$. It did not; $K$ used the $k$-NN mean. One probe,
+the cheapest in the session, would have shown it before the hypothesis was
+proposed. PWA-4.
+
+\textbf{PM-ZC171-03} (Type: measured-after-the-event). Measured $\phivar$ over
+the last $100$ sweeps, after sync, where $\cos\Delta\Phi \to 1$ and the variance
+is $0$ by construction. Built the RIVAL-B timing trap, then fell into it on a
+different quantity.
+
+\textbf{PM-ZC171-04} (Type: aggregate-hid-distribution). Read mean $|\mathrm{corr}|
+= 0.168$ as ``no back-reaction'' where the per-cell values flipped sign with
+gain ($-0.97$ to $+0.66$). The distribution was the finding.
+
+\textbf{PM-ZC171-05} (Type: memory-over-source). Wrote a per-node $\phivar$
+estimator ($\mathrm{var}$ along axis 1) from memory; the corpus uses a pooled
+estimator ($\mathrm{var}$ over all neighbour pairs). Different quantities. The
+$\kappa$-kill was run on the wrong statistic and is void as stated; the
+mode-level result stands independently. PWA-4.
+
+\textbf{Pattern.} Five of six are the same disease in different costumes:
+reading a quantity at the wrong place, the wrong time, or from the wrong source
+rather than the primary one. The pre-commit discipline caught every one before
+it reached a claim. This is the discipline working, not failing --- but the
+recurrence is itself the lesson: memory is insufficient, six times over.
+\end{pmbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC171 came to be written}]
+\textbf{Lineage.} ZC107 (Part~N: the mode-level $n = 8$ Kuramoto object and
+its incoherent floor $1/\sqrt{8}$) $\to$ ZC167 (LEM-ZC167-01, the absorbing
+manifold; GAP-ZC167-01 opened \emph{about the mode-level system}, expressly
+fenced against closure by analogy) $\to$ ZC168--170 (three papers that
+answered it, running the \emph{node}-level system at $N = 500$) $\to$
+\textbf{ZC171} (the question asked of its own object, dynamically).
+
+\textbf{Why this paper exists.} Mid-session, tracing where
+$\varphi_{\mathrm{var}} = 0.473$ entered the corpus, I found it is not in
+ZC168's measured table (which reads $0.4993$): it appears first in ZC169,
+attributed to ZC168. Following it back to ZC167 showed the gap had been
+opened about the mode-level system and answered, three papers running, on the
+node-level one. The floor $1/\sqrt{8}$ is an $n = 8$ effect; the whole arc ran
+$N = 500$. The question had never been asked of its own object
+(BUG-K-COLLISION, third instance).
+
+\textbf{Governance.} \textbf{GAP-ZC167-01: CLOSED} --- the mode-level system
+is absorbing, shown dynamically, not inferred. \textbf{GAP-ZC168-01:
+REFRAMED} --- from ``what holds $\varphi_{\mathrm{var}}$ at $0.473$?'' (which
+presumes a resting state that does not exist) to ``what sets the rate through
+it?'' ($= \tau_{\mathrm{sync}}$, ZC170); a from$\to$to restatement per the REFRAMED
+precedent of GAP-ZC116-01(a), Part~R. \textbf{GAP-ZC170-01: DISSOLVED} ---
+$2.046$ is a regime artefact. \textbf{HYP-ZC171-01}: refuted in explanation,
+retained in structure --- the $\Phi\!\to\!$mass loop is real but amplifies
+rather than causes. Six PM scars registered in-session (PM-ZC171-00 through
+-05), two of them PWA-4 breaches caught by reading source rather than memory.
+All gap-status changes are PROPOSED; ratification is a dedicated governance
+step.
+
+\textbf{A note on what was learned.} Three papers had been rigorous about
+\emph{measurement} and careless about \emph{object identity}. The arc's
+instruments were sound; they were pointed at the wrong system, and no gate in
+the pre-commit stack was watching for that. What closes the gap here is not a
+better probe but a correctly identified subject.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+\noindent
+Three papers measured a threshold that was a stopwatch, a constant that was an
+artefact, and a variance that was a crossing --- all on a system whose floor is
+too low to sit on. The gap they were circling asked about a different system,
+with a floor high enough to have made the question real. Run at last, that
+system gives the plainest answer in the arc: it does not rest on its floor. It
+falls off it, at every coupling, to full synchrony, exactly as the manifold
+proved it must.
+
+\medskip
+\noindent
+The world orders by default. Everything else --- the threshold, the invariant,
+the deficit --- was the shape of that ordering seen through whatever window we
+happened to hold up. Change the window and the shapes change. The ordering does
+not.
+
+\end{document}

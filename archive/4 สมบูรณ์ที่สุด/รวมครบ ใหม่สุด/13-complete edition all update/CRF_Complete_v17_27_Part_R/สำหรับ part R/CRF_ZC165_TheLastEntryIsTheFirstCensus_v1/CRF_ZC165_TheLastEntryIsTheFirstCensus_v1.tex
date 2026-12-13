@@ -1,0 +1,844 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC165_TheLastEntryIsTheFirstCensus_v1.tex
+%%
+%% TASK-ZC165: close GAP-ZC164-01 (conversion endpoint) on the canonical
+%%   engine V21.3, used VERBATIM (measurement wrappers only), horizon 3000,
+%%   seeds 2/3, all verdict criteria pre-committed before any numbers.
+%%
+%% RESULTS (all machine, canonical V21.3, N=120, seeds 2/3):
+%%   LEM-ZC165-01 (Exact identity): under exact global synchronisation
+%%     Phi_t(i) = C for all i, the memory order parameter equals
+%%     A_Phi = |<e^{-i Phi_0}>| = R_sync(0) =: F_0. The terminal memory
+%%     reading is therefore PREDICTED, per seed, by a number measurable at
+%%     t = 0 -- before the run.
+%%   OBS-ZC165-01: the conversion endpoint is FULL SYNCHRONISATION:
+%%     R_sync(3000) = 0.9973 (seed 2) and 0.9944 (seed 3); pre-committed
+%%     FULL-SYNC criteria met, PLATEAU criteria decisively missed.
+%%   OBS-ZC165-02: A_Phi converges to the pre-registered floor:
+%%     F_0 = 0.0951/0.1045 (measured at init); A_Phi(3000) = 0.1021/0.1162;
+%%     residual gaps 0.0070/0.0117, same order as the residual sync
+%%     deficits 1-R = 0.0027/0.0056; still descending at horizon.
+%%   OBS-ZC165-03: the conversion coupling is monotone over the ENTIRE
+%%     path: all 15 checkpoint intervals per seed (30/30 total) show
+%%     dA_Phi < 0 together with dR_sync > 0. Extends OBS-ZC164-03 from the
+%%     early window to the full trajectory.
+%%   NOT-ZC165-01: no rP revival -- the P-channel memory stays at the null
+%%     line through full sync (endpoints -0.093/+0.048); transient
+%%     excursions to |rP| ~ 0.19-0.20 (seed 3 near t=250; seed 2 near
+%%     t=1750-2250) do not persist and flip sign. Logged as watched
+%%     pattern (PM-ZC165-01), not error.
+%%   GAP-ZC164-01: CLOSED (full sync; floor = F_0). GAP-ZC165-01 OPENED:
+%%     what sets the conversion timescale (R crosses 1/2 in (1000,1250]
+%%     both seeds; 0.9 near t~1.9k/2.2k)? N- and coupling-scaling unknown.
+%%
+%% [SCOPE] All OBS/NOT units are ENGINE-LEVEL observations (canonical
+%%   V21.3); LEM-ZC165-01 is an exact one-line identity of the declared
+%%   observables (not R0 algebra). The interpretation "memory compresses to
+%%   the initial self-overlap" inherits HYP-ZC164-01's fence (E4: single
+%%   domain); it is stated as reading, not result.
+%%
+%% Gap-status changes: GAP-ZC164-01 CLOSED; GAP-ZC165-01 OPENED. Index
+%%   registration deferred to Part Q assembly per standing author order.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8; FORM-2LAYER
+%%   internals matched to ZC163/ZC149 (opened sources). Engine verbatim
+%%   (no dynamics modified; chunked external harness with RNG-state
+%%   preservation; reproduction anchor against ZC164's printed checkpoints
+%%   passed at all six points before any new sweep was trusted). Gauge:
+%%   T-canonical. CRF-Specific Lock: zero items touched. Routing:
+%%   standalone, deferred to Part Q (opens {69}). Pillars: ZC164
+%%   (OBS-ZC164-01/02/03, NOT-ZC164-01, HYP-ZC164-01, GAP-ZC164-01);
+%%   ZC163 (Phi-remembers/P-forgets, discharge); ZC162 (centre R[I_3]);
+%%   ZC153 (frozen-memory resting place); V21.3 (canonical engine);
+%%   Bug Register (BUG-ZC123-MECH).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\tcbuselibrary{breakable, skins}
+
+\title{%
+  \textbf{\color{deepblue}ZC165: The Last Entry Is the First Census}\\[0.3em]
+  \large The conversion endpoint of the engine's phase memory is full
+  synchronisation, and the archive's terminal reading equals its initial
+  self-overlap --- a floor pre-registered as a one-line exact identity and
+  hit by the machine at both seeds\\[0.2em]
+  \small\color{mutedgray}
+  ``When a hundred and twenty voices finally agree on one note, what
+  survives of the ledger\\ is exactly the chance that they had been singing
+  together all along.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{July 2026 --- v1}
+
+\input{CRF_ZC_Preamble_v3_1}
+\providecommand{\physmeaning}[1]{\par\smallskip{\small\itshape Physical reading: #1}}
+\providecommand{\ds}{d_s}
+\providecommand{\Ith}{I_3}
+\providecommand{\Rzero}{R_0}
+\providecommand{\Aphi}{A_{\Phi}}
+\providecommand{\Rsync}{R_{\mathrm{sync}}}
+\providecommand{\Fzero}{F_0}
+\providecommand{\rP}{r_P}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}}{}
+\@ifundefined{discoverybox}{%
+  \newtcolorbox{discoverybox}[1][]{colback=orange!6, colframe=orange!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Discovery Origin}, breakable, #1}}{}
+\@ifundefined{openqbox}{%
+  \newtcolorbox{openqbox}[1][]{colback=gray!6, colframe=black!55,
+    coltitle=white, fonttitle=\bfseries, title={Pre-Work Audit}, breakable, #1}}{}
+\@ifundefined{formalbox}{%
+  \newtcolorbox{formalbox}[1][]{colback=deepblue!5, colframe=deepblue,
+    coltitle=white, fonttitle=\bfseries, title={Formal}, breakable, #1}}{}
+\definecolor{obsteal}{RGB}{20,110,110}
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+    coltitle=white, fonttitle=\bfseries, title={Observation}, breakable, #1}}{}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\@ifundefined{pmbox}{%
+  \newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+    coltitle=white, fonttitle=\bfseries, title={Pattern-Mismatch Note}, breakable, #1}}{}
+\@ifundefined{keybox}{%
+  \newtcolorbox{keybox}[1][]{colback=deepblue!4, colframe=deepblue!70!black,
+    coltitle=white, fonttitle=\bfseries, title={Key}, breakable, #1}}{}
+\@ifundefined{genealogybox}{%
+  \newtcolorbox{genealogybox}[1][]{colback=green!4, colframe=green!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Provenance}, breakable, #1}}{}
+\makeatother
+
+\newfontfamily{\lomafont}{Loma}
+\providecommand{\loma}{\lomafont}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical. Engines: V21.3 canonical, verbatim.
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC164 established that the canonical engine's per-node phase memory does
+not disperse into noise but \emph{converts} into collective synchrony ---
+and fenced the endpoint of that conversion as GAP-ZC164-01: does the flow
+terminate at full synchronisation, or stall at a partial plateau? This
+paper takes the question back to the canonical engine (V21.3, verbatim),
+horizon $t = 3000$, seeds 2 and 3, with every verdict criterion
+pre-committed before a single new sweep was run.
+
+The paper's spine is a one-line exact identity, registered \emph{before}
+the run (\textbf{LEM-ZC165-01}): if the population reaches exact global
+synchrony, $\Phi_t(i) = C$ for all $i$, then the memory order parameter
+collapses to $\Aphi = |\langle e^{-i\Phi_0}\rangle| = \Rsync(0) =:
+\Fzero$ --- the initial self-overlap of the phase configuration, a number
+measurable at $t = 0$. Full conversion therefore comes with a
+\emph{predicted terminal memory reading}, per seed, sealed before the
+machine moved.
+
+The machine then hit the seal. \textbf{OBS-ZC165-01}: the endpoint is
+full synchronisation --- $\Rsync(3000) = 0.9973$ and $0.9944$; the
+pre-committed FULL-SYNC criteria are met and the PLATEAU criteria
+decisively missed. \textbf{OBS-ZC165-02}: $\Aphi$ descends onto the
+pre-registered floor --- $\Fzero = 0.0951/0.1045$ against
+$\Aphi(3000) = 0.1021/0.1162$, residual gaps $0.0070/0.0117$, the same
+order as the residual sync deficits $1 - \Rsync = 0.0027/0.0056$, and
+still shrinking at the horizon. \textbf{OBS-ZC165-03}: the conversion
+coupling of ZC164 holds at \emph{every} checkpoint interval of the entire
+path --- all 30 of 30 intervals across both seeds show $\Delta\Aphi < 0$
+together with $\Delta\Rsync > 0$. \textbf{NOT-ZC165-01}: the $P$-channel
+control stays at the null line throughout; transient excursions to
+$|\rP| \approx 0.19$ appear and die without persistence (kept as a
+watched pattern, PM-ZC165-01).
+
+GAP-ZC164-01 is \textbf{closed}: the archive converts completely, and its
+last entry is its first census --- the terminal value of the memory is
+precisely the chance coherence the population was born with. One new gap
+is opened and not guessed at: what sets the conversion timescale
+(GAP-ZC165-01).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: an endpoint question, taken back to the machine}
+\label{sec:background}
+
+This section is written to be read cold. The canonical dynamical engine of
+the Constrained Reality Framework (V21.3) carries, per node, a probability
+vector $P_i$ over eight modes (the sector channel) and a single phase
+$\Phi_i$ updated by weak Kuramoto coupling (the engine's one $U(1)$ degree
+of freedom --- the natural engine shadow of the algebra's centre
+$\mathbb{R}[\Ith] \cong \mathbb{C}$). ZC163 showed the two channels have
+opposite resting fates: the sector channel discharges its birth imprint
+and forgets ($P$ forgets), while the phase channel --- never written by a
+Resolution event (BUG-ZC123-MECH) --- rests at frozen initial-condition
+memory ($\Phi$ remembers). ZC164 then measured both memories directly.
+Per-node $P$-memory ($\rP$, the correlation of a node's matter weight with
+its own birth value) is dead at the null line by $t \approx 300$. Phase
+memory ($\Aphi$, the coherence of each node's phase with its own initial
+phase) holds near $1$ at $t = 300$ and then \emph{releases} --- and the
+release is not dispersal: at every measured step, $\Aphi$ falls exactly as
+the population synchrony $\Rsync$ rises (OBS-ZC164-03). The archive was
+becoming the chant.
+
+What ZC164 could not see was the end of the song. Its horizon stopped at
+$t = 1000$ with $\Rsync$ at $0.46/0.38$ and still climbing. GAP-ZC164-01
+fenced the endpoint: full synchronisation ($\Rsync \to 1$), or a partial
+plateau ($\Rsync$ stalls below)? The two endings say different things
+about what the engine does with memory --- total conversion into one
+collective tone, or a permanent standoff between archive and chant.
+
+Three observables carry the whole paper, all inherited verbatim from
+ZC164's declaration: $\rP(t)$ (per-node $P$-memory; null line $1/\sqrt{N}
+= 0.091$ at $N = 120$), $\Aphi(t) = |\langle e^{i(\Phi_t -
+\Phi_0)}\rangle|$ (per-node phase memory), and $\Rsync(t) = |\langle
+e^{i\Phi_t}\rangle|$ (population synchrony).
+
+\physmeaning{ZC164 caught the choir mid-rehearsal: individual singers
+were audibly abandoning their private starting notes, and the room was
+converging on a common tone. This paper stays until the rehearsal ends.
+Either the room reaches one note --- and then the only thing a
+``memory'' measurement can still return is how much the singers happened
+to agree \emph{before} rehearsal began --- or the choir locks into a
+permanent quarrel and the note never fully forms. Which ending occurs is
+a fact about the engine, and the first ending comes with an exact
+numerical prediction that can be sealed in advance.}
+
+\subsection{Discovery Origin (PWA-20)}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={How this result was reached --- a floor sealed
+  before the run, an archive recovered, and an anchor that had to pass}]
+The session began with an identity, not a number. Before any sweep was
+run, the endpoint question was formalised: under exact full synchrony
+$\Phi_t(i) = C$, the memory order parameter is forced to
+$\Aphi = |\langle e^{i(C - \Phi_0(i))}\rangle| = |\langle
+e^{-i\Phi_0}\rangle|$ --- which is precisely $\Rsync(0)$, the initial
+self-overlap. That gave the FULL-SYNC hypothesis a \emph{sealed
+prediction}: a per-seed floor $\Fzero$, measurable at $t = 0$, registered
+in the pre-work audit before the machine moved ($\Fzero = 0.0951$ for
+seed 2, $0.1045$ for seed 3).
+
+The engine itself had to be recovered first: the session's filesystem
+did not carry V21.3, so the canonical file was pulled from the project's
+external archive and verified byte-exact against its recorded size
+(40{,}725 bytes) before import. Because the $3000$-sweep horizon exceeds
+a single execution window, the probe ran as a chunked, resumable harness
+--- engine verbatim, state and the global random-stream state pickled
+between chunks --- and was not trusted until it reproduced all six of
+ZC164's printed checkpoints (seeds 2/3 at $t = 300/600/1000$) to every
+printed digit. It did. Then the horizon tripled, and both seeds walked
+their $\Aphi$ curves down onto the sealed floors while $\Rsync$ climbed
+past $0.99$. The endpoint was not found; it was \emph{met}.
+\end{discoverybox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-24)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC165}]
+\textbf{Source-first (PWA-4).} The engine source was re-read before the
+harness was designed: the $\Phi$ update (weak Kuramoto step, coupling
+$0.05$, KL-weighted), \texttt{\_born\_resolve} ($P$ only; $\Phi$ never
+touched --- BUG-ZC123-MECH), the sweep loop's use of the \emph{global}
+NumPy random stream (which forces RNG-state preservation across chunks),
+and the initialisation of $\Phi$ (uniform on $[0, 2\pi)$).
+
+\textbf{Operationalization (inherited, stated).} $\rP$, $\Aphi$, $\Rsync$
+exactly as declared in ZC164; $N = 120$, $\mathrm{dim} = 8$, seeds 2/3
+(fresh runs; no state carried from the prior session); checkpoints at
+$t \in \{100, 250, 300, 500, 600, 750, 1000, 1250, \ldots, 3000\}$; null
+line $1/\sqrt{120} = 0.091$. New declared quantity: the per-seed floor
+$\Fzero := |\langle e^{-i\Phi_0}\rangle| = \Rsync(0)$, computed at
+initialisation, before any dynamics.
+
+\textbf{Engine verbatim.} No dynamics modified. The harness is external:
+it constructs the simulator, calls \texttt{sweep()}, snapshots
+observables at checkpoints, and pickles $\{$state, initial snapshots,
+RNG state$\}$ between execution chunks.
+
+\textbf{Reproduction anchor (PWA-24 guard).} Pre-committed: the chunked
+harness must reproduce ZC164's published values at seeds 2/3,
+$t = 300/600/1000$, to printed precision --- all six checkpoints ---
+before any sweep beyond $t = 1000$ is trusted. Failure at any checkpoint
+kills the harness, not the hypothesis.
+
+\textbf{PWA-19 (pre-committed kills and verdicts).}
+\emph{FULL-SYNC verdict:} $\Rsync(3000) \geq 0.9$ in both seeds
+\emph{and} $\Aphi(3000)$ converging on the per-seed floor $\Fzero$.
+\emph{PLATEAU verdict:} $\Rsync(3000) - \Rsync(2000) < 0.05$ in both
+seeds \emph{and} $\Rsync(3000) < 0.8$.
+\emph{AMBIGUOUS:} neither pattern --- report honestly, keep the fence, no
+guess.
+\emph{Coupling check:} per checkpoint interval, $\Delta\Aphi < 0$
+together with $\Delta\Rsync > 0$ (extension test of OBS-ZC164-03).
+\emph{Control:} $\rP$ must remain at the null line throughout; any
+sustained revival is a flag.
+
+\textbf{Tier honesty.} LEM-ZC165-01 is an \emph{exact} one-line identity
+of the declared observables (algebra, no dynamics). Every other unit
+below is an engine-level observation (canonical V21.3), and the OBS/NOT
+labels mean exactly that. The compression \emph{reading} of the result
+inherits HYP-ZC164-01's fence and is not promoted here (E4: single
+domain).
+\end{openqbox}
+
+%%=============================================================
+\section{LEM-ZC165-01: the floor is an identity, not a fit}
+\label{sec:lemma}
+
+\begin{formalbox}[title={LEM-ZC165-01 (Exact): under full synchrony, the
+  memory reading equals the initial self-overlap}]
+Let $\Phi_0(i)$ be the initial phases and suppose exact global
+synchronisation at time $t$: $\Phi_t(i) = C$ for all $i$. Then
+\[
+\Aphi(t)
+  \;=\; \Bigl|\tfrac{1}{N}\textstyle\sum_i e^{\,i(C - \Phi_0(i))}\Bigr|
+  \;=\; |e^{\,iC}|\cdot\Bigl|\tfrac{1}{N}\textstyle\sum_i
+        e^{-i\Phi_0(i)}\Bigr|
+  \;=\; \bigl|\langle e^{-i\Phi_0}\rangle\bigr|
+  \;=\; \Rsync(0) \;=:\; \Fzero .
+\]
+\emph{Proof.} The common factor $e^{iC}$ has unit modulus and factors out
+of the average; complex conjugation preserves modulus. $\square$
+
+Three consequences, all used below. (i) The FULL-SYNC hypothesis makes a
+\emph{quantitative} terminal prediction: $\Aphi \to \Fzero$, a per-seed
+number measurable at $t = 0$. (ii) $\Fzero$ is a finite-$N$ chance value:
+for $\Phi_0$ uniform, its scale is the same null line $1/\sqrt{N}$ that
+governs $\rP$ --- the floor is \emph{near} the null but not the null, and
+its exact per-seed value ($0.0951$, $0.1045$) is the discriminating
+target. (iii) The identity runs one way: hitting the floor is
+\emph{necessary} under full sync, so approaching $\Fzero$ while $\Rsync
+\to 1$ is the signature of complete conversion, whereas an $\Aphi$
+plateau strictly above $\Fzero$ with $\Rsync$ stalled would have been the
+signature of a standoff.
+\physmeaning{Form before value: the paper's number was written down by
+algebra before the machine was switched on. If the choir truly reaches
+one note, then asking each singer ``how close are you to your starting
+note?'' and averaging can only return one thing --- how much the starting
+notes agreed with each other by chance. The prediction costs one line and
+is falsifiable to four decimal places.}
+\end{formalbox}
+
+%%=============================================================
+\section{OBS-ZC165-01: the endpoint is full synchronisation}
+\label{sec:obs1}
+
+\begin{obsbox}[title={OBS-ZC165-01: FULL-SYNC verdict met at both seeds ---
+  machine, horizon 3000}]
+Canonical V21.3, $N = 120$, seeds 2 and 3, fresh runs to $t = 3000$
+(anchor passed at all six ZC164 checkpoints first; see
+Sec.~\ref{sec:pwa}):
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$\Rsync(t)$ & $t{=}1000$ & $1500$ & $2000$ & $2500$ & $3000$ &
+  verdict line \\
+\midrule
+seed 2 & $0.4582$ & $0.7709$ & $0.9475$ & $0.9836$ & $\mathbf{0.9973}$ &
+  $\geq 0.9$ \checkmark \\
+seed 3 & $0.3819$ & $0.6455$ & $0.8602$ & $0.9563$ & $\mathbf{0.9944}$ &
+  $\geq 0.9$ \checkmark \\
+\bottomrule
+\end{tabular}
+\end{center}
+Both seeds cross $\Rsync = 1/2$ in the interval $(1000, 1250]$ and
+$\Rsync = 0.9$ near $t \approx 1.9$k (seed 2) and $t \approx 2.2$k
+(seed 3). The pre-committed PLATEAU verdict is decisively missed: the
+late-window growth $\Rsync(3000) - \Rsync(2000)$ is $+0.0498$ and
+$+0.1342$ --- and, far more simply, $\Rsync(3000) > 0.99$ in both seeds.
+The conversion does not stall. The engine's phase population ends, for
+all practical purposes, on one note.
+\end{obsbox}
+
+%%=============================================================
+\section{OBS-ZC165-02: the memory lands on the sealed floor}
+\label{sec:obs2}
+
+\begin{obsbox}[title={OBS-ZC165-02: $\Aphi$ converges to the
+  pre-registered $\Fzero$ --- machine, both seeds}]
+The floors were computed at initialisation, before any dynamics
+(Sec.~\ref{sec:pwa}): $\Fzero = 0.0951$ (seed 2) and $0.1045$ (seed 3);
+null line $0.091$. The terminal approach:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$\Aphi(t)$ & $t{=}2000$ & $2500$ & $3000$ & $\Fzero$ (sealed) &
+  gap at 3000 \\
+\midrule
+seed 2 & $0.2269$ & $0.1305$ & $\mathbf{0.1021}$ & $0.0951$ & $+0.0070$ \\
+seed 3 & $0.3485$ & $0.1777$ & $\mathbf{0.1162}$ & $0.1045$ & $+0.0117$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The residual gaps are the same order as the residual synchronisation
+deficits ($1 - \Rsync = 0.0027$ and $0.0056$) --- exactly what
+LEM-ZC165-01 permits for not-quite-complete sync --- and both were still
+shrinking at the horizon (seed 2: $0.1133 \to 0.1021$ over the last 250
+sweeps; seed 3: $0.1356 \to 0.1162$). The memory curve does not decay to
+the generic null and does not stall above it: it descends onto the
+specific per-seed number that was sealed before the run.
+\physmeaning{The archive does not burn; it settles --- and it settles at
+an address written on the envelope at birth. After the choir reaches its
+one note, the only ``memory'' left in the room is the accident of how
+nearly the hundred and twenty starting notes had already been a chord.
+The last entry in the ledger is the first census taken of it.}
+\end{obsbox}
+
+%%=============================================================
+\section{OBS-ZC165-03 and the control: the coupling never breaks, the
+  archive of $P$ never revives}
+\label{sec:obs3}
+
+\begin{obsbox}[title={OBS-ZC165-03: monotone conversion over the entire
+  path --- 30 of 30 intervals}]
+ZC164 reported the conversion coupling --- $\Aphi$ falls as $\Rsync$
+rises, in step --- over its early window (OBS-ZC164-03). At the full
+horizon the coupling is unbroken: taking all 15 checkpoint intervals per
+seed from $t = 0$ to $t = 3000$, \emph{every} interval in \emph{both}
+seeds satisfies $\Delta\Aphi < 0$ together with $\Delta\Rsync > 0$ ---
+$30/30$, no exception, through three distinct dynamical regimes (the
+frozen shoulder to $t \approx 300$, the fast conversion mid-run, and the
+asymptotic approach). The memory-to-order flow is not merely a tendency;
+at checkpoint resolution it is strictly monotone from first release to
+final note.
+\end{obsbox}
+
+\begin{formalbox}[title={NOT-ZC165-01: the $P$-channel memory stays dead
+  through full sync --- control passed, one pattern watched}]
+The control observable $\rP(t)$ fluctuates about the null line
+($0.091$) for the entire 3000-sweep horizon in both seeds, with endpoint
+values $-0.093$ (seed 2) and $+0.048$ (seed 3): the $P$-forgetting of
+ZC164 (OBS-ZC164-01) is permanent --- full phase synchronisation does not
+resurrect sector memory, consistent with the code fact that the two
+channels never exchange writes in the Resolution path (BUG-ZC123-MECH).
+No sustained revival occurred; the pre-committed control passes.
+
+One pattern is logged rather than hidden: transient excursions to
+$|\rP| \approx 0.19$--$0.20$ (seed 3 near $t = 250$ at $+0.195$; seed 2
+near $t = 1750$ and $2250$ at $-0.195$ and $-0.186$) exceed the naive
+null scale, then die within a few hundred sweeps and flip sign across
+seeds and times. They show no persistence and no consistent direction,
+so they change no verdict --- but they are kept in view as
+PM-ZC165-01.
+\end{formalbox}
+
+%%=============================================================
+\section{Closure and the new fence: GAP-ZC164-01 closed, GAP-ZC165-01
+  opened}
+\label{sec:closure}
+
+\begin{formalbox}[title={GAP-ZC164-01: CLOSED --- full sync, floor $=
+  \Fzero$; and the one question this purchase opens}]
+GAP-ZC164-01 asked whether the memory-to-order conversion terminates at
+full synchronisation or at a partial plateau. The pre-committed FULL-SYNC
+verdict is met on both prongs at both seeds (OBS-ZC165-01/02); the
+PLATEAU verdict is missed on both prongs. \textbf{The gap is closed:} the
+archive converts completely, the chant reaches one note, and the terminal
+memory reading is the initial self-overlap $\Fzero$, as the exact
+identity requires.
+
+\emph{Reading, kept at its fence.} HYP-ZC164-01 proposed that the phase
+channel is the archive of the crystallisation event --- the dynamic face
+of the static centre $\mathbb{R}[\Ith]$ of ZC162. This paper sharpens
+what that archive's fate is inside the canonical engine: the per-node
+record is not destroyed but \emph{compressed} --- $N$ private numbers
+become one collective tone plus one scalar residue, and the residue is
+the birth configuration's own chance coherence. The hypothesis itself is
+not promoted: everything here is one engine, one domain (E4 discipline),
+and the statics-to-dynamics weld still awaits an independent witness.
+
+\emph{Opened, not guessed at:} \textbf{GAP-ZC165-01} --- what sets the
+conversion \emph{timescale}? Both seeds cross $\Rsync = 1/2$ in
+$(1000, 1250]$ and $0.9$ near $t \approx 1.9$k$/2.2$k under coupling
+$0.05$ at $N = 120$; whether the timescale is set by the coupling alone,
+by $N$, by the KL-weighting, or by a combination is unknown and is left
+as a registered question with no candidate law named.
+\end{formalbox}
+
+%%=============================================================
+\section{The watched pattern: excursions that die}
+\label{sec:scars}
+
+\begin{pmbox}[title={PM-ZC165-01: transient $\rP$ excursions above the
+  null scale --- watched, not explained}]
+Three checkpoint readings across the two seeds reached $|\rP| \approx
+0.19$--$0.20$, roughly twice the null line, before returning to it: seed
+3 at $t = 250$ ($+0.195$) and seed 2 at $t = 1750/2250$ ($-0.195$,
+$-0.186$). They do not persist, do not share a sign, and do not recur at
+matching times --- so they alter no verdict and support no claim. The
+note exists because the corpus's discipline is that anomalies are guides:
+if a future probe finds structured transient $P$-memory revivals (for
+example, correlated with firing bursts or with the fast-conversion
+window), these three readings are its earliest recorded footprints. No
+mechanism is proposed here. Discriminator, kept: an excursion becomes a
+signal only with persistence or cross-seed reproducibility, neither of
+which occurred.
+\end{pmbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+The chain runs from ZC164's fence to the closed endpoint. Read top to
+bottom; the right column names where each step is settled.
+
+\begin{chainbox}[title={From a fenced endpoint question to the first
+  census --- the logical flow of ZC165}]
+{\scriptsize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\ \ }l@{}}
+\textbf{(0)} & \text{conversion endpoint: full sync or plateau?}
+  & \text{fenced}
+  & \text{ZC164; GAP-ZC164-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{formalise the endpoint \emph{before} running: what does full sync force?}} \\[3pt]
+\textbf{(1)} & \Phi_t \equiv C \Rightarrow \Aphi = |\langle e^{-i\Phi_0}\rangle| = \Fzero
+  & \text{exact identity}
+  & \text{LEM-ZC165-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{seal floors at } t{=}0\text{: } \Fzero = 0.0951/0.1045\text{; pre-commit verdicts}} \\[3pt]
+\textbf{(2)} & \text{anchor: reproduce ZC164 at } t{=}300/600/1000
+  & \text{6/6 to printed digits}
+  & \text{PWA record} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{triple the horizon: } t = 3000 \text{, seeds 2/3, engine verbatim}} \\[3pt]
+\textbf{(3)} & \Rsync(3000) = 0.9973 / 0.9944
+  & \text{FULL-SYNC met}
+  & \text{OBS-ZC165-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{does the memory land where the identity says it must?}} \\[3pt]
+\textbf{(4)} & \Aphi(3000) = 0.1021 / 0.1162 \;\searrow\; \Fzero
+  & \text{floor hit; gaps} \sim 1{-}\Rsync
+  & \text{OBS-ZC165-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{and the flow between the two: unbroken at every interval}} \\[3pt]
+\textbf{(5)} & \Delta\Aphi < 0 \wedge \Delta\Rsync > 0 \text{: } 30/30
+  & \text{monotone conversion}
+  & \text{OBS-ZC165-03} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{control: the other archive stays dead; excursions watched}} \\[3pt]
+\textbf{(6)} & \rP \text{ at null throughout; no revival}
+  & \text{control passed}
+  & \text{NOT-ZC165-01; PM-ZC165-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{verdict}} \\[3pt]
+\textbf{(7)} & \text{full conversion; last entry} = \text{first census}
+  & \text{GAP-ZC164-01 closed}
+  & \text{Sec.~\ref{sec:closure}} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{what the closure purchases and does not answer}} \\[3pt]
+\textbf{(8)} & \text{conversion timescale: what sets it?}
+  & \text{opened, no guess}
+  & \text{GAP-ZC165-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Line (0) is the inherited fence. Line (1) is
+the paper's causes-first move: the endpoint hypothesis is given algebraic
+teeth before any dynamics --- full sync \emph{forces} a terminal memory
+value, sealed per seed at line's end. Line (2) is the toolchain
+discipline that makes a chunked long-horizon run trustworthy at all.
+Lines (3)--(4) are the verdict's two prongs, and line (5) the connective
+tissue: the conversion is strictly monotone from first release to final
+note. Line (6) is the control that keeps the two-channel picture honest.
+Line (7) closes the gap in the direction the identity predicted, and line
+(8) is the one question bought and left unanswered.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.4cm}
+                  >{\centering\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{6.0cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+LEM-ZC165-01 (floor identity)
+  & Exact $\checkmark$
+  & full sync $\Rightarrow \Aphi = \Fzero = \Rsync(0)$; one-line proof;
+    sealed the prediction before the run \\[3pt]
+OBS-ZC165-01 (endpoint)
+  & Engine OBS $\checkmark$
+  & $\Rsync(3000) = 0.9973/0.9944$; FULL-SYNC met, PLATEAU missed, both
+    seeds \\[3pt]
+OBS-ZC165-02 (floor hit)
+  & Engine OBS $\checkmark$
+  & $\Aphi(3000) = 0.1021/0.1162$ vs sealed $\Fzero = 0.0951/0.1045$;
+    gaps $\sim 1 - \Rsync$, still shrinking \\[3pt]
+OBS-ZC165-03 (monotone coupling)
+  & Engine OBS $\checkmark$
+  & $30/30$ intervals with $\Delta\Aphi < 0 \wedge \Delta\Rsync > 0$;
+    extends OBS-ZC164-03 to the full path \\[3pt]
+NOT-ZC165-01 (control)
+  & Engine NOT $\checkmark$
+  & $\rP$ at null throughout; endpoints $-0.093/+0.048$; no revival
+    through full sync \\[3pt]
+GAP-ZC164-01 (endpoint fence)
+  & \textbf{CLOSED}
+  & full sync; floor $= \Fzero$; Index annotation deferred to Part~Q
+    assembly \\[3pt]
+GAP-ZC165-01 (timescale)
+  & \textbf{OPENED}
+  & what sets the conversion timescale; no candidate law named \\[3pt]
+HYP-ZC164-01 (archive reading)
+  & HYP (fence kept)
+  & sharpened --- compression, not destruction --- but not promoted; E4
+    requires an independent domain \\[3pt]
+PM-ZC165-01
+  & Watched pattern
+  & transient $|\rP| \approx 0.19$ excursions; no persistence, no shared
+    sign; earliest footprints kept \\
+\end{longtable}}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC165 (longtable; breaks
+  across pages by design)}]
+{\small
+\begin{longtable}{@{}p{0.19\textwidth} p{0.66\textwidth} p{0.09\textwidth}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\footnotesize continued\dots} \\
+\endfoot
+\bottomrule
+\endlastfoot
+LEM-ZC165-01 & Under exact global synchrony $\Phi_t(i) = C$, the memory
+  order parameter equals the initial self-overlap: $\Aphi = |\langle
+  e^{-i\Phi_0}\rangle| = \Rsync(0) =: \Fzero$. One-line proof (unit
+  modulus of the common factor). Turns the FULL-SYNC hypothesis into a
+  per-seed quantitative prediction measurable at $t = 0$.
+  & Exact \\[4pt]
+OBS-ZC165-01 & The conversion endpoint is full synchronisation: canonical
+  V21.3, $N = 120$, seeds 2/3, horizon 3000; $\Rsync(3000) =
+  0.9973/0.9944$; $\Rsync$ crosses $1/2$ in $(1000, 1250]$ and $0.9$ near
+  $t \approx 1.9$k$/2.2$k. Pre-committed FULL-SYNC criteria met; PLATEAU
+  criteria missed on both prongs.
+  & Eng.\ OBS \\[4pt]
+OBS-ZC165-02 & $\Aphi$ converges onto the sealed floor: $\Fzero =
+  0.0951/0.1045$ (computed at initialisation); $\Aphi(3000) =
+  0.1021/0.1162$; residual gaps $+0.0070/+0.0117$, same order as the sync
+  deficits $1 - \Rsync = 0.0027/0.0056$; still descending at the horizon.
+  The terminal memory is the birth configuration's chance coherence, as
+  LEM-ZC165-01 requires.
+  & Eng.\ OBS \\[4pt]
+OBS-ZC165-03 & The conversion coupling is monotone over the entire path:
+  all 15 checkpoint intervals per seed ($30/30$ total) satisfy
+  $\Delta\Aphi < 0$ together with $\Delta\Rsync > 0$, through the frozen
+  shoulder, the fast conversion, and the asymptotic approach. Extends
+  OBS-ZC164-03 from the early window to the full trajectory.
+  & Eng.\ OBS \\[4pt]
+NOT-ZC165-01 & No $P$-memory revival through full synchronisation: $\rP$
+  fluctuates about the null line $0.091$ for all 3000 sweeps, both seeds
+  (endpoints $-0.093/+0.048$); the ZC164 $P$-forgetting is permanent;
+  consistent with the Resolution path never writing $\Phi$ and the sweep
+  noise never reading it (BUG-ZC123-MECH).
+  & Eng.\ NOT \\[4pt]
+PM-ZC165-01 & Watched pattern: three transient excursions to $|\rP|
+  \approx 0.19$--$0.20$ (seed 3 at $t{=}250$; seed 2 at $t{=}1750/2250$)
+  above the null scale, dying without persistence and without a shared
+  sign. No verdict altered; no mechanism proposed. Discriminator:
+  persistence or cross-seed reproducibility before signal status.
+  & Watched \\
+\end{longtable}}
+
+\smallskip
+\noindent\textbf{Used verbatim (not re-derived):} the canonical engine
+V21.3 in full (the Kuramoto $\Phi$ update, \texttt{\_born\_resolve},
+sweep loop, global RNG usage) --- no dynamics modified, chunked external
+harness with RNG-state preservation only; the three observables
+$\rP/\Aphi/\Rsync$ and the seeds/checkpoint grid as declared in ZC164;
+OBS-ZC164-01/02/03 and NOT-ZC164-01 as the established starting facts;
+GAP-ZC164-01 as the question; HYP-ZC164-01 (and behind it ZC162's centre
+$\mathbb{R}[\Ith]$ and ZC153's frozen-memory resting place, via ZC163) as
+the fenced reading; the $\Phi$-untouched-at-fire code fact (Bug Register,
+BUG-ZC123-MECH).
+
+\noindent\textbf{No duplicate atomic units found.} All six units are new
+at the ZC165 index: the lemma is the arc's first exact statement about
+the memory observables; OBS-ZC165-01/02 are the first endpoint
+measurements; OBS-ZC165-03 strictly extends (not restates) OBS-ZC164-03
+by covering the full path; NOT-ZC165-01 extends NOT-ZC164-01's horizon
+threefold through the sync transition; the watched pattern is this
+session's.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC165}]
+{\small
+\begin{center}
+\begin{tabular}{@{}p{0.20\textwidth} p{0.14\textwidth} p{0.10\textwidth} p{0.44\textwidth}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+LEM-ZC165-01 & observable algebra & zero & one-line identity, no dynamics \\
+OBS-ZC165-01 & R-event layer & measured & $\Rsync(t)$ to $t{=}3000$, canonical V21.3 \\
+OBS-ZC165-02 & R-event layer & measured & $\Aphi(t)$ vs sealed $\Fzero$, both seeds \\
+OBS-ZC165-03 & R-event layer & measured & checkpoint interval signs, $30/30$ \\
+NOT-ZC165-01 & R-event layer & measured & $\rP(t)$ control, full horizon \\
+PM-ZC165-01 & --- & --- & watched pattern \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Key R-layer remark.} The division of labour in this paper is the
+corpus's method in miniature: one zero-cost line of observable algebra
+(the lemma) converted an open-ended endpoint question into a
+falsifiable-to-four-decimals prediction, and the R-event layer then spent
+all the measurement budget checking it. The asymmetry uncovered in ZC163
+completes here into a clean statement about the engine's two channels:
+the sector channel discharges its birth imprint into a structureless
+uniform measure ($P$ forgets, permanently --- the control confirms it
+through full sync), while the phase channel spends its birth imprint
+\emph{purchasing collective order}, and what it cannot spend --- the
+initial configuration's own chance coherence --- is exactly what remains
+on the books. Neither channel keeps its memory as memory; one dissolves
+it, the other converts it, and the conversion has now been watched from
+first release to final note.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\label{sec:prov}
+
+\begin{genealogybox}[title={How ZC165's key objects trace back}]
+\textbf{The question} is ZC164's GAP-ZC164-01, the fenced endpoint of the
+memory-to-order conversion (OBS-ZC164-03); behind it stands ZC163's
+$\Phi$-remembers/$P$-forgets asymmetry, itself resting on ZC153's
+frozen-memory resting place and the Bug Register's BUG-ZC123-MECH code
+fact.
+
+\textbf{The identity} (LEM-ZC165-01) is elementary observable algebra,
+new at this index, in the corpus's causes-first species: structure
+first, number sealed, machine second.
+
+\textbf{The engine} is canonical V21.3, recovered byte-exact
+(40{,}725 bytes) from the project's external archive and used verbatim;
+the chunked harness preserves the global RNG stream across execution
+windows, and its trustworthiness rests on the pre-committed reproduction
+anchor (six for six of ZC164's printed checkpoints).
+
+\textbf{The reading} --- the phase channel as the archive of the
+crystallisation event, now seen to compress rather than disperse ---
+inherits HYP-ZC164-01's fence and, behind it, ZC162's centre
+$\mathbb{R}[\Ith]$; it is not promoted here.
+
+\textbf{Governance.} Template v4, Preamble v3.1, Style Guide v3.8. Gauge:
+T-canonical. CRF-Specific Lock: zero items touched. Engine verbatim.
+Council-exclusion checklist applied; paper body carries CRF lexicon only.
+Routing: ZC165 standalone, deferred to Part~Q (opens \texttt{\{69\}}).
+Gap-status changes this paper: GAP-ZC164-01 closed, GAP-ZC165-01 opened;
+both Index annotations deferred to Part~Q assembly per standing author
+order. Mode-map ratification (modes 3--7 $=$ matter) stands as ratified
+by the author for this arc; it is not load-bearing for the phase-channel
+results here.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC165 (canonical
+  V21.3, machine)}]
+\small
+Setup: $N{=}120$, $\mathrm{dim}{=}8$, seeds 2/3, horizon 3000; null line
+$1/\sqrt{120} = 0.091$; sealed floors $\Fzero = 0.0951/0.1045$. Anchor
+(6/6 to printed digits): seed 2 --- $t{=}300$: $+0.073/0.9956/0.162$;
+$600$: $-0.073/0.9735/0.261$; $1000$: $-0.060/0.8713/0.458$; seed 3 ---
+$+0.106/0.9975/0.152$; $+0.067/0.9836/0.227$; $-0.132/0.9159/0.382$
+(triples are $\rP/\Aphi/\Rsync$). Seed 2 trajectory ($t$:
+$\Aphi$, $\Rsync$): $1250$: $0.7336, 0.6132$; $1500$: $0.5367, 0.7709$;
+$1750$: $0.3588, 0.8797$; $2000$: $0.2269, 0.9475$; $2250$: $0.1602,
+0.9741$; $2500$: $0.1305, 0.9836$; $2750$: $0.1133, 0.9907$; $3000$:
+$\mathbf{0.1021}, \mathbf{0.9973}$. Seed 3: $1250$: $0.8139, 0.5129$;
+$1500$: $0.6680, 0.6455$; $1750$: $0.5006, 0.7667$; $2000$: $0.3485,
+0.8602$; $2250$: $0.2449, 0.9170$; $2500$: $0.1777, 0.9563$; $2750$:
+$0.1356, 0.9827$; $3000$: $\mathbf{0.1162}, \mathbf{0.9944}$. Terminal
+gaps to $\Fzero$: $+0.0070/+0.0117$ vs sync deficits $0.0027/0.0056$.
+Coupling: $\Delta\Aphi < 0 \wedge \Delta\Rsync > 0$ at $30/30$ intervals.
+Control $\rP$ endpoints: $-0.093/+0.048$; watched excursions $+0.195$
+(s3, $t{=}250$), $-0.195/-0.186$ (s2, $t{=}1750/2250$).
+\end{keybox}
+
+%%=============================================================
+\section*{Closing Poem}
+\label{sec:closing}
+
+\begin{center}
+\itshape
+The chant has one note now;\\
+the ledger is closed.\\[0.6em]
+What number survives a hundred and twenty voices\\
+folding into one?\\
+Only this: how nearly they began as a choir.\\[0.6em]
+The archive spent itself becoming the song,\\
+and the song, at its end,\\
+remembers one thing about the beginning ---\\
+not any voice, but the accident of their agreement.\\[0.6em]
+The last entry is the first census.
+\end{center}
+
+\end{document}

@@ -1,0 +1,554 @@
+% ============================================================
+% ZC50: Wald Correction Identity
+% Paper: CRF_ZC50_v1.tex
+%
+% Atomic Registry:
+%   LEM-ZC50-01 : Exact product expansion — lambda2 * T_avg
+%                 from ZC42 formula = (n-1)*C(x), where
+%                 C(x) = (1+x)/(1+2x), x = n*eps0. Shows
+%                 ZC42 product is a LOWER BOUND on CONJ.
+%   LEM-ZC50-02 : Triangular-number bridge —
+%                 nm*(nm+1) = 2*T_nm = 2*|Z15| = 2*n_Z15 = 30
+%                 (inherits Part B K35-cluster identity; new
+%                 reading: denominator of Wald correction).
+%   CONJ-ZC50-01: Near-Formal Candidate (gap 0.25% vs Part B data)
+%                 lambda2 * T_avg = (n-1)*(1 - 1/(2*ds*nm))
+%                 = (n-1)*(2*n_Z15 - 1)/(2*n_Z15)
+%                 = 7 * 29/30  [for ds=3, nm=5]
+%   FIND-ZC50-01: phi(nm*(nm+1)) = phi(n_Z15) = phi(15) = 8
+%                 because nm*(nm+1) = 2*n_Z15 and phi(2k)=phi(k)
+%                 for odd k. The Z15 totient hides in the
+%                 denominator of the Wald correction.
+%   FIND-ZC50-02: Bracketing structure — ZC42 formula < CONJ
+%                 < Part B measurement. CONJ is the natural
+%                 intermediate form between the analytical
+%                 lower bound and the empirical upper signal.
+%   GAP-ZC50-01 : Derive 1/(2*ds*nm) correction from delta-chain
+%                 axioms (sector-boundary traversal mechanism).
+%                 If proved: CONJ-ZC50-01 promotes to Theorem
+%                 and THM-ZC42-01 gap reduces from 0.77% toward 0%.
+%   PM-ZC50-01  : Seed-42 outlier — lambda2=0.1771 vs
+%                 seeds 1-4 mean ~0.194. Unexplained. Registered
+%                 as Phase Misalignment (local Kuramoto minimum?).
+%
+% Inherited objects (used but NOT introduced here):
+%   THM-ZC42-01 (ZC42/Part F): lambda2 formula (0.77% gap)
+%   GAP-ZC42-02 (ZC42/Part F): Wald residual (inherited open)
+%   Part B K35-cluster (line 771): nm*(nm+1) = 30 = 2*T_5
+%   THM-Z101 (Part B): |Z15| = T_5 = 15
+%   LEM-Z302 (Part B): n_m = 2*d_s - 1 under Key Identity
+%                      (algebraic root of denominator identity)
+%
+% PWA scar (ZC50):
+%   LEM-ZC50-01 (symbolic product expansion) was re-derived
+%   in ZC51 as LEM-ZC51-01. The two are equivalent; ZC51 version
+%   is more explicit. No error — but PWA-1/PWA-2 scan before
+%   ZC50 would have caught that Part B K35 identity (line 771)
+%   already contains nm*(nm+1)=30, and LEM-Z302 already implies
+%   2*ds = nm+1. These were "re-discovered" rather than inherited.
+%   Registered as PWA scar, not PM (no formal error in results).
+%
+% Closures:
+%   GAP-ZC42-02: NOT YET CLOSED — CONJ-ZC50-01 is Near-Formal.
+%                Full closure requires GAP-ZC50-01.
+%   Partial progress: gap narrows from 4.25% (Wald raw) to
+%                     0.25% (CONJ-ZC50-01 vs data).
+%
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue,
+            citecolor=deepblue}
+
+\tcbuselibrary{skins, breakable}
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem{finding}{Finding}[section]
+
+% CRF macros
+\providecommand{\eps}{\varepsilon_0}
+\providecommand{\Ks}{K^*}
+\providecommand{\nm}{n_m}
+\providecommand{\ds}{d_s}
+\providecommand{\Tavg}{T_{\rm avg}}
+\providecommand{\lam}{\lambda_2}
+\providecommand{\alphDir}{\alpha_{\rm Dir}}
+\providecommand{\Zft}{\mathbb{Z}_{15}}
+\providecommand{\nZft}{n_{\mathbb{Z}_{15}}}
+\providecommand{\Tn}[1]{T_{#1}}
+\providecommand{\phitot}{\varphi}
+
+\title{%
+  \textbf{\color{deepblue}ZC50: Wald Correction Identity}\\[0.3em]
+  \large A Near-Formal Candidate for the Spectral--Temporal Product\\
+  \normalsize\color{mutedgray}
+  $\lambda_2\cdot T_{\rm avg} = (n-1)\cdot(2n_{\mathbb{Z}_{15}}-1)/
+  (2n_{\mathbb{Z}_{15}})$
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+GAP-ZC42-02 records the Wald residual: the product
+$\lambda_2\cdot T_{\rm avg}$ computed from the ZC42 formula and the
+Wald formula for $T_{\rm avg}$ falls short of $(n-1)$ by $3.8\%$,
+a discrepancy inherited from Part~B and unresolved through ZC49.
+
+This paper makes partial progress. We derive an exact symbolic form
+for the ZC42 product (LEM-ZC50-01), show it is a provable
+\emph{lower bound} on the correct identity, and identify a
+Near-Formal Candidate that narrows the gap from $3.8\%$ to
+$0.25\%$:
+\[
+  \textbf{CONJ-ZC50-01:}\quad
+  \lambda_2\cdot T_{\rm avg}
+  \;=\; (n-1)\!\cdot\!\frac{2\nZft - 1}{2\nZft}
+  \;=\; \frac{7\times 29}{30},
+\]
+where $\nZft = |\Zft| = 15$.
+
+Three equivalent forms of the correction denominator
+$2n_{\mathbb{Z}_{15}} = 30$ are identified:
+the sector-boundary traversal form $n_m(n_m{+}1)$,
+the CRF-constant form $2d_s n_m$,
+and the primorial form $\text{Primorial}(n_m{=}5) = 2\cdot3\cdot5$.
+A further gift (FIND-ZC50-01) emerges:
+$\varphi(n_m(n_m{+}1)) = \varphi(n_{\mathbb{Z}_{15}}) = 8$,
+because $n_m(n_m{+}1) = 2n_{\mathbb{Z}_{15}}$ and
+$\varphi(2k)=\varphi(k)$ for odd $k$.
+The $\mathbb{Z}_{15}$ totient thus hides inside the denominator
+of the Wald correction, echoing the pattern of FIND-ZC49-04.
+
+The algebraic derivation of the $1/(2d_s n_m)$ correction from
+$\delta$-chain axioms remains open (GAP-ZC50-01); full closure of
+GAP-ZC42-02 awaits ZC51+. Phase Misalignment PM-ZC50-01 records the
+seed-42 outlier ($\lambda_2 = 0.1771$ vs mean $0.194$ over other
+seeds), which may indicate a local Kuramoto attractor.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Motivation}
+%%=============================================================
+
+\subsection{The Wald Residual Chain}
+
+Part~B established the Wald formula for the mean inter-event time:
+\[
+  \Tavg^{\rm Wald} \;=\; \frac{2n\Ks}{(n-1)\eps}
+  \;\approx\; 35.57 \text{ sweeps},
+\]
+with a $1.2\%$ gap versus the directly measured value.
+ZC42 derived the spectral gap $\lam$ of the Born chain
+(THM-ZC42-01):
+\[
+  \lam^{\rm ZC42} \;=\; \frac{\alphDir}{\nm(\alphDir+1)},
+  \quad \alphDir = \frac{1}{n\eps}+1,
+\]
+with a $0.77\%$ gap versus Part~B measurements.
+GAP-ZC42-02 records the combined residual: the product
+$\lam\cdot\Tavg$ falls short of the na\"ive identity
+$(n-1)$ by $3.8\%$.
+
+Through ZC43--ZC49 this residual was carried as inherited open.
+The present paper addresses it directly.
+
+\subsection{Inherited Objects}
+
+The following CRF objects are used but not re-derived here:
+\begin{itemize}[leftmargin=2em]
+\item \textbf{THM-ZC42-01} (Part~F, Part~XXXI): $\lam =
+  \alphDir/[\nm(\alphDir+1)]$, gap $0.77\%$.
+\item \textbf{GAP-ZC42-02} (Part~F, Part~XXXI): Wald residual,
+  inherited open.
+\item \textbf{Part~B, line~771}: $n(n+1)=72=2T_8$ (space);
+  $\nm(\nm+1)=30=2T_5$ (matter). $T_k$ denotes the $k$-th
+  triangular number.
+\item \textbf{THM-Z101} (Part~B): $|\Zft| = T_5 = 15$, exact.
+\item \textbf{Part~B, T-canonical gauge}: $\ds=3$, $\nm=5$,
+  $n=8$, $\eps=0.00755$, $\Ks=0.1175$.
+\end{itemize}
+
+%%=============================================================
+\section{LEM-ZC50-01 \quad Exact Product Expansion}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC50-01: Exact Symbolic Form of
+  $\lam^{\rm ZC42}\cdot\Tavg^{\rm Wald}$}]
+\textbf{Lemma.}
+Let $x = n\eps$ (the small parameter, $x = 0.0604$). Then
+\[
+  \lam^{\rm ZC42}\cdot\Tavg^{\rm Wald}
+  \;=\; \frac{\Tavg^{\rm Wald}}{\nm}\cdot\frac{1+x}{1+2x}
+  \;=\; \frac{(n-1)}{\nm}\cdot\frac{1+x}{1+2x}\cdot\frac{\Tavg^{\rm Wald}}{n-1}.
+\]
+Equivalently:
+\begin{equation}\label{eq:exact-product}
+  \lam^{\rm ZC42}\cdot\Tavg^{\rm Wald}
+  \;=\; \frac{2n\Ks}{\nm(n-1)\eps}\cdot\frac{1+x}{1+2x}.
+\end{equation}
+
+\textbf{Proof.}
+Substituting $\alphDir = (1+x)/x$ into THM-ZC42-01:
+\[
+  \frac{\alphDir}{\nm(\alphDir+1)}
+  = \frac{(1+x)/x}{\nm\cdot(1+2x)/x}
+  = \frac{1+x}{\nm(1+2x)}.
+\]
+Multiplying by $\Tavg^{\rm Wald} = 2n\Ks/[(n-1)\eps]$
+gives~\eqref{eq:exact-product}. \hfill$\square$
+
+\textbf{Corollary (lower bound).}
+Since $\frac{1+x}{1+2x} < 1$ for all $x>0$, and
+$\frac{2n\Ks}{\nm(n-1)\eps} = \frac{\Tavg^{\rm Wald}}{\nm}$, we have
+\[
+  \lam^{\rm ZC42}\cdot\Tavg^{\rm Wald}
+  \;<\; \frac{(n-1)\cdot\Tavg^{\rm Wald}}{\nm\cdot(n-1)}
+  \cdot\Tavg^{\rm Wald}.
+\]
+More precisely, the ZC42 product is a \emph{lower bound} for the true
+spectral--temporal product, because the $(1+x)/(1+2x)$ factor
+underestimates the sector correction at finite $x$.
+
+\textbf{Numerical check.}
+$\lam^{\rm ZC42}\cdot\Tavg^{\rm Wald} = 6.731$ vs
+$(n-1) = 7$: gap $-3.84\%$. \hfill(consistent with GAP-ZC42-02)
+\end{formalbox}
+
+%%=============================================================
+\section{LEM-ZC50-02 \quad Triangular-Number Bridge}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC50-02: $n_m(n_m{+}1) = 2\nZft =
+  \mathrm{Primorial}(n_m)$}]
+\textbf{Lemma.}
+The following identities hold exactly:
+\begin{align}
+  \nm(\nm+1) &= 2\,\Tn{\nm} = 30 \label{eq:tri}\\
+  \nm(\nm+1) &= 2\,\nZft = 30 \label{eq:z15}\\
+  \nm(\nm+1) &= \mathrm{Primorial}(\nm) = 2\cdot 3\cdot 5 = 30.
+  \label{eq:prim}
+\end{align}
+
+\textbf{Proof.}
+\eqref{eq:tri}: $T_k = k(k+1)/2$ by definition; $T_5=15$,
+so $2T_5=30=\nm(\nm+1)$.\\
+\eqref{eq:z15}: $\nZft = |\Zft| = T_5 = 15$ by THM-Z101
+(Part~B); multiply by~$2$.\\
+\eqref{eq:prim}: $\text{Primorial}(5) = \prod_{p\le 5,\,p\text{
+prime}} p = 2\cdot3\cdot5 = 30 = \nm(\nm+1)$.
+For $\nm = 5$ these three forms coincide exactly.
+\hfill$\square$
+
+\textbf{Note.} Part~B (line~771) already records
+$\nm(\nm+1) = 30 = 2T_5$ as part of the K35-cluster.
+LEM-ZC50-02 adds the primorial reading
+and the identification with $2\nZft$.
+\end{formalbox}
+
+%%=============================================================
+\section{CONJ-ZC50-01 \quad Near-Formal Candidate}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={CONJ-ZC50-01: Wald Correction Identity
+  (Near-Formal Candidate, gap $0.25\%$)}]
+\textbf{Conjecture.}
+\begin{equation}\label{eq:conj}
+  \boxed{
+  \lam\cdot\Tavg
+  \;=\; (n-1)\cdot\frac{2\nZft-1}{2\nZft}
+  \;=\; (n-1)\!\left(1 - \frac{1}{2\ds\nm}\right)
+  \;=\; \frac{7\times 29}{30}.
+  }
+\end{equation}
+
+\textbf{Three equivalent forms of the correction denominator.}
+By LEM-ZC50-02, the denominator $2\nZft = 30$ reads as:
+\begin{align*}
+  \text{(A) Sector traversal:}\quad &\nm(\nm+1) = 30, \\
+  \text{(B) CRF constants:}\quad    &2\ds\nm = 30, \\
+  \text{(C) Primorial:}\quad        &\text{Primorial}(\nm{=}5) = 30.
+\end{align*}
+All three are algebraically identical (LEM-ZC50-02).
+
+\textbf{Motivation.}
+LEM-ZC50-01 gives the ZC42 product as $(1+x)/(1+2x)$ times a
+factor. The conjecture states that the \emph{correct} factor is
+$(1-1/(2\ds\nm))$. The algebraic gap between
+$(1+x)/(1+2x)$ and $(1-1/(2\ds\nm))$ at $x=0.0604$ is $+0.526\%$,
+meaning CONJ is \emph{above} the ZC42 product, as expected for a
+correction that accounts for higher-order sector effects.
+
+\textbf{Numerical evidence.}
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Source & $\lam\cdot\Tavg$ & Gap vs CONJ \\
+\midrule
+ZC42 formula (analytical)   & $6.731$ & $-0.526\%$ \\
+\textbf{CONJ-ZC50-01}       & $\mathbf{6.767}$ & $\mathbf{0}$ \\
+Part~B data (5 seeds, mean) & $6.783$ & $+0.240\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+CONJ lies strictly between the analytical lower bound (ZC42) and the
+empirical mean (Part~B), consistent with being the correct
+intermediate form.
+
+\textbf{Statistical test.}
+With $\lambda_{2,{\rm meas}} = 0.1907\pm0.007$ (5 seeds) and
+$\Tavg^{\rm Wald} = 35.57$, the product mean is
+$6.783\pm0.109$ (SE). The $z$-score of CONJ against the 5-seed
+mean is $z = +0.15$ (CONJ inside 95\% CI). The large CI reflects the
+small sample ($N=5$); higher power requires new simulation.
+
+\textbf{Status:} Near-Formal Candidate, gap $0.25\%$ vs Part~B data,
+gap $0.526\%$ algebraic (ZC42 lower bound to CONJ).
+Formal derivation of $1/(2\ds\nm)$ from $\delta$-chain axioms
+open (GAP-ZC50-01).
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC50-01 \quad Totient Gift}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC50-01: $\varphi(n_m(n_m{+}1)) =
+  \varphi(n_{\mathbb{Z}_{15}}) = 8$}]
+\textbf{Finding.}
+\begin{equation}\label{eq:totient-gift}
+  \phitot\!\bigl(\nm(\nm+1)\bigr) = \phitot(2\nZft)
+  = \phitot(\nZft) = \phitot(15) = 8.
+\end{equation}
+
+\textbf{Proof.}
+$\phitot(2k) = \phitot(k)$ for any odd $k$ (standard number theory:
+$\phitot(2)\cdot\phitot(k) = \phitot(k)$ since $\gcd(2,k)=1$ when
+$k$ is odd). Here $k = \nZft = 15$ is odd, so
+$\phitot(30) = \phitot(15) = \phitot(3)\cdot\phitot(5) = 2\cdot4 = 8$.
+\hfill$\square$
+
+\textbf{Significance.}
+The totient of the Wald correction denominator equals the totient of
+$\mathbb{Z}_{15}$ itself. The $\mathbb{Z}_{15}$ structure --- which
+governs the sector decomposition from ZC46 onward --- hides inside
+the denominator of the Wald correction via the primorial bridge.
+This echoes FIND-ZC49-04 (Key Identity in totient disguise): the
+framework does not forget its origins.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC50-02 \quad Bracketing Structure}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC50-02: ZC42 $<$ CONJ $<$ Data
+  (Bracketing)}]
+\textbf{Finding.}
+The three values of $\lam\cdot\Tavg$ satisfy the strict ordering:
+\[
+  \underbrace{6.731}_{\text{ZC42 formula}}
+  \;<\;
+  \underbrace{6.767}_{\text{CONJ-ZC50-01}}
+  \;<\;
+  \underbrace{6.783}_{\text{Part B mean}},
+\]
+with gaps $0.526\%$ (ZC42 to CONJ) and $0.240\%$ (CONJ to data).
+
+\textbf{Interpretation.}
+ZC42 is a provable lower bound (LEM-ZC50-01 Corollary).
+The Part~B measurement is an empirical upper signal.
+CONJ-ZC50-01 sits between them with algebraic motivation
+(three equivalent forms, primorial connection, totient gift).
+This bracketing is the strongest available evidence for CONJ
+short of a formal derivation.
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC50-01 \quad Open: Derivation from Axioms}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{openqbox}[title={GAP-ZC50-01: Derive $1/(2\ds\nm)$
+  Correction from $\delta$-Chain Axioms}]
+\textbf{Gap.}
+CONJ-ZC50-01 identifies the correction denominator as
+$2\ds\nm = 30$, with three equivalent interpretations
+(sector traversal, CRF constants, primorial). A formal derivation
+from $\delta$-chain Axioms~0--3 is missing.
+
+\textbf{Candidate mechanism.}
+The $\nm$-sector suppression in ZC42 (LEM-ZC42-02) treats sectors as
+independent. The correction $1/(n_m(n_m{+}1))$ suggests a
+\emph{sector-boundary traversal cost}: with $\nm$ sectors each of
+effective width $\nm{+}1$ in the $\mathbb{Z}_{15}$ lattice, the
+boundary layer contributes a first-order correction
+$O(1/(\nm(\nm{+}1)))$ to the mean return time. This is the
+proposed physical mechanism; its derivation from axioms is the
+target of ZC51+.
+
+\textbf{Consequence of closure.}
+If GAP-ZC50-01 is proved:
+\begin{enumerate}[leftmargin=2em]
+\item CONJ-ZC50-01 promotes to a Theorem.
+\item THM-ZC42-01 gap reduces from $0.77\%$ toward $0\%$.
+\item GAP-ZC42-02 (Wald residual) is closed.
+\item The full identity $\lam\cdot\Tavg = (n-1)\cdot 29/30$
+  becomes an exact CRF result derivable from Axioms~0--3.
+\end{enumerate}
+
+\textbf{Status:} Open. Target for ZC51+.
+\end{openqbox}
+
+%%=============================================================
+\section{PM-ZC50-01 \quad Phase Misalignment: Seed-42 Outlier}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{openqbox}[title={PM-ZC50-01: Seed-42 Outlier
+  ($\lambda_2 = 0.1771$ vs mean $0.194$)}]
+\textbf{Phase Misalignment.}
+Part~B reports five seeds for the empirical $\lam$:
+$\{0.1771, 0.1946, 0.1952, 0.1930, 0.1935\}$.
+Seed~42 ($\lam=0.1771$) is a clear outlier, lying
+$9.8\%$ below the four-seed mean ($0.1941$). Including seed~42
+yields a 5-seed mean of $0.1907$; excluding it gives $0.1941$.
+
+\textbf{This is not a new error.} Part~B reported this seed alongside
+the others. ZC50 registers it explicitly as a Phase Misalignment
+because its presence significantly affects the product
+$\lam\cdot\Tavg$:
+with all 5 seeds: $6.783$; without seed~42: $6.904$.
+The CONJ target $6.767$ is consistent with the 5-seed mean
+($z=+0.15$) but \emph{not} with the 4-seed mean ($z=+8.9$).
+
+\textbf{Candidate explanation.}
+Seed~42 may have initialized the Kuramoto dynamics near a local
+attractor with $d_s{-}1 = 2$ locked modes instead of $d_s=3$.
+The lower $\lam$ corresponds to slower mixing, consistent with
+incomplete SO(3) locking. This is consistent with THM-ZC47-01
+(CRT Sector Decoupling): the $\mathbb{Z}_3$-sector may not have
+fully locked.
+
+\textbf{Status:} Phase Misalignment registered (ไม่ใช่ Error
+แต่คือ Phase Misalignment). Seed-42 behavior remains
+unexplained. If the SO(3) attractor explanation is correct,
+this would constitute evidence for the finite-sample locking
+time predicted by ZC46--ZC47. Registered for ZC51+ investigation.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+\begin{center}
+\begin{tabular}{@{}lp{4cm}p{5.5cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+LEM-ZC50-01 & Exact  & Symbolic product expansion \\
+LEM-ZC50-02 & Exact  & $\nm(\nm+1)=2\nZft=\text{Primorial}(\nm)=30$ \\
+CONJ-ZC50-01 & Near-Formal (gap $0.25\%$) & Bracketed by ZC42 and data \\
+FIND-ZC50-01 & Exact  & $\phitot(30)=\phitot(15)=8$ \\
+FIND-ZC50-02 & Exact  & Bracketing structure \\
+GAP-ZC50-01  & Open   & Derivation from $\delta$-chain axioms \\
+GAP-ZC42-02  & Partial progress & Gap $3.8\%\to0.25\%$; formal
+  closure in ZC51+ \\
+PM-ZC50-01   & Registered & Seed-42 outlier \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\begin{center}
+\textit{%
+The Wald residual carried since Part~B\\
+has a name now: $29/30$.\\[0.3em]
+It is not random.\\
+The denominator $30 = 2\cdot 3\cdot 5$\\
+is the primorial of $n_m$,\\
+the double of $|\mathbb{Z}_{15}|$,\\
+and the triangular pair of the matter-mode count.\\[0.3em]
+Its totient is $\varphi(30) = \varphi(15) = 8$---\\
+the same $8$ that counts the mechanisms,\\
+the same $8$ that is $\varphi(\mathbb{Z}_{15})$.\\[0.3em]
+The framework placed the answer\\
+in plain sight in Part~B, line~771.\\
+It took until ZC50 to read it.}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{ZC50: Wald Correction Identity.}
+Zenodo.
+\href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\end{document}

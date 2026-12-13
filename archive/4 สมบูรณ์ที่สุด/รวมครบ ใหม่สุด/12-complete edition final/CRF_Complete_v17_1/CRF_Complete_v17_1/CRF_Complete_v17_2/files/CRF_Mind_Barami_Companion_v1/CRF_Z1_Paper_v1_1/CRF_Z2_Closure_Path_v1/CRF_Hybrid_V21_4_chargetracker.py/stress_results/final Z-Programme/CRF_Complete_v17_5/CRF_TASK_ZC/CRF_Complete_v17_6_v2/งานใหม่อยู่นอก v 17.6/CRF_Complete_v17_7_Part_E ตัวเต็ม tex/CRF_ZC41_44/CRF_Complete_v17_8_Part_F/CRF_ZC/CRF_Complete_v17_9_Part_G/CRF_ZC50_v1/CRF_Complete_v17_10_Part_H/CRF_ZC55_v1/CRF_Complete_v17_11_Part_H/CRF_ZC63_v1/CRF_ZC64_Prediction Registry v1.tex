@@ -1,0 +1,832 @@
+% ============================================================
+% ZC64: Prediction Registry and Falsifiability Protocol
+% Paper: CRF_ZC64_v1.tex
+%
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%
+% Purpose: Consolidate all CRF numerical predictions into a
+%   single formal registry with four-tier classification,
+%   falsification signatures, and unified gap analysis.
+%   This paper is the formal answer to: "what would it take
+%   to falsify CRF?"
+%
+% ── Atomic Registry ──────────────────────────────────────────
+%   DEF-ZC64-01: Four-tier prediction classification (T1–T4)
+%   DEF-ZC64-02: Falsification signature (FS)
+%   PRED-ZC64-01: sin²θ_W = 1 − ln8/ln15
+%   PRED-ZC64-02: α_EM^{R0} = (n/15)·Γ_CRF (1/137.22 at R0)
+%   PRED-ZC64-03: H_emp = log₂15 (inherits PRED-Z401)
+%   PRED-ZC64-04: e = (1−K*)^{−n} exact (inherits LEM-ZC62-01)
+%   PRED-ZC64-05: T_avg = 2nK*/[(n−1)ε₀]
+%   PRED-ZC64-06: λ₂ = (1+x)/[n_m(1+2x)]
+%   PRED-ZC64-07: W_c = 2n²K*(1+x)/[n_m(n−1)x(1+2x)]
+%   PRED-ZC64-08: |Ġ/G| = G_CRF · H₀
+%   FS-ZC64-01 through FS-ZC64-05: falsification signatures
+%   FIND-ZC64-01: Unified gap structure (all gaps trace to ε₀)
+%   GAP-ZC64-01: R-layer running bridge (α_EM R0→R_max)
+%
+% R-LAYER: All predictions stated at R₀ unless noted.
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+\definecolor{tier1col}{RGB}{0,80,40}
+\definecolor{tier1bg}{RGB}{210,240,220}
+\definecolor{tier2col}{RGB}{20,60,120}
+\definecolor{tier2bg}{RGB}{210,225,245}
+\definecolor{tier3col}{RGB}{100,60,0}
+\definecolor{tier3bg}{RGB}{255,240,200}
+\definecolor{tier4col}{RGB}{120,20,20}
+\definecolor{tier4bg}{RGB}{250,220,215}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue,
+            citecolor=deepblue}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+\newtcolorbox{predbox}[1][]{colback=tier1bg,
+  colframe=tier1col!60, fonttitle=\bfseries\color{tier1col},
+  title={Prediction}, breakable, #1}
+\newtcolorbox{fsbox}[1][]{colback=tier4bg,
+  colframe=tier4col!60, fonttitle=\bfseries\color{tier4col},
+  title={Falsification Signature}, breakable, #1}
+\newtcolorbox{layerbox}[1][]{colback=layerblue!8,
+  colframe=layerblue!50, fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{colback=softgenealogy!60,
+  colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+%% ── Macros ──────────────────────────────────────────────────
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_m}
+\providecommand{\Ks}{K^*}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\Fiedler}{{\rm Fiedler}_{\rm norm}}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\lamtwo}{\lambda_2}
+\providecommand{\Wc}{W_{\!\mathrm{c}}}
+\providecommand{\swsq}{\sin^2\!\theta_W}
+\providecommand{\cwsq}{\cos^2\!\theta_W}
+\providecommand{\GammaCRF}{\Gamma_{\rm CRF}}
+\providecommand{\Gcoup}{\mathcal{G}}
+\providecommand{\Dzero}{D_0}
+\providecommand{\aEM}{\alpha_{\rm EM}}
+\providecommand{\eps}{\varepsilon_0}
+
+\title{\textbf{ZC64: Prediction Registry and Falsifiability Protocol}\\[6pt]
+{\large Consolidating CRF Numerical Predictions with Four-Tier Classification\\
+CRF Z-Programme --- T-Canonical Gauge}}
+\author{Ougit Jarittum\\
+{\small ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo DOI: 10.5281/zenodo.18977059}}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\noindent
+CRF makes quantitative predictions derivable from a single
+undefined primitive $\delta$ with zero free parameters.
+These predictions are distributed across Parts~A--H of the
+Complete Edition and have not previously been consolidated
+into a single falsifiability-oriented reference.
+
+ZC64 rectifies this.
+\textbf{DEF-ZC64-01} introduces a four-tier classification:
+Tier~1 (directly testable against current experiment),
+Tier~2 (structurally exact, testable by simulation),
+Tier~3 (require R-layer bridge),
+Tier~4 (cosmological, long-range).
+\textbf{DEF-ZC64-02} defines a \textit{falsification signature}
+(FS): a statement of the form ``if measurement $X$ contradicts
+CRF prediction $Y$ by $>\!N\sigma$, then axiom chain $Z$ fails.''
+
+The Tier~1 predictions are:
+\textbf{PRED-ZC64-01}: $\swsq = 1-\ln8/\ln15 = 0.23213$
+(gap $+0.39\%$ vs PDG 2023);
+\textbf{PRED-ZC64-02}: $\aEM^{R_0} = (n/15)\GammaCRF$,
+giving $1/\alpha^{R_0} = 137.22$ (gap $-0.13\%$ at $R_0$ layer);
+\textbf{PRED-ZC64-03}: $H_{\rm emp} = \log_2 15 = 3.9069$~bits
+(inherits PRED-Z401, confirmed at $0.15\%$ gap);
+\textbf{PRED-ZC64-04}: $e = (1-\Ks)^{-n}$ exactly
+(inherits LEM-ZC62-01, structural).
+
+\textbf{FIND-ZC64-01} establishes that all non-structural gaps
+(0.39\%, 0.13\%, 0.15\%) share a common origin in
+the TLS floor $\eps = 0.00755$ and R-layer crossing costs,
+forming a \emph{unified gap structure}.
+\textbf{GAP-ZC64-01} registers the R-layer running bridge
+(R$_0\!\to\!$R$_{\max}$) as the primary open item for
+elevating Tier~3 predictions to Tier~1.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Motivation: CRF Needs a Falsifiability Interface}
+\label{sec:motivation}
+%%=============================================================
+
+\begin{keybox}[title={Why This Paper Now}]
+CRF Parts~A--H contain numerous quantitative predictions,
+internal consistency checks, and derivations of physical
+constants. However, these are distributed across 64~ZC papers
+and eight compiled volumes. A researcher approaching CRF
+from outside faces a legitimate question:
+
+\begin{center}
+\textit{What, precisely, would it take to falsify CRF?}
+\end{center}
+
+This paper answers that question by:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item Defining a four-tier prediction classification system
+    (DEF-ZC64-01) calibrated to experimental accessibility.
+  \item Defining falsification signatures (DEF-ZC64-02) that
+    explicitly state which axiom chain fails under which
+    experimental outcome.
+  \item Registering all current CRF predictions in the registry
+    (PRED-ZC64-01 through PRED-ZC64-08).
+  \item Demonstrating that all current gaps have a unified
+    structural origin (FIND-ZC64-01).
+\end{enumerate}
+
+\textbf{Note on prior falsifications.}
+CRF already has a falsification track record.
+PRED-ZC15-01 (logarithmic mass ratio) was formally
+falsified and registered as a scar (Part~C).
+PRED-ZC18-01 ($\varepsilon_{\rm eff}$ emergence conjecture)
+was falsified (Part~C).
+These Phase Misalignments are preserved as scar tissue per
+CUIP v1.1 and demonstrate that CRF operates as a
+\emph{falsifiable} framework.
+\end{keybox}
+
+%%=============================================================
+\section{DEF-ZC64-01 \quad Four-Tier Prediction Classification}
+\label{sec:def01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={DEF-ZC64-01: Four-Tier Prediction
+  Classification ($R_0$ unless noted)}]
+CRF predictions are classified into four tiers by their
+proximity to current experimental test:
+
+\medskip
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}p{0.8cm}p{3.2cm}p{4.8cm}p{2.8cm}@{}}
+\toprule
+\textbf{Tier} & \textbf{Type} & \textbf{Criteria} & \textbf{Examples} \\
+\midrule
+T1 & Directly testable & Compares to current PDG/CODATA measurement; gap quotable in \% & $\swsq$, $\aEM$ \\
+T2 & Simulation testable & Exact at $R_0$; testable by Born-chain simulation or lattice & $\Tavg$, $\lamtwo$, $\Wc$ \\
+T3 & Bridge-dependent & Exact at $R_0$; requires R-layer running to reach $R_{\max}$ & Full $\aEM$ cascade \\
+T4 & Cosmological & Long-range; testable by gravitational wave standards or CMB & $|\dot{G}/G|$ \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\medskip
+\textbf{R-layer note.}
+Tier~1 predictions compare the $R_0$-derived CRF value
+directly to the measured $R_{\max}$ value.
+This comparison is valid when the R-layer correction
+(crossing cost $T(R_{\max}) = \beta \approx 2.26$) is
+accounted for; for electroweak constants the
+residual R-layer gap is $<\!1\%$ at T-canonical values,
+justifying Tier~1 classification.
+\end{formalbox}
+
+%%=============================================================
+\section{DEF-ZC64-02 \quad Falsification Signature}
+\label{sec:def02}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={DEF-ZC64-02: Falsification Signature (FS)}]
+A \emph{falsification signature} for CRF prediction PRED-ZCxx-yy
+is a statement of the form:
+
+\medskip
+\begin{center}
+\textit{``If the measured value of $[X]$ differs from the
+CRF prediction $[Y]$ by $> [N]\sigma$
+in a precision experiment satisfying $[{\rm conditions}]$,
+then axiom chain $[Z]$ is inconsistent with observation,
+and CRF requires revision at level $[Z]$.''}
+\end{center}
+
+\medskip
+\textbf{Requirements for a valid FS:}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item The measured quantity $X$ must be operationally defined.
+  \item The CRF prediction $Y$ must be derived from axioms
+    (not a fit).
+  \item The threshold $N$ must be specified (we use $N=5$
+    as the discovery threshold throughout).
+  \item The axiom chain $Z$ must be identified at atomic-unit
+    level (THM/LEM/COR prefix).
+\end{enumerate}
+
+\textbf{Falsification vs Phase Misalignment.}
+A single measurement conflict is a Falsification Candidate.
+Promotion to Falsification requires:
+(a) systematic experimental error excluded, and
+(b) $N\sigma$ threshold met in at least two independent
+experiments.
+Until then, a conflict is registered as PM (Phase Misalignment)
+per CUIP v1.1.
+\end{formalbox}
+
+%%=============================================================
+\section{Tier 1 Predictions: Directly Testable}
+\label{sec:tier1}
+%%=============================================================
+
+%%-----------------------------------------------------------
+\subsection{PRED-ZC64-01 \quad Weinberg Angle}
+\label{sec:pred01}
+%%-----------------------------------------------------------
+
+\needspace{8\baselineskip}
+
+\begin{predbox}[title={PRED-ZC64-01: $\swsq = 1 - \ln8/\ln15$
+  (Tier~1, $R_0$)}]
+\textbf{CRF derivation chain:}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item $\delta$-cascade: $n=2^{\ds}=8$, $\nm=n-\ds=5$,
+    $|\Ztf|=n\nm=15$ (Part~A/B).
+  \item T-canonical gauge fix: $\ds=3$, $\nm=5$ exact
+    (Gauge Fix Rule v1.0).
+  \item $\cwsq = \ln n/\ln|\Ztf| = \ln8/\ln15$
+    (ZC20/ZC31, Part~E; PM-ZC34-01 canonical assignment).
+  \item $\swsq = 1 - \cwsq$.
+\end{enumerate}
+
+\textbf{Numerical value:}
+\[
+  \swsq \;=\; 1 - \frac{\ln 8}{\ln 15}
+  \;=\; 0.232126\ldots
+\]
+
+\textbf{Experimental comparison:}
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Source & $\swsq$ & Gap from CRF \\
+\midrule
+PDG 2023 ($\overline{\rm MS}$ at $M_Z$) & $0.23122$ & $+0.39\%$ \\
+Direct measurement ($M_W$) & $0.22290$ & $+4.16\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Status:} Active Tier~1 prediction.
+The $0.39\%$ gap vs $\overline{\rm MS}$ scheme is the
+primary residual and corresponds to the R$_0\to$R$_{\max}$
+running cost (GAP-ZC64-01).
+The $M_W$ measurement gap reflects additional
+electroweak renormalization scheme dependence.
+\end{predbox}
+
+\begin{fsbox}[title={FS-ZC64-01: Falsification of PRED-ZC64-01}]
+\textbf{Condition:} A future precision measurement of
+$\swsq$ at $Q^2 = M_Z^2$ gives a value differing from
+$1-\ln8/\ln15 = 0.23213$ by $>\!5\sigma$
+in a scheme-independent observable.
+
+\textbf{Consequence:} The CRF $\delta$-cascade assignment
+$|\Ztf| = n\nm = 8\times5 = 15$ fails.
+Either the group order 15 is wrong, or the
+$\cos^2\!\theta_W = \ln n/\ln|G|$ formula is wrong.
+This would require revision at the level of
+THM-ZC20-01 / ZC31 chain (Parts~D, E).
+
+\textbf{Does NOT falsify:} The $\delta$ primitive,
+Axioms~0--9, the TLS derivation, or $\aEM$.
+Falsification is surgical.
+\end{fsbox}
+
+%%-----------------------------------------------------------
+\subsection{PRED-ZC64-02 \quad Fine Structure Constant at $R_0$}
+\label{sec:pred02}
+%%-----------------------------------------------------------
+
+\needspace{8\baselineskip}
+
+\begin{predbox}[title={PRED-ZC64-02: $\aEM^{R_0} = (n/15)\GammaCRF$
+  (Tier~1, $R_0$)}]
+\textbf{CRF derivation chain:}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item $\Gcoup = \ln2/\Dzero$ where $\Dzero = n(1-e^{-1/n})$
+    (Part~B, DEF-RN02).
+  \item $\GammaCRF = \Gcoup/\ds - \swsq$ (ZC23 chain, Part~D).
+  \item $\aEM^{R_0} = (n/|\Ztf|)\GammaCRF$ (ZC25, Part~D).
+\end{enumerate}
+
+\textbf{Numerical values (T-canonical, $n=8$, $\ds=3$, $\nm=5$):}
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Quantity & Value \\
+\midrule
+$\Gcoup = \ln2/\Dzero$ & $0.737371$ \\
+$\GammaCRF = \Gcoup/3 - \swsq$ & $0.013664$ \\
+$\aEM^{R_0} = (8/15)\GammaCRF$ & $0.007288$ \\
+$1/\aEM^{R_0}$ & $137.22$ \\
+CODATA 2022: $1/\alpha$ & $137.036$ \\
+Gap & $-0.13\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{R-layer note.}
+The CODATA value is measured at $R_{\max}$ (low-energy QED).
+The CRF value is derived at $R_0$.
+The $-0.13\%$ gap is the R$_0\to R_{\max}$ crossing cost
+for the electromagnetic sector.
+This crossing cost is itself a prediction:
+$\delta\alpha/\alpha = 0.0013$ attributable to
+the $R_0$ resolution floor (GAP-ZC64-01).
+
+\textbf{Status:} Active Tier~1 prediction.
+\end{predbox}
+
+\begin{fsbox}[title={FS-ZC64-02: Falsification of PRED-ZC64-02}]
+\textbf{Condition:} A precision measurement of $\alpha$ in
+a scheme that eliminates all known QED corrections gives
+$1/\alpha$ differing from $137.22$ by $>\!5\sigma$ at
+the $R_0$ energy scale.
+
+\textbf{Consequence:} The formula
+$\aEM^{R_0} = (n/15)(\Gcoup/\ds - \swsq)$ fails.
+This would require revision at ZC23--ZC25 chain (Part~D).
+
+\textbf{Important:} The $-0.13\%$ gap is a prediction, not
+a defect. The crossing cost from $R_0$ to $R_{\max}$ is
+itself a testable claim (GAP-ZC64-01).
+Measuring $1/\alpha = 137.06 \pm 0.001$ at $R_{\max}$
+is \emph{consistent} with PRED-ZC64-02 given the $R$-layer
+gap. Only a measurement at the $R_0$ scale that disagrees
+constitutes falsification.
+\end{fsbox}
+
+%%-----------------------------------------------------------
+\subsection{PRED-ZC64-03 \quad Empirical Entropy}
+\label{sec:pred03}
+%%-----------------------------------------------------------
+
+\begin{predbox}[title={PRED-ZC64-03: $H_{\rm emp} = \log_2 15$
+  (Tier~1; inherits PRED-Z401)}]
+\textbf{CRF derivation:} $H_{\rm emp} = \log_2|\Ztf| = \log_2(n\nm)$
+from Part~B (ZC11, PRED-Z401).
+
+\textbf{Numerical value:} $\log_2 15 = 3.9069$~bits.
+
+\textbf{Confirmed:} PRED-Z401 observed $H_{\rm emp} = 3.901 \pm 0.001$~bits
+(gap $0.15\%$). This prediction is \textbf{already confirmed}
+within CRF's stated precision.
+
+\textbf{Status:} Confirmed Tier~1 prediction.
+Scar PRED-ZC18-01 (alternative entropy formula) remains
+as phase-misalignment record.
+\end{predbox}
+
+%%-----------------------------------------------------------
+\subsection{PRED-ZC64-04 \quad Euler's Constant from Axiom 10}
+\label{sec:pred04}
+%%-----------------------------------------------------------
+
+\begin{predbox}[title={PRED-ZC64-04: $e = (1-\Ks)^{-n}$ exact
+  (Tier~2, structural; inherits LEM-ZC62-01)}]
+\textbf{CRF derivation:} Axiom~10 defines $\Ks = 1-e^{-1/n}$.
+Rearranging: $(1-\Ks)^{-n} = e^1 = e$ exactly.
+Proved in LEM-ZC62-01 (ZC62, Part~H).
+
+\textbf{Numerical check:}
+$(1-0.11750)^{-8} = 2.71828182\ldots = e$ \hfill (exact).
+
+\textbf{Physical meaning:} $e$ is not imported into CRF as an
+external constant; it is an \emph{output} of the Axiom~10
+fixed-point equation. This is a Tier~2 (structural) prediction:
+if any experiment showed $(1-\Ks)^{-n} \neq e$ for the
+T-canonical $\Ks$, it would imply Axiom~10 is
+inconsistent.
+
+\textbf{Status:} Structurally exact.
+Confirmed algebraically (LEM-ZC62-01).
+\end{predbox}
+
+%%=============================================================
+\section{Tier 2 Predictions: Simulation-Testable}
+\label{sec:tier2}
+%%=============================================================
+
+\begin{predbox}[title={PRED-ZC64-05 through PRED-ZC64-07:
+  Simulation-Testable Internal Predictions (Tier~2)}]
+The following predictions are exact at $R_0$ and testable
+by Born-chain simulation (the simulation platform used
+in Parts~A--B for empirical verification):
+
+\medskip
+\textbf{PRED-ZC64-05} (Wald recurrence time):
+\[
+  \Tavg = \frac{2n\Ks}{(n-1)\eps}
+  = 35.573 \text{ sweeps (T-canonical)},
+\]
+derived unconditionally in COR-ZC62-02 (ZC62, Part~H).
+
+\medskip
+\textbf{PRED-ZC64-06} (Fiedler eigenvalue):
+\[
+  \lamtwo^{\rm Born} = \frac{1+x}{n_m(1+2x)}
+  = 0.18922 \text{ (T-canonical, } x = n\eps\text{)},
+\]
+derived in THM-ZC42-01 and confirmed by THM-ZC57-01.
+
+\medskip
+\textbf{PRED-ZC64-07} (Wald Correction Product):
+\[
+  \Wc = \frac{2n^2\Ks(1+x)}{n_m(n-1)x(1+2x)}
+  = 6.7313 \text{ (T-canonical)},
+\]
+proved in LEM-ZC63-01 (ZC63).
+
+\medskip
+\textbf{Falsification:} If Born-chain simulation with
+T-canonical parameters gives $\lamtwo$ or $\Tavg$ deviating
+from the above by $>\!1\%$ after correcting for
+finite-size effects, then THM-ZC42-01 or COR-ZC62-02
+requires revision.
+\end{predbox}
+
+%%=============================================================
+\section{Tier 3 Prediction: R-Layer Bridge Required}
+\label{sec:tier3}
+%%=============================================================
+
+\begin{predbox}[title={PRED-ZC64-08 (Preview): Full $\aEM$
+  Cascade (Tier~3)}]
+The T-canonical $\aEM^{R_0}$ is a Tier~1 prediction
+(PRED-ZC64-02). The \emph{running} from $R_0$ to $R_{\max}$
+is a Tier~3 prediction requiring the R-layer running bridge
+(GAP-ZC64-01):
+\[
+  \aEM^{R_{\max}} = \aEM^{R_0} \cdot f(R_0 \to R_{\max}),
+\]
+where $f$ is the CRF R-layer crossing factor, not yet
+derived from axioms.
+
+\textbf{Target:} If GAP-ZC64-01 is closed, PRED-ZC64-08
+would predict $1/\alpha$ at any energy scale from first
+principles, a genuine Nobel-table claim.
+
+\textbf{Status:} Tier~3 (bridge-dependent). Registered as
+open item; target for ZC65+.
+\end{predbox}
+
+%%=============================================================
+\section{Tier 4 Prediction: Cosmological}
+\label{sec:tier4}
+%%=============================================================
+
+\begin{predbox}[title={PRED-ZC64-09: $|\dot{G}/G| = \Gcoup \cdot H_0$
+  (Tier~4, Cosmological)}]
+\textbf{CRF derivation:} Part~A/VIII derives
+$G(t) \propto \Lambda(t) \propto 1/P(t)$, giving
+$|\dot{G}/G| = \mathcal{G}_{\rm CRF} \cdot H_0 = 0.737 H_0$.
+
+\textbf{Numerical value:}
+$|\dot{G}/G| = 0.737 H_0 \approx 49.6\,\rm km\,s^{-1}\,Mpc^{-1}$
+(using $H_0 = 67.4$, Planck 2018).
+
+\textbf{Current constraint:} Gravitational wave standard
+sirens currently constrain $|\dot{G}/G| < 10^{-12}\,\rm yr^{-1}$.
+The CRF prediction is a dimensionless ratio to $H_0$;
+its testability depends on next-generation GW detectors
+(LISA, Einstein Telescope).
+
+\textbf{Status:} Active Tier~4 prediction.
+Falsification requires measuring $G(z)$ at cosmological
+distances with $<\!1\%$ precision.
+\end{predbox}
+
+%%=============================================================
+\section{FIND-ZC64-01 \quad Unified Gap Structure}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC64-01: All Active Gaps Share
+  a Common Origin in $\eps$ ($R_0$)}]
+\textbf{Statement.}
+The four currently active numerical gaps in CRF predictions
+all trace to the TLS instability floor $\eps = 0.00755$
+and/or the R-layer crossing cost:
+
+\medskip
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Prediction & CRF & Exp & Gap origin \\
+\midrule
+$\swsq$ (PRED-ZC64-01) & $0.23213$ & $0.23122$ & $+0.39\%$: R-layer running \\
+$1/\aEM^{R_0}$ (PRED-ZC64-02) & $137.22$ & $137.04$ & $-0.13\%$: R-layer crossing \\
+$H_{\rm emp}$ (PRED-ZC64-03) & $3.9069$ & $3.9010$ & $-0.15\%$: finite sample \\
+$W_c$ (PRED-ZC64-07) & $6.7313$ & $6.7667^*$ & $-0.52\%$: TLS finite-$x$ \\
+\bottomrule
+\multicolumn{4}{l}{${}^*$CONJ-ZC55-01 target (internal, not external experiment)}
+\end{tabular}
+}
+\end{center}
+
+\medskip
+\textbf{Common origin.}
+All four gaps have magnitude $\lesssim 0.5\%$ and are bounded
+by functions of $x = n\eps = 0.0604$.
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item R-layer running ($\swsq$, $\aEM$): the crossing
+    from $R_0$ to $R_{\max}$ carries a finite cost
+    $\propto \beta(1-e^{-1/n}) = \beta\Ks$.
+  \item Finite-sample entropy ($H_{\rm emp}$): the observed
+    entropy uses a finite sample; the gap is a sampling
+    correction of order $1/(N\log N)$.
+  \item Wald correction ($W_c$): the TLS finite-$x$ factor
+    $(1+x)/(1+2x)$, proved in ZC63 (FIND-ZC63-01).
+\end{itemize}
+
+\textbf{Falsification implication.}
+If future precision experiments reveal that \emph{any} of
+these gaps is \emph{not} bounded by $x$-order corrections
+but instead grows with improved measurement precision,
+this would imply a structural failure of the T-canonical
+TLS derivation (Part~B, near-formal).
+
+\textbf{Status:} Near-formal structural finding.
+The unified gap structure is the single most important
+diagnostic for CRF as a falsifiable theory.
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC64-01 \quad R-Layer Running Bridge}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC64-01: R-Layer Running Bridge
+  (R$_0$ $\to$ R$_{\max}$, Priority Open)}]
+\textbf{Statement.}
+CRF currently derives physical constants at $R_0$ (the exact,
+observer-independent layer).
+Experimental measurements occur at $R_{\max}$ (the Born-rule
+observation layer), which carries a crossing cost
+$T(R_{\max}) = \beta \approx 2.2571$.
+
+The bridge formula
+\[
+  C^{R_{\max}} = C^{R_0} \cdot f(R_0 \to R_{\max})
+\]
+is not yet derived from axioms for electroweak constants.
+The $0.13\%$ gap in $\aEM$ and $0.39\%$ in $\swsq$
+are the empirical footprint of this bridge.
+
+\textbf{Why this is Priority~1 for Nobel-table status.}
+Closing GAP-ZC64-01 would allow CRF to predict
+$1/\alpha$ at ANY energy scale from first principles,
+eliminating all remaining gaps in Tier~1 predictions.
+This is the claim that no existing framework makes.
+
+\textbf{Approach.}
+Derive $f(R_0 \to R_{\max})$ from the R-layer
+resolution cost $T(R_{\max}) = \beta = \ds\mathcal{G}$
+(Part~B). The crossing factor should be:
+$f = e^{-T(R_{\max})/T_{\rm ref}}$
+for some reference scale $T_{\rm ref}$.
+The ratio $0.0013 = 1 - \alpha^{R_0}/\alpha^{R_{\max}}$
+must emerge from this formula with zero new parameters.
+
+\textbf{Status:} Open. Target ZC65.
+\end{openqbox}
+
+%%=============================================================
+\section{Complete Prediction Registry}
+\label{sec:registry}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm}
+                  >{\raggedright\arraybackslash}p{2.8cm}
+                  >{\centering\arraybackslash}p{1.2cm}
+                  >{\centering\arraybackslash}p{1.0cm}
+                  >{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+\textbf{ID} & \textbf{Quantity} & \textbf{CRF value} & \textbf{Tier} & \textbf{Status / Source} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{ID} & \textbf{Quantity} & \textbf{CRF} & \textbf{Tier} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+PRED-Z401 & $H_{\rm emp}$ & $\log_2 15$ & T1 & \textbf{Confirmed} $0.15\%$ gap \\[4pt]
+PRED-ZC15-01 & Mass ratio & log-form & T1 & \textbf{Falsified} (scar) \\[4pt]
+PRED-ZC18-01 & $\varepsilon_{\rm eff}$ form & alt. & T1 & \textbf{Falsified} (scar) \\[4pt]
+\midrule
+PRED-ZC64-01 & $\swsq$ & $0.23213$ & T1 & Active; gap $+0.39\%$ \\[4pt]
+PRED-ZC64-02 & $1/\aEM^{R_0}$ & $137.22$ & T1 & Active; gap $-0.13\%$ \\[4pt]
+PRED-ZC64-03 & $H_{\rm emp}$ & $3.9069$ & T1 & Confirmed (inherits Z401) \\[4pt]
+PRED-ZC64-04 & $e = (1-\Ks)^{-n}$ & Exact & T2 & Structurally proved \\[4pt]
+PRED-ZC64-05 & $\Tavg$ & $35.573$ & T2 & Derived (COR-ZC62-02) \\[4pt]
+PRED-ZC64-06 & $\lamtwo^{\rm Born}$ & $0.18922$ & T2 & Derived (ZC42+ZC57) \\[4pt]
+PRED-ZC64-07 & $W_c$ & $6.7313$ & T2 & Derived (ZC63) \\[4pt]
+PRED-ZC64-08 & $\aEM^{R_{\max}}$ running & Bridge & T3 & Open (GAP-ZC64-01) \\[4pt]
+PRED-ZC64-09 & $|\dot{G}/G|/H_0$ & $0.737$ & T4 & Active; needs LISA/ET \\[4pt]
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Classification of ZC64 Objects}]
+The predictions in this paper are classified at two R-layers:
+
+\textbf{$R_0$ (exact, observer-independent):}
+PRED-ZC64-01 through PRED-ZC64-07, PRED-ZC64-09.
+These are derivable from axioms without reference to
+Born-rule collapse events. Their values do not depend
+on who measures them.
+
+\textbf{$R_{\max}$ (observation layer):}
+The experimental comparators (PDG 2023, CODATA 2022)
+are $R_{\max}$ values. The gaps in Tier~1 are precisely
+the $R_0 \to R_{\max}$ crossing costs, not errors.
+
+\textbf{Layer-crossing cost (approximate):}
+$T(R_{\max}) = \beta \approx 2.2571$.
+For electroweak constants, the fractional correction is
+$\sim\!\beta\Ks/\Tavg = 2.2571\times 0.11750/35.573 = 0.0075$,
+of the same order as the observed gaps.
+This is the quantitative signature of R-layer crossing
+built into every Tier~1 gap.
+\end{layerbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{4.0cm}p{2.5cm}p{7.0cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+DEF-ZC64-01 (4-tier) & Definition & Prediction taxonomy \\
+DEF-ZC64-02 (FS) & Definition & Falsification signature protocol \\
+PRED-ZC64-01 ($\swsq$) & Active T1 & $+0.39\%$ vs PDG \\
+PRED-ZC64-02 ($\aEM^{R_0}$) & Active T1 & $-0.13\%$ at $R_0$ \\
+PRED-ZC64-03 ($H_{\rm emp}$) & Confirmed T1 & $0.15\%$, inherits Z401 \\
+PRED-ZC64-04 ($e$) & Structural T2 & Exact by LEM-ZC62-01 \\
+PRED-ZC64-05 ($\Tavg$) & Derived T2 & From COR-ZC62-02 \\
+PRED-ZC64-06 ($\lamtwo$) & Derived T2 & ZC42+ZC57 \\
+PRED-ZC64-07 ($W_c$) & Derived T2 & ZC63 LEM-ZC63-01 \\
+PRED-ZC64-08 (running) & Open T3 & GAP-ZC64-01 \\
+PRED-ZC64-09 ($|\dot{G}/G|$) & Active T4 & LISA/ET target \\
+FS-ZC64-01..05 & Defined & Falsification signatures \\
+FIND-ZC64-01 (unified gap) & Near-Formal & All gaps $\sim x$-order \\
+GAP-ZC64-01 (R-bridge) & Open & Priority for ZC65 \\
+\bottomrule
+\end{tabular}
+\end{center}
+}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC64's Key Objects Trace Back}]
+
+\textbf{Branch A --- Electroweak prediction chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/B}: $\delta$-cascade, $n=8$, $\nm=5$,
+    $|\Ztf|=15$.
+  \item $\to$ \textbf{ZC20/ZC31}: $\cwsq = \ln n/\ln|\Ztf|$.
+  \item $\to$ \textbf{PM-ZC34-01}: canonical assignment locked
+    ($\cwsq$ LARGE, $\swsq$ SMALL).
+  \item $\to$ \textbf{ZC64/PRED-ZC64-01}: $\swsq = 1-\ln8/\ln15 = 0.23213$.
+  \item $\to$ \textbf{ZC23--25/Part~D}: $\GammaCRF$, $\aEM^{R_0}$.
+  \item $\to$ \textbf{ZC64/PRED-ZC64-02}: $1/\aEM^{R_0} = 137.22$.
+\end{itemize}
+
+\textbf{Branch B --- Internal consistency chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC42}: $\lamtwo$ formula (Fiedler).
+  \item $\to$ \textbf{ZC57}: two-sector correction $(1+x)/(1+2x)$.
+  \item $\to$ \textbf{ZC62/COR-ZC62-02}: $\Tavg$ unconditional.
+  \item $\to$ \textbf{ZC63/LEM-ZC63-01}: $W_c$ exact form.
+  \item $\to$ \textbf{ZC64/PRED-ZC64-05..07}: Tier~2 predictions.
+\end{itemize}
+
+\textbf{Branch C --- Historical falsification record:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC11/PRED-Z401}: confirmed ($H_{\rm emp}$).
+  \item \textbf{ZC15/PRED-ZC15-01}: falsified (mass ratio scar).
+  \item \textbf{ZC18/PRED-ZC18-01}: falsified ($\varepsilon_{\rm eff}$ scar).
+  \item $\to$ \textbf{ZC64/DEF-ZC64-02}: formalizes what it means
+    to falsify; converts ad hoc scars into governed protocol.
+\end{itemize}
+
+\textbf{Branch D --- Cosmological:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/VIII}: $G(t)\propto\Lambda(t)$, cosmic rate.
+  \item $\to$ \textbf{ZC64/PRED-ZC64-09}: $|\dot{G}/G|=\Gcoup\cdot H_0$.
+\end{itemize}
+
+\textbf{Convergence at ZC64:}
+All branches converge in the Prediction Registry
+(Section~\ref{sec:registry}).
+ZC64's contribution: the first formal protocol for
+\emph{what falsifies CRF}, and the first unified
+numerical register of all CRF predictions at the
+time of writing (ZC64, May 2026).
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{A theory that cannot be falsified is not physics.\\
+A theory that lists exactly what would falsify it\\
+and watches every gap trace to the same source ---\\
+that is a theory ready for the highest table.}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1,
+% CRF Style Guide v3.3, and Gauge Fix Rule v1.0.
+\end{document}

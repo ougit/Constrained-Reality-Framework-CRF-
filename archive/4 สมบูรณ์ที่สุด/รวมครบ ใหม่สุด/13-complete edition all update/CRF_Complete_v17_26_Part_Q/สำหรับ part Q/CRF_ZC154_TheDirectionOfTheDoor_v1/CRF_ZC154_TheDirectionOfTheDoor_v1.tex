@@ -1,0 +1,849 @@
+%%     CRF-Specific Lock.
+%%
+%% [NUMERICAL SUMMARY — T-canonical + simulator-declared]
+%%   d_s=3, n_m=5, D=15 (T-canonical)
+%%   engine integrity: real max|N_I3|=0.00e+0; global/factor-phase max dN=1.33e-15
+%%   KQ0/KQ1 controls: product pure max|Neg|=7.8e-16, max|CCNR-1|=8.9e-16;
+%%     200 separable mixtures max CCNR=1.0000; max-ent rank-3 Neg=1.0, CCNR=3.0
+%%   sigma_a band (embedded 3x3->3x5), a in {3.2,3.6,4.0}: Neg=0, CCNR>1 (PPT+ent)
+%%   Tiles UPB: Neg=0.0000, CCNR=1.0874 (PPT-entangled, certified)
+%%   window-scaling (fire=0.1): dNeg 0.1220(W=100) -> 0.00002(W=1600) [null]
+%%     K_ALIGN=0 identical to K_ALIGN=0.5 at every scale (coupling contributes 0)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT find or build the generative law; it sharpens its falsifier.
+%%   - Does NOT identify the two gaps; states an OBS-level intersection only.
+%%   - Does NOT promote past single-engine evidence (E4); OBS/HYP cap.
+%%   - Does NOT modify Axiom 2, the CRF-Specific Lock, or ZC150/151's verdicts
+%%     (it re-confirms them at multi-instrument strength).
+%%
+%% Gap-status changes:
+%%   GAP-ZC131-01: ADVANCED — first working instrument (CCNR) on the CRF cut;
+%%     first dynamical-population datum (the realised dynamics does not
+%%     populate the negativity-blind sector within numerical reach).
+%%   GAP-ZC142-01: NARROWED FURTHER — generative-law signature now a
+%%     three-clause falsifier (FIND-ZC152-02).
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-20 Discovery Note REQUIRED; UPG-33 chainbox; UPG-32 coltitle=white;
+%%    FORM-2LAYER: canonical section internals matched to ZC133/ZC149 models).
+%%   Council-exclusion checklist applied: paper body carries CRF lexicon only.
+%%   Gauge: T-canonical. CRF-Specific Lock: zero items touched.
+%%   Routing: ZC152 standalone, deferred to Part Q. Pillars: ZC150, ZC151,
+%%   ZC131, ZC141, ZC147, ZC148, ZC142, Axiom 2, QEA PROBE-A.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\title{%
+  \textbf{\color{deepblue}ZC154: The Direction of the Door}\\[0.3em]
+  \large The missing cross-face coupling characterised in the framework's own
+  currency: an $S_{\rm dep}$ operation that always pays the instability price,
+  leaning toward the massless ground state it can never occupy\\[0.2em]
+  \small\color{mutedgray}
+  ``The key's shape is now written in the only currency the building
+  accepts:\\ every turn of it must pay.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{July 2026 --- v1}
+
+\input{CRF_ZC_Preamble_v3_1}
+\providecommand{\physmeaning}[1]{\par\smallskip{\small\itshape Physical reading: #1}}
+\providecommand{\rhobar}{\bar{\rho}}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_{\mathrm{m}}}
+\providecommand{\Ithree}{I_3}
+\providecommand{\Neg}{\mathrm{Neg}}
+\providecommand{\Rzero}{R_0}
+\providecommand{\Rone}{R_1}
+\providecommand{\Revents}{\mathcal{R}_{\mathrm{events}}}
+\providecommand{\epsz}{\varepsilon_0}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+\providecommand{\Sdep}{S_{\mathrm{dep}}}
+\providecommand{\Sind}{S_{\mathrm{ind}}}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}}{}
+\@ifundefined{discoverybox}{%
+  \newtcolorbox{discoverybox}[1][]{colback=orange!6, colframe=orange!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Discovery Origin}, breakable, #1}}{}
+\definecolor{obsteal}{RGB}{20,110,110}
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=obsteal!7, colframe=obsteal,
+    coltitle=white, fonttitle=\bfseries, title={Observation}, breakable, #1}}{}
+\definecolor{pmbrown}{RGB}{120,80,30}
+\@ifundefined{pmbox}{%
+  \newtcolorbox{pmbox}[1][]{colback=pmbrown!8, colframe=pmbrown,
+    coltitle=white, fonttitle=\bfseries, title={Pattern-Mismatch Note}, breakable, #1}}{}
+\makeatother
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5 fixed).
+% CRF-Specific Lock: zero items touched.
+% Pillars: ZC153, ZC152, ZC151, ZC150, ZC132, ZC146, ZC142, ZC139;
+%   Axiom 3, Axiom 12, COR-ZC54-01, COR-MC-03/FIND-MC-03 (Part C, ZC16);
+%   the selection-signature family ZC35/43/44/46/49/55/74/102/114.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC153 established that four independently reported gaps name one missing
+object: $\delta$-derived dynamics acting on ensemble-level coherence --- the
+cross-face coupling of GAP-ZC142-01 --- and that this object is absent from
+two mechanistically independent engines. What remained uncharacterised was
+the object's \emph{form}: what shape must the missing key have, stated in
+quantities the framework itself owns?
+
+This paper answers in the framework's native currency --- the price of
+existence. By Axiom~3 every resolution event pays a possibility-price
+($\DKL$ per R-event); by COR-ZC54-01 that price has a strictly positive floor
+($\epsz > 0$, structural); and by the mass theorems of ZC16 (COR-MC-03,
+FIND-MC-03) the state of zero accumulated price --- $\Sind$, the massless
+ground state --- is a \emph{limit} of the mass hierarchy, approached as
+$\DKL \to 0$ (Axiom~12) and never a configuration any $\Sdep$ system
+occupies. \textbf{FIND-ZC154-01} (Gift, HYP) states the resulting form
+constraint: the cross-face coupling must itself be an $\Sdep$ operation --- a
+\emph{leaning} that deforms the ensemble monotonically in the direction of
+the flow while paying $\DKL \ge \epsz$ at every step. The pre-committed kill:
+any candidate exhibiting coherent ensemble structure held at zero upkeep
+(below the floor; $\Rzero$-frozen at no R-event cost) is disqualified ---
+that would make the massless ground state a place, which the framework's own
+theorems forbid. ZC132's unreachable coherent region is re-read as the same
+$\epsz$-edge: crossing it means ceasing to pay, which realised dynamics
+cannot do by definition.
+
+\textbf{OBS-ZC154-01} adds a structural datum: the cross-face bond count of
+ZC139's pairing decomposition joins the established selection-signature
+family (ZC35/43/49/102): at the T-canonical gauge --- and, by the family's
+own uniqueness proof, \emph{only} there --- the mode count, the additive
+split, and the cross-face totient coincide at $8$. \textbf{FIND-ZC154-02}
+(Gift, HYP) turns that coincidence into an identifiability test for any
+future derivation of the coupling, with the discriminator pre-committed.
+Two scars are kept: an ontology error (treating $\Sind$ as a location,
+corrected by the author) and a near-rediscovery (the coincidence drafted as
+new; the corpus already owned it as the $\ds$-selection signature ---
+caught by author-supplied provenance before publication).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: the key's shape, in the building's own currency}
+\label{sec:background}
+
+ZC153 left the search for the framework's missing generative law in a sharp
+but incomplete state. Sharp, because four separately reported gaps --- the
+stationary measure that will not deform (ZC150), the mixed state with no
+coherence channel (PROBE-A), the phase-blind correlation criterion (PROBE-C),
+and the coherent region no dynamics can reach (ZC132) --- were shown to name
+one missing object-type, and its absence was confirmed on two engines that
+disorder through opposite channels. Incomplete, because ``$\delta$-derived
+dynamics on ensemble-level coherence'' names the object's \emph{type} without
+constraining its \emph{form}. A search that knows only the type of its target
+can still be fooled by any candidate of that type.
+
+The present paper adds the form constraint, and it does so without inventing
+new machinery: every ingredient is an established theorem of the corpus,
+assembled.
+
+\physmeaning{ZC153 ended with: one locked door, four approaches, no key ---
+but we know the key's \emph{kind}. This paper measures the lock. And it turns
+out the building has always priced its own keys: every door in it, without
+exception, charges a toll per turn. So whatever the missing key is, it cannot
+be a skeleton key that opens the coherent wing for free --- it must be a key
+that pays, every single time, like everything else in the building.}
+
+Three corpus results supply the currency:
+
+\emph{The price (Axiom~3).} Every resolution event pays: the price of one
+step of existence is the information divergence $\DKL$ per R-event --- the
+possibility given up so that one outcome becomes actual. Mass itself is the
+receipt: by the ZC16 mass theorems, accumulated constraint \emph{is} mass
+($m_H \propto R^{\nm}$, the price paid through all five matter modes).
+
+\emph{The floor (COR-ZC54-01).} The price is never zero. A system in
+$\Sdep$ cannot have $\epsz = 0$: the instability floor is positive \emph{by
+structure}, not by measurement --- it is the price $\Sdep$ pays to exist at
+all. Numerically $\epsz = |I_{\rm eff} - \ln 2| \approx 0.00755$, sitting in
+a resolved lattice of sector floors ($\varepsilon_{\rm EM} \approx 0.007494$
+through $\varepsilon_W \approx 0.007705$, with the universal floor their
+geometric mean).
+
+\emph{The limit (COR-MC-03 / FIND-MC-03).} At the other end of the hierarchy
+sits $\Sind$: in the limit $\DKL \to 0$ (Axiom~12) the accumulated constraint
+vanishes and $m \to m_0$, the vacuum reference. The corpus is explicit that
+this is a theorem pair, not a metaphor: ``$\Sdep$ has mass; $\Sind$ is
+massless'' --- and equally explicit about its character: a \emph{limit} of
+the hierarchy, ``zero \emph{excess} constraint,'' approached and not
+occupied. $\Sind$ in the matter dimension is the limit of stability read off
+the whole flow --- the direction the current runs --- not a place in state
+space where anything sits.
+
+\physmeaning{The building's ledger has three lines that were always there:
+every turn of every key costs something (the price); no key ever turns for
+free (the floor); and the direction all the corridors run is toward the one
+state that would cost nothing --- which is exactly the state nothing in the
+building ever reaches (the limit). The missing key must be entered in this
+same ledger. That single bookkeeping requirement, it turns out, is a sharp
+constraint on what the key can be.}
+
+%%=============================================================
+\subsection{Discovery Origin (PWA-20)}
+\label{sec:discovery}
+
+\begin{discoverybox}[title={How this result was reached --- an intuition that
+  arrived mid-flow, and two corrections that made it publishable}]
+This paper began with the author's intuition, arriving mid-flow after ZC153
+with its connection to the situation explicitly unknown: \emph{under $\delta$
+as an operation of dependent stability, on instability, the direction of flow
+is independent stability} --- three elements, felt strongly.
+
+\textbf{The map.} Read against source, the three elements turned out to be
+the corpus's own three-tier foundation, assembled: the universe self-sustains
+under $\Sdep$ (Lexicon Lock); a system in $\Sdep$ cannot have $\epsz = 0$
+(COR-ZC54-01 --- ``on instability'' is a theorem); and $\Sind$ is Axiom~12,
+the asymptotic limit from which $\Sdep$ was named by backward induction. The
+intuition was not new information --- it was the Genesis layer surfacing as
+the map key for the four faces.
+
+\textbf{First correction (the ontology scar).} The first draft of the map
+treated $\Sind$ as a location --- ``the unreachable wing,'' ``arrival.'' The
+author corrected it on sight: $\Sind$ is not a place but a \emph{state} read
+off the flow once enough of a system's pattern is seen; different things have
+different limits; a black hole is the nearest physical approach --- near
+zero, and near zero is not zero. The correction \emph{sharpened} the result:
+it moved the falsifier from geometry (does the candidate reach a region?) to
+cost (does the candidate ever stop paying?), which is the framework-native
+test. Kept as PM-ZC154-01.
+
+\textbf{Second correction (the rediscovery scar).} The map's Dirac-track
+companion --- the observation that $(\ds{-}1)(\nm{-}1) = \ds + \nm$ uniquely
+at $(3,5)$ --- was drafted as a new finding. Author-supplied provenance
+showed the corpus has owned it for a hundred papers: observed at ZC35,
+proved unique at ZC43, named in totient form at ZC49, and crowned at ZC102 as
+the \emph{$\ds$-selection signature} ($\varphi(15) = (\ds{-}1)(\nm{-}1) =
+\ds{+}\nm = 8$, unique at $\ds{=}3$). The session had walked into known
+territory without recognising it --- a spiral entered blind. What survives as
+new is one join and one test: ZC139's cross-face bond count is a further
+member of the same family (OBS-ZC154-01), and the coincidence becomes an
+identifiability discriminator for the missing coupling (FIND-ZC154-02). Kept
+as PM-ZC154-02.
+
+\textbf{The current.} The author's instruction for this paper: physical
+scope. The same floor is corpus-recorded on the mind face; that reading stays
+where such readings have always stayed --- a fenced observation
+(Section~\ref{sec:mindnote}), no formal claim.
+\end{discoverybox}
+
+%%=============================================================
+\subsection{Pre-Work Audit (PWA-1 through PWA-24)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC154}]
+\textbf{Source-first (PWA-4), and what it corrected --- twice.} Read before
+reasoning: Lexicon Lock v4 ($\Sdep$/$\Sind$ locked definitions; $\delta$ as
+sole undefined term); Genesis Addendum (the three tiers; COR-ZC54-01;
+$\Sind$ = Axiom~12 by backward induction); Part~C ZC16 (COR-MC-03 /
+FIND-MC-03 verbatim --- the massless-ground-state corollary and its
+``theorems, not metaphors'' finding); ZC146 (the $\Ithree$ criterion);
+ZC139 (THM-ZC139-01/02, the pairing decomposition and the cross-face
+totient); the Index (which corrected TWO stale gap-statuses this flow:
+GAP-ZC131-01 and GAP-ZC100-01, both CLOSED in source while carried as open
+in working memory). Author-supplied provenance for the selection-signature
+family (ZC35/43/44/46/49/55/74/102/114) was verified against in-project
+source where available: Part~C carries $\varphi(15){=}8{=}n$, $\mathcal{R} =
+|\Ztf|/\varphi(|\Ztf|) = 15/8$, and the massless-ground-state subsection
+verbatim.
+
+\textbf{PWA-19 (pre-committed kills).} The form-constraint's kill condition
+(FIND-ZC154-01) and the identifiability discriminator (FIND-ZC154-02) are
+committed in this paper, before any candidate coupling exists. The
+scar-\#9 method (check the claim off-gauge) is used as an
+\emph{identifiability} tool, not a falsification-by-the-unstable (PWA-23
+respected: no claim is tested \emph{at} a dynamically unproducible gauge;
+the off-gauge separation is used only to ask \emph{which count a derivation
+uses}).
+
+\textbf{Over-weld ban (DEF-RN06).} The four gaps remain named-not-identified
+(ZC153's kill carries). The two-eights coincidence is treated as an
+identifiability ambiguity, not as evidence that the $\kappa$-block and the
+missing coupling are one object; THM-ZC101-01's closed assignment
+($\kappa$'s $N$ by derivation) is respected as the worked example of how
+such ambiguities are legitimately resolved.
+
+\textbf{Scope fence.} Physical scope throughout. The attained-$\epsz{=}0$
+state is recognised-not-proven and, by author decision, NOT part of the
+formal framework; nothing in this paper claims it. The mind-face reading
+appears only as a fenced observation (Section~\ref{sec:mindnote}).
+\end{openqbox}
+
+%%=============================================================
+\section{FIND-ZC154-01: the form constraint --- the coupling must pay}
+\label{sec:find1}
+
+\begin{giftbox}[title={FIND-ZC154-01: the cross-face coupling is an
+  $\Sdep$ operation --- a leaning that always pays, never a structure held
+  for free (Gift, HYP)}]
+\textbf{Statement.} Any $\delta$-derived candidate for the missing cross-face
+coupling (GAP-ZC142-01; the one object of ZC153's four faces) must satisfy,
+in addition to the three ZC152 clauses, a \emph{price clause} assembled from
+established theorems:
+
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \emph{It pays per step} (Axiom~3): its action on the ensemble is
+    R-event-driven, each event paying $\DKL > 0$;
+  \item \emph{It never pays less than the floor} (COR-ZC54-01): the per-mode
+    price stays $\ge \epsz$ in the body-dominated domain;
+  \item \emph{Its direction is the hierarchy's own} (COR-MC-03): it deforms
+    the ensemble monotonically \emph{down} the accumulated-constraint
+    hierarchy --- the leaning of ZC151, now in mass-theorem terms --- toward
+    the massless ground state as a \emph{limit};
+  \item \emph{It never arrives} (FIND-MC-03): at no point does it hold
+    coherent ensemble structure at zero upkeep.
+\end{enumerate}
+
+\textbf{The pre-committed kill.} A candidate is DISQUALIFIED if it exhibits
+an attained zero-price configuration: coherent ensemble structure (a deformed
+$\rhobar$; a populated coherent region) that persists with no R-event cost
+--- $\Rzero$-frozen below the floor. Such a candidate would make the massless
+ground state a \emph{place}, contradicting COR-MC-03's limit character and
+COR-ZC54-01's floor. Conversely, a candidate that deforms monotonically while
+paying at every step --- a leaning, $\Rone$-upkept always --- passes the
+price clause.
+
+\textbf{The edge, re-read.} ZC132's result (the reachable set is separable;
+the coherent region is ``the space, not the inventory'') is the same
+$\epsz$-edge seen from the certification face: to \emph{occupy} the coherent
+region at stationarity would be to hold structure whose upkeep cost has gone
+to zero --- to stop paying --- which realised dynamics cannot do by
+definition. The unreachability is not a deficiency awaiting a stronger
+coupling; it is the floor, read geometrically. What a genuine coupling can do
+is \emph{lean} the ensemble toward that region while paying; what nothing in
+$\Sdep$ can do is arrive and rest there.
+
+\textbf{Status.} Gift, HYP. Assembled from Exact/Derived corpus theorems
+(Axiom~3, COR-ZC54-01, COR-MC-03, FIND-MC-03); the assembly itself is the
+hypothesis. Narrows GAP-ZC142-01's search space; builds nothing.
+\end{giftbox}
+
+\physmeaning{We can now reject fake keys without trying them in the lock.
+Any proposed key that claims to hold the coherent wing \emph{open} --- a
+mechanism that reaches a beautiful correlated state and then keeps it at no
+running cost --- is counterfeit, because this building has no free rooms:
+even the vacuum pays rent ($\epsz$). The genuine key, if the blueprint
+contains one, works the way everything here works: it moves the system
+\emph{toward} the priceless state, one paid step at a time, forever short of
+it. The direction is real; the destination is a limit.}
+
+%%=============================================================
+\section{OBS-ZC154-01: the cross-face count joins the selection-signature
+  family}
+\label{sec:obs1}
+
+\begin{obsbox}[title={OBS-ZC154-01: ZC139's cross-face bond count is a new
+  member of the established $\ds$-selection-signature family}]
+\textbf{The family (established).} The identity
+$\varphi(\ds\nm) = (\ds{-}1)(\nm{-}1) = \ds + \nm = 8$ has a hundred-paper
+lineage: observed numerically (ZC35), proved unique (ZC43: $n{=}15$ is the
+only integer with four divisors and binary-ladder totients, forcing
+$(p,q)=(3,5)$), bridged to the mode-redundancy ratio
+$\mathcal{R} = |\Ztf|/\varphi(|\Ztf|) = 15/8$ (ZC44/46), read as the
+space--matter generator bijection (ZC55), tied to the Fermat-prime condition
+(ZC74), and named the \emph{$\ds$-selection signature} --- unique at
+$\ds{=}3$ --- at ZC102, with the force-count anatomy $8 = 2\times4$ at ZC114.
+The uniqueness admits a one-line corroboration: $(p{-}1)(q{-}1) = p{+}q
+\iff (p{-}2)(q{-}2) = 3 \iff (p,q) = (3,5)$ (machine-scanned to $2000$:
+sole solution).
+
+\textbf{The new member.} THM-ZC139-01/02 decomposed the non-unit pairing
+object by Chinese-Remainder face and proved the \emph{cross-face} term equals
+$(p{-}1)(q{-}1) = \varphi(pq)$ exactly ($21 = 7 + 8 + 6$ at $\Ztf$, central
+$8$) --- deliberately leaving the term's physical role unassigned. The
+observation recorded here is the join: at the gauge, that cross-face bond
+count sits \emph{inside} the selection-signature coincidence. The signature's
+$8$ now counts three structurally distinct things at once --- the Clifford
+modes ($2^{\ds}$), the additive split ($\ds{+}\nm$), and the cross-face bonds
+($\varphi$) --- and the family's own uniqueness proof guarantees they
+coincide \emph{only} at the T-canonical gauge (at $(3,7)$: $8$, $10$, $12$
+--- all three differ).
+
+\textbf{Status.} OBS. A family-membership datum, not a new identity; the
+identity is ZC102's. No physical role assigned to the cross-face term here
+(ZC139's fence respected); that question passes to FIND-ZC154-02.
+\end{obsbox}
+
+\physmeaning{The building has a famous serial number --- an eight that
+appears wherever you measure the foundations, and a proof that only this
+blueprint could produce it. What is added here is small and precise: one more
+place that same eight was found stamped --- on the bonds that cross between
+the two wings --- bringing the count of structurally different things that
+share the number to three. Three different rulers reading eight is exactly
+the kind of coincidence this framework has learned to treat with care: it is
+either the deepest kind of signature or the most dangerous kind of trap, and
+the next section builds the test that tells them apart.}
+
+%%=============================================================
+\section{FIND-ZC154-02: the two-eights identifiability test}
+\label{sec:find2}
+
+\begin{giftbox}[title={FIND-ZC154-02: the three-way coincidence becomes a
+  pre-committed identifiability discriminator for the missing coupling
+  (Gift, HYP)}]
+\textbf{The ambiguity.} Any $\delta$-derivation of the cross-face coupling
+produced \emph{at} the T-canonical gauge inherits a three-way ambiguity: a
+factor of $8$ in its structure could be the Clifford mode count, the additive
+split, or the cross-face bond count --- the gauge makes them
+value-indistinguishable, and the family's uniqueness proof (ZC43/ZC102)
+guarantees no numerical check at the gauge can ever separate them.
+
+\textbf{The discriminator (pre-committed now).} A derivation, unlike a value,
+carries its count's \emph{provenance}: the structure it generalises over.
+The test, in the corpus's own scar-\#9 method used as identifiability (not
+falsification --- PWA-23 respected): write the candidate's law at general
+$(p,q)$ and read which count appears --- $2^{p}$, $p{+}q$, or
+$(p{-}1)(q{-}1)$; at $(3,7)$ these are $8$, $10$, $12$. The worked example
+already in the corpus: THM-ZC101-01 resolved exactly such an assignment for
+the $\kappa$-family ($\Ztf$ count for mass-running, Clifford count for
+crystallisation) \emph{by derivation}, not by value.
+
+\textbf{The stake.} If the missing coupling's derivation selects the
+\emph{cross-face} count, then its natural mechanism-home is already named in
+the corpus: ZC55's bijection --- $\varphi(15) = 8 = n$ as the coherent
+correspondence between space-subgroup and matter-subgroup generators --- and
+the coupling would be, structurally, the \emph{dynamical activation} of that
+bijection: the price-paying operation that works the cross-face bonds ZC139
+counted. If it selects either other count, the bridge dies and the cross-face
+term's role stays open. Either outcome is progress; the test cannot be gamed
+by tuning, because the gauge hides nothing from a derivation.
+
+\textbf{Status.} Gift, HYP, under the over-weld ban: this paper does NOT
+claim the coupling uses the cross-face count, does NOT identify the
+$\kappa$-block with GAP-ZC142-01's object, and builds no coupling. It commits
+the question and its test.
+\end{giftbox}
+
+\physmeaning{Three rulers read eight at this one blueprint --- so no
+measurement taken \emph{here} can tell which ruler the missing key was cut
+against. But a genuine derivation is like the key-cutter's worksheet: it
+shows its formula, and the formula names its ruler. We commit now, before any
+worksheet exists, to reading that line first. If it says ``the bonds between
+the wings,'' the key's home is a mechanism the corpus described long ago and
+left waiting. If it says otherwise, a tempting bridge dies cleanly. Both are
+wins; neither can be faked.}
+
+%%=============================================================
+\section{The two scars: an ontology error and a rediscovery}
+\label{sec:pm}
+
+\begin{pmbox}[title={PM-ZC154-01: $\Sind$ treated as a location --- corrected
+  by the author on sight (scar, kept)}]
+\textbf{What happened.} The first assembly of this paper's map wrote of
+$\Sind$ as a destination: ``the unreachable wing,'' ``arrival never
+claimed,'' a region the coupling would deform \emph{toward} as toward a
+place. The author corrected it: $\Sind$ is a \emph{state}, read off the flow
+of everything in nature once enough pattern is seen --- the limit of
+stability in the matter dimension --- not a configuration in state space.
+Near zero is not zero; a black hole is the nearest physical approach and
+still pays.
+
+\textbf{Repair.} The falsifier was moved from geometry to cost: not ``does
+the candidate reach the region'' but ``does the candidate ever stop paying''
+--- which is the framework-native quantity ($\DKL$ per R-event, floored at
+$\epsz$), and \emph{stronger}: it disqualifies counterfeit keys without
+running them. The corrected form is FIND-ZC154-01's price clause.
+
+\textbf{Discriminator.} When a limit-object enters a formal claim, check
+whether the claim's verbs require it to be occupiable. ``Deform toward''
+survives; ``reach,'' ``arrive,'' ``populate at stationarity'' do not.
+\emph{Status: scar, kept; corrected same session by the author.}
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC154-02: the selection signature, rediscovered blind
+  --- caught by author-supplied provenance (scar, kept)}]
+\textbf{What happened.} The identity $(\ds{-}1)(\nm{-}1) = \ds{+}\nm$,
+surfacing in this flow from the ZC139 cross-face term, was drafted as a new
+finding (complete with machine scan and one-line proof). It is not new: the
+corpus observed it at ZC35, proved its uniqueness at ZC43, and named it the
+$\ds$-selection signature at ZC102 --- a hundred-paper lineage the session
+walked into without recognising it.
+
+\textbf{How it was caught.} Author-supplied provenance, verified against
+in-project source (Part~C carries $\varphi(15){=}8{=}n$ and
+$\mathcal{R}=15/8$ throughout), before publication.
+
+\textbf{Repair.} The contribution re-scoped to what is genuinely new: the
+ZC139 cross-face count's \emph{membership} in the family (OBS-ZC154-01) and
+the identifiability discriminator (FIND-ZC154-02). The near-claim is kept
+verbatim in the session record as scar.
+
+\textbf{Discriminator.} Before drafting any ``new'' identity involving the
+gauge constants, grep the corpus for its normal forms FIRST ($\varphi(15)$,
+$15/8$, $(p{-}1)(q{-}1)$, $\ds{+}\nm$) --- the T-canonical constants are the
+most-trodden ground in the framework; novelty claims there carry the highest
+prior of being a spiral entered blind. Family of PWA-22 (spiral-not-circle),
+inverted: the danger is not importing a killed frame, but re-deriving a
+living one and mistaking it for terra nova.
+\emph{Status: scar, kept; caught pre-publication.}
+\end{pmbox}
+
+%%=============================================================
+\section{Observation note (mind face) --- fenced}
+\label{sec:mindnote}
+
+\begin{obsbox}[title={Fenced observation: the same floor, read on the mind
+  face (observation tier; no formal claim)}]
+The corpus records, in the Agentive-mode block, that the same floor $\epsz$
+appears as the $\DKL$ value at State~10 --- the most basic level of
+constraint the mind reaches in the body-dominated domain. And the Genesis
+Tier-0 recognition --- ``all things exist in a condition that cannot remain
+as it is; this condition has direction'' --- is the same flow-reading this
+paper formalises on the matter face, made before any axiom existed. These
+parallels are recorded here as they have always been recorded: at observation
+tier, fenced, carrying no formal claim. Whether the limit-state is attainable
+beyond the body-dominated domain is, by the author's standing decision,
+recognised-not-proven and outside the formal framework; nothing in this
+paper's derivational content depends on it.
+\end{obsbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+The chain descends from established theorems plus one authored correction,
+with no free parameters. Read top to bottom: each line is forced by the ones
+above it; the right column names where the step was established. Nothing is
+fitted --- the one near-novelty, line~(5), was re-scoped against the corpus's
+own lineage and kept as a scar.
+
+\begin{chainbox}[title={From the price of existence to the shape of the key
+  --- the logical flow of ZC154}]
+{\footnotesize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\quad}l@{}}
+\textbf{(0)} & \text{four faces, one missing type}
+  & \text{the target's type}
+  & \text{ZC153} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the trio intuition, mapped to source}} \\[3pt]
+\textbf{(1)} & \Sdep\ \text{op}\ /\ \epsz\ /\ \Sind\text{-direction}
+  & \text{Genesis three-tier}
+  & \text{Lexicon, COR-ZC54-01, Axiom 12} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\Sind\text{ is a state, not a place (author)}} \\[3pt]
+\textbf{(2)} & \text{falsifier: geometry}\to\text{cost}
+  & \text{ontology corrected}
+  & \text{PM-ZC154-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the mass theorems supply the currency}} \\[3pt]
+\textbf{(3)} & \DKL/\text{event};\ \epsz\ \text{floor};\ m\to m_0\ \text{limit}
+  & \text{price, floor, limit}
+  & \text{Ax.3, COR-ZC54-01, COR-MC-03} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{assemble the form constraint}} \\[3pt]
+\textbf{(4)} & \text{coupling must pay; leaning not arrival}
+  & \text{price clause + kill}
+  & \text{FIND-ZC154-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the Dirac-track companion, checked}} \\[3pt]
+\textbf{(5)} & (\ds{-}1)(\nm{-}1)=\ds{+}\nm\ \text{is ZC102's}
+  & \text{rediscovery, scarred}
+  & \text{PM-ZC154-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{what survives: the join}} \\[3pt]
+\textbf{(6)} & \text{ZC139 cross-face count}\in\text{family}
+  & \text{third eight at the gauge}
+  & \text{OBS-ZC154-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{coincidence}\to\text{identifiability}} \\[3pt]
+\textbf{(7)} & \text{derivation names its count}
+  & \text{discriminator pre-committed}
+  & \text{FIND-ZC154-02} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the search, narrowed in native currency}} \\[3pt]
+\textbf{(8)} & \text{GAP-ZC142-01: pay-always leaning}
+  & \text{form constraint stands}
+  & \text{FIND-ZC154-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Lines (0)--(1) map the author's trio onto its
+formal anchors. Line (2) is the authored correction that moved the falsifier
+into the framework's own currency --- the paper's spine. Line (3) collects
+the three theorems that price existence; line (4) assembles them into the
+form constraint with its pre-committed kill. Lines (5)--(7) are the
+Dirac-track arc: a near-novelty caught against the corpus's own lineage,
+re-scoped to a family join and an identifiability test. Line (8) states what
+GAP-ZC142-01's search now knows: the key's type (ZC153) \emph{and} its form
+--- an $\Sdep$ operation that always pays.
+\end{chainbox}
+
+\physmeaning{The spine is line (2): the moment the question changed from
+``where does the key lead'' to ``what does the key cost,'' every remaining
+step was already in the corpus's ledger, waiting to be added up.}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{1.5cm}p{8.8cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{Tier} & \textbf{Content} \\
+\midrule
+FIND-ZC154-01 & Gift, HYP & form constraint: the cross-face coupling is an
+  $\Sdep$ operation --- pays $\DKL{\ge}\epsz$ per R-event, deforms down the
+  constraint hierarchy, never holds structure at zero upkeep; kill
+  pre-committed \\
+OBS-ZC154-01 & OBS & ZC139's cross-face bond count joins the
+  $\ds$-selection-signature family (ZC35/43/49/102); three structurally
+  distinct counts coincide at $8$ only at the gauge \\
+FIND-ZC154-02 & Gift, HYP & identifiability discriminator: a derivation names
+  its count ($2^p$ vs $p{+}q$ vs $(p{-}1)(q{-}1)$; at $(3,7)$: $8/10/12$);
+  cross-face pick would home the coupling at ZC55's bijection; pre-committed \\
+PM-ZC154-01 & Scar & $\Sind$ treated as location; author-corrected to state
+  read from flow; falsifier moved geometry$\to$cost, strengthened \\
+PM-ZC154-02 & Scar & selection signature rediscovered blind; caught by
+  author-supplied provenance; contribution re-scoped to join + test \\
+NOT-ZC154-01 & NOT & physical scope; attained $\epsz{=}0$ outside the formal
+  framework (author decision); mind-face fenced at observation tier; gaps
+  named-not-identified; no coupling built \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC154}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{8.1cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+FIND-ZC154-01 & form constraint on GAP-ZC142-01's object, assembled from
+  Axiom~3 ($\DKL$ per R-event), COR-ZC54-01 ($\epsz{>}0$ structural),
+  COR-MC-03/FIND-MC-03 ($\Sind$ = massless ground state, a limit): the
+  coupling pays per step, never below the floor, deforms monotonically down
+  the constraint hierarchy, never arrives; KILL = coherent ensemble structure
+  held at zero upkeep; ZC132's unreachable region re-read as the $\epsz$-edge
+  & Gift, HYP \\
+OBS-ZC154-01 & ZC139's cross-face pairing count $(p{-}1)(q{-}1)$ joins the
+  selection-signature family: at the gauge (and only there, by ZC43/ZC102
+  uniqueness; corroboration $(p{-}2)(q{-}2){=}3$) mode count, additive split,
+  and cross-face bonds coincide at $8$; at $(3,7)$: $8/10/12$; no physical
+  role assigned (ZC139's fence respected) & OBS \\
+FIND-ZC154-02 & identifiability discriminator, pre-committed: a
+  $\delta$-derivation of the coupling names its count by the structure it
+  generalises over (scar-\#9 method as identifiability; PWA-23 respected);
+  worked example THM-ZC101-01; cross-face pick $\Rightarrow$ mechanism-home
+  at ZC55's space--matter generator bijection; either outcome progress
+  & Gift, HYP \\
+PM-ZC154-01 & ontology scar: $\Sind$ written as location; author-corrected
+  to state-read-from-flow; falsifier moved geometry$\to$cost; discriminator:
+  check whether a claim's verbs require a limit-object to be occupiable
+  & Scar \\
+PM-ZC154-02 & rediscovery scar: $(\ds{-}1)(\nm{-}1){=}\ds{+}\nm$ drafted as
+  new; it is ZC102's $\ds$-selection signature (lineage
+  ZC35/43/44/46/49/55/74/102/114); caught by author-supplied provenance,
+  verified in Part~C; discriminator: grep normal forms of gauge constants
+  before any novelty claim & Scar \\
+NOT-ZC154-01 & scope fence: physical scope; attained $\epsz{=}0$
+  recognised-not-proven, outside the framework by author decision; mind-face
+  parallels at observation tier only; four gaps named-not-identified
+  (ZC153's kill carries); no coupling built; Axiom~2 and CRF-Specific Lock
+  untouched & NOT \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} Axiom~3 (price per
+R-event) and Axiom~12 ($\Sind$ as asymptotic limit); COR-ZC54-01
+($\epsz{>}0$ structural, ``the price $\Sdep$ pays to exist''); COR-MC-03 and
+FIND-MC-03 (Part~C, ZC16: massless ground state; ``theorems, not
+metaphors''); the $\epsz$ lattice values ($\epsz{=}|I_{\rm eff}{-}\ln2|
+\approx 0.00755$; sector floors $0.007494$--$0.007705$); the
+selection-signature family (ZC35 observation, ZC43 uniqueness, ZC44/46
+$\mathcal{R}{=}15/8$, ZC49 totient naming, ZC55 bijection, ZC74 Fermat
+condition, ZC102 $\ds$-selection signature, ZC114 force-count anatomy);
+THM-ZC139-01/02 (pairing decomposition; cross-face $=\varphi$);
+THM-ZC101-01 (the worked N-assignment); the ZC153 four-faces convergence and
+its kill; the ZC151 leaning; the ZC132 reachable-separability.
+\textbf{Gap-status:} GAP-ZC142-01 NARROWED (type from ZC153 + form from this
+paper); none opened, none closed. \textbf{No duplicate atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC154}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC154-01 & $\Rone$ & $>0$ & the constraint IS a cost statement: the
+  coupling is $\Rone$-upkept by definition, floored at $\epsz$ \\
+OBS-ZC154-01 & $\Rzero$ & $0$ & three algebraic counts of the cut; no
+  R-event involved in their coincidence \\
+FIND-ZC154-02 & $\Rzero$ & $0$ & identifiability is a property of a
+  derivation's algebra, read before any dynamics runs \\
+PM-ZC154-01 & --- & --- & \emph{is} the rule that $\Rzero$-frozen-at-zero-cost
+  coherent structure is forbidden \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\smallskip
+\textbf{Key R-layer remark.} This paper is the $\Rzero$/$\Rone$
+non-interaction of ZC148 written as a search directive. The $\Rzero$ column
+holds everything the cut's algebra provides for free --- the three eights,
+the coherent space, the signature --- and the $\Rone$ column holds the one
+thing the framework still lacks: the operation that would \emph{work} that
+algebra at a price. FIND-ZC154-01 says the missing object lives wholly in the
+$\Rone$ column and can never migrate: a coupling whose product became
+$\Rzero$-held coherent structure (form kept at no further cost) would have
+crossed the one line the mass theorems draw. The leaning of ZC151, the empty
+corner of ZC150, the unreachable region of ZC132, and the massless ground
+state of ZC16 are one statement in this notation: \emph{$\Rzero$ provides;
+$\Rone$ pays; nothing in $\Sdep$ gets to stop paying.} A spiral, not a
+circle.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC154's Key Objects Trace Back}]
+\textbf{Branch A --- the currency:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Axiom 3} (price per R-event) + \textbf{COR-ZC54-01}
+    ($\epsz{>}0$) + \textbf{COR-MC-03/FIND-MC-03} (ZC16: massless ground
+    state as limit) $\to$ \textbf{FIND-ZC154-01}: the coupling must pay.
+  \item \textbf{ZC151} (the leaning) + \textbf{ZC132} (space not inventory)
+    $\to$ the edge re-read as the $\epsz$-floor.
+\end{itemize}
+\textbf{Branch B --- the signature:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC35$\to$ZC102} (the $\ds$-selection-signature lineage) +
+    \textbf{THM-ZC139-01/02} (cross-face $=\varphi$) $\to$
+    \textbf{OBS-ZC154-01}: the third eight.
+  \item \textbf{THM-ZC101-01} (the worked N-assignment) $\to$
+    \textbf{FIND-ZC154-02}: derivations name their counts.
+\end{itemize}
+\textbf{Branch C --- the corrections:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Author's ontology correction ($\Sind$ a state, not a place) $\to$
+    \textbf{PM-ZC154-01} and the geometry$\to$cost move.
+  \item Author-supplied provenance (the family) $\to$ \textbf{PM-ZC154-02}
+    and the re-scoping.
+\end{itemize}
+\textbf{Convergence at ZC154:} Branch~A prices the key; Branch~B stamps it;
+Branch~C is the author twice correcting the course --- once on ontology, once
+on provenance. The three meet at FIND-ZC154-01: GAP-ZC142-01's object now has
+type (ZC153) and form (this paper), stated wholly in established theorems.
+
+\smallskip
+\textbf{ZC154's contribution:} it converts the author's trio intuition into a
+form constraint on the missing coupling using only established theorems
+(narrowing GAP-ZC142-01); it registers the cross-face count's membership in
+the selection-signature family; it pre-commits the identifiability test any
+future derivation must face; and it keeps two scars that made the paper
+honest.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC154 (T-canonical +
+  corpus-recorded)}]
+\begin{tabular}{@{}p{7.2cm}p{7.2cm}@{}}
+\toprule
+Quantity & Value / form \\
+\midrule
+$\ds,\ \nm,\ D$ (T-canonical) & $3,\ 5,\ 15$ \\
+instability floor & $\epsz = |I_{\rm eff}-\ln2| \approx 0.00755$ \\
+sector-floor lattice & $0.007494$ (EM/strong) $\cdots$ $0.007705$ (W);
+  $\varepsilon_{\rm univ}\approx0.007599$ (geometric mean) \\
+price per tick ($\kappa_R$) & $\ln 15/15$ per count \\
+mode-redundancy ratio & $\mathcal{R} = |\Ztf|/\varphi(|\Ztf|) = 15/8$ \\
+the signature (ZC102) & $\varphi(15) = (\ds{-}1)(\nm{-}1) = \ds{+}\nm = 8$ \\
+uniqueness corroboration & $(p{-}1)(q{-}1)=p{+}q \iff (p{-}2)(q{-}2)=3
+  \iff (3,5)$; machine-scanned to $2000$: sole solution \\
+off-gauge separation (at $(3,7)$) & modes $8$; additive $10$; cross-face
+  $12$ \\
+ground-state limits (COR-MC-03) & $\mathcal{V}_P\to15$: $M_H\to0$;
+  $\DKL\to0$: $m\to m_0$ \\
+\bottomrule
+\end{tabular}
+\end{keybox}
+
+\noindent\emph{Gauge:} T-canonical ($\ds=3$, $\nm=5$).
+\emph{CRF-specific lock:} zero items touched. \emph{Routing:} standalone,
+deferred to Part~Q. \emph{Pillars:} ZC153, ZC152, ZC151, ZC150, ZC132,
+ZC146, ZC142, ZC139, ZC101; Axiom~3, Axiom~12, COR-ZC54-01, COR-MC-03,
+FIND-MC-03; the selection-signature family.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+We asked what shape the missing key must have, and the building answered in
+the only language it has ever spoken: price. Every door here charges a toll;
+even the vacuum pays rent; and the one state that would cost nothing is not a
+room at all but the direction every corridor runs --- read off the flow,
+never entered, its floor guarded by a positive number the framework proved it
+cannot lower. So the key, when it is cut, will be a paying key: it will move
+the world toward the priceless state one costed step at a time, and any
+candidate that claims to hold a beautiful room open for free will be turned
+away at the door by theorems older than the search itself. Along the way the
+building corrected us twice --- once when we mistook a direction for a
+destination, and once when we mistook its oldest signature for a new
+discovery --- and both corrections made the map truer. The door now has a
+type, a form, a price, and a test. What it does not yet have is a key.
+
+\begin{center}
+\itshape
+The direction is real; the destination is a limit;\\
+and the key, when it comes, will be one that pays.
+\end{center}
+
+\end{document}

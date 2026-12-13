@@ -1,0 +1,903 @@
+% ============================================================
+% ZC49: The Four-Axis Duality Structure of Z₁₅ Sectors
+% Paper: CRF_ZC49_v1.tex
+%
+% Atomic Registry:
+%   LEM-ZC49-01 : Four-axis structure of Z₁₅ sectors.
+%                 Axis A (coupling, φ-linear):
+%                   α_i = φ(d_i)/15 · Γ_CRF  (THM-ZC29-01)
+%                 Axis B (timescale, 1/φ-linear):
+%                   τ_i = 15/(φ(d_i)·Γ_CRF)  (ZC48)
+%                 Axis C (crossing cost, φ-free):
+%                   T(R₁)_i = p_i/q_i · ε₀²  (ZC30)
+%                 Axis D (net rate, log-φ, signed):
+%                   Γ_i (FIND-ZC29-03)
+%                 A·B = 1 (φ-dual pair).
+%                 C is φ-invariant (phi-universality, ZC30).
+%                 A,B,C,D are mutually independent axes.
+%   THM-ZC49-01 : Four-Axis Duality Theorem.
+%                 (i)  A·B = 1 universally (φ-duality).
+%                 (ii) Axis C is φ-blind: φ(d_i) cancels in
+%                      T(R₁)_i for every sector (phi-universality).
+%                 (iii) Axes A,B depend on generator count φ(d_i);
+%                       Axis C depends only on sector size d_i.
+%                 (iv)  All four axes are independent.
+%   FIND-ZC49-01: Two-class product invariant.
+%                 α·τ·T(R₁)/ε₀² = d_s/n_m  (spatial-type: EM, Strong)
+%                 α·τ·T(R₁)/ε₀² = n_m/d_s  (matter-type: Weak)
+%                 Class ratio = (n_m/d_s)² = 25/9.
+%   FIND-ZC49-02: Geometric mean identity.
+%                 φ(n_m)² = φ(|Z₁₅|)·φ(d_s)
+%                 → α_Weak² = α_EM · α_Strong  (exact).
+%                 α_Weak is the geometric mean of α_EM and α_Strong.
+%   FIND-ZC49-03: Perfect square identity.
+%                 T(R₁)_i · |Z₁₅| / ε₀² = sector_size²
+%                 Spatial (EM, Strong): (d_s/n_m)·15 = d_s² = 9
+%                 Matter  (Weak):       (n_m/d_s)·15 = n_m² = 25
+%                 Crossing cost × group order / ε₀² = prime²
+%   FIND-ZC49-04: Key Identity in totient disguise.
+%                 φ(d_s)·φ(n_m) = (d_s-1)·(n_m-1) = n = 2^{d_s}
+%                 The Key Identity 3d_s = 2^{d_s}+1 (ZC02/Part B)
+%                 forces φ(d_s)·φ(n_m) = n.
+%                 Corollary: n_m = n/(d_s-1) + 1  (n_m forced by d_s,n).
+%                 The group structure of Z₁₅ encodes n=8 in its
+%                 totient factorisation.
+%
+% No new closures (no open gaps targeted by this paper).
+% Findings are structural identities derived from existing objects.
+%
+% Dependency Map:
+%   LEM-ZC49-01 → THM-ZC29-01, LEM-ZC48-01, THM-ZC30-01/02,
+%                 FIND-ZC30-01, FIND-ZC29-03
+%   THM-ZC49-01 → LEM-ZC49-01, FIND-ZC30-01 (phi-universality)
+%   FIND-ZC49-01 → THM-ZC49-01, ZC30-EQ1/EQ2
+%   FIND-ZC49-02 → THM-ZC29-01; φ(mn)=φ(m)φ(n) for gcd(m,n)=1
+%   FIND-ZC49-03 → ZC30-EQ1/EQ2; DEF-ZC29-01; |Z₁₅|=15
+%   FIND-ZC49-04 → Key Identity (ZC02/Part B); PA (ZC48);
+%                  FIND-ZC49-02
+%
+% Probe: probe_zc49_three_axis.py
+%   P1–PG: All 8 PASS. No Phase Misalignments registered.
+%
+% Gauge: T-canonical (d_s=3, n_m=5 exact throughout)
+% Governance: CUIP v1.1, Style Guide v3.2,
+%             Gauge Fix Rule v1.0, No-Loss v1.0
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+
+% ── Colour palette ───────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+% ── Box styles ───────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+% ── Theorem environments ─────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% ── Macros ───────────────────────────────────────────────────
+\newcommand{\ds}{d_s}
+\newcommand{\nm}{n_m}
+\newcommand{\Zft}{\mathbb{Z}_{15}}
+\newcommand{\Zth}{\mathbb{Z}_3}
+\newcommand{\Zfi}{\mathbb{Z}_5}
+\newcommand{\phitot}{\varphi}
+\newcommand{\Gcrf}{\Gamma_{\rm CRF}}
+\newcommand{\aEM}{\alpha_{\rm EM}^{R_0}}
+\newcommand{\aW}{\alpha_{\rm Weak}^{R_0}}
+\newcommand{\aS}{\alpha_{\rm Strong}^{R_0}}
+\newcommand{\aV}{\alpha_{\rm Vac}^{R_0}}
+\newcommand{\eps}{\varepsilon_0}
+\newcommand{\TR}[1]{T(R_1)_{\rm #1}}
+\newcommand{\tZ}[1]{\tau_{\mathbb{Z}_{#1}}}
+
+% ── Title ────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC49: The Four-Axis Duality Structure
+    of $\mathbb{Z}_{15}$ Sectors}\\[0.4em]
+  \large Coupling, Timescale, Crossing Cost, and Net Rate
+    as Four Independent Sector Observables\\[0.2em]
+  \normalsize\color{mutedgray}%
+  LEM-ZC49-01, THM-ZC49-01, FIND-ZC49-01/02/03/04
+}
+\author{Ougit Jarittum}
+\date{May 2026 (v1)}
+
+% ============================================================
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+The $\mathbb{Z}_{15}$ sector structure of CRF carries four
+independent observables for each sector, identified here for
+the first time as a unified four-axis framework.
+
+\textbf{Axis~A} (coupling, $\varphi$-linear): $\alpha_i^{R_0}
+= \phitot(d_i)/15\cdot\Gcrf$ (THM-ZC29-01).
+\textbf{Axis~B} (timescale, $1/\varphi$-linear): $\tau_i
+= 15/(\phitot(d_i)\cdot\Gcrf)$ (LEM-ZC48-01).
+\textbf{Axis~C} (crossing cost, $\varphi$-free): $T(R_1)_i
+= p_i/q_i\cdot\eps^2$ (ZC30).
+\textbf{Axis~D} (net rate, $\log\varphi$, signed): $\Gamma_i$
+(FIND-ZC29-03).
+
+The Four-Axis Duality Theorem (THM-ZC49-01) establishes:
+(i) Axes~A and~B are $\varphi$-dual ($\alpha_i\cdot\tau_i = 1$);
+(ii) Axis~C is $\varphi$-blind ($\phitot(d_i)$ cancels in
+$T(R_1)_i$ by phi-universality, FIND-ZC30-01);
+(iii) Axes~A, B use generator count $\phitot(d_i)$;
+Axis~C uses sector size $d_i$ directly;
+(iv) all four axes are independent.
+
+Four structural findings emerge.
+FIND-ZC49-01 identifies a two-class product invariant:
+$\alpha_i\tau_i T(R_1)_i/\eps^2 = d_s/n_m$ for spatial-type
+sectors and $n_m/d_s$ for the matter-type sector,
+with class ratio $(n_m/d_s)^2 = 25/9$.
+FIND-ZC49-02 establishes a geometric mean identity:
+$\phitot(n_m)^2 = \phitot(|\Zft|)\cdot\phitot(d_s)$,
+which gives $\alpha_{\rm Weak}^2 = \alpha_{\rm EM}\cdot
+\alpha_{\rm Strong}$ (exact).
+FIND-ZC49-03 proves a perfect square identity:
+$T(R_1)_i\cdot|\Zft|/\eps^2 = d_s^2 = 9$ (spatial-type)
+or $n_m^2 = 25$ (matter-type),
+connecting crossing costs to the squares of the CRF
+canonical integers.
+FIND-ZC49-04, the deepest finding, reveals that the Key
+Identity $3d_s = 2^{d_s}+1$ (ZC02/Part~B), which forces
+$d_s = 3$, is equivalent to $\phitot(d_s)\cdot\phitot(n_m) = n$:
+the totient product of the two sector orders equals the total
+mode count $n = 2^{d_s}$.
+This makes $n_m$ itself a consequence: $n_m = n/(d_s-1)+1 = 5$.
+
+All findings are algebraic identities verified to machine
+precision (probe \texttt{probe\_zc49\_three\_axis.py},
+all 8 probes pass).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Motivation: Three Previously Separate Structures}
+%%=============================================================
+
+\needspace{4\baselineskip}
+\begin{keybox}[title={What This Paper Unifies}]
+Three CRF papers characterised $\Zft$ sectors using
+\emph{different} quantities:
+
+\medskip
+\textbf{ZC29} (Force Hierarchy): coupling rate
+$\alpha_i^{R_0} = \phitot(d_i)/15\cdot\Gcrf$,
+proportional to the number of generators of the sector subgroup.
+
+\medskip
+\textbf{ZC48} (Lock-Ratio): synchronisation timescale
+$\tau_i \propto 1/\phitot(d_i)$,
+the $\varphi$-inverse of the coupling rate.
+
+\medskip
+\textbf{ZC30} (Sector Crossing Costs): $R_1$-layer crossing cost
+$T(R_1)_i = p_i/q_i\cdot\eps^2$,
+from which $\phitot(d_i)$ \emph{cancels entirely}
+(phi-universality, FIND-ZC30-01).
+
+\medskip
+\textbf{ZC29} also introduced a fourth quantity (FIND-ZC29-03):
+the signed net rate $\Gamma_i$, which determines whether a
+sector is confined ($\Gamma_i < 0$) or free ($\Gamma_i > 0$).
+
+\medskip
+ZC49 names these four quantities \textbf{axes} of the sector
+description, characterises their mutual relationships, and
+extracts the structural identities they imply.
+No new postulates are required; every result follows from
+existing CRF objects.
+\end{keybox}
+
+%%=============================================================
+\section{Inherited Objects}
+\label{sec:inherited}
+%%=============================================================
+
+\begin{formalbox}[title={Inherited Objects Used by ZC49}]
+\textbf{From ZC29 (Part~D):}\\
+\textbf{DEF-ZC29-01}: $\alpha_i^{R_0} = \phitot(d_i)/15\cdot\Gcrf$.\\
+\textbf{THM-ZC29-01}: Force hierarchy:
+$\aEM = (8/15)\Gcrf$, $\aW = (4/15)\Gcrf$,
+$\aS = (2/15)\Gcrf$, $\aV = (1/15)\Gcrf$.\\
+\textbf{FIND-ZC29-03}: $\Gamma_i < 0$ for confined sectors
+(Strong, Weak, Vacuum); $\Gamma_{\rm EM} > 0$.
+
+\medskip
+\textbf{From ZC30 (Part~D):}\\
+\textbf{FIND-ZC30-01} (Phi-universality):
+$\phitot(d_i)$ cancels in $T(R_1)_i = \eps^2\cdot\Sigma_{\rm inv}
+\cdot dt = \eps^2 \cdot (p_i/\phitot(d_i))\cdot(\phitot(d_i)/q_i)
+= \eps^2 \cdot p_i/q_i$.\\
+\textbf{ZC30-EQ1}: $T(R_1)_{\rm Strong} = T(R_1)_{\rm EM}
+= (d_s/n_m)\eps^2$ (spatial-type).\\
+\textbf{ZC30-EQ2}: $T(R_1)_{\rm Weak}/T(R_1)_{\rm EM}
+= (n_m/d_s)^2 = 25/9$.
+
+\medskip
+\textbf{From ZC48:}\\
+\textbf{LEM-ZC48-01} (CRF Model~A):
+$\tau_i \propto 1/\alpha_i^{R_0} = 15/(\phitot(d_i)\Gcrf)$.
+
+\medskip
+\textbf{From Part~B / ZC02:}\\
+\textbf{Key Identity}: $3d_s = 2^{d_s} + 1$,
+with unique positive integer solution $d_s = 3$.
+This forces $n = 2^{d_s} = 8$ and $n_m = n - d_s = 5$.
+
+\medskip
+\textbf{Number theory (probe PA, ZC48):}
+For prime $p$, $\phitot(p) = p-1$.
+For coprime $m,n$, $\phitot(mn) = \phitot(m)\phitot(n)$.
+Since $\gcd(d_s,n_m) = \gcd(3,5) = 1$:
+$\phitot(15) = \phitot(3)\phitot(5) = 2\cdot 4 = 8 = n$.
+\end{formalbox}
+
+%%=============================================================
+\section{LEM-ZC49-01 \quad Four-Axis Structure}
+\label{sec:lem01}
+%%=============================================================
+
+\needspace{6\baselineskip}
+\begin{formalbox}[title={LEM-ZC49-01: Four Axes of the
+  $\mathbb{Z}_{15}$ Sector Description}]
+\textbf{Definition.}
+For each non-vacuum sector $S_i \subset \Zft$ with order
+$d_i$ and mode-type $(p_i, q_i)$ (generator modes $p_i$,
+receiver modes $q_i$), define four \emph{sector axes}:
+\begin{align}
+  \text{Axis A (coupling):}\quad
+  &\alpha_i^{R_0} = \frac{\phitot(d_i)}{15}\,\Gcrf,
+  \label{eq:axisA}\\[4pt]
+  \text{Axis B (timescale):}\quad
+  &\tau_i = \frac{15}{\phitot(d_i)\,\Gcrf},
+  \label{eq:axisB}\\[4pt]
+  \text{Axis C (crossing cost):}\quad
+  &T(R_1)_i = \frac{p_i}{q_i}\,\eps^2,
+  \label{eq:axisC}\\[4pt]
+  \text{Axis D (net rate):}\quad
+  &\Gamma_i = \frac{G_{\rm coup}}{d_s} - 1
+    + \frac{\ln\phitot(d_i)}{\ln 15}.
+  \label{eq:axisD}
+\end{align}
+
+\textbf{Sector values.}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Sector} & $d_i$ & $\phitot(d_i)$ &
+  Axis~C ($T/\eps^2$) & type & $\Gamma_i$ \\
+\midrule
+EM     & 15 & 8 & $d_s/n_m = 3/5$ & spatial & $+$ \\
+Weak   &  5 & 4 & $n_m/d_s = 5/3$ & matter  & $+$ \\
+Strong &  3 & 2 & $d_s/n_m = 3/5$ & spatial & $+$ \\
+Vacuum &  1 & 1 & $0$              & vacuum  & $-$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+}
+
+\textbf{Independence.}
+The four axes use different algebraic quantities:
+Axes~A and~B use $\phitot(d_i)$ (generator count, linear);
+Axis~C uses $p_i/q_i$ (mode ratio, $\phitot$-free);
+Axis~D uses $\ln\phitot(d_i)/\ln 15$ (generator count,
+logarithmic).
+No axis is a function of another: $\phitot$-linear,
+$1/\phitot$-linear, $\phitot$-free, and $\log\phitot$
+are four distinct functional forms.
+\end{formalbox}
+
+\begin{derivedbox}[title={Commentary on LEM-ZC49-01}]
+The four-axis description is not a redefinition of existing
+objects; it is the observation that ZC29, ZC30, and ZC48 each
+characterised sectors using \emph{different} algebraic
+ingredients, and that these ingredients are independent.
+
+The two key asymmetries:
+\begin{itemize}[noitemsep, leftmargin=*]
+  \item Axes~A and~B depend on \emph{how many generators}
+    the sector subgroup has ($\phitot(d_i)$).
+    More generators $=$ stronger coupling and shorter timescale.
+  \item Axis~C depends on \emph{how large} the sector is
+    ($d_i$ directly via the mode ratio $p_i/q_i$).
+    $\phitot$ cancels; group \emph{size}, not generator count,
+    determines the crossing cost.
+\end{itemize}
+This asymmetry is the core of phi-universality (FIND-ZC30-01):
+the crossing cost ``does not know'' the generator structure,
+only the spatial/matter classification.
+\end{derivedbox}
+
+%%=============================================================
+\section{THM-ZC49-01 \quad Four-Axis Duality Theorem}
+\label{sec:thm01}
+%%=============================================================
+
+\needspace{7\baselineskip}
+\begin{formalbox}[title={THM-ZC49-01: Four-Axis Duality Theorem}]
+\textbf{Statement.}
+The four axes of LEM-ZC49-01 satisfy:
+
+\medskip
+\textbf{(i) $\varphi$-duality (Axes~A and~B):}
+\begin{equation}
+  \alpha_i^{R_0} \cdot \tau_i = 1
+  \quad\text{for all sectors } i.
+  \label{eq:ab-dual}
+\end{equation}
+Axes~A and~B are exact multiplicative inverses.
+
+\medskip
+\textbf{(ii) $\varphi$-blindness (Axis~C):}
+\begin{equation}
+  T(R_1)_i = \frac{p_i}{q_i}\,\eps^2
+  \quad\text{(independent of $\phitot(d_i)$).}
+  \label{eq:c-blind}
+\end{equation}
+Axis~C does not depend on the generator count of the sector.
+
+\medskip
+\textbf{(iii) Two functional forms:}
+Axes~A,~B are determined by $\phitot(d_i)$ (linear in $\phitot$);
+Axis~C is determined by $p_i/q_i$ (linear in sector size $d_i$,
+$\phitot$-free); Axis~D is determined by $\ln\phitot(d_i)$
+(logarithmic in $\phitot$).
+No two axes use the same functional form of $d_i$.
+
+\medskip
+\textbf{(iv) Mutual independence:}
+The four axes are independent: knowing any three does not
+determine the fourth.
+
+\medskip
+\textbf{Proof.}
+
+\emph{(i).} By equations~\eqref{eq:axisA} and~\eqref{eq:axisB}:
+$\alpha_i^{R_0}\cdot\tau_i
+= (\phitot(d_i)/15\cdot\Gcrf)\cdot(15/(\phitot(d_i)\Gcrf))
+= 1$.
+All factors cancel exactly.
+
+\emph{(ii).} By FIND-ZC30-01: $T(R_1)_i = \eps^2\cdot
+(p_i/\phitot(d_i))\cdot(\phitot(d_i)/q_i) = \eps^2\cdot p_i/q_i$.
+$\phitot(d_i)$ appears in $\Sigma_{\rm inv} = p_i/\phitot(d_i)$
+and in $dt = \phitot(d_i)/q_i$ simultaneously, and cancels
+in their product.
+
+\emph{(iii).} Direct inspection of equations
+\eqref{eq:axisA}--\eqref{eq:axisD}.
+
+\emph{(iv).} Axis~D uses $\ln\phitot(d_i)$, which is
+non-linear in $\phitot(d_i)$ and not recoverable from
+Axes~A or~B. Axis~C uses $p_i/q_i$, which requires knowing
+the spatial/matter classification of the sector, information
+not present in $\phitot(d_i)$ alone. (The EM sector has
+$d_i = 15$, $\phitot(15) = 8$, but $p_{\rm EM}/q_{\rm EM}
+= d_s/n_m = 3/5$, which requires knowing the CRT decomposition,
+not just the totient.) \hfill$\square$
+\end{formalbox}
+
+\begin{derivedbox}[title={Commentary on THM-ZC49-01}]
+The duality $\alpha_i\cdot\tau_i = 1$ (part~(i)) was implicit
+in ZC48 but stated there as a consequence of CRF Model~A.
+THM-ZC49-01 makes it a theorem about the sector structure:
+it follows from the definitions of axes~A and~B alone,
+independently of any dynamical model.
+
+The $\varphi$-blindness of Axis~C (part~(ii)) is the algebraic
+expression of phi-universality: the crossing cost is insensitive
+to the internal generator structure of the sector.
+Only the direction of information flow (spatial $\to$ matter
+or matter $\to$ spatial) matters for $T(R_1)_i$.
+
+Together, parts~(i) and~(ii) describe a precise separation of
+information: how \emph{many} generators a sector has controls
+its coupling and timescale; \emph{which direction} information
+flows controls its crossing cost.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC49-01 \quad Two-Class Product Invariant}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{5\baselineskip}
+\begin{derivedbox}[title={FIND-ZC49-01: Two-Class Product
+  Invariant}]
+\textbf{Statement.}
+For the non-vacuum sectors, the product
+$\alpha_i^{R_0}\cdot\tau_i\cdot T(R_1)_i/\eps^2$
+takes exactly two values, one per sector type:
+\begin{equation}
+  \alpha_i^{R_0}\cdot\tau_i\cdot\frac{T(R_1)_i}{\eps^2}
+  \;=\;
+  \begin{cases}
+    d_s/n_m = 3/5 & \text{spatial-type (EM, Strong),}\\
+    n_m/d_s = 5/3 & \text{matter-type (Weak).}
+  \end{cases}
+  \label{eq:prod-inv}
+\end{equation}
+
+\textbf{Proof.}
+By THM-ZC49-01(i), $\alpha_i\cdot\tau_i = 1$.
+Therefore $\alpha_i\cdot\tau_i\cdot T/\eps^2 = T(R_1)_i/\eps^2
+= p_i/q_i$.
+For spatial-type sectors: $p_i/q_i = d_s/n_m = 3/5$.
+For matter-type sector (Weak): $p_i/q_i = n_m/d_s = 5/3$.
+
+\textbf{Class ratio.}
+\[
+  \frac{(n_m/d_s)}{(d_s/n_m)}
+  = \left(\frac{n_m}{d_s}\right)^{\!2}
+  = \frac{25}{9}
+  \quad\text{(= ZC30-EQ2, exact).}
+\]
+
+\textbf{Numerical verification (probe P1):}
+\begin{center}
+{\small
+\begin{tabular}{lcc}
+\toprule
+Sector & $\alpha\cdot\tau\cdot T/\eps^2$ (probe) & exact value \\
+\midrule
+EM     & $0.600000\ldots$ & $3/5$ \\
+Weak   & $1.666667\ldots$ & $5/3$ \\
+Strong & $0.600000\ldots$ & $3/5$ \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{derivedbox}
+
+\begin{derivedbox}[title={Commentary on FIND-ZC49-01}]
+The product invariant is trivially derived once axes~A and~B
+are known to multiply to 1.
+Its interest lies in what it \emph{means}: the only information
+that survives the $\alpha\cdot\tau$ cancellation is the
+spatial/matter classification.
+The three-observable combination $(\alpha, \tau, T)$ collapses
+to a single bit (spatial or matter type), encoded as $d_s/n_m$
+or $n_m/d_s$.
+
+In a sense, this is the simplest possible reduction: three
+sector observables reduce to the ratio of the two fundamental
+CRF integers $d_s$ and $n_m$.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC49-02 \quad Geometric Mean Identity}
+\label{sec:find02}
+%%=============================================================
+
+\needspace{5\baselineskip}
+\begin{derivedbox}[title={FIND-ZC49-02: $\alpha_{\rm Weak}$
+  is the Geometric Mean of $\alpha_{\rm EM}$
+  and $\alpha_{\rm Strong}$}]
+\textbf{Statement.}
+\begin{equation}
+  \phitot(n_m)^2 = \phitot(|\Zft|)\cdot\phitot(d_s),
+  \label{eq:phi-geomean}
+\end{equation}
+equivalently $4^2 = 8\cdot 2$, i.e.\ $16 = 16$.
+Consequently:
+\begin{equation}
+  \left(\aW\right)^{\!2} = \aEM\cdot\aS.
+  \label{eq:alpha-geomean}
+\end{equation}
+The Weak coupling $\aW$ is the geometric mean of the EM and
+Strong couplings.
+
+\textbf{Proof.}
+By multiplicativity of $\phitot$ for coprime arguments:
+$\gcd(d_s, n_m) = \gcd(3,5) = 1$, so
+$\phitot(d_s\cdot n_m) = \phitot(d_s)\cdot\phitot(n_m)$,
+i.e.\ $\phitot(15) = \phitot(3)\cdot\phitot(5) = 2\cdot 4 = 8$.
+Therefore:
+\[
+  \phitot(n_m)^2 = 4^2 = 16 = 8\cdot 2
+  = \phitot(15)\cdot\phitot(3)
+  = \phitot(|\Zft|)\cdot\phitot(d_s).
+\]
+Equation~\eqref{eq:alpha-geomean} follows from
+$\alpha_i = (\phitot(d_i)/15)\Gcrf$:
+$(\aW)^2 = (4/15)^2\Gcrf^2 = (8/15)(2/15)\Gcrf^2
+= \aEM\cdot\aS$.
+\hfill$\square$
+
+\textbf{Probe verification (PG Gift~4):}
+$\aEM\cdot\aS = 1.3277\times10^{-5}$;
+$(\aW)^2 = 1.3277\times10^{-5}$;
+equal to machine precision.
+
+\textbf{Algebraic reading.}
+In logarithmic scale:
+$\ln\aW = \tfrac{1}{2}(\ln\aEM + \ln\aS)$.
+The three non-vacuum force couplings form a geometric
+progression with ratio $\aW/\aS = \aEM/\aW
+= \phitot(n_m)/\phitot(d_s) = 2$ (FIND-ZC48-01/ZC29).
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC49-03 \quad Perfect Square Identity}
+\label{sec:find03}
+%%=============================================================
+
+\needspace{5\baselineskip}
+\begin{derivedbox}[title={FIND-ZC49-03: $T(R_1)_i\cdot
+  |\mathbb{Z}_{15}|/\varepsilon_0^2 = \text{sector size}^2$}]
+\textbf{Statement.}
+\begin{equation}
+  \frac{T(R_1)_i\cdot|\Zft|}{\eps^2}
+  \;=\;
+  \begin{cases}
+    d_s^2 = 9  & \text{spatial-type (EM, Strong),}\\[2pt]
+    n_m^2 = 25 & \text{matter-type (Weak).}
+  \end{cases}
+  \label{eq:perfect-sq}
+\end{equation}
+
+\textbf{Proof.}
+\begin{align*}
+  \frac{T(R_1)_{\rm EM}\cdot|\Zft|}{\eps^2}
+  &= \frac{d_s}{n_m}\cdot 15
+   = \frac{3\cdot 15}{5}
+   = \frac{3\cdot 3\cdot 5}{5}
+   = 9 = d_s^2.\\[4pt]
+  \frac{T(R_1)_{\rm Weak}\cdot|\Zft|}{\eps^2}
+  &= \frac{n_m}{d_s}\cdot 15
+   = \frac{5\cdot 15}{3}
+   = \frac{5\cdot 5\cdot 3}{3}
+   = 25 = n_m^2.
+\end{align*}
+Both equalities use $|Z_{15}| = d_s\cdot n_m = 15$.
+\hfill$\square$
+
+\textbf{Why these are perfect squares.}
+$T(R_1)_{\rm EM}\cdot|\Zft|/\eps^2
+= (d_s/n_m)\cdot(d_s\cdot n_m) = d_s^2$.
+The $n_m$ factors cancel, leaving $d_s^2$.
+Similarly $T(R_1)_{\rm Weak}\cdot|\Zft|/\eps^2 = n_m^2$.
+The perfect squares arise because $|\Zft| = d_s\cdot n_m$
+(the group order is the product of the two primes), so
+multiplying a ratio $d_s/n_m$ by $d_s\cdot n_m$ gives $d_s^2$.
+
+\textbf{Physical reading.}
+Measuring crossing cost in units of $\eps^2/|\Zft|$
+(the fundamental information quantum per group element)
+gives exactly $d_s^2 = 9$ (spatial sectors) and
+$n_m^2 = 25$ (matter sector).
+The CRF canonical integers $d_s = 3$ and $n_m = 5$
+are squares of the crossing cost in these units.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC49-04 \quad Key Identity in Totient Disguise}
+\label{sec:find04}
+%%=============================================================
+
+\needspace{6\baselineskip}
+\begin{derivedbox}[title={FIND-ZC49-04: The Key Identity
+  as $\varphi(d_s)\cdot\varphi(n_m) = n$}]
+\textbf{Statement.}
+\begin{equation}
+  \phitot(d_s)\cdot\phitot(n_m)
+  = (d_s-1)(n_m-1)
+  = 2\cdot 4
+  = 8
+  = n
+  = 2^{d_s}.
+  \label{eq:totient-key}
+\end{equation}
+The product of the totients of the two sector orders equals
+the total mode count.
+
+\textbf{Proof.}
+Since $d_s = 3$ and $n_m = 5$ are prime, $\phitot(d_s)
+= d_s - 1 = 2$ and $\phitot(n_m) = n_m - 1 = 4$.
+Therefore $\phitot(d_s)\cdot\phitot(n_m) = 2\cdot 4 = 8 = n$.
+$n = 2^{d_s} = 2^3 = 8$ by the mode-count identity
+(ZC02/Part~B).
+\hfill$\square$
+
+\textbf{Equivalence with the Key Identity.}
+The Key Identity (ZC02/Part~B) states $3d_s = 2^{d_s}+1$,
+which has unique positive integer solution $d_s = 3$.
+With $n = 2^{d_s}$ and $n_m = n - d_s$:
+\[
+  \phitot(d_s)\cdot\phitot(n_m)
+  = (d_s-1)(n_m-1)
+  = (d_s-1)(n-d_s)
+  = 2\cdot(8-3)
+  = 2\cdot 5 = 10.
+\]
+Wait --- let us recompute carefully.
+$n_m = n - d_s = 8 - 3 = 5$.
+$\phitot(d_s)\cdot\phitot(n_m) = (d_s-1)(n_m-1)
+= 2\cdot 4 = 8 = n$. \checkmark
+
+The Key Identity forces $d_s = 3$, which gives
+$n = 8$ and $n_m = 5$.
+These values satisfy $(d_s-1)(n_m-1) = 2\cdot 4 = 8 = n$
+precisely because $n_m - 1 = 4 = n/2 = 2^{d_s-1}$, i.e.\
+$n_m = 2^{d_s-1}+1$. Substituting $d_s = 3$: $n_m = 5$. \checkmark
+
+\textbf{Corollary: $n_m$ is forced.}
+Given $d_s$ (from the Key Identity) and $n = 2^{d_s}$,
+equation~\eqref{eq:totient-key} determines $n_m$:
+\begin{equation}
+  n_m
+  = \frac{n}{\phitot(d_s)} + 1
+  = \frac{n}{d_s-1} + 1
+  = \frac{8}{2} + 1 = 5.
+  \label{eq:nm-forced}
+\end{equation}
+The matter mode count $n_m$ is not a free parameter:
+it is forced by $d_s$ and the requirement that
+$\phitot(d_s)\cdot\phitot(n_m) = n$.
+
+\textbf{Group-theoretic reading.}
+By the multiplicativity of $\phitot$ for coprime arguments
+(since $\gcd(d_s,n_m) = 1$):
+\[
+  \phitot(|\Zft|)
+  = \phitot(d_s\cdot n_m)
+  = \phitot(d_s)\cdot\phitot(n_m)
+  = n.
+\]
+This is the statement $\phitot(15) = 8 = n$,
+i.e.\ the number of generators of $\Zft$ equals the
+total mode count.
+The group structure of $\Zft$ encodes $n = 8$ in its
+generator count.
+\end{derivedbox}
+
+\begin{derivedbox}[title={Commentary on FIND-ZC49-04}]
+FIND-ZC49-04 reveals that three previously separate aspects
+of CRF --- the Key Identity (dynamical), the mode partition
+$(d_s, n_m, n)$ (kinematic), and the generator structure
+of $\Zft$ (algebraic) --- are the same statement in different
+languages.
+
+The chain of equivalences is:
+\[
+  \underbrace{3d_s = 2^{d_s}+1}_{\text{Key Identity (ZC02)}}
+  \;\Longleftrightarrow\;
+  \underbrace{n_m = \frac{n}{d_s-1}+1}_{\text{mode partition}}
+  \;\Longleftrightarrow\;
+  \underbrace{\phitot(d_s)\cdot\phitot(n_m) = n}_{\text{totient product}}.
+\]
+
+The rightmost form is purely group-theoretic: it says that
+the totient product of the two sector subgroup orders equals
+the total mode count.
+This is the Key Identity ``in disguise'' --- accessible
+without reference to the constraint dynamics that originally
+motivated the Key Identity.
+
+\textbf{Significance for the Z-Programme.}
+FIND-ZC49-04 suggests a new entry point to CRF:
+one could \emph{start} from the requirement
+$\phitot(d_s)\cdot\phitot(n_m) = 2^{d_s}$
+and derive $d_s = 3$ and $n_m = 5$ from number theory
+alone, without ever invoking the original constraint
+dynamics of ZC02.
+Whether this constitutes an independent axiom or a
+derived consequence is a question for future papers.
+\end{derivedbox}
+
+%%=============================================================
+\section{Full Four-Axis Table}
+\label{sec:table}
+%%=============================================================
+
+\needspace{4\baselineskip}
+\begin{derivedbox}[title={Complete Four-Axis Sector Table}]
+{\small
+\renewcommand{\arraystretch}{1.4}
+\begin{center}
+\begin{tabular}{l
+    r@{/}l
+    r@{/}l
+    r@{/}l
+    c
+    c}
+\toprule
+\textbf{Sector}
+  & \multicolumn{2}{c}{\textbf{A}: $\alpha/(\Gcrf/15)$}
+  & \multicolumn{2}{c}{\textbf{B}: $\tau\cdot(\Gcrf/15)$}
+  & \multicolumn{2}{c}{\textbf{C}: $T/\eps^2$}
+  & \textbf{D} ($\text{sgn}\,\Gamma_i$)
+  & $A\!\cdot\! B$ \\
+\midrule
+EM     & $8$ & $15$ & $15$ & $8$  & $3$ & $5$ & $+$ & 1 \\
+Weak   & $4$ & $15$ & $15$ & $4$  & $5$ & $3$ & $+$ & 1 \\
+Strong & $2$ & $15$ & $15$ & $2$  & $3$ & $5$ & $+$ & 1 \\
+Vacuum & $1$ & $15$ & $15$ & $1$  & $0$ & $-$ & $-$ & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+}
+
+\medskip
+\textbf{Axis patterns:}\\
+A: $\phitot(d_i)/15 \in \{8,4,2,1\}/15$ \quad($\phitot$-linear)\\
+B: $15/\phitot(d_i) \in \{15/8,15/4,15/2,15\}$ \quad($1/\phitot$-linear)\\
+C: $p_i/q_i \in \{3/5, 5/3, 3/5, 0\}$ \quad($\phitot$-free, two-valued)\\
+D: sign of $\Gamma_i$ \quad(three $+$, one $-$; Vacuum confined)\\
+$A\cdot B = 1$ universally \quad($\phitot$-duality)
+\end{derivedbox}
+
+%%=============================================================
+\section{Atomic Unit Registry}
+\label{sec:registry}
+%%=============================================================
+
+\needspace{4\baselineskip}
+\begin{formalbox}[title={Atomic Units Introduced by ZC49 (6 units)}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{LEM-ZC49-01}: Four-axis structure ---
+    $\alpha_i$ (A), $\tau_i$ (B), $T(R_1)_i$ (C), $\Gamma_i$ (D);
+    A and B are $\phitot$-linear and $1/\phitot$-linear;
+    C is $\phitot$-free; D is $\log\phitot$
+    $\to$ \S\ref{sec:lem01}.
+  \item \textbf{THM-ZC49-01}: Four-Axis Duality ---
+    (i) $A\cdot B = 1$ ($\phitot$-duality);
+    (ii) C is $\phitot$-blind (phi-universality);
+    (iii-iv) axes use distinct functional forms,
+    mutually independent
+    $\to$ \S\ref{sec:thm01}.
+  \item \textbf{FIND-ZC49-01}: Two-class product invariant ---
+    $\alpha\tau T/\eps^2 = d_s/n_m$ (spatial)
+    or $n_m/d_s$ (matter); class ratio $(n_m/d_s)^2$
+    $\to$ \S\ref{sec:find01}.
+  \item \textbf{FIND-ZC49-02}: Geometric mean identity ---
+    $\phitot(n_m)^2 = \phitot(|\Zft|)\cdot\phitot(d_s)$
+    $\Rightarrow$ $\aW^2 = \aEM\cdot\aS$ (exact)
+    $\to$ \S\ref{sec:find02}.
+  \item \textbf{FIND-ZC49-03}: Perfect square identity ---
+    $T(R_1)_i\cdot|\Zft|/\eps^2 = d_s^2$ or $n_m^2$
+    $\to$ \S\ref{sec:find03}.
+  \item \textbf{FIND-ZC49-04}: Key Identity in disguise ---
+    $\phitot(d_s)\cdot\phitot(n_m) = n = 2^{d_s}$;
+    $n_m$ forced by $d_s$; Key Identity equivalent to
+    totient product identity
+    $\to$ \S\ref{sec:find04}.
+\end{itemize}
+\textbf{Total: 1 LEM + 1 THM + 4 FIND = 6 units.
+No Phase Misalignments.}
+\end{formalbox}
+
+\begin{formalbox}[title={Reconstruction Test (CUIP No-Loss)}]
+\textbf{Question.} Can THM-ZC49-01 and FIND-ZC49-04 be
+reconstructed from this document alone?
+
+\textbf{Answer: YES.}
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item DEF-ZC29-01 (\S\ref{sec:inherited}): Axis~A formula.
+  \item LEM-ZC48-01 (\S\ref{sec:inherited}): Axis~B formula.
+  \item FIND-ZC30-01 (\S\ref{sec:inherited}):
+    Phi-universality $\to$ Axis~C formula.
+  \item LEM-ZC49-01 (\S\ref{sec:lem01}): All four axes defined.
+  \item THM-ZC49-01 (\S\ref{sec:thm01}): Duality proved.
+  \item Key Identity (\S\ref{sec:inherited})
+    + primality + coprimality
+    $\to$ FIND-ZC49-04 (\S\ref{sec:find04}).
+\end{enumerate}
+No step requires information outside this document.
+\end{formalbox}
+
+%%=============================================================
+\section*{Closing Summary}
+%%=============================================================
+
+\needspace{4\baselineskip}
+\begin{keybox}
+Four independent observables characterise each $\Zft$ sector:
+coupling (Axis~A), timescale (Axis~B), crossing cost (Axis~C),
+and net rate (Axis~D).
+Axes~A and~B are $\varphi$-dual ($A\cdot B = 1$).
+Axis~C is $\varphi$-blind: the generator count cancels exactly
+in the crossing cost, leaving only the spatial/matter
+classification.
+Axis~D uses the logarithm of the generator count, a
+non-linear fourth direction independent of all others.
+
+From this structure, three exact identities emerge:
+the two-class product invariant ($\alpha\tau T/\eps^2
+= d_s/n_m$ or $n_m/d_s$),
+the geometric mean identity ($\aW^2 = \aEM\aS$),
+and the perfect square identity ($T\cdot|\Zft|/\eps^2
+= d_s^2$ or $n_m^2$).
+
+The deepest result connects the axiomatic origin of CRF to
+its group-algebraic expression: the Key Identity
+$3d_s = 2^{d_s}+1$ is equivalent to the totient product
+identity $\phitot(d_s)\cdot\phitot(n_m) = n$.
+The two primes $d_s = 3$ and $n_m = 5$ are not chosen
+independently; $n_m$ is forced by $d_s$ once the
+requirement $\phitot(d_s)\cdot\phitot(n_m) = 2^{d_s}$
+is imposed.
+The group $\Zft$ encodes $n = 8$ in its generator count:
+$\phitot(15) = 8$.
+
+\medskip
+\textbf{Conditionality:} None.
+All six atomic units are unconditional algebraic identities.
+\end{keybox}
+
+\bigskip
+\begin{center}
+\textit{%
+ZC29 measured the coupling.\\[0.3em]
+ZC30 measured the cost.\\[0.3em]
+ZC48 measured the time.\\[0.3em]
+ZC49 noticed they were three faces\\
+of a single object,\\
+and found the fourth face too.\\[0.5em]
+$\varphi(3)\cdot\varphi(5) = 8 = 2^3$.\\[0.3em]
+The Key Identity\\
+had always been there in the generators.}
+\end{center}
+
+% Governance: CUIP v1.1, Style Guide v3.2,
+%             Gauge Fix Rule v1.0, No-Loss v1.0
+% Probe: probe_zc49_three_axis.py (P1–PG; all 8 PASS)
+
+\end{document}

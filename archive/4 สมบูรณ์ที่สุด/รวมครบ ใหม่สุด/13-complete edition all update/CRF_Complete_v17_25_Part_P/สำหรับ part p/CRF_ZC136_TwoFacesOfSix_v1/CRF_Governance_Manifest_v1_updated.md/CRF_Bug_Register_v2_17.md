@@ -1,0 +1,1459 @@
+# CRF Bug & Hazard Register — v2.17
+### Issues surfaced by Shadow Council (June 2026, ZC99 v2 → ZC130 v2.2 sessions)
+### Now also contains the NOT-Result Register (mapped boundaries) — see foot of file.
+### v2 update: BUG-KAPPA-COLLISION resolved by the ZC117–122 floor-block arc
+### v2.1 update: BUG-K-COLLISION registered (HIGH, OPEN) from ZC123
+### v2.2 update: PM-ZC124-02 (causation-from-a-corrupt-cell) + σ_post provenance CLOSED (ZC123 v2 / ZC124 v2 / V20.6 erratum)
+### v2.3 update: GAP-ZC128-01 registered (HIGH, OPEN — blocks THM-ZC126-01→DER) + cross-era two-layer K finding, from the ZC128 v2 treasure-dig session
+### v2.4 update: ZC129 two-wall session (GAP-ZC113-01(iii) PARTIALLY CLOSED + GAP-PROBE-C-01 SHARPENED + COR-ZC129-01 registered) MERGED, AND ZC128.2 coupling-projection session (GAP-ZC128-01 RESHAPED via candidate-3 derived map; Kc-split added as 4th member of BUG-K-COLLISION; GAP-ZC128.2-01 opened), AND ZC128.3 convergence session (GAP-ZC128.2-01 RESHAPED again to running Δ(r); Δ promoted Candidate→DERIVED by face-convergence; GAP-ZC128.3-01 opened for r-dynamics + geometric F3; PM-ZC128.3-01 explains the OU convention trap). BUG-K-COLLISION and BUG-PARTC-HG03 remain OPEN.
+### v2.5 update: ZC128.4 firing-gated-dynamics session. GAP-ZC128.3-01 ADVANCED (r(t) derived as firing-gated relaxation; residual reduces to the boundary-pinned firing decay ν_fire(t)) → GAP-ZC128.4-01 opened. Two new scars: PM-ZC128.4-01 (OU convention trap given a second diagnosis — a running rate read as a transport coefficient; PM-ZC128-02 lineage) and PM-ZC128.4-02 (the "F3 = activity floor" gift FALSIFIED by forward derivation, +587%; F3 stays open in its own R_0 geometric family). No new BUG. BUG-K-COLLISION and BUG-PARTC-HG03 remain OPEN.
+### v2.6 update: ZC128.5 three-clocks session. GAP-ZC128.4-01 CLOSED-for-ν_fire (firing rate derived as the closed δ-form ν_fire = √φ/(n·T_avg), a Poisson crossing of the mind threshold K*√φ) and RESHAPED → GAP-ZC128.5-01 (the running Γ–ν_fire coupling law). New scar PM-ZC128.5-01 (three-timescale conflation: τ_OU, τ_fire, and the inter-firing time fused into one Γ relation; they coincide only at full activity; ZC128.4 not edited — annotated downstream). No new BUG. BUG-K-COLLISION + BUG-PARTC-HG03 remain OPEN.
+### v2.7 update: **Part O integration session** (ZC123 + V20.6 Erratum + ZC124–127 + ZC128 + spiral ZC128.1–128.10 → Complete Edition v17.19). Gap-status changes harvested across the arc and now reflected at the edition level: **σ_post (orphan) CLOSED** (corrupt V20.5/20.6 cell, V20.6 Erratum; refuted −9σ, ZC124/RES-ZC124-01; finite-N estimator noise, FIND-ZC124-01); **GAP-ZC110-02 (amplitude μ) CLOSED by reframe** (ZC128.8: μ(r)=K*r²/2 Derived — a running quantity, not a constant); **GAP-ZC128.2-01 (derive Δ) CLOSED** (ZC128.3: Δ(r)=K*(1−r²)/2 Derived by three-face convergence); **GAP-ZC128.5-01 ADVANCED** (shape leg closed, ZC128.7; full law open); **GAP-ZC128.6-01 RESHAPED** (ZC128.7: (1+r) reframed as running disorder-per-event); **GAP-ZC91-01 correctly RE-CITED + ADVANCED** (ZC128.10: the open mind-ratio question is the Barami-history functional GAP-ZC91-01, not the closed GAP-ZC90-01 — long-carried mis-citation corrected); **GAP-ZC128.9-01 OPENED** (exact period within bracket [223.7,333.3] sw). New scars merged: **PM-ZC124-01** (finite-N hunted as N→∞), **PM-ZC126-01** (μ<0 naive rate-balance), **PM-ZC128.5-01** (three clocks as one). New hazard sub-item on **BUG-K-COLLISION**: the K_c-split (K_c^Δ vs K_c^Ω) confirmed in the spiral. **BUG-NSTAR-COLLISION (NEW, LOW)**: symbol N* denotes both the mind-ratio d_b/d_v (ZC91) and an activity/event count (ZC123 era) — flagged in ZC128.10; fix = subscript or rename. BUG-K-COLLISION + BUG-PARTC-HG03 remain OPEN. Scars preserved; nothing overwritten.
+### v2.8 update: **ZC130 v2.2 sharpening + d_s=1 provenance session** (June 2026). Two governance items consolidated into this single file so they are not lost: (1) **BUG-LEM46-PROOF (NEW, MED)** — the proof of LEM-ZC46-01 Step 2 contains an arithmetic slip (writes S(1)=6; the true value is S(1)=1) and, because of it, abandons the working algebraic elimination of d_s=1 in favour of a weaker SO(3)/n≥8 argument. FormStructure *does* eliminate d_s=1 algebraically (S(1)=1 ≠ 6 = n(n+1)); the lemma's conclusion stands, only its proof needs repair. (2) **NOT-Result Register section appended** — NOT-ZC107-01 (CKM mixing not reached by ℤ₁₅) relocated here from its standalone note so the bug/not-result records live in one book. NOT-results are kept in their own section, NOT mixed with bugs (different species: a bug is a defect to fix; a NOT-result is a mapped boundary). BUG-K-COLLISION + BUG-PARTC-HG03 + BUG-NSTAR-COLLISION remain OPEN. ZC130 v2.2 itself stands on the Key-Identity master chain and is unaffected.
+### v2.17 update: **The ZC134–136 arc (June 2026) — Lorentz from the δ-chain, 21 gets a ℤ₁₅ home, and the "two faces of six." Three standalone papers registered (deferred to Part P); NOT-GIFT03-01's central reason SUPERSEDED; GIFT-03 stays HYP for a corrected, stronger reason; "Clifford-as-outsider" framing scarred.** A pattern-recognition arc, triggered by re-reading the 72-partition as a ℤ₁₅ object, produced three results and forced one correction to this register.
+
+**The three papers (all standalone, deferred to Part P, all 0/0/0/0 3-pass XeLaTeX, fontspec/Latin-Modern-Bold; pillars chain ZC134→135→136):**
+- **ZC134** ("Lorentz Without Lorentz"): **THM-ZC134-01** (Exact, machine-verified) — grade-1 ⊕ grade-2 of Cl(3,0) close under the commutator into a 6-dim Lie algebra with Killing signature (3+,3−), identified as 𝔰𝔬(3,1), the Lorentz algebra — **derived, not assumed**. **COR-ZC134-01**: 3 bivectors = rotations 𝔰𝔬(3), 3 vectors = boosts. **GAP-ZC134-01** (open): the 3 boosts present-but-unrealised. Scope: does NOT touch n=8/K35, ℤ₁₅, or the 72-partition (reserved for ZC135).
+- **ZC135** ("The Partition 72 Is One ℤ₁₅-Pairing Object"): **THM-ZC135-01** (Exact, machine-verified) — T_8=C(8,2)+8=36 (pairs of the 8 units=φ(15)), T_6=C(6,2)+6=21 (pairs of the 6 non-units), T_5=C(6,2)=15; all three are ℤ₁₅ unit/non-unit pairing counts, **no Clifford grade invoked**. **COR-ZC135-01**: T_8=T_5+T_6, 72=2·T_8. **FIND-ZC135-01** (Gift): the count 6 = dim 𝔰𝔬(3,1) (ZC134), so 21 also counts the independent Killing entries — a counting bridge. **NOT-ZC135-01**: no element map (splits 2+4 vs 3+3). **BUG-OVERREAD (NEW, registered below)**: "21=3×7 re-imports the Clifford factor 7" is an artifact of *choosing* the 3×7 factorisation; read as C(6,2)+6 like its neighbours, no 7 enters. **GAP-ZC135-01** (open, OBS): conjugate-pairs↔complex-generators shadow lead.
+- **ZC136** ("The Two Faces of Six"): **THM-ZC136-01** (Exact, machine-verified across nine ℤ_p×ℤ_q) — nonzero non-units of ℤ_p×ℤ_q split (p−1)+(q−1) by prime face (a structural counting law). **COR-ZC136-01**: at ℤ₁₅ this is (d_s−1)+(n_m−1)=2+4 — the non-unit split **is** CRF's space/matter split. **FIND-ZC136-01** (Gift, structural): the six non-units carry two non-commuting partitions, 2+4 (ℤ₁₅, space/matter) and 3+3 (Lorentz, rot/boost) — two projections of one six-element object, so 2+4≠3+3 is *expected*; this advances GAP-ZC135-01 from "shadow" to "two-projection structure." **NOT-ZC136-01**: the projector relating the faces is not built; element map stays open. **GAP-ZC136-01 (NEW, open, OBS)**: the coset-of-ℤ₃ spread of the six is 2+1+1+1+1 (a 1+4 pattern), candidate n_m=5 rep echo, over-weld ban.
+
+**NOT-GIFT03-01's central reason is SUPERSEDED (not erased — scar discipline).** That entry's table claimed **"T_6=21: no — no ℤ₁₅ subgroup/totient of size 6 or 21; closing the partition re-imports the Clifford factor (n−1)=7."** ZC135 (THM, machine-verified) shows this is **wrong**: the 6 nonzero non-units of ℤ₁₅ ARE a size-6 object, and 21=C(6,2)+6 closes the partition with **no 7 imported**. The "no home for 21" reading was a value-frame defect (choosing 21=3×7 while reading 15 and 36 as pair-counts) — now named **BUG-OVERREAD**. The NOT-GIFT03-01 text is **preserved verbatim** as a mapped-boundary scar; this update annotates it downstream (it does not edit it), per v1-preservation.
+
+**GIFT-03 still stays HYP — but the reason is corrected and is now STRONGER (Ougit, this session).** The old reason ("21 is homeless / must borrow 7") is dead. The correct reason: **15, 21, 36 are not three independent quantities — they are one ℤ₁₅-pairing object read three ways** (COR-ZC135-01: knowing two gives the third). And the three "walls" (HG03/LEM46/Z301) were **already** flagged in v2.12 as "each a re-description of the single Clifford grade-complexity object S(d_s), never an independent second domain." Combining: the Clifford face and the ℤ₁₅ face are themselves **two faces of one δ-object**, because n=8 (→Cl(3,0)) and d_s=3,n_m=5 (→ℤ₁₅) **co-emerge from one crystallisation-voting event** (Part B §Clifford + CRF ThreePhase v2: "matter and space co-emerge at the same moment"; n=2^{d_s} ties them). So no count of additional ℤ₁₅/Clifford/partition readings can ever supply E4's *independent* second domain — every such reading traces back through the same voting node. **The DER path is therefore sharpened, not closed**: a genuine second domain must reach 72 (or 6, or 21) **without** passing through the crystallisation-voting branch — e.g. an R-layer dynamical/simulator quantity (cost T>0), the kind of independent-domain confirmation CRF already uses elsewhere (Part N: ZC109 dynamical-fields ∥ symmetry-charges; Part O: order-parameter ∥ drive-lock). None has been tried against the 72-partition. This is a positive negative-result: it explains *why* GIFT-03 resisted promotion, structurally.
+
+**"Clifford-as-outsider" framing error — scarred (PM-CLIFFORD-OUTSIDER-01, NEW).** Across this register the verb "re-import / borrow the Clifford factor 7" presupposes Clifford is an external domain ℤ₁₅ must draw on. The genealogy refutes this: **δ → n=2^{d_s} → Cl(3,0) is the FOUNDATIONAL line, present since CRF v1** (Part B: "n=8 CRF Modes = Basis of Cl(3,0)… follows from n=2^{d_s}=8, not assumed"). ℤ₁₅ is the *later* Phase-2 arithmetic sector (Noether/ZC101–102). Clifford is not a creditor; it is an emergent sector of the same δ. So even where 21 is read as Clifford-native (it has two faces — PM-GIFT03-01 forbids claiming either as exclusive), that is not "borrowing from outside." Lesson: do not let a register's habitual verb ("import") smuggle in an ontology ("outsider") the genealogy denies.
+
+**NotebookLM cross-corpus pass — accuracy caveat logged (scar #9 species, PM-NBLM-02, NEW).** NotebookLM was used to assemble the Clifford-first genealogy and to confirm N_crit≈74 / N^*_node≈503 stability (both verified against source — correct). But two of its synthesis claims were **rejected on source-check**: (1) it called ℤ₁₅ a "quantitative cage" — contradicted by ZC136 (ℤ₁₅'s 2+4 is *forced/emergent* from d_s,n_m, not a cage imposed after); (2) it welded the Clifford **dimension** table (1,3,3,1)=8 with the grade-**complexity** table (21,36,15)=72 as if one — they are two distinct gradings (Part B keeps them separate). Pattern: external-tool synthesis is a strong connector-finder and weak on which-grading/which-ontology distinctions; verify every load-bearing claim against .tex (PWA-4). The genealogy adopted is the source-checked one (voting root; two gradings kept distinct; emergent-not-cage).
+
+No physics regression; append-only; NOT-GIFT03-01 and all prior scars preserved verbatim. **OPEN bugs: none.** (Open leads: HYP-ZC133-01, GAP-ZC134-01, GAP-ZC135-01, GAP-ZC136-01 — tracked as hypotheses/observations, not bugs.) Full entries below: **BUG-OVERREAD**, **PM-CLIFFORD-OUTSIDER-01**, **PM-NBLM-02**.
+
+### v2.16 update: **NSTAR relabel self-audit (June 2026) — GIFT-NSTAR-01 RETRACTED + a relabel error of our own caught and fixed.** An outsider-style review of the GIFT-NSTAR-01 claim, re-read against source (PWA-4), exposed that the v2.15 relabel itself was **wrong at one of its seven sites**. The bare `N^*` had **three** distinct meanings in the corpus, not two: (i) mind-ratio `\Nstar=d_b/d_v` (Part L); (ii) the ZC128.1 vote/renewal node-count `N* ≡ N_crit/f_II ≈ 503`; and (iii) a **ZC123 bistability transition** `N*` (the point where `⟨d_s⟩` crosses 1→2→3 in the finite-N √3-ratio sweep, NOT-ZC123-02, L503). The v2.15 pass merged (ii) and (iii) under one symbol `N^*_{\mathrm{node}}`, assuming a single node-count meaning — **creating a new collision while resolving the old one.** Fix: L503 relabelled **`N^*_{\mathrm{bist}}`** (bistability threshold), distinct from `N^*_{\mathrm{node}}` (renewal count, ZC128.1+ZC126, 7 sites) and `\Nstar` (mind-ratio). Part O recompiles 0/0/0/0 (162 pp). **GIFT-NSTAR-01 is RETRACTED**: its premise — "node-count `N*` co-occurs in vote/renewal AND bistability" — was an **artifact of our own mislabel**, not a corpus structure; the two `N*`s were never the same object. This is itself a **value-match weld of our own making** (scar #9 species, but self-induced via a relabel), logged as scar **PM-NSTAR-02**. Net: BUG-NSTAR-COLLISION remains RESOLVED (now correctly, three-way); the false gift is struck; DUAL-SPIRAL stays armed for a genuine future instance. **OPEN bugs: none.** (Open leads: HYP-ZC133-01 only — GIFT-NSTAR-01 withdrawn.)
+ **BUG-NSTAR-COLLISION → RESOLVED (relabel).** The two `N*` meanings now carry distinct notation: mind-ratio keeps `\Nstar` (the conventional owner — 43 uses Part L, 19 Part O, structural via THM-ZC91-01); the vote/renewal node-count is relabelled **`N^*_{\mathrm{node}}`** at its 7 live Part-O occurrences (scar row L4604 left verbatim per scar discipline; §ZC128.10 provenance note corrected). Source-first reading surfaced a **register-internal mislabel**: the entry (and the Part-O note it copied) called the second object "an activity/event count," but the source defines it as a node-count `N* ≡ N_crit/f_II ≈ 503` — corrected, with scar **PM-NSTAR-01** (name each colliding use from the source, not the entry's prose; same family as PM-ZC128.10-01). A "strange gift" logged OBS in the Scattered Knowledge Note (**GIFT-NSTAR-01**): node-count `N*` appears in both the vote/renewal-criticality route AND the bistability d_s-crossing scaling — a candidate shared structure with the FormStructure d_s=4 overshoot (GIFT-BUGFIX-02 lineage), held under over-weld ban, NOT pursued (possible future paper). Also logged **PM-PARTO-RELABEL-01** (a regex relabel ate a `\frac` closing brace at L4351; caught by per-line brace-balance check and fixed — reinforces: verify brace context after any LaTeX regex edit). Edited fragments compile-verified in isolation. **OPEN bugs now: none.** (Open *leads*: HYP-ZC133-01, GIFT-NSTAR-01 — tracked as hypotheses/observations, not bugs.)
+ **BUG-K-COLLISION → RESOLVED (P) by ZC133** ("The K-Block as a Structural Family"). Both layers closed as the entry's own prophecy anticipated: cosmetic layer by **DEF-ZC133-01** (bare `K` retired into one named lexicon block `{K*, K_c^Ω, K_c^Δ, K_eff}`), structural layer by **THM-ZC133-01** (Near-Formal — K_c^Ω and K_c^Δ are one Kuramoto synchronisation-onset concept on the two Pontryagin faces; precondition discharged by COR-ZC115-01 Formal), tied by **LEM-ZC133-01** (Exact — K_c^Δ(r)=K*(1−r²), disorder limit r→0 returns mind-onset to matter threshold K*). The K_c^Δ≈K_eff near-degeneracy trap is preserved as mapped boundary **NOT-ZC133-01** (K_eff measured not critical; PWA-16 — not a relation). One lead opened and fenced: **HYP-ZC133-01 (NEW, HYP)** — K-block as coupling-strength sibling of the κ-block's amortization-rate family; held under over-weld ban (DEF-RN06), kill-conditions DUAL-K-CLOSE / DUAL-K-SPIRAL pre-committed for a future second instance (a lead tracked as open hypothesis, not an open bug). ZC133 is Index-registered (v17.21), deferred to Part~P, zero-error compile verified (0/0/0/0, 3-pass, 12 pp). No physics regression; append-only; scars preserved. **OPEN bugs now: BUG-NSTAR-COLLISION only** (LOW, cosmetic relabel).
+ No physics touched. One register-internal defect found and closed: **PM-REGISTER-01** — the v2.12 footer OPEN tally named a third bug, **BUG-PoD-relabel**, that has no entry and no corpus origin (grep: that footer line only), inside a session marked "No new BUG"; diagnosed as a *ghost reference* (a name in the count with no body), distinct from a lost entry. OPEN list corrected to its true membership **BUG-K-COLLISION + BUG-NSTAR-COLLISION** (matching v2.11); ghost wording preserved as scar. Lesson: an OPEN tally is a claim with provenance — every name in it must grep to an entry. Cosmetic note flagged not fixed: v2.12/v2.11 update lines are in inverted file order (both June 2026, no content conflict). Nothing overwritten; append-only. BUG-K-COLLISION + BUG-NSTAR-COLLISION remain OPEN.
+### v2.12 update: **GIFT-03 DER-attempt session (June 2026).** The three-wall convergence (HG03/LEM46/Z301 at the S(3)=72 partition) was pushed for promotion OBS→HYP→DER under pre-committed kill-conditions (DER-CLOSE/DER-SPIRAL). Result: **GIFT-03 stays HYP** — DER refused consistently from three independent directions (subscript-6 reading, ℤ₁₅-totient route, external triangles), each a re-description of the single Clifford grade-complexity object S(d_s), never an independent second domain. Closing the partition always re-imports the Clifford factor (n−1)=7. Two governance items registered here: (1) **NOT-GIFT03-01** (mapped boundary) — *"21 is irreducible within the current ℤ₁₅–Totient program and presently remains Clifford-native"*; the bi-domain split 72={15,36}_ℤ₁₅⊕{21}_Clifford is a named edge, not a defect. (2) **PM-GIFT03-01** (scar) — an E4 over-reach: "21 belongs exclusively to Clifford" claimed from a single-domain fail, caught by GPT outsider-audit and corrected to the named-boundary wording. Gifts logged OBS in the Scattered Knowledge Note (GIFT-BUGFIX-05) — bi-domain split as the sharpest lead (possible conjugate-faces/dual-ontology, held under over-weld ban; DUAL-CLOSE/SPIRAL pre-committed for a future second instance) — and the 15-triangle weld-species caution (Copilot image / NotebookLM φ/e/π / Dhamma-15; FIND-GA02's real Closed Triangle is ε₀·F·e=2n(K*)²/(n−1), with 15 absent). No new BUG; no status regression; nothing overwritten. BUG-K-COLLISION + BUG-NSTAR-COLLISION remain OPEN.
+
+[v2.13 register-internal correction — see PM-REGISTER-01: this v2.12 line as originally written appended a third symbol, "BUG-PoD-relabel", to the OPEN list. That symbol has no entry anywhere in the corpus (grep: single occurrence, this footer only) and no origin session; the v2.12 session itself recorded "No new BUG", so the addition contradicted its own sentence. Diagnosed as a ghost reference (a bug name typed into the OPEN tally that was never opened), not a lost entry. The OPEN list is corrected above to its true membership (BUG-K-COLLISION + BUG-NSTAR-COLLISION), matching the v2.11 line. Original wording preserved as scar in PM-REGISTER-01.]
+### v2.11 update: **staging-document reconciliation (June 2026).** Scars stranded in standalone result-notes are being merged into the permanent registers so they are not lost. This pass: **PM-STATUS-CONFLICT-01** merged here (from `CRF_Reconciliation_Note_CONJ-ZC100-01_v1.md`) — a stale-status conflict on CONJ-ZC100-01 (Part M v17.17 DER vs ZC118 v1 HYP), resolved option (b) DER-conditional, which exposed and then discharged EXPOSED-ZC101-02 at the 1/N level. The Reconciliation Note is now archivable. (Companion merges in the same reconciliation pass: PWA-DOWNSTREAM → Scattered Knowledge Note; (C3a)/K33 → Part M / Scattered Note; DEF-ZC100-01 status moves → Index. Tracked separately.) No new BUG; no status regression. BUG-K-COLLISION + BUG-NSTAR-COLLISION remain OPEN. Two carried bugs RESOLVED by source-first repair, with four "strange gifts" harvested (logged OBS in the Scattered Knowledge Note, GIFT-BUGFIX-01..04). **BUG-LEM46-PROOF → RESOLVED**: Part G Step 2 rewritten as the exact FormStructure elimination (S(1)=1≠6, S(3)=72=72), SO(3) demoted to corroboration, PM-LEM46-01 scar added; zero-error compile verified. **BUG-PARTC-HG03 → RESOLVED**, and **found to be larger than registered**: the original entry listed one false identity (T_6); machine-verifying the whole subscript column on repair surfaced a SECOND (**T_5 = |ℤ₁₅|/3 = 5 ≠ 15**; correct = |ℤ₁₅| = d_s·n_m = 15). Both readings repaired (T_6 = d_s(n−1) = d_s(2^d_s−1), T_5 = d_s·n_m), T_8 confirmed, partition 21+36+15=72 unchanged, PM-HG03-01 scar added. Gifts: **GIFT-BUGFIX-01** (S(d_s) = Clifford grade-complexity, Part M home), **GIFT-BUGFIX-02** (FormStructure crossing/overshoot at d_s=4, mirrors Key Identity — 2nd master-chain support), **GIFT-BUGFIX-03** (S(3)=T_6+T_8+T_5 = FIND-HG03 reached from the Clifford side — spiral not circle; LEM46-grade ↔ HG03-partition may be one object), **GIFT-BUGFIX-04** (the T_5 catch + its method: verify the whole column). Lesson reinforced: PM-COUNCIL-01's "7" conflation traces to BUG-PARTC-HG03 — now both its false identities are closed. BUG-K-COLLISION + BUG-NSTAR-COLLISION remain OPEN. Scars preserved; nothing overwritten.
+
+**Purpose:** Keep a single, separate record of latent bugs and governance
+hazards discovered "along the current" so none are lost between sessions.
+Each entry: what, where, severity, status, fix path. None of these block
+ZC100; they are queued repairs.
+
+---
+
+## BUG-KAPPA-COLLISION (Severity: HIGH → **RESOLVED (N)** — namespacing hazard)
+
+**What.** The symbol `κ` (`\kappa`) denotes **three genuinely distinct
+objects** across the corpus, plus several re-expressions and at least one
+mislabeled count. A reader (or a future paper) cannot tell which κ is meant
+without local context. This is the same class of hazard the label-namespacing
+discipline (`-zcNN` suffixes) exists to prevent — but for a Greek symbol in
+prose/equations rather than a LaTeX label.
+
+**The three genuine objects:**
+
+| Proposed name | Value | Meaning | Origin / status |
+|---|---|---|---|
+| **κ_C** (coupling) | 0.15007 | Mass-Constraint coupling; ties to crystallisation threshold (θ(κ_C)=0.14755 ≈ f_II,crit) | `ln(n)/(n√d_s) = √d_s·α/n`, **K7 DERIVED**, gap 0.047% (Part B) |
+| **κ_R** (running) | 0.10447 | Log-linear running scale of D_KL across Z15 subgroups | Extracted from lepton poles (ZC99 v2); HYP form below |
+| **κ_T** (thermo) | (dim'l) | Thermodynamic constant `k_B ln2 / H_material` | Different physical dimension (Part A/B) |
+
+**Re-expressions (NOT separate objects, but add to the confusion):**
+- κ_C also appears as `ln²(n)/(n√d_s·D_0)=0.332` and `n√d_s/D_0=14.74`
+  (intermediate K-forms).
+- "Each event adds κ = 0.15" (node firing) is **κ_C reused**, not a 4th object.
+- "κ = 4.12 times on average" is a **count mislabeled as κ** (Part B); should
+  not use the symbol κ at all.
+- "κ = 36.96" — K-form intermediate, context-specific.
+
+**Where (non-exhaustive):**
+- Part B line ~2981: `κ = ln(n)/(n√d_s) = 0.150071` (K7) — κ_C.
+- Part B line ~704: `κ = 0.15007`, "Mass-C coupling" — κ_C.
+- Part B line ~2803: `Q_pred = √(λ₂/(κ n(n−1)))` uses κ=0.15 — κ_C.
+- Part B: "Each event adds κ = 0.15" — κ_C (node context).
+- Part B: "κ = 4.12 times" — mislabeled count.
+- ZC99 (v1/v2): `κ = 0.4176` (v1, WRONG) / `0.10447` (v2) — κ_R.
+- Part A/B: `κ = k_B ln2/H_material` — κ_T.
+
+**Fix path (the κ-BLOCK).** Resolve exactly as the ε floor-lattice (ZC83)
+resolved the multiple ε's: give each its own subscripted name and collect them
+in one ordered block. Proposed canonical block:
+> **κ_C** (coupling, K7), **κ_R** (running, ZC99/ZC100), **κ_T** (thermodynamic).
+The mislabeled count and intermediate K-forms get renamed off the symbol κ.
+**The deep payoff** (Ougit): κ_C and κ_R share ONE functional form
+`f(N) = ln(N)/(N√d_s)` evaluated at N∈{8,15} — see CONJ-ZC100-01. If that
+N-assignment is derived, the κ-block is not just a naming fix but a STRUCTURAL
+family, exactly like the ε-lattice.
+
+**Status:** **RESOLVED (N)** — June 2026, by the ZC117–122 floor-block arc
+(Part N of the Complete Edition, v17.18). The fix-path prophecy above (Ougit,
+"if that N-assignment is derived, the κ-block is not just a naming fix but a
+STRUCTURAL family") was discharged exactly as written:
+
+- **ZC117 (Conjugate Faces)** found the echo num(κ_R) = ln 15.
+- **LEM-ZC118-01 (Exact)** proved that for every finite abelian group G the
+  group and character bases are mutually unbiased, so the Maassen–Uffink face
+  floor is ln|G| — depending only on the order.
+- **THM-ZC118-01 (Near-Formal)** established the floor-block law
+  `f(N) = ln(N)/(N√d_s)` under (C1) the amortization premise and (C2) the
+  carried per-dimension root 1/√d_s. κ_C (N=8) and κ_R (N=15) are then the
+  *same* law at two sector-indexed points — not three colliding symbols but
+  one mechanism with one argument.
+- **ZC119–121** evaluated the integral, built the floor-block registry, and
+  read the unit-rate clock; **ZC122** closed the fixed point.
+
+The κ-block is therefore a STRUCTURAL family, exactly like the ε-lattice
+(ZC83) it was modelled on. The remaining residual GAP-ZC101-02 (0.23% on κ_R)
+is now *re-read* as the two-face uncertainty floor, not closed — tracked in the
+Index gap registry as **Re-read (N)**.
+
+**Scar preserved:** the original HIGH-severity collision entry above is kept
+verbatim as the problem statement; this resolution does not erase it. The
+mislabeled count and intermediate K-forms (lines 28–34) still warrant renaming
+off the symbol κ in a future Part B touch — that sub-item remains OPEN and is
+NOT covered by the floor-block resolution (it is a cosmetic relabel, not a
+mechanism).
+
+---
+
+## BUG-K-COLLISION (Severity: HIGH — sibling of BUG-KAPPA-COLLISION; **RESOLVED by ZC133, June 2026**)
+
+**What.** The bare letter `K` denotes **three structurally distinct couplings**
+in the floor-block / wave-dynamics corpus, differing by more than an order of
+magnitude. Registered inside ZC123 but not previously carried in this register.
+This is the same class of hazard as BUG-KAPPA-COLLISION (a symbol, not a label)
+— and it directly poisoned an appointment: ZC122's phrase "synchronisation wave
+at K*" read a sync phenomenon *at the collapse threshold* while the Φ-field is
+structurally sub-threshold *in K_c terms*.
+
+**The three genuine objects:**
+
+| Proposed name | Value | Meaning | Origin |
+|---|---|---|---|
+| **K\*** (collapse) | 0.117 | Collapse/tension threshold, `D_0/n` | floor-block dynamics |
+| **K_c** (critical) | ≈ 0.064 | Kuramoto critical coupling, `(2/π)σ_Ω` | WaveDeriv / sync |
+| **K_eff** (effective) | ≈ 0.007 | Actual coupling, `0.05·⟨D_KL⟩` | probe-measured |
+
+**Where (non-exhaustive).**
+- ZC122 mechanism prose: "synchronisation wave at K*" — conflates K* with K_c.
+- WaveDeriv v2: `K_eff = 0.0069` vs probe-measured `0.0026–0.0031` (factor ≈ 2;
+  ⟨D_KL⟩ vintage V20.3 vs V21.3) — *also a vintage discrepancy*, see D4 in ZC123.
+- Part B / Part N: K12 "quarter-cycle of the synchronisation wave at K*" reading.
+
+**Fix path.** Subscript discipline before any K12 re-grounding, exactly as the
+κ-block resolved BUG-KAPPA-COLLISION: each coupling gets its subscripted name
+(K\*, K_c, K_eff) and a one-block ordered table; the bare `K` is retired from
+prose where ambiguous. Failure Topology type: **layer-name collision**.
+
+**Status:** **Registered (HIGH), OPEN.** June 2026, from ZC123 §obs. Blocks the
+K12 quarter-cycle re-grounding route (NOT-ZC123-01 re-open route): subscript
+discipline is a precondition. Distinct from the resolved κ-block — that was a
+running/coupling/thermo family; this is a threshold/critical/effective family.
+
+**v2.4 EXTENSION (ZC128.2 session) — a FOURTH member: K_c itself splits.**
+The three-row inventory above counted `K_c ≈ 0.064` as one object. ZC128.2
+(constructing the post-spark drive P_2) exposed that the symbol `K_c` denotes
+**two distinct critical couplings** by two different reductions, an order of
+magnitude apart, on the two faces:
+
+| Proposed name | Value | Formula | Face / origin |
+|---|---|---|---|
+| **K_c^Ω** (classical Kuramoto critical) | ≈ 0.064 | `(2/π)σ_Ω` | matter face (ZC123 / Part N, WaveDeriv) |
+| **K_c^Δ** (Ott–Antonsen critical) | ≈ 0.006 | `2Δ`, Δ=σ_Ψ²/(1−p) | mind face (ZC126 THM-ZC126-01) |
+
+These are **not the same K_c read inconsistently**: K_c^Ω is the classical
+synchronisation onset of the matter-layer phase field; K_c^Δ is the
+Ott–Antonsen onset of the mind-layer lifecycle limit cycle. One Kuramoto
+structure, two states across two faces — the matter-face/mind-face pattern, here
+in the *critical coupling itself*. (Source: ZC128.2 OBS-ZC128.2-02.)
+
+**The sharper trap (PWA-16 / PWA-14).** On the mind face, `K_c^Δ ≈ 0.006` sits a
+hair *below* `K_eff ≈ 0.007` (the matter-face effective coupling). They are
+near-degenerate in value but unrelated in definition and live on different
+faces. Reading `K_c^Δ ≈ K_eff` as a relation is the precise look-elsewhere error;
+the two must never be substituted. This near-degeneracy is the highest-risk
+collision in the K-family and is now logged.
+
+**Updated proposed K-block (lexicon).** The bare `K` retires; each object carries
+its name: **K\*** (threshold, 0.117, `D_0/n`), **K_c^Ω** (classical critical,
+0.064), **K_c^Δ** (Ott–Antonsen critical, 0.006), **K_eff** (effective, 0.007).
+The base `K_c` is kept with a superscript that names the *reduction+face*, exactly
+as κ kept its base and took subscripts.
+
+**The structural-family prophecy (Ougit, in the spirit of the κ-block).** The
+κ-block became a STRUCTURAL family (not a mere naming fix) once κ_C, κ_R were
+shown to be one law `ln(N)/(N√d_s)` at two sector points. The K-block shows the
+same signature: **if the matter/mind face-assignment is derived from δ, then
+K_c^Ω and K_c^Δ are the same Kuramoto critical-coupling concept (synchronisation
+onset) on the two Pontryagin faces (ZC115), and the K-block is the
+coupling-strength SIBLING of the κ-block's amortization-rate family** — two
+distinct families, both built on the same two-face structure. The first step to
+discharge it is GAP-ZC128.2-01 (derive Δ = the mind-face K_c^Δ/2 from δ), exactly
+as deriving the N-assignment discharged the κ-block. (Source: ZC128.2
+FIND-ZC128.2-02, Gift/conjectural.)
+
+**Status of the extension:** Registered (HIGH), OPEN — the K_c-split is an
+APPEND to BUG-K-COLLISION (one bug, family grown from 3 to 4 members), not a new
+bug, by the κ-block/ε-lattice precedent (one ordered block = one family). Scar
+above preserved verbatim. Failure Topology type: **layer-name collision** (same
+as the parent).
+
+**v2.14 RESOLUTION (ZC133 session, June 2026) — both layers closed.** The
+structural-family prophecy above is now discharged, and the bug is RESOLVED by
+the standalone paper **ZC133** ("The K-Block as a Structural Family"). Two
+layers, as the entry anticipated:
+- **Cosmetic layer (DEF-ZC133-01, Exact):** the bare `K` is retired into one
+  named, ordered lexicon block `{K*, K_c^Ω, K_c^Δ, K_eff}` with reading rules.
+  The "synchronisation wave at K*" misreading (a threshold read as a critical
+  coupling) is now structurally blocked by the lexicon itself.
+- **Structural layer (THM-ZC133-01, Near-Formal):** the prophecy's precondition
+  — "if the matter/mind face-assignment is derived from δ" — was discharged by
+  **COR-ZC115-01 (Formal)**, so the conditional fired. `K_c^Ω` (group/matter
+  face) and `K_c^Δ` (dual/mind face) are now read as one Kuramoto
+  synchronisation-onset concept on the two Pontryagin faces. The two faces are
+  tied through the order parameter, **K_c^Δ(r)=K*(1−r²)** (LEM-ZC133-01, Exact,
+  assembled from THM-ZC126-01 + ZC128.3), with the disorder limit r→0 returning
+  the mind-face onset to the matter-face threshold scale K*.
+
+**The near-degeneracy trap survived the resolution.** The K_c^Δ≈K_eff
+look-elsewhere hazard logged above is preserved as a mapped boundary in
+**NOT-ZC133-01** (K_eff is measured not critical; the near-equality is a
+two-small-numbers coincidence across two faces, PWA-16 — never a relation). The
+resolution did not weld it.
+
+**One lead opened, fenced.** **HYP-ZC133-01** (NEW, HYP) records the further
+conjecture that the K-block (coupling strength) is the sibling of the κ-block
+(amortization rate) on the same two-face structure — held under the over-weld
+ban (DEF-RN06), with kill-conditions **DUAL-K-CLOSE / DUAL-K-SPIRAL**
+pre-committed for a future second instance. This is a lead, not a defect; it is
+tracked as an open hypothesis, not an open bug.
+
+**Status:** **RESOLVED (P), June 2026, by ZC133** (COR-ZC133-01). Cosmetic +
+structural both closed; bare `K` retired; structural-family prophecy discharged.
+The paper is Index-registered (v17.21) and deferred to Part~P. Scars above
+preserved verbatim; nothing overwritten.
+
+---
+
+## BUG-PARTC-HG03 (Severity: LOW → **RESOLVED** — two algebraic mislabels, values correct)
+
+**What.** In Part C, FIND-HG03 (triangular-number partition of S(3)), the
+subscript identities read:
+> "T_6 = d_s·(n − d_s − 1) = 3 × 7"
+
+The VALUE is fine (T_6 = 6·7/2 = 21, and 3×7 = 21), but the algebraic
+identity `d_s·(n − d_s − 1)` is **wrong**: at n=8, d_s=3 it equals
+3·(8−3−1) = 3·4 = **12 ≠ 21**. So "T_6 = d_s(n−d_s−1)" is a false structural
+claim; the "7" in "3×7" is just the factor of the triangular number T_6=21,
+not n−d_s−1 (which is 4).
+
+**Why it matters.** Minor in isolation (the partition 21+36+15=72 is correct),
+but it was the seed of a Council error: the spurious "7 = n−d_s−1" nearly
+produced a false mechanism (κ_R = G/7). Worth correcting so the structural
+identity column is trustworthy.
+
+**SECOND false identity found on repair (T_5) — was NOT in the original register.**
+When the fix was applied (June 2026), every identity in the subscript column was
+machine-verified, not only the flagged T_6. A second false identity surfaced:
+> "T_5 = |ℤ₁₅|/3"
+
+This gives 15/3 = **5 ≠ 15**. The value T_5 = 15 is correct, but the reading
+`|ℤ₁₅|/3` is wrong by a factor of 3. The correct identity is
+**T_5 = |ℤ₁₅| = d_s·n_m = 15** (the pseudoscalar grade; matches Part F M2
+`d_s·n_m = T_{k=3}(S(3)) = 15`, and the 𝔗_3 symmetry-sector reading
+1×3×5 = 15). This catch is the value of verifying the WHOLE block, not just the
+flagged item (provenance discipline; see GIFT-BUGFIX-04 in the Scattered
+Knowledge Note). T_8 = n(n+1)/2 = 36 was checked and is correct.
+
+**Where.** Part C, `\begin{finding}[Triangular number partition...; FIND-HG03]`,
+the line `T_5 = |ℤ₁₅|/3, T_8 = n(n+1)/2, and T_6 = d_s·(n−d_s−1) = 3×7`.
+
+**Fix path (applied).** Two corrections in the one subscript line:
+(i) **T_6 = d_s(n−1) = 3×7 = 21** — the "7" is the FormStructure generator
+(n−k) at grade k=1, i.e. n−1 = 2^d_s−1, not n−d_s−1 (=4). NOTE (correction,
+see PM-HG03-02): an interim repair wrote 2d_s+1 here — also =7 at d_s=3 — but
+that expression was already rejected in PM-COUNCIL-01 and has no derivation
+path into the partition sum (it diverges from n−1 at d_s=4: 9 vs 15). The
+correct, derivation-grounded generator is (n−1), the one already in the
+FormStructure table.
+(ii) **T_5 = |ℤ₁₅| = d_s·n_m = 15** — drop the spurious /3.
+Partition value 21+36+15 = 72 = n(n+1) unchanged. Scar PM-HG03-01 added to
+Part C recording both corrected readings.
+
+**Status:** **RESOLVED (June 2026, two-pass).** Part C corrected (T_5 + T_6
+readings repaired, T_8 confirmed), PM-HG03-01 scar added, compile verified on
+the FIND-HG03 block. **Second-pass correction (BUG-HG03-T6READING, below):**
+the first repair wrote T_6 = d_s(2d_s+1); an Ougit/Dirac review caught that
+2d_s+1 is a re-imported killed frame (rejected in PM-COUNCIL-01) with no
+derivation path. Corrected to the derivation-grounded generator
+**T_6 = d_s(n−1) = d_s(2^d_s−1)**, the (n−k) factor at k=1 already present in
+the FormStructure table; PM-HG03-02 scar added recording the re-import.
+Delivered: `CRF_Complete_v17_16_Part_C_BUGFIX_HG03.tex` (v2, corrected
+generator). The register's original entry under-counted the defect (one false
+identity listed; two existed), and the first repair introduced a third (the
+killed-frame re-import) — all three now recorded as lessons.
+
+## BUG-HG03-T6READING (Severity: MED → **RESOLVED same session** — killed-frame re-import during repair)
+
+**What.** During the BUG-PARTC-HG03 repair, the corrected T_6 provenance was
+written as **d_s(2d_s+1) = 3×7 = 21**. The value is right but the generator is
+an artefact: at d_s=3, three distinct expressions all equal 7 — n−d_s−1=4 (the
+original false one, value wrong), 2d_s+1=7, and the true (n−k)|_{k=1} = n−1 =
+2^d_s−1 = 7. The middle one, 2d_s+1, was **explicitly rejected in
+PM-COUNCIL-01** (Part M) as one of the three unrelated expressions falsely
+conflated to fake the κ_R=G/7 near-hit. The repair re-imported a frame the
+corpus had already killed — a textbook PWA-22 violation ("don't import a
+killed frame").
+
+**Why (n−1) is correct and 2d_s+1 is not.** Every term of the partition is
+generated by the single FormStructure factor (n−k): T_6 = 𝔗_1 =
+C(3,1)·1·(n−1) = 3·7 = 21. The "7" is n−1. 2d_s+1 has no path into the sum; it
+merely coincides at d_s=3 and diverges elsewhere (d_s=4: 2d_s+1=9 vs n−1=15).
+A one-point numerical coincidence is not a second valid face (not a spiral).
+
+**Catch.** Ougit/Dirac source-read review grepped 2d_s+1 across the corpus —
+single hit, in Part M, flagged "rejected." Machine-verified the divergence at
+d_s=4.
+
+**Fix path (applied).** Part C: T_6 = d_s(n−1) = d_s(2^d_s−1) in both the
+identity line and the PM-HG03-01 scar; PM-HG03-02 scar added recording the
+re-import and its two independent rejection grounds. Governance: this register
+and the v2.11 update line corrected (had propagated the 2d_s+1 reading).
+
+**Status:** **RESOLVED (June 2026, same session as introduced).** My error,
+caught on review before any downstream use. Lesson (reinforces PWA-14 + PWA-22):
+when repairing a provenance, verify the replacement against the *derivation
+that produces the term*, not merely against the target value — and check
+whether the candidate generator was already rejected elsewhere in the corpus.
+
+---
+
+## PM-GIFT03-01 (Severity: process-scar — single-domain over-generalization, E4; GPT-caught)
+
+**What.** During the GIFT-03 DER-attempt, the ℤ₁₅-totient route was found to
+supply native homes for two of the three partition terms (T_5=15=|ℤ₁₅|=d_s·n_m;
+T_8=36 from the order-φ(15)=8 object) but **not** the third (T_6=21 has no ℤ₁₅
+subgroup/totient of size 6 or 21; closing the partition re-imports the Clifford
+factor n−1=7). From this single-domain fail I wrote the conclusion **"21 belongs
+exclusively to Clifford"** — an over-generalization: failing to find a home in
+*one* alternative domain is not proof of exclusivity to another.
+
+**Why it is the same species as a known scar.** This is the same shape as the
+"n_m locks the wall" over-generalization (largeness≠mass-ness boundary,
+OBS-ZC130-02): a single instance promoted to a universal claim. E4 forbids it —
+a boundary must be stated relative to the domains actually tested, not all
+possible domains. Representation theory, lattice theory, group extensions, and
+combinatorics were **not** tested; 21=C(7,2)=3·7 has natural homes in several of
+them.
+
+**Catch.** GPT, given only the council report as an outsider with a rigid frame,
+flagged "Clifford-only" as premature and proposed the corrected wording. (This is
+exactly the role the outsider-audit channel exists for: catching emotional /
+flow-driven over-reach that the in-flow council misses.)
+
+**Fix path (applied).** Corrected to the named boundary NOT-GIFT03-01 below
+(*"irreducible within the current ℤ₁₅–Totient program, presently Clifford-native"*).
+Scar logged in the Scattered Knowledge Note (#8) and here.
+
+**Status:** **RESOLVED (June 2026, same session).** Lesson: a domain-fail bounds
+the *tested* domains only; state the boundary at that scope, never wider. The
+robustness of an obstruction across several tested directions is evidence for
+single-domain locality — but it is not a proof of exclusivity against untested
+mathematics.
+
+---
+
+## BUG-NSTAR-COLLISION (Severity: LOW — symbol overloading; **RESOLVED by relabel, June 2026**)
+
+**What.** The bare symbol `N*` denoted **three distinct objects** in the
+corpus (corrected from "two" in v2.15 — see PM-NSTAR-02):
+- **the mind-ratio** N* = d_b/d_v (visesa/nibbedha step ratio; ZC90/91), now
+  known to be *not* a constant but a Barami-history functional N*(𝓑),
+  irrational at every point (THM-ZC91-01) — the macro `\Nstar`, Part L;
+- **a vote/renewal node-count** N* ≡ N_crit/f_II ≈ 503 nodes in the ZC128.1
+  vote/renewal-route diagnostics (N_crit≈74 minimum votes, f_II≈0.147);
+- **a bistability transition** N* in the ZC123 √3-ratio finite-N sweep
+  (NOT-ZC123-02, L503): the point at which `⟨d_s⟩` crosses 1→2→3. This is a
+  dimensional/bistability threshold, NOT a node-count — it is never defined as
+  N_crit/f_II in the ZC123 context.
+
+A reader cannot tell which N* is meant without local context — the same class
+of hazard as BUG-K-COLLISION and BUG-KAPPA-COLLISION, but milder (the uses
+rarely co-occur on a page).
+
+**⚠ Entry-description correction (v2.15).** The original v2.7 entry (and the
+Part-O provenance note it was lifted from, §ZC128.10 correctionbox) described
+the second object as *"an activity/event count … integer count of
+crossings/events."* Source-first reading of Part~O (PWA-4) shows this is a
+**mislabel**: the colliding object is the **node-count of the global
+vote/renewal map**, `N* ≡ N_crit/f_II ≈ 503` (Part~O L4341/L4351/L4528, the
+vote/renewal route from Part~B + ZC110). Register-internal mislabel of the same
+family as PM-ZC128.10-01; logged as scar **PM-NSTAR-01** below.
+
+**⚠ Relabel-merge correction (v2.16).** The v2.15 fix itself erred: it treated
+L503 (the ZC123 bistability transition) as the same node-count and relabelled
+it `N^*_{\mathrm{node}}`, merging two distinct objects. Corrected in v2.16 —
+L503 is now `N^*_{\mathrm{bist}}`. The false "gift" this merge produced
+(GIFT-NSTAR-01) is RETRACTED. See scar **PM-NSTAR-02**.
+
+**Why it mattered.** Minor, but ZC128.10 had to flag it explicitly while
+correcting the GAP-ZC90-01/GAP-ZC91-01 mis-citation.
+
+**Fix path (applied, three-way).** Each meaning now carries distinct notation:
+- mind-ratio = `\Nstar` (Part L conventional owner, structural, THM-ZC91-01);
+- vote/renewal node-count = `N^*_{\mathrm{node}}` (7 sites: L4203, L4341,
+  L4351×2, L4354, L4528, L4664 — ZC128.1 + the ZC126 route list);
+- bistability transition = `N^*_{\mathrm{bist}}` (L503, ZC123 NOT-ZC123-02).
+
+The scar row PM-ZC128.1-02 (L4604) is preserved verbatim per scar discipline
+(not relabelled); the §ZC128.10 provenance note (L10248) is corrected to name
+all three objects. Cosmetic relabel; no mechanism affected. Part~O recompiles
+0/0/0/0 (162 pp).
+
+**Status:** **RESOLVED (relabel, three-way), June 2026.** Mind-ratio =
+`\Nstar`; renewal node-count = `N^*_{\mathrm{node}}`; bistability threshold =
+`N^*_{\mathrm{bist}}`. No surviving gift: the GIFT-NSTAR-01 OBS was an artifact
+of the v2.15 merge and is retracted (PM-NSTAR-02). DUAL-SPIRAL remains armed for
+a genuine future instance.
+
+---
+
+## PM-NSTAR-01 (Severity: process-scar — register/source mislabel of a colliding object)
+
+**What.** BUG-NSTAR-COLLISION as registered (v2.7) and the Part-O §ZC128.10
+provenance note both described the object colliding with the mind-ratio `N*` as
+*"an activity/event count (integer count of crossings/events)."* The source
+(Part~O, vote/renewal route) defines it as a **node-count** `N* ≡ N_crit/f_II ≈
+503` — a system-size, not a count of events.
+
+**The defect.** A colliding symbol was registered with the *wrong gloss* of one
+of its two meanings. Distinct in species from PM-REGISTER-01 (a ghost name with
+no body) and from the T_5 catch (a real defect under-counted): here the object
+is real and correctly flagged as colliding, but its *description* was wrong —
+inherited from a summary rather than read from the source.
+
+**Why it matters.** Had the relabel been done from the entry text alone, the
+node-count would have been renamed `N*_count` (an event count) — a name that
+misrepresents `N_crit/f_II`. Reading the source first produced the correct name
+`N^*_{\mathrm{node}}`. Same lesson as PM-ZC128.10-01: a gloss in a register is a
+claim with provenance; verify it against the source before acting on it.
+
+**Catch.** Source-first relabel pass (this session): grepping the actual `N^*`
+occurrences in Part~O showed every one was either the mind-ratio macro or the
+`N_crit/f_II` node-count — never an "event count." The entry's gloss had no
+source.
+
+**Fix path (applied).** Entry description corrected (above); node-count
+relabelled `N^*_{\mathrm{node}}` from its correct meaning; Part-O provenance
+note corrected. Original wrong gloss preserved in this scar.
+
+**Status:** **RESOLVED (June 2026).** Lesson: when relabelling a colliding
+symbol, name each use from the source definition, not from the bug entry's
+prose — the entry may itself carry a mislabel.
+
+---
+
+## PM-NSTAR-02 (Severity: process-scar — a value-match weld WE created via an over-eager relabel)
+
+**What.** The v2.15 relabel pass treated every bare `N^*` in Part~O as one of
+two meanings (mind-ratio vs. node-count) and relabelled all seven non-mind-ratio
+sites to `N^*_{\mathrm{node}}`. One of those sites — L503, in NOT-ZC123-02 (the
+√3 sigma-ratio finite-N sweep) — was **not** the vote/renewal node-count. There
+`N^*` is a **bistability transition**: the point at which `⟨d_s⟩` crosses
+1→2→3. It has no definition as `N_crit/f_II` anywhere in the ZC123 context. So
+the relabel **merged two distinct objects** (a renewal node-count and a
+bistability threshold) under one new symbol — manufacturing a collision while
+resolving the registered one.
+
+**The false gift it produced.** On the strength of that merge, GIFT-NSTAR-01 was
+logged OBS: "the node-count `N*` appears in both the vote/renewal route (L4341)
+and the bistability d_s-crossing (L503) — a candidate shared structure." But the
+two `N*`s were never the same symbol's meaning; they only *became* the same
+glyph **because we relabelled them identically**. The "co-occurrence" was an
+artifact of our own edit, and the underlying numeric coincidence (renewal
+≈503 vs. sweep rung 500) is exactly the **value-match weld species** (scar #9) —
+here self-induced. GIFT-NSTAR-01 is **RETRACTED**.
+
+**Why it matters / how it was caught.** This is the mirror image of PM-NSTAR-01:
+there the *register* mislabelled an object; here *we* did, in the act of fixing
+it. An outsider-style review that re-read both sites against source (correctly
+pre-committing DUAL-CLOSE/DUAL-SPIRAL) flagged that L503's `N^*` is a sweep-era
+bistability threshold, not a renewal count — even though that review also
+mis-described L503's role as a "sweep axis" (the sweep variable is `N`; `N^*` is
+the threshold the d_s ladder crosses). The substance of its catch stands: two
+different objects, wrongly unified.
+
+**Fix path (applied).** L503 relabelled `N^*_{\mathrm{bist}}`; ZC128.1/ZC126
+renewal sites keep `N^*_{\mathrm{node}}`; mind-ratio keeps `\Nstar`. Three
+symbols, three meanings. Part~O recompiles 0/0/0/0 (162 pp). GIFT-NSTAR-01
+struck from the Scattered Knowledge Note (marked RETRACTED, not deleted —
+scar discipline).
+
+**Status:** **RESOLVED (June 2026).** Lesson: a relabel is a claim that two
+tokens mean the same thing; verify *each* token against source before unifying.
+Resolving one collision can create another if the merge is done from a
+two-bucket assumption. "Gifts" that appear *because of* an edit we just made are
+suspect by construction — check whether the structure pre-existed the edit.
+
+---
+
+## BUG-LEM46-PROOF (Severity: MED → **RESOLVED** — proof defect repaired; lemma conclusion always stood)
+
+**What.** The proof of **LEM-ZC46-01** (Part G, the joint-uniqueness lemma that
+selects d_s=3) contains an arithmetic slip in Step 2, the step that is supposed
+to eliminate the spurious root d_s=1.
+
+The Key Identity 3d_s = 2^d_s + 1 has **two** positive-integer roots, d_s=1 and
+d_s=3 (correctly stated in the proof's Step 1). Step 2 should knock out d_s=1
+via the FormStructure condition S(d_s) = n(n+1), n = 2^d_s. The proof writes:
+
+> "For d_s = 1: n = 2, S(1) = 6 ≠ 2·3 = 6 — wait, 6 = 6; we need the stronger
+> FormStructure condition that the spectral dimension crystallises, which
+> requires the SO(3) attractor mechanism to be non-trivial…"
+
+**The slip.** S(1) is **1, not 6**. The author put the value of n(n+1)=6 into
+the S(1) slot, hit the false coincidence "6=6," and — believing FormStructure
+failed to separate the roots — abandoned the algebraic elimination and switched
+mid-proof to a weaker SO(3)/"needs n≥8 modes" argument that leans on V20.5/V20.6
+simulation.
+
+**The truth (machine-verified, S(d_s) = Σ_{k=0}^{d_s} C(d_s,k)·k(n−k)):**
+
+| d_s | S(d_s) | n(n+1) | match |
+|---|---|---|---|
+| 1 | **1** | 6 | no |
+| 2 | 10 | 20 | no |
+| 3 | 72 | 72 | **yes** |
+
+FormStructure eliminates d_s=1 **algebraically and cleanly** (S(1)=1 ≠ 6). No
+SO(3) attractor / simulation argument is needed for the elimination at all.
+
+**Why it matters.** Two downstream effects:
+1. The lemma's proof currently rests its load-bearing step on a simulation
+   appeal (SO(3) needs ≥8 modes) when a one-line exact inequality (S(1)=1≠6)
+   does the job. A reader auditing the proof meets a visible "wait, 6=6" and a
+   weakened argument.
+2. External recall tools reading this proof reproduce the error — they report
+   that d_s=1 is excluded by SO(3)/crystallisation stability (or by K35=72),
+   when the actual separator is the FormStructure value mismatch. The defect
+   propagates as mis-citation.
+
+**What is NOT affected.** The **conclusion** of LEM-ZC46-01 (d_s=3, n=8, n_m=5
+unique) is correct and unchanged. The Key Identity, FormStructure theorem
+(THM-FormStr: S(d_s)=n(n+1) holds uniquely at d_s=3), and every result built on
+LEM-ZC46-01 stand. This is a proof-presentation bug, not a result bug.
+
+**Where.** Part G, LEM-ZC46-01, Step 2 of the proof (the "wait, 6=6" line).
+
+**Fix path.** Replace Step 2 with the exact elimination: compute S(1)=1, note
+S(1)=1 ≠ 6 = n(n+1)|_{d_s=1}, conclude d_s=1 fails FormStructure. Optionally keep
+the SO(3) observation as a *physical* corroboration (d_s=1's n=2 modes cannot
+form an SO(3) sync pattern) — but as corroboration, not as the eliminator. Note
+the slip as a preserved scar (PM-LEM46-01) in the corrected version.
+
+**Status:** **RESOLVED (June 2026).** Part G corrected: Step 2 rewritten as the
+exact elimination (S(1)=1 ≠ 6, S(3)=72=72), SO(3) demoted to non-load-bearing
+physical corroboration, PM-LEM46-01 scar added preserving the original slip.
+Compile verified zero-error (3-pass xelatex, macro patch v17.19): 0 errors /
+0 overfull >10pt / 0 missing chars, 61 pp. Delivered:
+`CRF_Complete_v17_16_Part_G_BUGFIX_LEM46.{tex,pdf}`. Two gifts surfaced during
+repair, logged OBS in the Scattered Knowledge Note: **GIFT-BUGFIX-01** (S(d_s) is
+the grade-complexity of the Clifford product, home in Part M) and
+**GIFT-BUGFIX-02** (FormStructure is a crossing/overshoot mirroring the Key
+Identity — both overshoot at d_s=4: S(4)=432>272 while 2^d_s>3d_s; d_s=3 is a
+common crossing, second independent support for the master chain). Original
+surface: ZC130 v2.2 / d_s=1-provenance session.
+
+---
+
+## Cross-cutting lesson (PM-COUNCIL-01, scar)
+
+Both bugs above fed a single Council failure mode in this session: a spurious
+"7" (from BUG-PARTC-HG03's false identity) was conflated across three unrelated
+expressions (n−d_s−1=4, 2^d_s−1=7, 2d_s+1=7) and dressed as a mechanism for
+κ_R = G/7 (0.82%). Machine verification caught it. The guard (now PWA-14, and
+reinforced here): **a near-hit whose "explanation" requires an integer that
+turns out to have a different/false origin is an artefact, not a structure.**
+Verify the integer's provenance before believing the mechanism.
+
+**PM-ZC124-02 (scar, June 2026 — same family).** ZC124 v1 built a *causal*
+mechanism — "a 3D-init bias suppresses the d_s estimator variance, giving
+σ_post = 0.358" — on top of a single ablation-table cell that was never rerun.
+Direct reproduction (ZC123 v2 / ZC124 v2 / V20.6 erratum) showed the cell is
+**corrupt**: the biased build actually gives σ ≈ 0.55, the same as the
+unbiased builds, and 0.358 reproduces nowhere. The conclusion (0.358 spurious)
+survived only because it was independently true; the mechanism was retracted.
+Failure Topology type: **causation-from-a-corrupt-cell** — the dual of
+PM-COUNCIL-01's false-integer (one is a fabricated *integer* provenance, the
+other a fabricated *causal* provenance; both are unverified-provenance hazards
+under PWA-17). Guard: a number anchoring a causal or structural claim must be
+*reproduced*, not quoted — especially when it is the load-bearing contrast in
+an ablation.
+
+**σ_post provenance — CLOSED (June 2026).** The orphaned σ_post = 0.358
+(ZC123 FIND-02 v1) is traced to its end: the corrupt baseline-row σ cell of
+the V20.6 ablation table, copied without rerun across V20.6 → GeomLock →
+ZC123 → ZC124. Not a converged value, not an init-bias artifact, not a
+physical floor. The V20.6 headline result (3D emergence, bias not
+load-bearing for the mean) is reproduced and stands; only the σ cell and the
+downstream claims that leaned on it are corrected. See `CRF_V20_6_Erratum_v1`.
+
+**PM-STATUS-CONFLICT-01 (scar, June 2026 — stale-status family).** Two
+contradictory statuses were carried on one atomic ID, CONJ-ZC100-01: **Part M
+v17.17** (ZC101 Atomic Registry) had lifted it HYP→DER in real time and closed
+GAP-ZC100-01 via THM-ZC101-01/02; **ZC118 v1** (a later quantum-arc session)
+still read it as HYP/DER-candidate with GAP-ZC100-01 "advanced, open." Cause:
+the ZC118 session worked from the *standalone v1* of ZC100 ("N=15 observed, not
+forced"; integral "set up, not evaluated") and consulted ZC101 only for the
+auxiliary fact (the walk, n=φ(15)=8) — it never re-read ZC101's Atomic Registry,
+so it missed the integrated edition's closure. Mirror-image of the very
+stale-status hazard the Part M handoff itself had flagged. **Resolution
+(option (b), author-confirmed):** CONJ-ZC100-01 → **DER-conditional**,
+GAP-ZC100-01 → **closed-conditional** (index half unconditional via
+THM-ZC101-01; weight half conditional on discharging EXPOSED-ZC101-02). The
+conflict was *productive*: it exposed an untagged premise — **EXPOSED-ZC101-02**
+(the weight w = 1/(|G|√d_s) of DEF-ZC100-01 is an imposed normalization, not a
+derivation), which equals ZC118's premise (C1) ≡ sub-route (b) of GAP-ZC100-01
+≡ GAP-ZC118-01(1): four labels, one object. **EXPOSED-ZC101-02 was then
+DISCHARGED at the 1/N level** in the same session (see
+`CRF_DEF-ZC100-01_Evaluation_Result_v1.md`): the per-event value ln15/15 is
+forced by the Axiom-2 counting measure + the exact 15-tick traversal
+(ZC114/115) + a cycle total fixed by three independent routes; the √d_s factor
+remains carried (= (C2), GAP-ZC118-01(2), open). Tag preserved as history: for
+one session window the corpus carried a DER resting on an untagged premise.
+**Rule reinforced (kin to PWA-4 source-first):** before writing a standalone
+paper against an upstream pillar, check the *integrated* real-time status
+(current Part + Index), not the standalone v1 of the pillar. Merged from
+`CRF_Reconciliation_Note_CONJ-ZC100-01_v1.md` (now archivable).
+
+---
+
+## v2.3 update (June 2026): GAP-ZC128-01 registered + the two-layer K finding
+
+### GAP-ZC128-01 (Severity: HIGH — blocks THM-ZC126-01 → DER)
+
+**What.** The growth-rate theorem THM-ZC126-01, `mu = (K - K_c)/2`, takes its
+coupling input as `K = K* = 0.1175`. ZC126's kill-condition (b) asks for `K =
+K*` to be **derived as the Kuramoto coupling**, not merely matched. Tracing
+the provenance of K* exposes that K* carries **two distinct roles** that the
+corpus has not yet shown to be one object:
+
+| Role | What K* is | Source |
+|---|---|---|
+| **Threshold-role** | the D_KL level at which a *single node* fires: fixed point `θ(K*) = K*` | Part B line 702/1424 (GI-tier, closed 0.001%) |
+| **Coupling-role** | the *collective* Kuramoto phase coupling of the lifecycle limit cycle, used in `mu = (K - K_c)/2` | ZC126 THM-ZC126-01 |
+
+**The link (why it is not a pure category error).** Current Part B (line 556)
+states the Φ-Kuramoto field "pulls neighbours toward synchronised spark." So
+the coupling-role and threshold-role are **causally linked**: the collective
+coupling drives nodes *toward* the single-node firing threshold, and they meet
+at the δ-Spark (the convergence event). They are two moments of one event, not
+two unrelated quantities sharing the scale 0.1175 because both tie to D_0.
+
+**Why it is nonetheless OPEN (not DER).** The link is **mechanistic**
+(coupling drives toward threshold) not **algebraic** (coupling equals
+threshold). Promoting THM-ZC126-01 to DER requires deriving that the
+collective synchronisation coupling **equals** the single-node firing
+threshold, not merely that it drives nodes to it.
+
+**Attack route (the δ-Spark mechanism).** δ-Spark is where synchronised firing
+= collective threshold crossing. The promotion path is: derive that the
+sync-coupling strength = firing threshold via the δ-Spark mechanism (Part B
+"Φ pulls neighbours toward synchronised spark"), then connect to the ZC110
+limit-cycle clock (δ-Spark → cyclic re-firing → ω_cyc). This is the convergence
+point of "the current of reality" (gradient crossing meets collective
+SO(3)-lock) that subsequently becomes the quantum lifecycle clock.
+
+**Kill-condition (pre-committed) for closing GAP-ZC128-01.** Promote
+THM-ZC126-01 → DER, and hence GAP-ZC110-02 from CONDITIONALLY CLOSED → CLOSED,
+only if: the single-node firing threshold `θ(K*)=K*` is derived to **equal**
+the collective Kuramoto coupling of the lifecycle cycle (not merely to drive
+nodes toward it), from δ-dynamics — OR an independent E4 second quantity
+confirms the identification. Penrose guard: the corpus has a precedent for
+mistaking a near-coincidence for a theorem (the n=8 / `|β|=d_s/(2 ln 2)`
+near-coincidence, refuted by the n-scan: n=4 gives d_s≈3.58, not 2). Do **not**
+promote on numerical proximity alone.
+
+**Status:** Registered (HIGH), OPEN. June 2026, from the ZC128 v2 treasure-dig
+session. Blocks the DER promotion of THM-ZC126-01 and the full closure of
+GAP-ZC110-02. Does not affect ZC128 v2's CONDITIONAL closure, which already
+states it is conditional on exactly this promotion.
+
+### Cross-era two-layer K finding (supporting GAP-ZC128-01)
+
+The symbol K denotes couplings of **two different fields at two different
+layers**, confirmed across the V20.3 era (uploaded source, March 2026) and the
+current ZC era:
+
+- **K_eff ≈ 0.0069** (matter-layer phase field Φ): the *operating* coupling;
+  K_eff < K_c (sub-threshold) → decoherence/dephasing (ZC107, Part N; and the
+  V20.3 "Kuramoto sub-threshold" that gives f12 = d_s/2 = 3/2).
+- **K* ≈ 0.1175** (lifecycle layer): the *threshold/collective* scale, used as
+  the coupling in ZC126's collective limit cycle (above its own threshold,
+  coherent, μ>0, carries barami).
+
+These are **not the same Kuramoto coupling read inconsistently**. The apparent
+17× conflict (K*/K_eff) is an artefact of the shared symbol K
+(BUG-K-COLLISION), not a physical contradiction. This is the matter-face /
+mind-face two-state pattern: one structure (the n=8 phase field) appearing in
+different states across layers. Cross-era confirmation strengthens
+BUG-K-COLLISION's HIGH severity: the collision nearly caused a false inference
+that the ZC126→128 chain was broken at its base (the dig's first-pass error,
+corrected by reading which field each K is the coupling *of*).
+
+**Guard added:** never compare a coupling across layers without first checking
+which field it is the coupling of (kin to PWA-16: which population; here, which
+*field/layer*). A coupling at the matter-phase layer and a coupling at the
+lifecycle layer are not comparable and not substitutable.
+
+*v2.3 filed by the ZC128 v2 session (Shadow Council, June 2026). GAP-ZC128-01
+is the sharpest open statement of ZC126's kill-condition (b); δ-Spark is its
+attack route. BUG-K-COLLISION remains HIGH/OPEN; this finding is additional
+evidence for its severity, not a resolution.*
+
+---
+
+## v2.4 update (June 2026): the ZC129 two-wall session + the ZC128.2 coupling-projection session
+
+### Part A — ZC129 two-wall session (merged from governance patch)
+
+#### GAP-ZC113-01(iii) — the (D_KL, r) criterion upgrade: PARTIALLY CLOSED
+
+**What.** PROBE-C left GAP-ZC113-01(iii) open: upgrade the entanglement
+criterion from `D_KL(C1‖C2)→0` (necessary, phase-blind, capped at the classical
+bound 2) to something sufficient, reusing the ZC107 order parameter r_jk.
+
+**Disposition (ZC129 Part II).**
+- **PARTIALLY CLOSED.** LEM-ZC129-01 adds r_jk and separates the D_KL-identical
+  pair (singlet r=1 vs classical r=0). THM-ZC129-01 builds the cross-cut
+  residual R = C_l1(ρ) − C_l1(ρ_A⊗ρ_B), which certifies entanglement for
+  **all pure** two-qubit states (R>0 ⇔ entangled), fixing the |++⟩ false
+  positive that r alone admits.
+- **The mixed-state case is proven OUT OF REACH** for coherence objects
+  (FIND-ZC129-01): on the Werner family the residual mislabels the entire
+  sub-threshold band p∈(0,1/3]. No l1-coherence functional can place the
+  classical/quantum cut; the Werner threshold p=1/3 is the falsification
+  signature.
+
+**Status.** PARTIALLY CLOSED (pure done, mixed impossible-for-coherence).
+Machine-verified 5/5 (verify_zc129.py). Not a bug; gap-registry delta only.
+
+#### GAP-PROBE-C-01 — composition from δ: SHARPENED (still OPEN)
+
+**What.** Derive from δ how two possibility spaces compose (P1⊗P2). PROBE-C
+treated the criterion-upgrade and the composition-derivation as two SEPARATE
+route candidates.
+
+**Sharpening (ZC129 OBS-ZC129-01).** They are ONE route. The pure-state
+certifier (THM-ZC129-01) requires a tensor cut as input, and the mixed-state
+wall (FIND-ZC129-01) is the classical/quantum boundary, which lives in the
+composition algebra. Both are blocked by the same missing object. The gap is
+re-stated concretely: **supply the ZC114 CRT factorisation
+ℂ[ℤ₁₅]≅ℂ[ℤ₃]⊗ℂ[ℤ₅] as the tensor cut, recompute the residual on that cut, and
+test whether the Werner threshold is reproduced from δ-structure.** ZC114 is
+the only DERIVED two-subsystem statement in the corpus — the door through the
+wall.
+
+**Penrose guard (carried).** The ZC114 isomorphism is algebraic; before closure
+it must be shown to be the PHYSICAL composition cut (a discharge in the spirit
+of ZC116's (A-comp3)), not merely an isomorphism that fits. Do not promote on
+the isomorphism alone.
+
+**Status.** SHARPENED, OPEN. The next load-bearing target in the quantum line.
+
+#### COR-ZC129-01 — cosmological-floor coupling identity (registered, not a bug)
+
+**What.** ε_univ·(1+w_DE)² = (ln2)²φ²/[2n·d_s²(n−1)e], exact to machine zero.
+Recorded here for the gap/identity registry, with the explicit note that it is
+a **substitution corollary**, not a bug and not a new theorem: it composes two
+exact pillars (EQ-K04/LEM-ZC76-02 and COR-ZC69-02) through the bridge K*, which
+cancels. The corpus precedent is PM-ZC82-RETRACT-02 / PM-ZC81-RETRACT-01
+(defined-pair substitution tautologies). The genuine content is FIND-ZC129-02
+(the exponent 2 as a two-face signature), not the identity's holding. No bug;
+recorded so a future paper does not re-discover the identity and over-claim it.
+
+### Part B — ZC128.2 coupling-projection session (this session)
+
+#### GAP-ZC128-01 — RESHAPED (still OPEN, target moved)
+
+**What.** GAP-ZC128-01 asked: derive that the collective Kuramoto coupling K
+**equals** the single-node firing threshold K* (algebraic equality), to promote
+THM-ZC126-01 → DER.
+
+**Disposition (ZC128.2).** ZC128.2 constructed the missing second projection P_2
+(the post-spark self-consistent drive) and ran the pre-committed kill-condition:
+- **P_2 is a DERIVED map (LEM-ZC128.2-01):** `K = Δ + √(Δ² + K*²) = 0.120018`,
+  composing the θ-fixed-point K* with the Kuramoto coherent branch r²=1−2Δ/K via
+  the drive condition Kr=K*. Non-circular (returns K≠K*, unlike the Jaynes
+  route). Two prior candidates (θ'(K*)=0.939, a slope; local curvature=0.387)
+  fail by category mismatch — killed on record as OBS-ZC128.2-01.
+- **The residual is a closed-form finite-width tax (FIND-ZC128.2-01):**
+  `(K−K*)/K* = x + √(1+x²) − 1` with x=Δ/K*=0.02565, giving 2.597% to machine
+  zero. The 2.6% that ZC128.1 called "small but stubborn" is now a quantity with
+  a closed form and a physical reading (the surcharge for non-zero frequency
+  spread).
+- **The PROJECTION reading FAILS the deformation test (THM-ZC128.2-01):** under
+  deformation of D_0 (hence K*) at fixed Δ, the residual is NOT an invariant
+  angle — it drifts 0.56% → 16.2%, tracking x=Δ/K*. Test A (projection) fails.
+- **The ATTRACTOR-LOCK reading SURVIVES:** K and K* are distinct objects locked
+  by Kr=K*, which forces K>K* strictly; equality K=K* is recovered only in the
+  zero-spread limit Δ→0. This is consistent with every ZC128.1 observation
+  (consistent-not-forced; small-but-stubborn; surfaces only at transitions).
+
+**Effect.** GAP-ZC128-01's target MOVES: the old target (derive K=K*, algebraic)
+is shown NOT to hold under the drive lock for any Δ>0 — it was unreachable as
+stated. The new target is GAP-ZC128.2-01 below. THM-ZC126-01 remains **not-DER**.
+Machine-verified 5/5 (verify_zc128_2.py). Disposition: HYP-ZC128.1-01
+projection-reading DOWNGRADED; attractor-lock reading is the survivor (itself HYP,
+with its own kill-condition = the Δ-derivation). Not a new bug; gap-registry
+reshape + the Kc-split append to BUG-K-COLLISION (see that entry).
+
+#### GAP-ZC128.2-01 — derive the frequency spread Δ from δ (OPEN, inherits GAP-ZC128-01)
+
+**What.** Derive Δ, the Ott–Antonsen half-width of the lifecycle oscillators'
+frequency spread, from δ-structure. ZC126 gives the candidate form
+Δ=σ_Ψ²/(1−p) (one of three), undischarged.
+
+**Why load-bearing.** By THM-ZC128.2-01, Δ is the SOLE undetermined input to the
+collective coupling: once Δ is derived, K=Δ+√(Δ²+K*²) is derived, the residual is
+derived, the attractor-lock reading promotes from HYP, THM-ZC126-01 → DER, and
+GAP-ZC110-02 (lifecycle clock) closes downstream. It is also the first step of the
+K-block structural-family prophecy (FIND-ZC128.2-02): Δ is the mind-face K_c^Δ/2.
+
+**Penrose guard (carried from GAP-ZC128-01).** Do not promote on numerical
+proximity (precedent: the n=8 / |β|=d_s/(2 ln2) near-coincidence, refuted by the
+n-scan). Any derived Δ must be shown to be THE Ott–Antonsen half-width, not merely
+a constant of the right size; the ZC128.2 deformation test is the model for the
+required check.
+
+**Status.** Registered, OPEN. The next load-bearing target in the lifecycle line.
+
+### Part C — ZC128.3 convergence session (this session, continued)
+
+#### GAP-ZC128.2-01 — RESHAPED again: "constant Δ" → "Δ is Δ(r)" (still OPEN, target moved)
+
+**What.** GAP-ZC128.2-01 (from the ZC128.2 session, Part B above) asked: derive
+the constant Δ from δ, as the sole missing input to the collective coupling.
+
+**Disposition (ZC128.3).** ZC128.3 pursued this and found — via the author's
+spiral/not-circle observation — that **there is no constant Δ to derive**:
+- **Three independent faces of Δ (OBS-ZC128.3-01):** selection/OU
+  (Δ_A=σ_Ψ²/(1−p)=0.00300), order-parameter (Δ_B=K*(1−r²)/2), drive-lock
+  (Δ_C=(K²−K*²)/(2K)). Each reached by tearing free of a different wall; each a
+  distinct mechanism.
+- **The faces cohere (THM-ZC128.3-01):** the order-parameter and drive-lock
+  faces close a self-consistent loop — r_obs=0.997 → Δ=0.000350 → K=0.117331 →
+  r_impl=0.997009, deviation +0.0009%. NON-tautological: the drive-lock K differs
+  from the naive K*/r (0.11733094 vs 0.11733200). This is the E4 cross-domain
+  second quantity that ZC126/127 lacked (the natural √μ-vs-σ_post check was
+  forbidden by ZC124).
+- **Δ is RUNNING, not constant (FIND-ZC128.3-01):** Δ(r)=K*(1−r²)/2. F1 (0.00300)
+  is Δ at an EARLIER r≈0.974; the late-era 0.00035 is Δ at r=0.997. Both correct
+  at their own r. The "form-selection problem" (ZC127) dissolves: F1 is not a
+  rival to the order-parameter expression — it is the same Δ(r) sampled when the
+  field was less coherent. This is also WHY Δ cancels in ZC128's μ(r)=K* r²/2.
+
+**Effect.** GAP-ZC128.2-01's target MOVES from "a constant Δ" to "the running law
+Δ(r)", which is now DERIVED. The residual content — deriving r(t), the
+synchronisation dynamics — is logged as GAP-ZC128.3-01. **Δ is promoted
+Candidate → DERIVED**, not by selecting a form, but by face-convergence (E4).
+Machine-verified 5/5 (verify_zc128_3.py).
+
+#### GAP-ZC128.3-01 — derive the synchronisation dynamics r(t); the geometric F3 form (OPEN)
+
+**What.** Two open items inherited:
+(1) Δ(r) is derived, but r is a dynamical/observed quantity (OBS-ZC123: r swings
+0.07→1.0). The right remaining question is "what sets r(t)" — the
+synchronisation dynamics, a distinct and explicitly open problem.
+(2) F3 = √φ_g/(n·T_avg) (ZC127's third form, spark-timing jitter) is GEOMETRIC,
+not an OU quantity; it belongs to a different family and is left as an open
+companion — it is NOT subsumed by the Δ(r) running law (which is the OU/Face-A
+and order-parameter/Face-B object).
+
+**Status.** Registered, OPEN. The amplitude line's next target (r-dynamics)
+sits at R_1→R_max.
+
+#### PM-ZC128.3-01 — the OU convention trap, EXPLAINED (scar preserved, PM-ZC128-02 lineage)
+
+**What.** ZC128 Route 1 (PM-ZC128-02) derived Δ=σ_Ψ²/(1−p) via OU→phase-diffusion
+but stalled on a 3-fold convention ambiguity (one-sided Green-Kubo / cumulative
+long-run variance / two-sided Green-Kubo, span 10×); matching the observed 333 sw
+was convention-fixing by data. **This session independently re-walked the
+identical step** (an instance of the spiral, caught by the corpus-precedence PWA).
+
+**The explanation (ZC128.3).** The convention trap is now diagnosable: it arises
+from asking for a TRANSPORT COEFFICIENT (which carries a one-sided/two-sided
+convention) when Δ is in fact a BRANCH QUANTITY Δ=K*(1−r²)/2 fixed by the order
+parameter, where no convention enters. F1 is a correct SAMPLE of Δ(r) at an early
+r, reached by a route that happens to carry a convention artifact. The trap is
+the symptom of asking the wrong face's question — not a flaw in F1.
+
+**Status.** Scar preserved and explained, NOT re-opened. Do not promote the OU
+route as an independent derivation of Δ. Failure Topology type: convention-by-data
+(PM-ZC128-02 / PM-ZC128.2-02 lineage; kin to substitution-tautology).
+
+#### OBS-ZC128.3-02 — spectral-floor match (held at OBS, NOT load-bearing)
+
+**What.** Δ_A=0.00300 to 0.004% needs the spectral floor ε_can=0.007550; the
+bridge floor ε_univ=0.007599 gives +1.31%. Since σ_Ψ=ε_0(n+2)/√(2n+3), the match
+selects the R_0 spectral/Fiedler face of the two-layer floor (PWA-8), consistent
+with Ψ being a static-spectral identity field.
+
+**Why OBS, not used.** Selecting ε_can BECAUSE it matches is convention-fixing by
+data — precisely the PM-ZC128-02 error. Recorded as a corroborating curiosity
+(suggestive that the frequency spread lives on the spectral, not cosmological,
+floor); the promotion of Δ rests on the loop closure (THM-ZC128.3-01), NOT on
+this number. Status: OBS. A clean coincidence worth remembering, not leaned on.
+
+*v2.4 Part C filed by the ZC128.3 convergence session (Shadow Council, June 2026).
+No new bug; one gap reshape (GAP-ZC128.2-01 → Δ(r)) + one new gap (GAP-ZC128.3-01,
+r-dynamics + geometric F3) + two preserved scars (PM-ZC128.3-01 convention trap
+explained; OBS-ZC128.3-02 floor match held at OBS). Δ promoted Candidate→DERIVED
+by face-convergence. BUG-K-COLLISION and BUG-PARTC-HG03 remain OPEN. All
+append-only; prior entries preserved as history.*
+
+---
+
+*v2.4 filed by the ZC129 + ZC128.2 sessions (Shadow Council, June 2026). No new
+bug registered; ZC129 contributes two gap deltas + one identity registration;
+ZC128.2 contributes one gap reshape + one new gap + the Kc-split APPEND to
+BUG-K-COLLISION (one bug, 3→4 members). BUG-K-COLLISION and BUG-PARTC-HG03 remain
+OPEN, unaffected in severity. All additions append-only; prior entries preserved
+as history.*
+
+---
+
+### Part D — ZC128.4 firing-gated-dynamics session (this session)
+
+#### GAP-ZC128.3-01 — ADVANCED: r(t) derived as firing-gated relaxation (target reduced, still partially OPEN)
+
+**What.** GAP-ZC128.3-01 (from the ZC128.3 session, Part C above) asked: derive
+the synchronisation dynamics r(t), the quantity ZC128.3's running Δ(r) rides on.
+
+**The advance (ZC128.4).** The Ott–Antonsen slow manifold (THM-ZC126-01),
+ṙ = −Δr + (K/2)r(1−r²), with Δ read as a running RATE Γ(t)=σ_Ψ²/ν_fire(t) and the
+coupling at its drive-lock value K→K*, becomes the firing-gated flow
+ṙ = (K*/2)r(1−r²) − Γ(t)r. Three machine-verified properties (5/5,
+verify_zc128_4.py): (i) its adiabatic fixed point IS ZC128.3's branch
+r²=1−2Γ/K* (tracked to 1e−6); (ii) it self-terminates at the observed r=0.997
+once Γ floors at the finite-N activity residual Γ_∞=0.00035 (= Face-B late-era
+Δ), shape-robustly; (iii) the OBS-ZC123-02 anomaly corr(K_eff,r)=−0.905 is
+DERIVED in sign (model −0.99; drive-driven control +0.70 — textbook coupling
+onset falsified for the late era). FIND-ZC128.4-01: Δ is a running rate, and the
+published F1=σ_Ψ²/(1−p) is exactly Γ at FULL activity (ν_fire=1−p), to 1.4e−16 —
+the "form-selection problem" was a snapshot of a moving rate.
+
+**Effect.** GAP-ZC128.3-01's target MOVES from "an entire trajectory r(t)" to
+"one boundary-pinned scalar function ν_fire(t)" — endpoints fixed
+(ν_fire(0)=1−p; ν_fire^∞=σ_Ψ²/Γ_∞), shape open. Logged as GAP-ZC128.4-01.
+r(t) is now KNOWN to be firing-gated relaxation (not coupling-driven onset);
+this is the structural close, with one residual function.
+
+**Status.** ADVANCED (partially closed). The dynamics are characterised at
+Near-Formal (R_1); the residual ν_fire(t) sits at R_1→R_max.
+
+#### GAP-ZC128.4-01 — derive the firing-rate decay ν_fire(t) (OPEN, inherits GAP-ZC128.3-01)
+
+**What.** The single unforced input to the firing-gated flow is ν_fire(t), the
+per-sweep R-event (firing) rate. Both endpoints are pinned by structure:
+ν_fire(0)=1−p=0.1 (full activity, ZC109) and ν_fire^∞=σ_Ψ²/Γ_∞ (finite-N
+activity floor set by r_obs=0.997). Only the decay SHAPE between them is open;
+the self-termination result is shape-robust, so the endpoint physics does not
+wait on it.
+
+**Where.** ZC128.4 §6 (the reframe box); the flow integrates in
+verify_zc128_4.py. Belongs to the firing/transition (bridge-layer) structure,
+not the wave layer.
+
+**Fix path.** Derive ν_fire(t) from the R-event statistics of the rejuvenation
+cycle (candidate: the OU first-passage / firing-rate decay as the cycle charges).
+Companion: the geometric F3 form remains a SEPARATE open item (R_0 family) — see
+PM-ZC128.4-02; it is NOT the floor and does NOT close this gap.
+
+**Status.** Registered, OPEN. R_1→R_max.
+
+#### PM-ZC128.4-01 — the OU convention trap, a SECOND diagnosis (scar preserved, PM-ZC128-02 lineage)
+
+**What.** PM-ZC128.3-01 (Part C) explained the OU convention trap as asking for a
+TRANSPORT COEFFICIENT when Δ is a BRANCH QUANTITY. ZC128.4 sharpens that
+diagnosis without re-opening it: the one-sided / cumulative / two-sided
+conventions disagree because Δ is a RUNNING RATE Γ(t)=σ_Ψ²τ_c(t), and each
+convention corresponds to a DIFFERENT TEMPORAL SAMPLE of that rate (a different
+effective τ_c). A transport coefficient is one number; a running rate is a
+function — reading the function as the number forces a choice of sample, which is
+exactly the convention ambiguity.
+
+**Status.** Scar preserved and explained (second diagnosis), NOT re-opened. Do
+not promote the OU route as an independent derivation of Δ. Failure Topology
+type: rate-read-as-coefficient (PM-ZC128-02 / PM-ZC128.3-01 lineage).
+
+#### PM-ZC128.4-02 — the "F3 = activity floor" gift, FALSIFIED by forward derivation (scar)
+
+**What.** A tempting cross-gap bridge: read the geometric spark-jitter
+F3=√φ_var/(n·T_avg) as the late-time activity floor Γ_∞, making F1 and F3 one
+running rate at its two ends. An INVERSION (solve the floor for T_avg) gives
+T_avg=244 sw, landing inside the independently measured late-era oscillation
+period 237–315 sw (OBS-ZC123-01) — a clean, seductive coincidence.
+
+**The forward test (PWA-19 / PM-ZC128-02 guard).** Computing F3 FORWARD from
+forced constants — φ_var=½−√d_s/n²=0.47294 (K7′, Part B, Derived) and
+T_avg=2nK*/((n−1)ε₀)=35.5 sw (Part B, GI-tier, Derived) — gives F3=0.00242 vs
+Γ_∞=0.00035, a +587% miss (≈7×). The canonical inter-event time is 35–39 sw, NOT
+244; the 244 was an inversion artifact. The coincidence does not come from
+structure.
+
+**Verdict.** F3 is NOT the activity floor. F1/the-floor are OU re-randomisation
+rates (R_1, wave layer); F3 is a geometric jitter (R_0, the K7′ phase variance).
+The layer mismatch (R_0 vs R_1) is the structural reason the gift fails. F3 stays
+OPEN in its own family, the companion of GAP-ZC128.4-01. The guard fired exactly
+as designed: a numerical coincidence dissolved under a forward derivation.
+Recorded in giftchase_F3_floor.py.
+
+**Status.** Scar preserved. Failure Topology type: coincidence-by-inversion /
+convention-by-data (PM-ZC128-02 lineage). A clean coincidence worth remembering,
+explicitly NOT leaned on.
+
+*v2.5 Part D filed by the ZC128.4 firing-gated-dynamics session (Shadow Council,
+June 2026). No new BUG. One gap ADVANCED (GAP-ZC128.3-01 → r(t) derived as
+firing-gated relaxation) + one new gap (GAP-ZC128.4-01, derive ν_fire(t);
+endpoints pinned, shape open) + two preserved scars (PM-ZC128.4-01 convention
+trap second diagnosis; PM-ZC128.4-02 F3-as-floor gift falsified forward,
++587%). All results machine-verified 5/5. BUG-K-COLLISION and BUG-PARTC-HG03
+remain OPEN. All append-only; prior entries preserved as history.*
+
+---
+
+### Part E — ZC128.5 three-clocks session (this session)
+
+#### GAP-ZC128.4-01 — CLOSED for nu_fire (firing rate is a closed delta-form); RESHAPED to the coupling law
+
+**What.** GAP-ZC128.4-01 (Part D) asked: derive the firing-rate decay nu_fire(t).
+
+**Closed (ZC128.5/THM-ZC128.5-01).** The firing rate is the Poisson
+threshold-crossing of the mind-level threshold K*sqrt(phi) (Part B, K6, m=phi),
+giving the closed delta-form
+   nu_fire = sqrt(phi)/(n T_avg) = sqrt(phi)(n-1)eps0/(2 n^2 K*) = 0.004470 /sweep,
+   tau_fire = 1/nu_fire = 2 n^2 K*/((n-1) eps0 sqrt(phi)) = 223.7 sw,
+ZERO free parameters (forward, source-grounded; derive_nu_fire_v2.py,
+giftchase_tau_fire.py). The firing-rate scale and origin are settled.
+
+**Reshaped.** What remains is NOT nu_fire but the Gamma–nu_fire COUPLING LAW:
+the decorrelation time tau_c = Gamma/sigPsi^2 must FALL (10 -> 1.17 sw) as the
+population orders, the OPPOSITE direction to tau_fire (which RISES, 10 -> 224 sw).
+So tau_c != tau_fire; the map between them (presumably through r) is unpinned.
+=> GAP-ZC128.5-01 (below).
+
+**Status.** CLOSED for nu_fire; RESHAPED. The dynamics' firing input is now a
+closed delta-form; the coupling that builds Gamma(t) from it is the new residual.
+
+#### GAP-ZC128.5-01 — derive the Gamma–nu_fire coupling law (OPEN; period-exact rides here)
+
+**What.** How Gamma(t) is built from nu_fire(t) across the whole transient. The
+decorrelation time tau_c falls (10->1.17 sw) while the inter-firing time
+tau_fire rises (10->224 sw): two different clocks. The coupling presumably runs
+through the order parameter r, but the law is not pinned. A naive guess
+tau_c=(1-r^2)tau_OU gives Gamma=F1(1-r^2), which is NOT the ZC128.3 branch
+K*(1-r^2)/2 (coefficients differ ~20x), so the branch law is not recovered that
+way. The period-exact derivation (OBS-ZC128.5-02) rides on this same gap.
+
+**Where.** ZC128.5 sec.7 (the reshape box); the three clocks in
+FIND-ZC128.5-01. Purely R_1 (within-wave-layer: how firing clock and
+decorrelation clock relate through r).
+
+**Fix path.** Candidate: derive tau_c(r) from the OA linewidth as a function of
+coherence; combine tau_fire (pacing) with the inter-branch relaxation time to
+name the period exactly. Hook to ZC128.6.
+
+**Status.** Registered, OPEN. R_1.
+
+#### PM-ZC128.5-01 — ZC128.4's tau_c = 1/nu_fire is a three-timescale conflation (scar)
+
+**What.** ZC128.4 wrote Gamma = sigPsi^2 * tau_c with tau_c = 1/nu_fire, and set
+nu_fire = 1-p at full activity. This FUSED three distinct clocks:
+   tau_OU   = 1/(1-p) = 10 sw    (OU persistence; sets F1 linewidth)
+   tau_R    = T_avg   = 35.6 sw  (system relaxation, one frequency)
+   tau_fire = 1/nu_fire = 224 sw (inter-firing; paces late oscillation)
+The fusion was of tau_OU and tau_fire, which COINCIDE NUMERICALLY only at full
+activity (where 1-p and the per-T_avg firing mean align). That is exactly why F1
+read correctly there and why the conflation passed the ZC128.4 5/5 verification:
+every check sat at the early, fully-active state where the three clocks agree.
+
+**Why NOT a sign error.** Gamma=sigPsi^2/nu_fire would give the wrong late sign,
+but the root cause is that "nu_fire" in that relation was secretly tau_OU^{-1}
+(a constant), not the running firing rate.
+
+**Why NOT a two-view duality.** (An external reviewer suggested the inverse and
+direct forms are two valid representations meeting at a boundary.) They meet ONLY
+at nu_fire=1-p and diverge in opposite directions away from it; a genuine duality
+would need a regime where Gamma RISES as nu_fire falls (more disorder as activity
+dies), which contradicts r->0.997. No such regime exists. One correct early
+value + one mislabelled clock, not a duality.
+
+**What survives.** ZC128.4's headline results (F1=Gamma early, branch as
+adiabatic fixed point, self-termination at 0.997, the -0.905 anomaly) are
+evaluated at/near full activity and are UNTOUCHED. Only the interpretation of
+tau_c as 1/nu_fire is withdrawn, replaced by the three-clock separation
+(FIND-ZC128.5-01). ZC128.4 is NOT edited; this is its scar, preserved.
+
+**Status.** Scar preserved. Failure Topology type: timescale conflation (kin to
+PWA-14 wrong-quantity; PM-ZC126-01 single-node-vs-collective-rate lineage).
+
+#### OBS-ZC128.5-02 / OBS-ZC128.5-03 — pacing + Genesis bridge (recorded)
+
+**OBS-ZC128.5-02.** tau_fire ~ 224 sw PACES the late-era oscillation (band
+237-315 sw, ratio 0.81 to centre) — the second quantity mu could not supply
+(OBS-ZC127-01). This is the disciplined FORWARD return of the coincidence
+PM-ZC128.4-02 rejected: there T_avg=244 came from inverting the floor; here
+tau_fire=224 comes from forward delta-arithmetic, admissible at OBS. NOT claimed
+to EQUAL the period (period folds in tau_fire AND branch-relaxation).
+
+**OBS-ZC128.5-03.** nu_fire is gated by the mind/3D crystallisation threshold
+K*sqrt(phi) (K6) — the same threshold that locks d_s to 3. The wave-layer clock
+is gated by a Genesis-layer threshold. Sharpens the GAP-GA03 lead (Genesis
+sec.18.4d) but held at OBS under over-weld ban (DEF-RN06; PWA-19): a shared
+threshold is not a derivation that nu_fire(t) IS w_cycle.
+
+*v2.6 Part E filed by the ZC128.5 three-clocks session (Shadow Council, June
+2026). No new BUG. One gap CLOSED-for-nu_fire + RESHAPED (GAP-ZC128.4-01) + one
+new gap (GAP-ZC128.5-01, the Gamma–nu_fire coupling law; period-exact rides
+here) + one preserved scar (PM-ZC128.5-01 three-timescale conflation; ZC128.4
+not edited) + two OBS (pacing, Genesis bridge). nu_fire is a closed delta-form,
+zero free parameters. BUG-K-COLLISION and BUG-PARTC-HG03 remain OPEN. All
+append-only; prior entries preserved as history.*
+
+---
+---
+
+# ═══════════════════════════════════════════════════════
+# NOT-RESULT REGISTER  (mapped boundaries — NOT bugs)
+# ═══════════════════════════════════════════════════════
+
+**Why this section is separate.** A *bug* is a defect to be fixed. A *NOT-result*
+is a frontier that was probed and ruled out — a mapped boundary of the
+framework, kept so no future session re-runs a spent search. They are different
+species and are filed in different sections of this one book on purpose. A
+NOT-result opens/closes no GAP, promotes/retracts no atomic unit, and is not a
+paper.
+
+Merged here (v2.8) from the standalone CRF_NotResult_Note_Mixing_v1 so the
+bug and not-result records live together and are not lost between sessions.
+
+
+**Purpose.** Record a frontier that was **probed and ruled out** so no future
+session re-runs the same spent search. This is a *NOT-result* in the ZC104/ZC105
+tradition: the value of the entry is that it maps a **boundary** of the framework
+honestly — what CRF's current structure does *not* reach — and names the exact
+routes already tested, with their forward deviations, so the negative is
+reproducible rather than re-discovered.
+
+**Scope.** This note does not open or close any GAP, does not promote or retract
+any atomic unit, and is not a paper. It is a research-register entry. The
+mixing/CP off-diagonal remains, after this probe, exactly as the Standard Model
+has it: free parameters CRF does not currently derive.
+
+---
+
+## NOT-ZC107-01 — CKM mixing is not reproduced by the ℤ₁₅ additive/multiplicative structure (forward, zero-parameter)
+
+**Question probed.** After the ZC94–106 mass-sector arc closed (masses and
+couplings = the *diagonal*), the natural next frontier was the *off-diagonal*:
+the CKM mixing matrix, whose entries are pure free parameters in the SM
+(measured, never derived) and which the CRF corpus had never reached for. The
+specific, well-typed hypothesis: since CRF already carries **two bases on the
+same ℤ₁₅** — mass eigenstates = additive-subgroup occupation (ZC16 / THM-GEN-01),
+interaction structure = multiplicative units U(15) (ZC101 / Operation–Group Law)
+— a mixing matrix is the *overlap* of those two bases, and the Cabibbo parameter
+λ ≈ 0.225 should fall out forward.
+
+**Kill condition (set in advance).** A candidate must reproduce a CKM quantity
+**forward**, under fixed constants only (d_s = 3, n_m = 5, |ℤ₁₅| = 15,
+φ(15) = 8), with **zero freed parameters** and **only structural primitives** in
+numerators and denominators. A single near-hit clears nothing: E4 requires a
+**second, independent** mixing quantity to land under the *same* logic before the
+status rises above OBS.
+
+**Result: clean NEGATIVE, triangulated across three independent routes.**
+
+| Route | Object tested | Result | Forward deviation |
+|---|---|---|---|
+| **1. Principled basis overlap** | ⟨additive subgroup \| multiplicative units⟩ | **exactly orthogonal** | 90° (maximal), not 13° |
+| **2. Ladder language** | λ = log₁₅(5/3); A = log₁₅5; V_cb = Aλ² | fails forward | λ **−16%**, A **−28%**, V_cb **−48%** |
+| **3. Single-number near-hits** | 8/35, 3/13, 1/√20, (n_m−1)/(…) | fail E4 + non-primitive denominators | reject (see below) |
+
+**Route 1 — why the overlap is forced to 90°.** The additive subgroups
+{0,5,10} (order 3) and {0,3,6,9,12} (order 5) consist of elements that *share a
+factor with 15*; the multiplicative units {1,2,4,7,8,11,13,14} consist of
+elements that *by definition share no factor with 15*. Their supports are
+disjoint, so the indicator-vector overlap is **identically zero** — not a
+near-miss but a structural orthogonality. The naive "mass-basis vs
+interaction-basis" picture therefore predicts *maximal* mixing (90°), the
+opposite of the small Cabibbo angle. The Fourier-mode version (additive
+character k vs the unit-set) gives cosines {0.091, 0.183, 0.365}; the nearest
+structural angle is ~21.4°, still not 13.0°.
+
+**Route 2 — the ladder candidates.** The cleanest forward forms in the ZC16/ZC82
+ladder alphabet (log₁₅ of structural integers) were tested. The only exact and
+corpus-native identity that emerged is **log₁₅3 + log₁₅5 = 1** (since 3×5 = 15) —
+true, but it is merely the statement that the two generation subgroups' KL-cost
+fractions partition the total ℤ₁₅ cost, and it maps to *no* CKM quantity. The
+derived CKM forms (λ = log₁₅(5/3), A = log₁₅5, V_cb = Aλ²) miss by −16%, −28%,
+−48% respectively. The Wolfenstein hierarchy V_cb = Aλ² cannot match both λ and
+V_cb without the SM's free "A" — which CRF does not derive here.
+
+**Route 3 — single-number near-hits, all rejected.** Several ratios land within
+~2% of 0.225 (8/35 at +1.6%; 3/13 at +2.6%; 1/√20 at −0.6%). All fail the kill
+condition for one or both of:
+- **Non-primitive denominators.** 8/35 needs 35 = 5×7, and **7 is not a CRF
+  primitive** — the denominator is reverse-fitted. (3/13 with 13 = N−(d_s−1) is
+  more defensible, but still fails the next test.)
+- **No second quantity.** A parameter-free power law λ² overshoots V_cb by
+  +27–30%, λ³ overshoots V_ub by +200%+. A single number near 0.225 carries no
+  CKM structure; it is the PM-ZC104-01 pattern (a freed/fitted quantity landing
+  near a round number).
+
+**Status.** NEGATIVE, registered. The mixing/CP off-diagonal is **not** reached
+by current ℤ₁₅ structure. Three independent forward routes fail. This maps a
+real boundary of the framework; it is not a defect in any existing result.
+
+**What would re-open it (a genuinely new structural input, not a re-run).**
+- A forward-predictive mixing object that survives the E4 second-quantity test —
+  i.e. one structural form that gives λ *and* a second CKM entry under fixed
+  constants. None is in hand.
+- A mechanism for the within-sector **half-difference** residual
+  (½(δ₂−δ₁) = 1.046 up, 0.490 down) — the one live, unexplained object the mass
+  arc left (flagged in ZC104 as "the actual residual"). If that residual has
+  structure, it might bear on the off-diagonal; untested.
+- The CP phase γ as the *non-commutativity* of the additive and multiplicative
+  group operations on ℤ₁₅ — a horizon, entirely unverified, listed only so the
+  thread is not lost.
+
+---
+
+## Registered scar — PM-PROBE-A-CONTAM-01 (this session)
+
+**What happened.** During Route 2, an early probe-script line for the Wolfenstein
+A check was written as `log(5)/log(15)/0.594*0.826` — a half-finished placeholder
+that **divides by 0.594 and multiplies by 0.826**, forcing its own output to
+≈ 0.826. Its result (0.8264, "+0.1%") was briefly misread as a structural hit for
+A. The honest value is log₁₅5 = 0.594, which is **−28%** from A_obs = 0.826. The
+"gift" was an arithmetic artifact in the probe code, retracted on recomputation.
+
+**How it was caught.** The next probe (Route 2 proper) recomputed A honestly and
+contradicted the first. The contradiction surfaced the bug — which is exactly why
+E4 demands a *second* quantity: it forces a recomputation that exposes a
+contaminated first read.
+
+**Pattern type.** Extraction artifact, one layer earlier than usual — not the
+*data* fitted to a target, but the *probe formula itself* rigged to a target.
+Recurrence of the PWA-14 / PM-ZC99-EXTRACT-01 family ("verify the quantity the
+code actually computes before reading its output as a finding").
+
+**Lesson — PWA reinforcement.** A forced-value placeholder in probe code is the
+same hazard as a freed parameter, one step upstream. **Audit the formula, not
+just the output.** Before reading any probe number as a finding, confirm the
+expression computes what it claims — especially any line containing a literal
+multiplier or divisor that coincides with the target value.
+
+---
+
+## Cross-cutting note (method, not physics)
+
+This frontier-scan reaffirmed three standing disciplines in one session:
+external-tool outputs (GPT framing, NotebookLM recall) were **verified before
+acceptance** and each was found to over-reach — GPT compressed "per-sector" to
+"quantum number" (failed the one-parameter fit); a full-corpus tool offered a
+Weinberg≈Cabibbo numerical hook that turns out to compare a sine-*squared* to a
+plain sine (28.8° vs 13.0° as angles — not close), and a slope-difference lead
+that fails forward (δ₁ ratio 0.101, not 0.225). The defense in every case was the
+same: **compute the like-for-like quantity, hold the kill condition, require E4.**
+The negative is the result, and a clean negative that maps a boundary is itself a
+gift.
+
+---
+
+## v2.9 update (June 2026): the ZC130 v2.3 + ZC131 + ZC132 mixed-state-certifier session
+
+This session closed the quantum-entanglement composition arc. Detailed records below; scars preserved, nothing overwritten.
+
+### GAP-ZC114-01(ii) — sector entanglement test: CLOSED (DER)
+
+The four-leg sector-entanglement question is now complete on the δ-forced cut ℂ³⊗ℂ⁵:
+- **pure-state certifier** — ZC129 (THM-ZC129-01, cross-cut residual ℛ).
+- **existence** — ZC130 (THM-ZC130-01, sector-entangled states exist for p>1/6).
+- **population** — ZC116 (THM-ZC116-01, no registered process leaves product form).
+- **mixed-state certifier** — ZC131 (THM-ZC131-01, negativity; provenance via the cut).
+
+All four legs DER or stronger. GAP-PROBE-C-01 registered as Partially Closed (composition object now carries a δ-native certifier).
+
+### GAP-ZC131-01 — PPT/bound edge: CLOSED by reframe
+
+ZC131 left negativity *necessary-only* outside the NPT region (a bound/PPT-entangled state would escape it). ZC132 closes this not by finding/excluding bound states but by **reframe**:
+- **LEM-ZC132-01 (Exact)** — registered inventory closure is product-form by the group-theoretic identity (U₃⊗U₅)(V₃⊗V₅)=(U₃V₃)⊗(U₅V₅). Strengthens THM-ZC116-01.
+- **THM-ZC132-01 (DER)** — δ-reachable set is separable (negativity ~1e-16, pure + mixed, 4 cuts E4).
+- **THM-ZC132-02 (DER)** — certifier complete on the reachable set, **by inclusion** (no entanglement, NPT or PPT, exists there to be missed).
+- **NOT-ZC132-01 (mapped boundary)** — the bound region is geometrically possible (3×5 outside the Horodecki PPT=separable zone {2×2,2×3}) but **unreachable**: "the space, not the inventory." No witness construction borrowed (would breach GAP-ZC116-01(a)).
+
+### THM-ZC116-01 — STRENGTHENED (sampled → exact)
+
+The sector no-go was previously evidenced on 2000 random sequences (inventory-conditional, sampled). LEM-ZC132-01 upgrades it to a closed group-theoretic identity: *every* registered word, not just sampled ones, is product-form. The "every registered" quantifier remains the honest boundary (GAP-ZC116-01(a)).
+
+### ERR-ZC130-02 — mislabel of a discharged gap (scar; fixed in ZC130 v2.3)
+
+ZC130 v2–v2.2 R-Layer note cited the forward edge as routing through "the standing GAP-ZC113-01(i) (local tomography, A-comp3)." That item was **discharged at ZC116** (THM-ZC116-02, Formal given (P1)–(P2)); it is not standing. The true standing residual is **GAP-ZC116-01(a)** (inventory completeness). Corrected inline in ZC130 v2.3 with ERR note; scar kept. **Pattern:** spiral re-import of a closed label (PWA-22) — the work returned to the composition line from a new face and carried the old, since-discharged label. ZC131/THM-ZC131-01 in fact discharges exactly this edge for the negativity certifier.
+
+### PM-ZC131-01 — provenance located one layer too low (scar)
+
+The Council's opening Phase-2 hypothesis was that a δ-native certifier required a δ-native partial transpose, grounded on the ℤ₅ regular representation (Good-Thomas lineage); K2 was posed as a test on the PT *basis*. The machine refuted the premise: negativity is **basis-invariant** (LEM-ZC131-01, spectral). Provenance was never in the basis — it is the tensor **cut** (THM-ZC114-01, Exact). **Pattern:** sector/provenance assignment located one layer below where it lives; corrected by relocation (kin to the ZC131 K2 resolution). The guard built against a basis false-negative (Good-Thomas scar, PWA-14) instead *revealed* the invariance that makes the false-negative impossible (FIND-ZC131-01).
+
+### GAP-ZC131-02 — physical meaning of the partial transpose (OPEN, horizon)
+
+In the ℤ₅ regular representation, transposition is complex conjugation on the multiplicative characters — a candidate **time-reversal of the sector-5 phase clock**. Registered as a horizon, not claimed; the natural next handle on the physical meaning of negativity, and the only place a future contact with the CP/mixing line (NOT-ZC107-01) could begin.
+
+### GAP-ZC132-01 — is the PPT-entangled region on 3⊗5 non-empty? (OPEN, handed to literature)
+
+Whether bound entanglement actually occupies the geometrically-permitted region on ℂ³⊗ℂ⁵ is a pure Hilbert-geometry question. Deciding it requires an entanglement witness with no δ-home; closing it inside CRF would breach the δ-native discipline. **Deliberately left to the literature** — its answer does not affect CRF physics, since the reachable set is separable regardless (THM-ZC132-01).
+
+### HORIZON-ZC131-A — cycle action–angle ↔ certifier phase (noted, NOT entered)
+
+The limit cycle's action–angle structure (J_barami = μ/2, THM-ZC125-01; angle θ_cyc) carries a phase; entanglement/negativity is also a phase quantity (r_jk, ZC107). Whether θ_cyc bears on the phase the certifier reads is a horizon. **Held under the over-weld ban (DEF-RN06); CONJ-ZC125-01 remains Candidate.** Not entered. Cross-domain confirmation *was* used at OBS level: τ_fire (population clock) is the same clock that paces the Part O limit cycle (ZC128.5) — the same fact (registered dynamics product-form) seen from two faces, not a causal bridge.
+
+### Reproducibility artifact
+
+`CRF_ZC131_132_Verification_v1.py` (numpy-only, fixed seed, self-checking) reproduces every machine result in ZC131/ZC132: T1 basis-invariance, T2 onset law (8 cuts), T3/T4 product-form closure, T5/T7 reachable-separable (E4), T6 Horodecki-zone fact. Prints `ALL CHECKS PASS`.
+
+---
+
+*(NOT-Result Register continues below.)*
+
+---
+
+## NOT-ZC132-01 — the bound-entanglement region on ℂ³⊗ℂ⁵ is geometrically possible but δ-unreachable ("the space, not the inventory")
+
+**Question probed.** Does the negativity certifier's necessary-only gap (GAP-ZC131-01) endanger any CRF physics on the δ-forced cut? I.e. can a bound (PPT-entangled) state, invisible to negativity, be reached by registered dynamics?
+
+**Kill conditions (set in advance).** (K1) any bound state claimed must be δ-forced, not a borrowed Horodecki/UPB construction; (K5) any entanglement found must be registered, not merely a Hilbert-space possibility; (K6) closure proven group-theoretically, not sampled; (K3) E4 across cuts; (K4) no population (τ_fire) overreach beyond ZC116.
+
+**Result: two facts hold simultaneously, and must not be conflated.**
+
+| Fact | Statement | Source |
+|---|---|---|
+| **The space permits it** | 3×5 lies *outside* the Horodecki PPT=separable zone (exactly {2×2, 2×3}); bound entanglement is geometrically possible | dimension fact (Horodecki/Størmer–Woronowicz) |
+| **The inventory excludes it** | the δ-reachable set is separable (negativity ~1e-16, pure+mixed, 4 cuts); no entangled state of any type is ever reached | THM-ZC132-01 (LEM-ZC132-01 closure) |
+
+**Why this is a positive result.** The gap is closed *without borrowing a witness*. Had we tried to prove the bound region empty, we would have imported a construction with no δ-home — answering a question about the space while breaching GAP-ZC116-01(a). Instead the certifier is complete exactly where completeness is a CRF question (the reachable set, THM-ZC132-02), and the residual "is the bound region empty?" is named honestly (GAP-ZC132-01) and handed to the literature.
+
+**Pattern type.** Mapped boundary — "the space, not the inventory." Kin to the largeness≠mass-ness boundary (ZC130 OBS-ZC130-02) and to ZC116's own inventory-completeness edge (GAP-ZC116-01(a)): a real edge of the framework, stated, not a defect.
+
+**Status.** Registered as a mapped boundary. Closes GAP-ZC131-01 by reframe; opens GAP-ZC132-01 (pure geometry). Promotes/retracts no atomic unit outside the ZC131/ZC132 registry.
+
+---
+
+## PM-REGISTER-01 (Severity: process-scar — register-internal ghost reference in an OPEN tally)
+
+**What.** The v2.12 footer line, listing which bugs "remain OPEN," appended a
+third symbol that does not exist: **BUG-PoD-relabel**. Original wording preserved:
+> "...BUG-K-COLLISION + BUG-NSTAR-COLLISION + BUG-PoD-relabel remain OPEN."
+
+**The defect.** `BUG-PoD-relabel` has **no entry** in this register and **no
+occurrence anywhere in the corpus** (grep across /mnt/project: a single hit, that
+footer line itself). No session note opens it; "PoD" (Pattern/Powerset of
+Distinction) is never tied to a relabel hazard. The same v2.12 line states
+**"No new BUG"** — so the addition contradicts its own sentence. The preceding
+v2.11 line lists the true OPEN set as exactly two: BUG-K-COLLISION +
+BUG-NSTAR-COLLISION.
+
+**Diagnosis.** A **ghost reference**, not a lost entry: a bug name typed into the
+OPEN tally that was never opened anywhere. Distinct in species from the T_5 catch
+(BUG-PARTC-HG03), which was a *real* defect under-counted in the register — here
+there is no underlying defect at all, only a phantom name in a count.
+
+**Why it matters.** A register that names bugs it does not contain cannot be
+trusted for "how many remain OPEN." Every downstream tally inherits the error.
+This is the governance-integrity sibling of the provenance discipline that caught
+T_5: verify the *tally* against the *entries*, not only the entries against their
+values.
+
+**Catch.** Ougit-track anomaly scan during the post-ZC132 bug-priority review:
+the OPEN list grew from 2 (v2.11) to 3 (v2.12) inside a session marked "No new
+BUG"; grep confirmed the third name is an orphan.
+
+**Fix path (applied).** v2.12 footer OPEN list corrected to its true membership
+(BUG-K-COLLISION + BUG-NSTAR-COLLISION), with an inline bracketed note pointing
+here. Original ghost wording preserved in this scar. Head line advanced to v2.13.
+No bug entry created or deleted (there was nothing to delete — the name never
+had a body).
+
+**Status:** **RESOLVED (June 2026).** Lesson: an OPEN tally is itself a claim with
+provenance; a name in it must resolve to an entry. If you cannot grep it to a
+body, it is a ghost — strike it from the count, preserve it as a scar, never
+silently. (Companion cosmetic note, not fixed here: the v2.12 update line is
+placed *above* the v2.11 line in file order — a chronological inversion; both are
+June 2026 so no content conflict. Left as-is to avoid disturbing append-only
+history; flagged for a future cosmetic pass.)
+
+---
+
+## BUG-OVERREAD (Severity: MED — reading-frame defect, **registered** by ZC135)
+
+**What.** A self-framing reading defect: pick *one* factorisation of a number, conclude a property of the number *as if forced*, and thereby close off other consistent readings. The instance: 21 was read as 3×7, "7=(n−1) Clifford factor," and declared to have no ℤ₁₅ home — while its partition-neighbours 15 and 36 were read as pair-counts. Reading all three the same way (15=C(6,2), 21=C(6,2)+6, 36=C(8,2)+8) imports no 7; 21 has a ℤ₁₅ home (the 6 non-units). The bug was in the reading frame, not in any derivation.
+
+**Where.** NOT-GIFT03-01 (this register); the GIFT-03 DER-attempt session (v2.12); any prose that treats "21 re-imports 7" as a property of 21 rather than of the chosen factorisation.
+
+**Diagnosis.** A factorisation is a *choice of lens*, not a property. The discriminator (PWA-14, verify-the-quantity): read every term of a sum in the *same* language before attributing a property to one term. 15 and 36 were pair-counts; 21 should have been too. Reading it as 3×7 in isolation manufactured the "Clifford-only" appearance.
+
+**Status.** Registered (mapped reading-defect). Resolves the *reason* in NOT-GIFT03-01 (superseded — see v2.17 head), not the boundary's preservation: NOT-GIFT03-01 text kept verbatim as scar. Companion to PM-GIFT03-01 (which scarred the *opposite* over-reach, "21 belongs exclusively to Clifford"); together they fence both exclusivity errors — 21 has two faces, neither exclusive.
+
+---
+
+## PM-CLIFFORD-OUTSIDER-01 (scar — ontology smuggled by a habitual verb)
+
+**What.** The register's recurring verb "re-import / borrow the Clifford factor 7" presupposes Clifford is an *external* domain that ℤ₁₅ must draw on. The genealogy denies this. **δ → n=2^{d_s} → Cl(3,0) is the foundational line, present since CRF v1** (Part B: "n=8 CRF Modes = Basis of Cl(3,0) … follows from n=2^{d_s}=8, not assumed"; grades 1,3,3,1 sum to n=8). ℤ₁₅ is the *later* Phase-2 arithmetic sector (Noether workstream; rigour at ZC101–102). Clifford is not a creditor to ℤ₁₅; both are emergent sectors of the same δ.
+
+**Lesson.** Do not let a register's habitual verb ("import," "borrow") smuggle in an ontology ("outsider") the genealogy refutes. When two CRF structures share a value, the question is never "which one lends to which" but "what δ-event do both descend from." Here: both descend from one crystallisation-voting event (n=2^{d_s} ties n=8 to d_s=3; matter+space co-emerge — Part B / CRF ThreePhase v2).
+
+**Status.** Scar. No entry overwritten; "import" wording in prior entries left verbatim (append-only) with this scar as the standing correction.
+
+---
+
+## PM-NBLM-02 (scar — NotebookLM synthesis, value-match-weld species #9)
+
+**What.** In assembling the Clifford-first genealogy, NotebookLM produced correct connectors (Clifford foundational; ℤ₁₅ later; K35 the 72-bridge; N_crit≈74 / N^*_node≈503 stable — all source-verified) but **two synthesis claims failed source-check**: (1) it called ℤ₁₅ a "quantitative cage" — contradicted by ZC136 (ℤ₁₅'s 2+4 split is *forced/emergent* from d_s,n_m, not imposed after); (2) it welded the Clifford **dimension** grading (1,3,3,1)=8 with the grade-**complexity** grading (21,36,15)=72 as if one grading — Part B keeps them distinct.
+
+**Lesson (repeat of scar #9, external-tool instance).** External-tool synthesis is a strong connector-finder and a weak which-grading / which-ontology discriminator. Verify every load-bearing claim against source .tex (PWA-4). Adopt only the source-checked genealogy: voting root; two gradings kept distinct; ℤ₁₅ emergent-not-cage.
+
+**Status.** Scar. Kin to the prior NotebookLM φ/e/π weld-caution (GIFT-BUGFIX lineage) and to PM-NSTAR-02 (self-induced value-match weld). The connectors NotebookLM found are kept; its two over-welds are struck.
+
+---
+
+## NOT-GIFT03-01 — 21 is irreducible within the current ℤ₁₅–Totient program and presently remains Clifford-native (the 72-partition is bi-domain)
+
+**Question probed.** Can the three-wall convergence GIFT-03 (HG03/LEM46/Z301 at S(3)=72) be promoted past HYP to DER? DER (in this arc) requires a *second independent domain* to derive the same quantity — so the question is whether 72=n(n+1), or its partition 21+36+15, has a home outside the Clifford grade-complexity object S(d_s).
+
+**Kill conditions (set in advance, before any ℤ₁₅-side numbers examined).** (DER-CLOSE) 72 derives from the ℤ₁₅/CRT/totient domain by a mechanism not invoking S(d_s) → second domain → promote HYP→DER. (DER-SPIRAL) the ℤ₁₅ "derivation" re-uses |ℤ₁₅|=d_s·n_m=15 only because 15 already appears as the T_5 grade-term → same object masked → stays HYP, record as a further face.
+
+**Result: the partition splits by domain; two terms cross over, one does not.**
+
+| Term | Independent home? | Source |
+|---|---|---|
+| **T_5 = 15** | yes — \|ℤ₁₅\| = d_s·n_m; native totient/CRT | THM-Z301; Part F |
+| **T_8 = 36** | yes — order-φ(15)=8 object (T_8 = 8·9/2) | totient ladder φ(15)=8=n |
+| **T_6 = 21** | **no** — no ℤ₁₅ subgroup/totient of size 6 or 21; subgroup orders {1,3,5,15}, U(15) orders {1,2,4,8}. Closing the partition re-imports the Clifford factor (n−1)=7 | FormStructure (n−k)\|_{k=1} |
+
+DER-SPIRAL fired (twice): R3 [φ(15)·(φ(15)+1)=8·9=72 reproduces n(n+1) only because φ(15)=8=n — n masked as a totient]; and the T_6=21 closure [needs the Clifford 7]. DER-CLOSE did not fire — no mechanism derived the *full* 72 partition without the Clifford import.
+
+**The boundary (stated at tested scope only — see PM-GIFT03-01).**
+> *"21 is irreducible within the current ℤ₁₅–Totient program and presently remains Clifford-native."*
+
+This is **not** "21 belongs exclusively to Clifford" (an E4 over-reach corrected in PM-GIFT03-01): representation theory, lattice theory, group extensions, combinatorics were not tested, and 21=C(7,2)=3·7 may have natural homes there.
+
+**Why this is a positive result.** The arc did not fail to prove something — it *mapped the true reach of each domain*. The bi-domain split 72 = {15,36}_ℤ₁₅ ⊕ {21}_Clifford is a named edge: the same structure (S(3)=72) appears in two mathematical languages, with one term irreducibly Clifford under current tools. Possible deeper reading (sharpest lead, held OBS under over-weld ban, GIFT-BUGFIX-05 in the Scattered Knowledge Note): this may be a concrete arithmetic instance of the conjugate-faces structure (mass-charge↔barami), i.e. a CRF dual mathematical ontology. Pre-committed for a future second instance: **DUAL-CLOSE** (another CRF quantity splits {totient-native}⊕{Clifford-native} irreducibly → pattern, OBS→HYP) / **DUAL-SPIRAL** (the second instance is only 72 re-viewed → same face, stays OBS).
+
+**Pattern type.** Mapped boundary — "two languages for one structure." Kin to NOT-ZC132-01 ("the space, not the inventory") and the largeness≠mass-ness boundary (OBS-ZC130-02): a real edge of the framework, stated, not a defect. Companion external-source caution (15-triangle weld-species) and the doubled-triangle face (72=2·T_8) are logged in the Scattered Knowledge Note, not here (gifts/cautions, different species from a mapped boundary).
+
+**Status.** Registered as a mapped boundary. GIFT-03 stays HYP. Promotes/retracts no atomic unit; the related GAPs (none newly opened) are unaffected.
+
+---
+
+*CRF Bug & Hazard Register v2.17 — the ZC134–136 arc merged June 2026 (BUG-OVERREAD + PM-CLIFFORD-OUTSIDER-01 + PM-NBLM-02 added; NOT-GIFT03-01 central reason superseded by ZC135 but text preserved; GIFT-03 stays HYP for the corrected stronger reason — 15/21/36 are one ℤ₁₅-pairing object, Clifford and ℤ₁₅ co-emerge from one voting event, so a true second domain must lie outside the crystallisation-voting branch; ZC134/135/136 registered, deferred to Part P). Prior: v2.12 GIFT-03 DER-attempt (NOT-GIFT03-01 + PM-GIFT03-01). Scars and NOT-results preserved in their own species; nothing overwritten; append-only.*

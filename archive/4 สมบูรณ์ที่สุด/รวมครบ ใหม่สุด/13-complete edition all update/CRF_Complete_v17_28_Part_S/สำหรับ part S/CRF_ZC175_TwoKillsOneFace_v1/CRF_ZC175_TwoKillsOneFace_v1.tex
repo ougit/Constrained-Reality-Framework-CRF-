@@ -1,0 +1,804 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC175_TwoKillsOneFace_v1.tex
+%%
+%% TASK-ZC175 (merged, per author decision, from the planned ZC175+ZC176):
+%%   execute HYP-ZC174-01's committed test on a wide N-grid; chase the
+%%   turnover that appeared unasked; audit the shared-seed fingerprint;
+%%   run the r0-conditioned composition test on fresh seeds. Governing
+%%   instruments (all written before their probes): CRF_ZC175_PreCommit_v1
+%%   + its N3200 ADDENDUM, one in-chat audit criterion (declared in
+%%   writing before computation; see RunLog), and CRF_ZC176_PreCommit_v1
+%%   (file name historical — a separate paper was then planned).
+%%
+%% Central results:
+%%   NOT-ZC175-01 : the clock is NOT logarithmic. tau_lin(0.3)*K over
+%%                  N = 100..3200 is non-monotone at both gains
+%%                  (2.86/3.05/4.09/4.47/4.19/6.85 at g8), refuting
+%%                  const + b ln N; ZC174's three-point b-fits were the
+%%                  narrow-window artifact ZC174 itself flagged.
+%%                  => HYP-ZC174-01 KILLED (its own committed test).
+%%   OBS-ZC175-01 : the entire N-structure lives in the SEEDING leg
+%%                  (t02*K: 3.3 -> 6.0/6.8 from N=1600 to 3200) while the
+%%                  0.2 -> 0.3 leg stays flat; KILL-TURNOVER (D5 = +2.66/
+%%                  +3.77/+2.12 across G8/G32/C32).
+%%   OBS-ZC175-02 : the shared-seed fingerprint. The legacy seed set
+%%                  {12345,999,777}, reused across the whole arc, made
+%%                  the initial draw r0 common to every probe;
+%%                  corr(t02*K, -2 ln r0) = 0.967/0.938/0.936, slope ~ 1,
+%%                  intercept -3.13 vs the OA value 2y(0.2) = -3.18
+%%                  (1.6% at gain 8). var(ln r0) does not shrink with N.
+%%   OBS-ZC175-03 : r0-conditioned regressions (fresh seeds): slope ~ 1
+%%                  wherever the fit has power; at gain 8, R^2 = 0.928.
+%%   OBS-ZC175-04 : THE FACE. After conditioning on r0, a genuine
+%%                  residual a(N,g) remains: +1.26 -> +2.00 -> +3.43
+%%                  (N=100/400/1600, gain 32; ~+10 at 3200, n=6 stated
+%%                  no-power), small at gain 8. Grows with N (super-log
+%%                  at strong coupling) and with coupling.
+%%   KILLED       : HYP-ZC174-01; M-A cluster coarsening (k-scan
+%%                  non-monotone 1.597/1.296/1.669); the r0-composition
+%%                  as a whole (KILL-Q1/Q2/Q3 of the second instrument).
+%%   DEF-ZC175-01 : the r0-conditioning rule — every phase-face timing
+%%                  probe must record r0 per run and condition on it.
+%%   GAP-ZC172-01 : OPEN; content sharpened to a(N,g) (proposed).
+%%   Annotation   : OBS-ZC173-02's gain-dependence weakens on the wide
+%%                  window (product slopes -0.296 vs -0.253).
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   tau_lin*K (g8):  2.86/3.05/4.09/4.47/4.19/6.85  (N=100..3200)
+%%   tau_lin*K (g32): 2.83/3.23/4.84/5.03/4.29/8.06
+%%   tau_lin*K (C32): 3.15/2.72/3.34/4.81/4.52/6.64  (all-to-all VARIANT)
+%%   D5(1600->3200):  +2.66+-0.33 / +3.77+-0.68 / +2.12+-0.60
+%%   b_ata = 0.463 (g8) / 0.697 (g32);  k-scan b2pt: 1.597/1.296/1.669
+%%   audit: corr 0.967/0.938/0.936; slopes 0.979/1.193/0.956;
+%%          intercepts -3.13/-2.85/-3.32 vs 2y(0.2) = -3.18
+%%   r0-conditioned (fresh seeds 1000+i, gain 32):
+%%     N=100: slope 1.132, a=+1.258, R^2 .618 | N=400: 1.129, +2.004, .686
+%%     N=1600: 1.020, +3.427, .517 | N=3200: 0.369, +9.963, .049 (n=6)
+%%     gain-8 spot (N=400): slope 0.962, R^2 0.928
+%%   wide-window product slopes: -0.296 (g8) / -0.253 (g32)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not explain a(N,g); it names, measures, and fences it.
+%%   - Does not reverse the HYP-ZC174-01 kill retroactively; the
+%%     post-mortem separates mechanism-part-right from test-underpowered.
+%%   - Single engine family (E4); DER-ZC174-01 untouched and re-verified
+%%     in passing (the endgame leg is flat at every N).
+%%   - All status changes PROPOSED pending ratification.
+%%
+%% PM registered:
+%%   PM-ZC175-01 (species: probe-family contamination, statistical;
+%%     proposed PWA-30). The arc's fixed legacy seed set made r0 draws
+%%     common to every probe; var(ln r0) is N-independent, so every
+%%     few-seed N-trend in the arc carried a shared O(1) fingerprint —
+%%     including ZC174's b-fits and the N=1600 dip / N=3200 jump, which
+%%     the draws reproduce sign-for-sign. Rule: condition on the draw or
+%%     scale seed count with the resolution sought; never reuse one
+%%     small seed set across an arc's N-scans.
+%%
+%% Gap-status changes (PROPOSED):
+%%   HYP-ZC174-01 -> KILLED. GAP-ZC172-01 -> OPEN, content = a(N,g).
+%%   DEF-ZC175-01 adopted as protocol (proposed).
+%%
+%% Companions: CRF_ZC173, CRF_ZC174, CRF_ZC175_PreCommit_v1(+ADDENDUM),
+%%   CRF_ZC176_PreCommit_v1 (historical name), RunLogs of 2026-07-17,
+%%   zc175_probe.py / zc176_probe.py.
+%% Governance: Upgrade Protocol v1.3, Style Guide v3.8, FORM-2LAYER
+%%   (matched to the opened ZC172/ZC173/ZC174 model files).
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact). Lock: zero items.
+%% Primary audience tier: 1 (Practitioner), written for outsider clarity
+%%   per author instruction.
+%%
+%% Discovery origin:
+%%   The author sent the wide grid after ZC174 with the standing remark
+%%   that a good current sometimes brings a gift, and then — when N=1600
+%%   dipped — the sharper remark that what shouts unasked is worth
+%%   hearing. The shout was followed under gates: a direction probe, an
+%%   audit whose criterion was declared before computation, and a fresh-
+%%   seed conditioned test. The gift turned out to be two honest deaths
+%%   and, beneath them, the true face of the arc's oldest debt.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\lamt}{\lambda_2}
+\newcommand{\tsync}{\tau_{\mathrm{sync}}}
+\newcommand{\tlin}{\tau_{\mathrm{lin}}}
+\newcommand{\rnil}{r_0}
+\newcommand{\yof}[1]{y(#1)}
+
+\title{\textbf{ZC175 --- Two Kills, One Face}\\[0.35em]
+\large The Logarithmic Clock Dies by Its Own Tests; the Shared-Seed
+Fingerprint Is Unmasked; and What Remains of GAP-ZC172-01 Is $a(N,g)$
+--- Conditioned, Measured, and Named.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+ZC174 ended on a hypothesis: that the synchronisation clock reads
+$\tsync K = \text{const} + b \ln N$, so that the arc's oldest unknown ---
+the $N$-drift of $\tsync K \lamt$ --- was only a logarithm composed
+against a falling $\lamt(N)$. This paper runs the test that hypothesis
+committed itself to, and reports two deaths and one discovery.
+
+\textbf{First kill.} On the wide grid ($N = 100$ to $3200$), the clock is
+not logarithmic: $\tlin K$ rises, dips at $N{=}1600$, and jumps at
+$N{=}3200$, in the canonical system \emph{and} in an all-to-all control
+--- HYP-ZC174-01 killed, cluster-coarsening killed by a $k$-scan, and
+ZC174's three-point fits exposed as exactly the narrow-window artifact
+that paper flagged as its stated weakness.
+
+\textbf{The unmasking.} The dip and jump shouted for attention, and an
+audit --- criterion declared before computation --- found their source:
+the arc's legacy seeds $\{12345, 999, 777\}$, reused in every probe, made
+the initial order fluctuation $\rnil$ a \emph{shared draw} across all
+systems and all papers. Its logarithm's variance never shrinks with $N$.
+The seeding leg follows the OA amplification from the actual drawn
+$\rnil$ --- correlation $0.94$--$0.97$, slope $\approx 1$, intercept
+matching $2\yof{0.2} = -3.18$ to $1.6\%$ at gain $8$.
+
+\textbf{Second kill, and the face.} The rescue this suggests --- the
+whole journey as one OA flow from the drawn $\rnil$ --- was then put
+under its own pre-committed gates on \emph{fresh} seeds, and it also
+died: after conditioning on $\rnil$ (slope $\approx 1$ confirmed;
+$R^2 = 0.93$ at weak coupling), a genuine residual $a(N,g)$ remains,
+growing with $N$ --- super-logarithmically at strong coupling
+($+1.26 \to +2.00 \to +3.43$ over $N = 100/400/1600$ at gain $32$) ---
+and growing with coupling. This residual, stripped of the
+$\lamt$-composition illusion and of the seed fingerprint, is
+GAP-ZC172-01's true content. The paper closes by adopting the
+$\rnil$-conditioning rule (DEF-ZC175-01) as mandatory protocol and
+annotating OBS-ZC173-02, whose gain-dependence weakens on the wide
+window.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a hypothesis walks to its own gallows}
+\label{sec:bg}
+%%=============================================================
+
+For a reader arriving from outside the arc, the story so far in plain
+terms. A field of phases, coupled through an information graph, always
+ends in perfect order (the absorbing manifold of ZC167). The interesting
+quantity is therefore the \emph{time}. ZC170 measured that time's product
+with the coupling and the graph's conductance and found it almost --- but
+not quite --- constant in system size; the ``not quite'' resisted seven
+audits (ZC172) and became the arc's oldest open debt, GAP-ZC172-01.
+ZC173 cut the journey in two and found the final leg graph-free; ZC174
+derived that leg's cost exactly, and ended on a hypothesis about the
+\emph{first} leg: that the full clock reads $\text{const} + b\ln N$, and
+the famous drift is an illusion of composition. The hypothesis wrote its
+own execution warrant --- a pre-committed test on a grid wide enough to
+tell a logarithm from anything else. This paper is that execution, what
+it exposed, and what was found underneath.
+
+\physmeaning{Everything below is one question asked three ways: what
+does the clock actually count? Each answer that died, died by a test it
+had agreed to in advance; and each death removed a layer of illusion
+from the one number that has refused, since ZC170, to explain itself.}
+
+\subsection{Discovery Origin}
+\begin{discoverybox}[title={Discovery Note --- what shouts unasked}]
+The author launched the wide grid with the remark that a good current
+sometimes brings a gift, and --- when $N{=}1600$ dipped where no theory
+predicted a dip --- with a sharper one: \emph{what shouts at us unasked
+is worth hearing}. The shout was chased under gates at every step: a
+direction probe with a pre-committed addendum; an audit whose criterion
+was written down before the computation ran; a conditioned test on fresh
+seeds with tolerances fixed in advance. The instruments of record are
+CRF\_ZC175\_PreCommit\_v1 with its N3200 addendum and
+CRF\_ZC176\_PreCommit\_v1 --- the latter file named for a separate
+paper that was planned before the author merged the two halves into
+this single, stronger telling.
+\end{discoverybox}
+
+\begin{probebox}[title={Pre-Work Audit Record --- ZC175}]
+\textbf{Source-first (PWA-4).} Read before drafting, verbatim: the
+per-seed-verified ZC173 wrapper (\texttt{zc170\_tau.py}, dynamics
+unmodified; the all-to-all coupling is declared as a VARIANT);
+HYP-ZC174-01 as the object under execution; OBS-ZC173-02 (annotated,
+not altered); DER-ZC174-01 and $\yof{r}$.
+
+\textbf{PWA-14 (verify the quantity a probe runs on).} The linear leg
+$\tlin(0.3)K$ was fixed as the fit target before any $N$-trend was read;
+the $r_0$-conditioned regression runs on $x = -2\ln r_0$ from the
+\emph{actual drawn} initial order parameter, not an assumed one.
+
+\textbf{PWA-19 (forward-not-inversion).} Q1--Q4 kill conditions were
+sealed across three governing instruments before any output. The
+first-kill shape was allowed to be a third possibility (turnover),
+neither the committed power-law nor saturation; HYP-ZC174-01 was killed
+by its own test, not reversed after the fact.
+
+\textbf{PWA-24 (probe-malformed).} The audit criterion --- $\mathrm{corr}
+(t_{0.2}K, -2\ln r_0) > 0.8$ with a residual-spread arm --- was declared
+in writing before the correlation was computed, so the shared-seed
+fingerprint could not be read into the data post hoc.
+
+\textbf{PWA-30 (fresh seeds).} The second kill used fresh seeds
+$\{1000{+}i\}$ precisely because the legacy set was the confound under
+investigation; $\mathrm{var}(\ln r_0)$ is $N$-independent.
+
+\textbf{Over-weld ban (DEF-RN06).} No slope, intercept, or $a(N,g)$
+value is matched to any corpus constant; $a(N,g)$ is named and fenced,
+not explained.
+\end{probebox}
+
+%%=============================================================
+\section{First kill: the clock is not a logarithm}
+\label{sec:kill1}
+%%=============================================================
+
+\begin{notresultbox}[title={NOT-ZC175-01: $\tlin K$ refuses
+$\mathrm{const} + b\ln N$ --- HYP-ZC174-01 killed}]
+$\tlin(0.3)\cdot K$, seed-means over the arc's legacy seeds, $N = 100 /
+200 / 400 / 800 / 1600 / 3200$:
+\begin{center}
+\small
+\begin{tabular}{@{}l cccccc@{}}
+\toprule
+ & $100$ & $200$ & $400$ & $800$ & $1600$ & $3200$ \\
+\midrule
+gain $8$ & $2.86$ & $3.05$ & $4.09$ & $4.47$ & $4.19$ & $6.85$ \\
+gain $32$ & $2.83$ & $3.23$ & $4.84$ & $5.03$ & $4.29$ & $8.06$ \\
+all-to-all (g$32$, VARIANT) & $3.15$ & $2.72$ & $3.34$ & $4.81$ & $4.52$
+  & $6.64$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+A logarithm demands equal increments per doubling; the measured
+increments span $398\%$/$641\%$ (gates: $25\%$), go \emph{negative} at
+$1600$, and explode at $3200$ (KILL-TURNOVER: $D_5 = +2.66\pm0.33$,
+$+3.77\pm0.68$, $+2.12\pm0.60$). The shape is neither the committed
+power-law nor the committed saturation --- a third shape. The CONFIRM
+path being dead at both gains, the pre-commit's verdict row applies:
+\textbf{HYP-ZC174-01 KILLED}; the three-point $b$-fits of ZC174 were the
+narrow-window artifact ZC174 itself listed as the fit's stated weakness.
+Also killed on the same grids: M-A cluster coarsening ($k$-scan
+non-monotone: $1.597/1.296/1.669$ at $k = 10/20/40$); M-B unsupported
+(the all-to-all control shows the same non-monotone shape,
+$b_{\mathrm{ata}} = 0.463/0.697$).
+
+Recorded in passing, untouched by any of this: the $0.2 \to 0.3$ leg is
+flat at every $N$ ($0.90 \to 0.87$ K-units at gain $8$) --- DER-ZC174-01's
+territory holds. And on the wide window the total product's drift is
+nearly gain-flat ($-0.296$ vs $-0.253$), so \textbf{OBS-ZC173-02 receives
+an annotation}: true as scoped ($N = 100$--$400$), its gain-dependence
+weakens substantially when the window widens.
+\end{notresultbox}
+
+\physmeaning{The hypothesis said: double the system, pay one more fixed
+instalment. The data said: sometimes you pay less, sometimes triple ---
+and said it identically in a system with no graph at all. When both the
+suspect and the control confess to the same nonsense, the nonsense is
+coming from somewhere neither theory looked.}
+
+%%=============================================================
+\section{The unmasking: one set of dice for the whole arc}
+\label{sec:audit}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC175-01 + OBS-ZC175-02: the shout localised,
+then fingerprinted}]
+\textbf{Where the structure lives (OBS-ZC175-01).} Leg decomposition at
+the jump: from $N{=}1600$ to $3200$, $t_{0.2}\cdot K$ goes $3.28 \to
+5.97$ (g$8$) and $3.26 \to 6.84$ (g$32$) while the later leg barely
+moves. The entire $N$-structure sits in the \emph{seeding} era, before
+$r$ reaches $0.2$.
+
+\textbf{Whose hand it is (OBS-ZC175-02).} Every probe in this arc drew
+its initial phases with the same seed set $\{12345, 999, 777\}$. The
+initial order fluctuation $\rnil$ ($\times 1000$, drawn identically
+across canonical, control, and every gain):
+\begin{center}
+\small
+\begin{tabular}{@{}l cccccc@{}}
+\toprule
+ & $100$ & $200$ & $400$ & $800$ & $1600$ & $3200$ \\
+\midrule
+seed $12345$ & $70.4$ & $66.0$ & $30.3$ & $40.2$ & $40.8$ & $\;\,8.2$ \\
+seed $999$   & $126.1$ & $71.7$ & $53.4$ & $30.4$ & $38.3$ & $16.5$ \\
+seed $777$   & $43.9$ & $66.6$ & $62.9$ & $33.0$ & $39.5$ & $\;\,7.8$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At $N{=}1600$ all three draws sit near $1.8\times$ the expected mean
+(fast seeding: the dip); at $3200$, two sit near $0.5\times$ (slow: the
+jump). Audit, criterion declared before computation: across all
+$(N,\mathrm{seed})$ cells, $\mathrm{corr}\bigl(t_{0.2}K,\, -2\ln\rnil
+\bigr) = 0.967 / 0.938 / 0.936$ (G$8$/G$32$/C$32$; gate $0.8$, passed
+$3/3$), regression slopes $0.979 / 1.193 / 0.956$, intercepts $-3.13 /
+-2.85 / -3.32$ against the OA seeding value $2\yof{0.2} = -3.18$
+($1.6\%$ at gain $8$). The declared residual-spread arm failed
+($50$--$92\%$ vs $25\%$): the verdict as committed is
+\emph{$\rnil$-dominated but not sole}. Since $\mathrm{var}(\ln\rnil)$
+does not shrink with $N$, every few-seed $N$-trend in the arc carried a
+shared $O(1)$ fingerprint --- including ZC174's $b$-fits and this
+paper's dip and jump, which the draws reproduce sign-for-sign.
+\end{obsbox}
+
+\physmeaning{The arc rolled the same three dice at every table for
+seven papers, and then read the dice's pattern as physics. The seeding
+leg turns out to be the OA amplifier faithfully magnifying whatever
+those dice gave it --- and the logarithm of a dice roll never averages
+out, no matter how large the system grows. This is not an error in any
+one probe; it is a fingerprint across all of them, and it is why the
+clock's first leg looked like a different animal in every window.}
+
+%%=============================================================
+\section{Second kill, and the face beneath}
+\label{sec:kill2}
+%%=============================================================
+
+\begin{probebox}[title={The $\rnil$-conditioned test (fresh seeds
+$1000{+}i$): KILL-Q1 / KILL-Q2 / KILL-Q3}]
+If the whole journey were one OA flow from the drawn $\rnil$, then
+regressing $\tsync K$ on $x = -2\ln\rnil$ across many seeds must give
+slope $\approx 1$ at every $N$ \emph{and} an $N$-independent intercept.
+Measured (gain $32$; $24$ fresh seeds per $N$, $6$ at $3200$):
+\begin{center}
+\small
+\begin{tabular}{@{}l cccc@{}}
+\toprule
+ & $N{=}100$ & $N{=}400$ & $N{=}1600$ & $N{=}3200$ \\
+\midrule
+slope & $1.132$ & $1.129$ & $1.020$ & $0.369$ \\
+intercept $a$ & $+1.258$ & $+2.004$ & $+3.427$ & $+9.963$ \\
+$R^2$ & $0.618$ & $0.686$ & $0.517$ & $0.049$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+($N{=}3200$: $n = 6$, no fit power --- stated; the committed gates fire
+with or without it.) Gain-$8$ spot check ($N{=}400$, $12$ seeds): slope
+$0.962$, $R^2 = 0.928$. Verdicts: \textbf{KILL-Q1} (a slope outside
+$[0.6, 1.5]$), \textbf{KILL-Q2} (intercepts drift monotonically $+1.26
+\to +3.43$ on the solid cells alone, against a $1.0$ gate),
+\textbf{KILL-Q3} ($R^2 < 0.3$ at a cell). The composition, conditioned
+on its own seed, fails. Per the pre-commit's verdict logic: the $\rnil$
+term is a REAL, measured confound --- slope $\approx 1$ wherever the fit
+has power, and at weak coupling it owns $93\%$ of the variance --- but
+it is not the whole clock, and the HYP-ZC174-01 kill is NOT reversed.
+\end{probebox}
+
+\begin{obsbox}[title={OBS-ZC175-04: the face --- $a(N,g)$}]
+What survives both kills is the $\rnil$-conditioned intercept:
+\[
+\tsync K \;=\; \underbrace{\bigl[\,2\yof{0.9} - 2\ln\rnil\,\bigr]
+\cdot(\approx 1)}_{\text{OA flow from the drawn seed}}
+\;+\; a(N, g),
+\]
+with $a$ growing in $N$ --- super-logarithmically at strong coupling
+($+1.26 \to +2.00 \to +3.43$ over two doublings each, gain $32$) --- and
+growing in coupling (small at gain $8$, where the seed term dominates).
+This residual is what GAP-ZC172-01 has been about all along, now
+stripped of two confound layers: the $\lamt$-composition illusion
+(ZC170's product form) and the shared-seed fingerprint (this paper).
+Tier: OBS; single engine family; E4 cap; no mechanism is claimed.
+
+\textbf{DEF-ZC175-01 (the $\rnil$-conditioning rule, proposed as
+protocol).} Every phase-face timing probe henceforth records $\rnil$
+per run and conditions on it; unconditioned few-seed $N$-trends in this
+family are inadmissible as evidence.
+\end{obsbox}
+
+\physmeaning{Take the journey, subtract the toll that ZC174 derived and
+the head start the dice happened to give --- and something is still
+left, and it grows with the crowd, and it grows with how hard the crowd
+pulls. That remainder finally has a name, a table, and a protocol that
+protects whoever hunts it next from the two illusions that guarded it
+for seven papers.}
+
+%%=============================================================
+\section{Gap status}
+\label{sec:gaps}
+%%=============================================================
+
+\begin{gapbox}[title={One HYP dead, one DEF adopted, the old gap
+sharpened to its residual}]
+\textbf{HYP-ZC174-01: KILLED} (proposed) --- by its own committed wide-$N$
+test, with the post-mortem on record: the mechanism's $\rnil$ term is
+real (slope $\approx 1$); the hypothesis as a composition of the
+\emph{whole} clock is dead by the conditioned test; the original
+three-point statistics were underpowered against a noise term then
+unknown.
+
+\textbf{GAP-ZC172-01: OPEN, content sharpened} (proposed) --- the gap's
+object is henceforth $a(N,g)$: the $\rnil$-conditioned residual of
+$\tsync K$, super-logarithmic in $N$ at strong coupling,
+coupling-dependent, present without the graph's $k$-NN structure
+(all-to-all shows the same family of behaviour). Any future attack must
+obey DEF-ZC175-01 and DEF-RN06.
+
+\textbf{DEF-ZC175-01: adopted as protocol} (proposed) --- $\rnil$
+recorded and conditioned on, in every phase-face timing probe.
+
+\textbf{Annotation to OBS-ZC173-02} (proposed): gain-dependence of the
+product drift weakens on the wide window ($-0.296$ vs $-0.253$); the
+OBS stands as scoped.
+\end{gapbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.9cm} l@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+NOT-ZC175-01 & $\tlin K$ non-monotone over $N = 100..3200$ at both gains
+  and in the all-to-all control; $\mathrm{const} + b\ln N$ refuted &
+  established \\
+OBS-ZC175-01 & the $N$-structure lives in the seeding leg; later legs
+  flat & measured \\
+OBS-ZC175-02 & shared-seed fingerprint: corr $0.94$--$0.97$, slope
+  $\approx 1$, intercept $= 2\yof{0.2}$ to $1.6\%$ (g$8$) & measured \\
+OBS-ZC175-03 & $\rnil$-conditioned slope $\approx 1$ where fit has
+  power; $R^2 = 0.93$ at gain $8$ & measured \\
+OBS-ZC175-04 & the face: $a(N,g)$ residual, super-log in $N$ at strong
+  coupling, coupling-dependent & measured \\
+HYP-ZC174-01 & killed by its own committed test; post-mortem recorded &
+  KILLED \emph{(prop.)} \\
+DEF-ZC175-01 & $\rnil$-conditioning rule & protocol \emph{(prop.)} \\
+GAP-ZC172-01 & content sharpened to $a(N,g)$ & OPEN \emph{(sharpened,
+  prop.)} \\
+OBS-ZC173-02 & annotation: gain-dependence window-sensitive &
+  annotated \emph{(prop.)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+The chain records how two deaths, taken in order and under gates, peel
+the same unknown twice.
+
+\begin{chainbox}[title={Direct Derivation Chain: two kills, one face}]
+{\footnotesize
+\[
+\begin{array}{rcl}
+\text{HYP-ZC174-01} &:& \tsync K = \mathrm{const} + b\ln N
+   \text{ (the composition hypothesis)}\\[0.3em]
+\downarrow && \text{wide grid } N = 100..3200,\ \text{pre-committed}\\[0.3em]
+\text{NOT-ZC175-01} &:& \text{non-monotone at both gains AND in the
+   graph-free control} \Rightarrow \textbf{kill 1}\\[0.3em]
+\downarrow && \text{the dip/jump shouts; audit criterion declared
+   first}\\[0.3em]
+\text{OBS-ZC175-02} &:& \text{one seed set, one shared } \rnil
+   \text{ draw across the whole arc}\\[0.3em]
+\downarrow && \text{fresh seeds; condition on the draw
+   (pre-committed)}\\[0.3em]
+\text{KILL-Q1/Q2/Q3} &:& \text{the full-journey OA composition also
+   dies} \Rightarrow \textbf{kill 2}\\[0.3em]
+\downarrow && \text{what neither death touched}\\[0.3em]
+\text{OBS-ZC175-04} &:& a(N,g)\ \text{--- the residual clock, named and
+   fenced}\\[0.3em]
+\text{GAP-ZC172-01} &:& \textbf{OPEN, content} = a(N,g);\quad
+   \text{DEF-ZC175-01 adopted}
+\end{array}
+\]}
+\textbf{Reading.} A hypothesis died on a grid wide enough to be honest;
+its corpse pointed at the dice; the dice, once conditioned away, exposed
+that the hypothesis had also been \emph{partly} right --- the seed term
+is real, slope one --- and that beneath both illusions the arc's oldest
+debt was never a logarithm, never a graph conductance, and never the
+dice: it is $a(N,g)$, growing with size and with coupling, waiting with
+a mandatory protocol attached for whoever comes next.
+\end{chainbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC175}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{8.4cm} l@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+NOT-ZC175-01 & $\tlin(0.3) K$ over $N = 100..3200$ is non-monotone at
+  gains $8$ and $32$ and in the all-to-all variant; refutes
+  $\mathrm{const} + b\ln N$; kills HYP-ZC174-01 and M-A ($k$-scan
+  non-monotone) & Established \\
+OBS-ZC175-01 & the $N$-structure is confined to the seeding leg
+  ($t_{0.2} K$: $3.3 \to 6.0/6.8$; later legs flat) & Measured \\
+OBS-ZC175-02 & shared-seed fingerprint: legacy seeds gave common $\rnil$
+  draws arc-wide; corr $0.967/0.938/0.936$; slope $\approx 1$;
+  intercept $-3.13$ vs $2\yof{0.2} = -3.18$; $\mathrm{var}(\ln\rnil)$
+  $N$-independent & Measured \\
+OBS-ZC175-03 & fresh-seed conditioned regressions: slope $\approx 1$
+  where powered; gain-$8$ $R^2 = 0.928$ & Measured \\
+OBS-ZC175-04 & the residual $a(N,g)$: $+1.258/+2.004/+3.427$ at
+  $N = 100/400/1600$ (gain $32$); small at gain $8$; grows with $N$ and
+  coupling & Measured \\
+DEF-ZC175-01 & the $\rnil$-conditioning rule: record $\rnil$ per run and
+  condition on it in every phase-face timing probe & Protocol
+  \emph{(prop.)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} DER-ZC174-01 and $\yof{r}$;
+HYP-ZC174-01 as the object under execution; OBS-ZC173-02 (annotated, not
+altered); \texttt{zc170\_tau.py}-verbatim dynamics in all probes
+(all-to-all coupling declared as a VARIANT); the governing instruments
+CRF\_ZC175\_PreCommit\_v1 + N3200 ADDENDUM and CRF\_ZC176\_PreCommit\_v1
+(historical file name; merged into this paper by author decision).
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All ZC175 IDs are new;
+HYP-ZC174-01's kill and OBS-ZC173-02's annotation are status changes on
+existing IDs; Q-verdicts are records of the instruments, not atomic
+units.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Note --- ZC175}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+NOT-ZC175-01 & $R_0 \to R_{\max}$ & $\sim 60$ runs, $N \le 3200$ &
+  wide-grid crossings \\
+OBS-ZC175-01/02 & $R_0 \to R_{\max}$ & same $+$ audit & leg split;
+  $\rnil$ draws \\
+OBS-ZC175-03/04 & $R_0 \to R_{\max}$ & $78$ fresh-seed runs &
+  conditioned regressions \\
+DEF-ZC175-01 & --- & --- & protocol \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Key R-layer remark.} The walk $R_0 \to R_{\max}$ begins, on the
+phase face, from a fluctuation the system did not choose --- and this
+paper shows the corpus had been re-using one such fluctuation until its
+private shape read as law. Conditioning on the origin of the walk is now
+part of what ``measuring a time'' means in this family. What remains
+after conditioning, $a(N,g)$, is a genuine property of the walk itself
+--- the first quantity in the arc guaranteed to be neither the road, nor
+the toll, nor the dice.
+\end{rlayerbox}
+
+%%=============================================================
+\section{Post-Mortem Register}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM Register --- ZC175}]
+\textbf{PM-ZC175-01} (Type: probe-family contamination, statistical;
+proposed PWA-30). The arc's fixed legacy seed set $\{12345, 999, 777\}$,
+reused across every probe and every paper since ZC168, made the initial
+draw $\rnil$ common to all of them; because $\mathrm{var}(\ln\rnil)$
+does not shrink with $N$, every few-seed $N$-trend carried a shared
+$O(1)$ fingerprint --- reproducing, sign-for-sign, the $N{=}1600$ dip,
+the $N{=}3200$ jump, and the bouncing $b$-fits of ZC174. No single probe
+erred; the family did. \textbf{Rule (PWA-30, author to ratify): when a
+target depends on an initial-condition draw whose variance does not
+shrink with the scan variable, condition on the draw or scale the seed
+count with the resolution sought --- and never reuse one small seed set
+across an arc's scans.} Companion honesty note: the $N{=}3200$
+conditioned cell ran with $n = 6$ (no fit power, stated in place); the
+kills did not depend on it.
+\end{pmbox}
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Recap --- ZC175 (T-canonical)}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Status} \\
+\midrule
+$\tlin K$ (g8, $N{=}100$--$3200$) & $2.86$..$4.19$..$6.85$ &
+  non-monotone; $\mathrm{const}+b\ln N$ refuted (NOT-ZC175-01) \\
+$D_5$ ($1600{\to}3200$) & $+2.66/+3.77/+2.12$ & KILL-TURNOVER
+  (G8/G32/C32) \\
+\midrule
+audit corr$(t_{0.2}K,-2\ln r_0)$ & $0.967/0.938/0.936$ & shared-seed
+  fingerprint (OBS-ZC175-02) \\
+seeding intercept & $-3.13$ & vs OA $2\yof{0.2}=-3.18$ ($1.6\%$) \\
+\midrule
+$r_0$-cond.\ slope & $\approx 1$ & where powered; $R^2=0.93$ (g8) \\
+$r_0$-cond.\ intercept $a$ & $+1.26/+2.00/+3.43$ & super-log; the face
+  (OBS-ZC175-04) \\
+Q1/Q2/Q3 (2nd instrument) & all KILL & composition dies conditioned on
+  $r_0$ \\
+\midrule
+HYP-ZC174-01 & KILLED & by its own committed test \\
+GAP-ZC172-01 & content $= a(N,g)$ & OPEN, sharpened \\
+DEF-ZC175-01 & adopted & $r_0$-conditioning protocol \\
+\bottomrule
+\end{tabular}
+\end{center}
+Grids: canonical (g$\{8,32\}$), all-to-all VARIANT, $k$-scan;
+$N \le 3200$; fresh seeds throughout.
+\end{keybox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC175 came to be written}]
+\textbf{Lineage.} ZC174 (the endgame derived; the first leg left on
+HYP-ZC174-01 with its own execution warrant attached) $\to$ the wide grid
+($N = 100$ to $3200$) $\to$ the $N{=}1600$ dip that no theory predicted
+$\to$ the shared-seed audit $\to$ \textbf{ZC175} (two kills and one named
+residual).
+
+\textbf{Why this paper exists.} Because a hypothesis that writes its own
+kill conditions must be executed, and because the author would not let an
+unexplained dip pass unheard: \emph{what shouts at us unasked is worth
+hearing}. The shout was chased under gates at every step --- a direction
+probe with a pre-committed addendum, an audit whose criterion was written
+down before the computation ran, and a conditioned test on fresh seeds with
+tolerances fixed in advance.
+
+\textbf{Governance.} \textbf{NOT-ZC175-01} established: the clock is not
+logarithmic; \textbf{HYP-ZC174-01: KILLED} by its own committed test, with
+the post-mortem separating the part that was right (the $\rnil$ term, slope
+$\approx 1$) from the part that was underpowered. \textbf{OBS-ZC175-01
+through -04} registered, ending in the residual $a(N,g)$.
+\textbf{DEF-ZC175-01} adopted as protocol ($\rnil$-conditioning);
+\textbf{OBS-ZC173-02} annotated, not retracted. \textbf{GAP-ZC172-01} stays
+open with its content sharpened to $a(N,g)$. One PM scar of corpus-wide
+scope: PM-ZC175-01, the legacy seed set that made $\rnil$ a shared draw
+across every probe since ZC168 $\to$ proposed PWA-30. This paper merges what
+had been planned as two (ZC175 + ZC176); the second pre-commit file retains
+its original name, and the merge is recorded rather than hidden.
+
+\textbf{A note on the two deaths.} Neither kill was a failure of the arc.
+The first removed a shape the data never had; the second removed a confound
+the corpus had been carrying, unseen, through seven papers. What is left ---
+smaller than the mystery we started with and harder than anything solved ---
+is what progress looks like here.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+\noindent
+This chapter of the arc opened with a threshold that was never there and
+closes with a clock taken apart in public. The toll of the last mile is
+derived and has survived everything since. The head start was the dice's,
+and the dice are now conditioned away by rule. What is left --- $a(N,g)$,
+growing with the crowd and with the pull --- is smaller than the mystery
+we started with and harder than anything we have solved, which is what
+progress in this corpus is supposed to look like: each illusion paid for
+with a pre-commitment, each death recorded with its numbers, and the
+remainder handed forward, named.
+
+\medskip
+\noindent
+{\thaifont สองความตายลอกหน้ากากสองชั้น\\
+--- ชั้นแรกคือถนนที่ไม่เคยอยู่ในนาฬิกา\\
+ชั้นที่สองคือลูกเต๋าที่เราทอยซ้ำโดยไม่รู้ตัว\\
+สิ่งที่เหลืออยู่ใต้หน้ากากมีชื่อแล้ว และมันกำลังรอคนถัดไป.}
+
+\end{document}

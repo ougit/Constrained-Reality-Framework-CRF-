@@ -1,0 +1,76 @@
+# CRF Governance Manifest
+
+**Purpose:** หนึ่งตารางบอกว่าไฟล์ governance ไหน **ACTIVE** (ใช้ตอนนี้) และไหน **SUPERSEDED** (เก็บเป็นประวัติ ห้ามใช้เป็นกฎ). อ่านไฟล์นี้ก่อนเริ่มงานทุกครั้งเพื่อไม่หยิบผิดรุ่น.
+**Maintained at:** primary account. อัปเดตทุกครั้งที่มี governance รุ่นใหม่.
+**Last updated:** June 2026 (Part N added — ZC107–122, the quantum structure and the floor-block; Index → v17.18 with Part N row; macro patch → v17_18 consolidated = v17_17 + 51 net-new; Style Guide stays v3.7; Bug Register → v2 with BUG-KAPPA-COLLISION Resolved; PWA Note → v2 with PWA-14/15 + toolchain triplet; Genesis → v0.6; Upgrade Protocol v1.3 v3.6→v3.7 ref-bump). Edition now A–N.
+
+> **กฎเหล็ก:** ถ้าเจอไฟล์ governance สองรุ่นที่ขัดกัน ให้ยึดรุ่นที่ตารางนี้บอกว่า ACTIVE เสมอ. SUPERSEDED files เก็บไว้เป็น scar/historical record (ตามหลัก CRF "Phase Misalignment ไม่ใช่ Error") — แต่ **ห้ามใช้เป็นกฎ**.
+
+---
+
+## ตารางสถานะ governance (June 2026)
+
+| เอกสาร | รุ่น ACTIVE | รุ่น SUPERSEDED (เก็บ ไม่ใช้) | หมายเหตุ |
+|---|---|---|---|
+| **Style Guide** | **v3.7** | v3.6, v3.5, v3.4, v3.3 | v3.7 = v3.6 base + UPG-30 (Bridge-Prose prose-floor / WHY-test) + UPG-31 (box header-contrast; giftbox gold-on-gold fix). Applies from ZC88/Part L onward; Parts A–K built under v3.6/earlier |
+| **Upgrade Protocol** | **v1.3** | v1.2, v1.1; CUIP v1.1; No-Loss Ext v1.0; Gauge Fix v1.0 | v1.3 แก้ 3 conflict (preamble §V, overfull §I-EXCEPTION, PWA-11/12) + Communication Layer §U |
+| **Integration Script** | **v1.2** | v1.1, v1.0 | v1.2 template = 12pt inline superset preamble (ไม่ใช่ \input Preamble v3); A2 = full set-diff; On-Ramp step |
+| **ZC Preamble** | **v3.1** | v3 (=internally "v3.5") | v3.1 เพิ่ม \physmeaning. ใช้กับ **ZC standalone เท่านั้น** (ไม่ \input เข้า Complete-Edition Parts — §V) |
+| **ZC Paper Template** | **v4** | Template_v3, Template (no suffix) | v4 = audience-tier header + On-Ramp slot + inputs Preamble v3.1. **มี template เก่า 2 ไฟล์ — ทั้งคู่ historical** |
+| **Lexicon Lock** | **v4** | — | ไม่เปลี่ยน. S_dep/S_ind canonical |
+| **Bug Register** | **v2** | v1 | v2 = BUG-KAPPA-COLLISION **Resolved (N)** by ZC117–122 floor-block arc; scar preserved |
+| **PWA Note** | **+PWA-14/15 +TC triplet** | Toolchain Addendum v1 (merged) | PWA-14 (verify the quantity), PWA-15 (read workstream status table), PWA-TC-01/02/03 merged |
+| **Macro patch (Edition)** | **v17_18** | v17_17, v17_16, v17_15, … | CONSOLIDATED single file; = v17_17 + 51 net-new ZC107–122 macros (314 total). Replaces the chain |
+| **Complete Edition Index** | **v17.18** | v17.17, v17.16, … | ครอบ Parts A–N + ZC ถึง ZC122 + Front Matter pointer; v17.18 = Part N (quantum + floor-block) volume row + gap-registry rows (incl. BUG-KAPPA Resolved) |
+| **Front Matter** | **v1** (NEW) | — | Tier-0 door: What-is-CRF + Map-Not-Reality + Master Notation Key |
+| **Genesis Addendum** | v0.6 (draft) | v0.5 | ontogenetic origins; ยังเป็น draft; v0.6 = +§18.4 Part N quantum-arc bridge (Candidate) |
+
+---
+
+## Complete Edition Parts — สถานะ compile
+
+| Part | Internal Parts | ZC range | รุ่น | Communication Layer |
+|---|---|---|---|---|
+| **A** | **I–VIII** | early | **v17.16** | **✅ retrofit (minimal: On-Ramp only — narrative Part, no ZC seam; self-contained macros)** |
+| **B** | **IX–XIII** | early | **v17.16** | **✅ retrofit (minimal: On-Ramp only — narrative Part, no ZC seam; 20 figures)** |
+| **C** | **XIV–XXI** | ZC14–19 | **v17.16** | **✅ retrofit (On-Ramp + 7 Bridge Prose + \physmeaning THM-MC-01; v17_6 patch recovered; 1 placeholder fig)** |
+| **D** | **XXIII–XXVI+XIX** | ZC20–30 | **v17.16** | **✅ retrofit (On-Ramp + 11 Bridge Prose + \physmeaning FIND-ZC24-ALPHA-01; stale Part-C header fixed; v17_6 recovered; 1 placeholder fig; XeLaTeX OK)** |
+| **E** | **XXVII–XXX** | **ZC31–40** | **v17.16** | **✅ retrofit (seventh; On-Ramp + 10 Bridge Prose + \physmeaning on THM-ZC37-01; macro repoint v17_7→v17_15; On-Ramp placed before TOC-neutralize)** |
+| **F** | **XXXI–XXXIV** | **ZC41–44** | **v17.16** | **✅ retrofit (sixth; On-Ramp + 4 Bridge Prose + \physmeaning on THM-ZC41-01; macro repoint inline+absent-v17_7 → v17_15)** |
+| **G** | **XXXV–XXXVII** | **ZC45–49** | **v17.16** | **✅ retrofit (fifth; On-Ramp + 5 Bridge Prose + \physmeaning on THM-ZC45-01)** |
+| **H** | **XXXVIII–XLIII** | **ZC50–63** | **v17.16** | **✅ retrofit (On-Ramp + Bridge Prose + \physmeaning; +clearpage longtable fix)** |
+| **I** | **XLIV–XLVIII** | **ZC64–75** | **v17.16** | **✅ retrofit (stale Part-H header corrected; macro repoint v17_12→v17_15)** |
+| **J** | **XLIX–LII** | **ZC76–82** | **v17.16** | **✅ retrofit (7 Bridge Prose; \physmeaning on THM-ZC76-01)** |
+| **K** | **LIII–LVI** | **ZC83–87** | **v17.15** | **✅ On-Ramp + Bridge Prose + \physmeaning (PILOT)** |
+| **L** | **LVII–LIX** | **ZC88–93** | **v17.16** | **✅ NEW (first v3.7-native): On-Ramp + 6 Bridge Prose + Connection Map; clusters Force-Layer (88–89) + Mind-Layer (90–93); labels namespaced -zcNN; 0 err/0 undefined/0 multiply-defined** |
+| **M** | **LX** | **ZC94–106** | **v17.17** | **✅ NEW: single-arc mass sector; On-Ramp + Connection Map (backward-inherit C/D/H/I/L, forward-correct PRED-ZC15-01 & GAP-MC-01, 6 PM scars); fsbox top-up from Preamble v3.1; labels namespaced -zcNN; 88 IDs No-Loss; 113 pp; 0 err/0 undefined/0 multiply-defined/0 overfull>10pt** |
+| **N** | **LXI** | **ZC107–122** | **v17.18** | **✅ NEW: quantum structure + floor-block; 3 movements (107–112 dynamics, 113–116 composition, 117–122 floor-block); On-Ramp + Connection Map (backward-inherit K/L/M/B-D, forward-correct BUG-KAPPA→Resolved + GAP-ZC100/101, 8 PM scars); fsbox+predbox top-up; reserved simulator section (3 slots); -zcNN namespaced; 107 IDs No-Loss; 172 pp; 0 err/0 undef/0 multiply-def/0 overfull>10pt** |
+
+> **Communication-Layer retrofit status: COMPLETE.** All Parts **A–N = ✅ done (A–K v17.16/v17.15; L v17.16; M v17.17; N v17.18 new)**. Parts C–K carry the full layer (On-Ramp + Bridge Prose + \physmeaning); Parts A–B carry the minimal layer (On-Ramp only — narrative Parts with no ZC seam, per Style Guide §31.7). The retrofit programme that began with the Part K pilot is finished for the whole edition.
+
+---
+
+## อ่านอะไรก่อนเริ่มงาน (by task type)
+
+**ทุกงาน (operational):**
+- ไฟล์นี้ (Governance Manifest) — รู้ว่าอะไร ACTIVE
+- `CRF_Reference_LexiconLock_v4.md`
+- `CRF_PWA_Scattered_Knowledge_Note.md` (PWA-1..12)
+- current `CRF_Complete_Index` (v17.18)
+
+**เขียน ZC standalone paper ใหม่:**
+- เพิ่ม: `CRF_ZC_Paper_Template_v4.tex` (คัดลอกเริ่มงาน) + `CRF_ZC_Preamble_v3_1.tex`
+- `CRF_Style_Guide_v3_7.md`
+
+**Upgrade Complete Edition (Part ใหม่):**
+- เพิ่ม: `CRF_Complete_Edition_Upgrade_Protocol_v1_3.md` + `CRF_Integration_Execution_Script_v1_2.md`
+- Previous Part `.tex` (เป็น source ของ inline superset preamble — §V)
+- macro patch ล่าสุด
+
+---
+
+## เหตุผลที่มีไฟล์นี้ (PWA note)
+
+ก่อน June 2026 project มีไฟล์ governance ซ้อนรุ่นกันหลายคู่ (v1.2/v1.3, v3.5/v3.6,v3.7 template 2 ไฟล์) โดยไม่มีบัญชีกลาง → เสี่ยงหยิบผิดรุ่น. นี่เป็น PWA pattern (confusion จากของซ้อนรุ่น). Manifest นี้คือ single source of truth ของสถานะ — แก้ที่ต้นเหตุ ไม่ patch ทีละจุด (PWA-DOWNSTREAM).
+
+*Governance Manifest v1 — June 2026 (Part N / v17.18 update)*

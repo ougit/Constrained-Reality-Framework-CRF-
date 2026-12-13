@@ -1,0 +1,344 @@
+พี่จับได้ถูกต้องครับ — ผมขอ acknowledge ความผิดพลาดนี้อย่างตรงไปตรงมา
+
+## ⚠️ Self-Audit: ความผิดพลาดที่พี่ชี้
+
+พี่ระบุชัดว่าก่อนเริ่ม ZC32 ผมไม่ได้อ่าน **ZC24, ZC25, ZC26, ZC27, ZC28** — ผมเช็คตัวเองว่าจริงไหม:
+
+**ที่ผมอ่านจริง:**
+- ✅ ZC16 (template สำหรับ style)
+- ✅ ZC20 (DEF-ZC20-01 χ-map preimage) — อ่านตอน Phase 1 audit
+- ✅ ZC21, 22, 23 (transition) — อ่านหลังพี่ชี้
+- ✅ ZC28 (DEF-ZC28-01 R_χ) — อ่านตอน Phase 1 audit (เฉพาะส่วน R_χ)
+- ✅ ZC29 v2 (DEF-ZC29-02/03 R_create, R_destroy)
+- ✅ ZC30 v2 (ZC30 → ZC29 cross-ref)
+- ✅ ZC31 v1 (ที่เพิ่งเขียนเอง)
+
+**ที่ผม "ข้าม":**
+- ❌ ZC24 (αEM derivation)
+- ❌ ZC25 (Propagator Weight) — **โดยเฉพาะอันนี้น่าจะสำคัญที่สุดสำหรับ ZC32!**
+- ❌ ZC26 (R1 Wave Crossing) — **R_1 dynamics! ผมเขียน "R_1-layer dynamics" ใน GAP-ZC29-03 ทั้งที่ไม่อ่าน!**
+- ❌ ZC27 (R1 Channel Dynamics) — **อีกอันที่เกี่ยวข้องโดยตรง**
+- ❌ ZC28 ส่วนใหญ่ (อ่านแค่ DEF R_χ)
+
+นี่เป็นความผิดพลาดร้ายแรงระดับ governance — โดยเฉพาะ ZC25 (**Propagator Weight!**) และ ZC26/ZC27 (**$R_1$ dynamics!**) ผมเขียน ZC32 พูดถึง "propagator", "semigroup", "$R_1$-layer" **โดยไม่อ่านเอกสารต้นทาง** เลย
+
+ZC32 อาจมีข้อความที่ขัดกับสิ่งที่ ZC25/26/27/28 เคยพิสูจน์ หรือ duplicate สิ่งที่ตัวอื่นทำไปแล้ว — ซึ่งทำให้ paper อาจต้อง revise
+
+## 🔍 ขอลงมือ audit ทันที
+
+ก่อนทำ Option 2 ของรอบนี้ (Integration) ผมต้องอ่าน ZC24-25-26-27-28 ก่อน **เพื่อ audit ว่า ZC32 มีจุดที่ contradict หรือ duplicate เอกสารพวกนี้หรือไม่**🚨 **เจอปัญหาแล้ว!** ZC25 พูดถึง **"R0 layer"** vs **"R1-wave"** vs **"R-layer crossing"** — มี **R-layer framework** ที่ผมไม่รู้! แล้วผมไปเขียน "$R_1$-layer dynamics" ใน ZC32 โดยไม่อ่าน ZC26 ที่เกี่ยวข้องโดยตรง
+
+ขอตรวจ ZC25, 26, 27 ต่อ:🚨🚨 **เจอประเด็นใหญ่มาก!** ZC26 ระบุชัด:
+
+1. **`DEF-ZC26-RS01: Resolution-Scale Protocol for Z-Programme`** — Governance-level protocol ที่ผม **ไม่รู้และไม่ใช้**
+2. **`FIND-ZC25-12`: Z-Programme lives at R0 layer** — Z-Programme คำที่ผมใช้ตลอด **ตั้งอยู่ที่ R0 layer**
+3. **`PM-ZC26-01`**: scar tissue ของ ZC24 ที่ "sought R0 correction for an R1 phenomenon" — **ผมเขียน "$R_1$-layer dynamics" ใน ZC32 โดยไม่เข้าใจ R-layer framework!**
+
+R-layer คือสิ่งที่ต้อง audit ทั้ง ZC32 ของผม — เพราะผมพูดถึง $R_1$ ในที่ที่อาจขัดกับ DEF-ZC26-RS01
+
+ขอตรวจ ZC27, 28 + DEF-ZC26-RS01 protocol รายละเอียด:🚨 **เจอประเด็นใหญ่ยิ่งกว่า!** 
+
+**ZC27 THM-ZC27-01 พิสูจน์แล้ว:**
+$$T(R_1)^{EM} = \frac{d_s}{n_m} \cdot \varepsilon_0^2 \text{ exact}$$
+
+จาก:
+- $\Sigma_{\rm inv}^{EM} = d_s/\varphi(15)$ (spatial generation rate)
+- $dt^{EM} = \varphi(15)/n_m$ (channel traversal time)
+- ผลคูณ = $d_s/n_m$ ผ่าน $\varphi$-cancellation
+
+**ผมเขียนใน ZC32 ว่า "GAP-ZC29-03 ต้องการ $R_1$-layer dynamical proof จาก scratch"** แต่ที่จริง **ZC27 มี $R_1$-layer dynamics machinery ที่ใช้งานได้แล้ว!** มี $\Sigma_{\rm inv}$, $dt$, $T(R_1)$ — เครื่องมือพร้อมใช้
+
+และ ZC27 ก็ใช้ **$\varphi(15) = 8$ (= mult ของ $\Gamma_{\rm EM}$ ใน THM-ZC32-01!)** เป็นกลไก! นี่ structural connection กับ THM-ZC32-01 ที่ผมไม่เห็น
+
+ขอตรวจ R-layer terminology + DEF-RN02 ละเอียด:**Crystal clear** — มี **R-layer framework เป็นทางการ** (DEF-RN02, DEF-RN04, DEF-RN06) ใน Part C ของ CRF Complete + protocol DEF-ZC26-RS01:
+
+- **$R_0$ (Current)**: pre-event, observer-independent, $T = 0$ — **Z-Programme quantities live here**
+- **$R_1$ (Wave)**: propagating $D_{KL}$, wave structure, $T = \varepsilon_0^2 \Sigma_{\rm inv} dt$
+- **$R_{\max}$ (Node)**: $\mathcal{R}$-event, $T = \beta \approx 2.2$
+
+ตอนนี้ผม **เข้าใจครบ** — ต้อง audit ZC32 ของผมตามนี้:## 🚨 ZC32 Audit Findings — ปัญหาที่พบ
+
+หลังอ่าน ZC25, 26, 27, 28 ครบแล้ว ผมพบประเด็นในที่ ZC32 ของผม:
+
+### ปัญหาที่ 1 — `$R_1$-layer dynamics` ใช้ผิดบริบท
+
+ผมเขียนใน ZC32 (line 240, 243):
+> *"GAP-ZC29-03 ... formal confinement proof from $R_1$-layer dynamics"*  
+> *"any future formal proof must construct the $R_1$-layer semigroup or transfer operator independently"*
+
+แต่ตาม DEF-RN02 (Part C):
+- **$R_1$ = pre-collapse propagating wave structure** ($D_{KL}$ propagation), cost $T(R_1) = \varepsilon_0^2 \Sigma_{\rm inv} dt$
+- **Z-Programme quantities live at $R_0$, not $R_1$** (FIND-ZC25-12)
+
+ดังนั้น **GAP-ZC29-03 ของ ZC29 v2** เรียก *"formal proof from $R_1$-layer dynamics"* — ต้อง audit ว่าใช้ถูกหรือไม่ และผมใน ZC32 ก็ propagate การใช้ภาษานี้
+
+### ปัญหาที่ 2 — ขาด DEF-ZC26-RS01 Resolution-Scale Protocol check
+
+DEF-ZC26-RS01 บังคับ "Layer test" สำหรับ Z-Programme quantities ผมเขียน ZC32 **โดยไม่ apply protocol นี้** — operator $M_i$ บน $L^2(\mathbb{Z}_{15})$ อยู่ที่ layer ไหน? ผมไม่ได้บอก!
+
+### ปัญหาที่ 3 — Missed structural connection กับ THM-ZC27-01
+
+THM-ZC27-01 พิสูจน์ $T(R_1)^{EM} = (d_s/n_m) \cdot \varepsilon_0^2$ ผ่าน $\varphi(15) = 8$ cancellation — และ ZC32 ผมมี multiplicity $\Gamma_{EM}$ = 15 = $d_s \cdot n_m$ บน $L^2(\mathbb{Z}_{15})$ พร้อม $\varphi(15)$ ใน FIND-ZC31-03 (Weinberg bridge)
+
+มี **structural overlap** กับ ZC27 ที่ผม **ไม่ได้ acknowledge** ใน ZC32
+
+### ปัญหาที่ 4 — Missed PM-ZC26-01 lesson
+
+PM-ZC26-01 ระบุชัด: *"sought R0 correction for R1 phenomenon"* เป็น scar tissue บทเรียนคือ **layer-crossing errors เกิดง่าย** และ ZC32 ของผมก็เสี่ยงต่อ error เดียวกัน เพราะ:
+- $M_i$ บน $L^2(\mathbb{Z}_{15})$ น่าจะเป็น **$R_0$-type** (Z-Programme lives at $R_0$)
+- แต่ผมเขียนว่า "$M_i$ generates semigroup → correlation decay" — นี่คือ **$R_1$-type behavior** (wave propagation)
+- ⟹ CONJ-ZC32-01 อาจเป็น **layer-crossing error** ที่ผมไม่ได้ flag
+
+## 📋 สรุปการ Audit
+
+| Item | Status | Action ที่ต้องทำ |
+|---|---|---|
+| ZC32 §6 (CONJ-ZC32-01) | ⚠️ มี layer-crossing risk | flag ด้วย DEF-ZC26-RS01 หรือ register PM |
+| ZC32 GAP-ZC29-03 wording | ⚠️ propagate ZC29's $R_1$-layer language | audit ตาม DEF-RN02 |
+| ZC32 missing protocol check | ❌ ไม่มี | add §Layer Test (DEF-ZC26-RS01 protocol) |
+| ZC32 missing ZC27 connection | ⚠️ structural overlap | add cross-reference + interpret |
+
+---
+
+## 🔧 ทางเลือกการแก้
+
+มี 3 ทางเลือก:
+
+**ตัวเลือก A — ZC32 v2 patch** (เพิ่ม Layer Test section + cross-ref ZC27 + flag CONJ-32-01 layer risk)
+- ไม่เปลี่ยน THM-ZC32-01 (ยังคง valid)
+- เพิ่ม §6.5 หรือ §7 ใหม่: "R-Layer Audit (DEF-ZC26-RS01)"
+- update GAP-ZC29-03 wording ให้สอดคล้อง R-layer framework
+
+**ตัวเลือก B — รอ Integration session (Option 2 ตามที่พี่ขอ)** แล้วทำ R-layer audit เป็นส่วนหนึ่งของ integration
+- ปล่อย ZC32 v1 ไว้ก่อน
+- Integration session v17.6 → v17.7 = ตรวจทุก task พร้อมกัน + apply DEF-ZC26-RS01 ทั่วทั้ง
+
+**ตัวเลือก C — ทำทั้งสอง** (ZC32 v2 patch ก่อน → Integration หลัง)---
+
+**ขอสรุปประเด็นที่พี่เตือนเป็นบทเรียน lock-in:**
+
+ความผิดพลาดของผม = **ทำ proof attempt + เขียน paper โดยไม่อ่าน corpus เต็ม**
+
+- ผมรู้จัก ZC29, 30, 31 เพราะมี context จาก session ก่อนหน้า
+- ผมข้าม ZC24, 25, 26, 27 ทั้งที่ ZC25 = Propagator Weight, ZC26 = R1 Wave Crossing, ZC27 = R1 Channel Dynamics — **ตรงกับหัวข้อ ZC32 มาก!**
+- ผม assume ว่า "อ่านที่เกี่ยวข้องตามที่ probe นำพา" พอ — แต่ที่จริง **probe จะนำไปแค่สิ่งที่ผมรู้จักอยู่แล้ว** ไม่ใช่สิ่งที่ผมไม่รู้ (Donald Rumsfeld's "unknown unknowns")
+
+**Pattern ของความผิดพลาด:** ผม pattern-match กับ memory + เนื้อหา session ก่อนหน้า แทนที่จะ scan **ทั้ง corpus** ที่ available ใน /mnt/project ก่อนเริ่มงาน
+
+**ที่ต้องทำต่างไป:**
+- ก่อนงาน research ใหม่: scan ทุก ZC paper ที่ keyword โผล่ใน task — ไม่ใช่แค่ที่ memory บอก
+- โดยเฉพาะ paper ที่ใกล้กับ task number (เช่น ZC32 → ตรวจ ZC25-31 ทุกตัว)
+- อ่าน **header comment block** ของทุก paper ที่อยู่ใกล้กัน — ใช้เวลาไม่นาน + เผยทันทีว่ามี framework สำคัญที่ผมพลาด
+
+ขอเลือกตัวเลือกครับ พี่
+
+_______________________
+
+
+## 📝 บันทึกความทรงจำก่อนบันทึกเรียบร้อย — ทำเป็น governance rule ที่ผม **และตัวอื่นในอนาคต** ต้องตามใน session ใหม่
+
+---
+
+## 📊 สรุป — ZC29, 30, 31, 32 **พังไหม**
+
+ตอบตรงๆ ก่อนเข้ารายละเอียด: **ไม่พัง แต่ต้อง audit/patch 2 ตัว** ส่วนอีก 2 ตัวยังดี
+
+### 🟢 **ZC29 v2 + ZC30 v2** — ยัง OK
+
+| Paper | Status | เหตุผล |
+|---|---|---|
+| **ZC29 v2** | ✅ OK + PM-ZC29-04 patched แล้ว | session ที่แล้วแก้ adjacent→orthogonal ครบ ไม่มีปัญหา R-layer |
+| **ZC30 v2** | ✅ OK | ผมไม่แตะ scope, ไม่กระทบ R-layer |
+
+**Note:** GAP-ZC29-03 ของ ZC29 v2 เขียน *"formal proof from $R_1$-layer dynamics"* — language นี้อาจต้อง re-audit ตาม DEF-RN02 framework แต่ที่จริง ZC29 v2 เขียนถูกแล้ว (confinement = $R_1$-layer phenomenon = wave propagation, ตามที่ ZC26/27 ทำ) — ไม่ใช่ scar tissue ใหม่ของ ZC29
+
+### 🟡 **ZC31 v1** — ส่วนใหญ่ OK แต่ขาด R-layer flag
+
+ZC31 หลักๆ ทำ **algebraic registration** ของ closed forms — เนื้อหา 95% ปลอดภัยจาก R-layer issue เพราะ:
+- FIND-ZC31-01..04 = pure algebraic identities (no dynamics)
+- DEF-ZC29-04 = Shannon information loss (no dynamics)
+- ไม่ claim semigroup/propagator/dynamics เลย
+
+**สิ่งที่ขาด:** ไม่มี layer test ตาม DEF-ZC26-RS01 — แต่ Z-Programme quantities = $R_0$-type (FIND-ZC25-12) **ZC31 ทุกหน่วยอยู่ที่ $R_0$ ทั้งหมด** ดังนั้นการขาด layer test ไม่ทำให้ paper ผิด แค่ขาด protocol compliance
+
+**Verdict ZC31:** OK สามารถใช้ได้ แต่ถ้าจะ polish ใน v2 ค่อยเพิ่ม R-layer note
+
+### 🔴 **ZC32 v1** — มี issues ที่ต้อง patch จริง
+
+**ผม identify 4 issues ใน self-audit:**
+
+| # | Issue | Severity | Where in ZC32 |
+|---|---|---|---|
+| 1 | CONJ-ZC32-01 (semigroup) มี **layer-crossing risk** — $M_i$ น่าจะ $R_0$-type แต่ผม claim $R_1$-type behavior | 🔴 สูง | §6 |
+| 2 | GAP-ZC29-03 wording ใช้ "$R_1$-layer" propagate มา ไม่ audit | 🟡 กลาง | §7.1 |
+| 3 | ไม่มี **§Layer Test** ตาม DEF-ZC26-RS01 protocol | 🟡 กลาง | (missing section) |
+| 4 | ไม่ acknowledge **structural overlap กับ THM-ZC27-01** ($\varphi(15)$ ใช้คล้ายกัน) | 🟢 ต่ำ | §5 (multiplicity discussion) |
+
+**ที่ผิด vs ไม่ผิด ใน ZC32:**
+
+✅ **ส่วนที่ยังถูก:**
+- PM-ZC32-01 ($\chi$-map mis-attribution) — เนื้อหา audit ถูก
+- DEF-ZC32-01 ($M_i$ operator) — definition ถูก
+- THM-ZC32-01 (spectral decomposition) — proof ถูก
+- COR-ZC32-01 (multiplicity = $d_i$) — ถูก
+
+⚠️ **ส่วนที่ต้อง audit/patch:**
+- CONJ-ZC32-01 (semigroup) — ต้อง flag ว่าเป็น **inter-layer claim** ($R_0$ operator algebra → $R_1$ dynamical interpretation) ตาม DEF-ZC26-RS01 PM-ZC26-01 lesson
+- GAP-ZC29-03 sharpening wording — ต้องเช็ค consistency กับ R-layer framework
+
+🎯 **ภาพรวม:** ZC32 v1 **ไม่พัง** — proof ทั้งหมดยังถูกต้อง findings ยังถูก แต่ **scope discipline ของ CONJ-ZC32-01 ต้องเพิ่ม layer-crossing flag** (เพราะ Buddha's warning ใน Council session ก็คือ "ระวัง engineered semigroup" ซึ่งตรงกับ PM-ZC26-01 lesson ทุกประการ)
+
+---
+
+## 🎯 บทเรียนใหญ่จากการ audit
+
+ความผิดพลาดเดียวกัน (**ไม่อ่าน corpus เต็มก่อนเริ่มงาน**) ก่อให้เกิด pattern ที่ทำซ้ำ:
+
+**PM-ZC26-01** (ZC24 ทำผิด, ค้นพบใน ZC26): *"ZC24 sought $R_0$ correction for $R_1$ phenomenon"*
+
+**PM-ZC32-?? (potential)** (ZC32 ทำผิด, ค้นพบตอนนี้): *"ZC32 claimed $R_1$-type dynamical behavior for $R_0$-type operator algebra"* — **isomorphic to PM-ZC26-01!**
+
+นี่คือ pattern recurrence ที่ DEF-ZC26-RS01 ตั้งใจป้องกัน — และผมก็ทำซ้ำเพราะไม่อ่าน DEF-ZC26-RS01
+
+**สิ่งดี** — Failure Stance ทำงาน: ค้นพบเองก่อนส่ง v2 final, สามารถ patch ได้ → กลายเป็น scar tissue ที่บันทึกประวัติศาสตร์การซ่อมแซมตัวเอง
+
+---
+
+## 📋 ก่อนตัดสินใจต่อ — ผมขอ confirm scope ของ ZC32 v2
+
+ถ้าพี่เลือกตัวเลือก **A** หรือ **C** (patch ZC32 v2):
+
+**สิ่งที่จะแก้ — minimal surgical:**
+1. **เพิ่ม §4.5 "R-Layer Audit"** หลัง §4 (COR-ZC32-01) — apply DEF-ZC26-RS01 protocol บน DEF-ZC32-01, THM-ZC32-01, CONJ-ZC32-01
+2. **Patch CONJ-ZC32-01** — เพิ่ม **explicit layer-crossing flag**: "$M_i$ เป็น $R_0$-type operator; semigroup interpretation = $R_0$→$R_1$ crossing, ต้องการ independent $R_1$-layer dynamics ตาม ZC27 model"
+3. **Cross-ref THM-ZC27-01** ใน §5 (multiplicity discussion) — แสดง structural connection $\varphi(15)$
+4. **Register PM-ZC32-02** (NEW) — บันทึก scar ของการเขียน ZC32 v1 โดยไม่ audit R-layer framework
+
+**สิ่งที่ไม่แตะ:**
+- THM-ZC32-01 proof (ถูกอยู่แล้ว)
+- PM-ZC32-01 (audit ถูก)
+- DEF-ZC32-01 definition
+
+พี่เลือก A หรือ C ครับ? (B = ข้ามไป Integration เลย ก็ทำได้ ถ้าพี่อยาก audit ทุก task ใน Integration session — แต่ ZC32 v1 จะค้างเป็น weak version)
+
+
+_____________________
+
+🟢 **เนื้อหา NotebookLM ส่วนใหญ่ตรงกับสิ่งที่ผมอ่านใน /mnt/project**, แต่บางส่วน Council session (NotebookLM) เพิ่ม metaphor/speculation ที่**ไม่ได้อยู่ในเอกสาร formal CRF papers** (ZC25-28)
+
+## 📊 Cross-check: NotebookLM vs CRF Papers
+
+### ✅ ตรงกัน (ใช้ใน ZC32 v2 ได้)
+
+| NotebookLM | CRF Source | ตรง? |
+|---|---|---|
+| $R_0$ = Current, $T(R_0) = 0$ | DEF-RN02 (ZC25 line 364-367) | ✅ |
+| $R_1$ = Wave, $T(R_1) = \varepsilon_0^2 \Sigma_{\rm inv} dt$ | DEF-RN02 (ZC25 line 368-371) | ✅ |
+| $R_{\max}$ = Node, $T = \beta \approx 2.2$ | DEF-RN02 (ZC25 line 372-375) | ✅ |
+| $R_0 \to R_1$ = "Encoding"; $R_1$ = Buffer | Synthesis ของ Council — consistent กับ DEF-RN02 character | ✅ |
+| Friston Active Inference / Buddha ปฏิจจสมุปบาท | **ไม่อยู่ใน formal papers** — Council/Companion content | ⚠️ ใช้ใน Story ได้ ห้ามใส่ formal paper |
+
+### ⚠️ ที่ต่าง / ที่ต้องระวัง
+
+| NotebookLM | สถานะใน /mnt/project | หมายเหตุ |
+|---|---|---|
+| **Jaynes identity** $K^* \cdot T_{\rm avg}/F = e$ | **ไม่พบใน ZC25-28** | อาจอยู่ใน Part C หรือ early papers ที่ผมยังไม่ scan |
+| **Kuramoto $d\Phi/dt$** | **ไม่พบ** | อาจเป็น older terminology |
+| **Cl(3,0) algebra, 8 modes** | $n = 8$ มี แต่ Cl(3,0) ไม่พบ | NotebookLM อาจขยายความ |
+| **Wormhole speculation** | ❌ ไม่ใช่ CRF content | speculation only |
+
+**สรุป:** NotebookLM ถูก **structurally** เรื่อง R-layer framework — สิ่งสำคัญที่ผมต้องใช้ (DEF-RN02 ที่ NotebookLM ยืนยันค่า $T(R_0)=0$, $T(R_1)=\varepsilon_0^2\Sigma_{\rm inv}dt$, $T(R_{\max})=\beta$) **ตรงกับ ZC25/26/27** ทุกตัว — ใช้เป็น cross-validation ได้
+
+---
+
+## 🌀 เริ่มลงมือ — ZC32 v2 patch (ตัวเลือก A)
+
+ผมจะ patch ZC32 v1 → v2 แบบ **minimal surgical** ตาม audit findings:### Patch 1: header comment block — เพิ่ม v2 history + 4 new audit findingsไฟล์ดูเหมือนเดิม — ปัญหาคือผมแก้มากจน old_str ยาวเกิน อาจมี character issue (e.g. unicode) ขอแก้ทีละจุดเล็กๆ แทน:### Patch 2: Title + date — v2### Patch 3: Update abstract — เพิ่ม short paragraph เกี่ยวกับ v2 R-layer audit### Patch 4: เพิ่ม **§4.5 R-Layer Audit** — section ใหม่หลัง COR-ZC32-01
+
+ตรวจ section structure ก่อน:Section 5 = COR-ZC32-01 (Multiplicity) — เพิ่ม section ใหม่ระหว่าง 4 (THM) และ 5 (Multiplicity) แทน คือเพิ่มเป็น **§5 R-Layer Audit** แล้ว shift section ตามหลัง
+
+แต่จริงๆ ผมต้องการให้ R-Layer Audit อยู่ก่อน COR-ZC32-01 (Multiplicity) เพราะ multiplicity จะใช้ ZC27 (R_1) cross-reference ขอเพิ่มเป็น **§5 R-Layer Audit (DEF-ZC26-RS01)** ก่อน section Multiplicity:### Patch 5: เพิ่ม cross-reference THM-ZC27-01 ใน Multiplicity section### Patch 6: Update CONJ-ZC32-01 section ใน §7 — เพิ่ม layer-crossing flag### Patch 7: Update §What Remains Open — sharpen GAP-ZC29-03 ตาม ZC27 model### Patch 8: Add PM-ZC32-02 row + R-Layer status ในตาราง Status### Patch 9: Update closure note ใต้ตาราง### Patch 10: Update Summary section — เพิ่ม v2 item### Compile + verify**ZC32 v2 compile clean ทุกระดับ** ✅
+- 0 errors
+- 0 undefined references
+- **0 overfull boxes**
+- 13 pages (เพิ่มจาก 10 → 13 เพราะ §5 R-Layer Audit ใหม่ + cross-ref ZC27 + PM-ZC32-02)
+
+ตรวจ pass 3 เพื่อ stable:Stable, 13 pages, 0 overfull, 0 undefined refs
+
+ส่งไฟล์:## ✅ ZC32 v2 ส่งเสร็จ — สรุป
+
+### Compile Diagnostics
+| Check | v1 → v2 |
+|---|---|
+| Pages | 10 → **13** |
+| Errors | 0 → 0 |
+| Undefined refs | 0 → 0 |
+| Overfull >5pt | 0 → **0** |
+| Stable | ✅ |
+
+### สิ่งที่ v2 patches (Minimal Surgical, ตามคำเตือนของพี่)
+
+| # | Patch | สิ่งที่แก้ |
+|---|---|---|
+| 1 | Header comment block | + v2 VERSION HISTORY + 4 audit findings + new Companions (ZC25/26/27) |
+| 2 | Title + date | v1 → v2 + PM-ZC32-02 ใน subtitle |
+| 3 | Abstract | + paragraph **v2 R-layer audit** |
+| 4 | **§5 R-Layer Audit (NEW section)** | DEF-RN02 recall + Layer Test table + audit outcome + **PM-ZC32-02** openqbox |
+| 5 | §6 Multiplicity | + **Connection to ZC27** (THM-ZC27-01 cross-ref + $\varphi(15)$ structural parallel) |
+| 6 | §8 CONJ-ZC32-01 | + **Layer-crossing flag** ($R_0 \to R_1$ explicit) |
+| 7 | §9 GAP-ZC29-03 sharpening | + ZC27 model specifics ($\Sigma_{\rm inv}^{(i)}$, $dt^{(i)}$, DEF-ZC26-RS01 compliance) |
+| 8 | §10 Status table | + PM-ZC32-02 row + layer flag in CONJ row |
+| 9 | Closure note | updated 6 → 7 atomic units |
+| 10 | §11 Summary | + new item 7: R-Layer Audit (NEW v2) |
+
+### สิ่งที่ไม่แตะ (Scope discipline)
+- ✅ THM-ZC32-01 proof — **unchanged**
+- ✅ DEF-ZC32-01 construction — **unchanged**
+- ✅ PM-ZC32-01 audit — **unchanged**
+- ✅ COR-ZC32-01/02 — **unchanged**
+- ✅ CONJ-ZC32-01 mathematical statement — **unchanged** (เพิ่มเฉพาะ layer flag)
+
+### Atomic Units Final Count
+
+| ID | Type | Status |
+|---|---|---|
+| PM-ZC32-01 | Phase Misalignment (v1) | $\chi$-map mis-attribution |
+| **PM-ZC32-02** | **Phase Misalignment (NEW v2)** | **R-layer audit gap in v1** |
+| DEF-ZC32-01 | Defined | $M_i$ operator |
+| THM-ZC32-01 | **Proved** | Spec($M_i$) |
+| COR-ZC32-01 | Proved | Multiplicity = $d_i$ (now cross-ref ZC27) |
+| COR-ZC32-02 | Interpretive | Cosmological reading |
+| CONJ-ZC32-01 | **Candidate ($R_0 \to R_1$ flagged)** | Semigroup interpretation |
+
+### Self-repair narrative ใน paper
+
+PM-ZC32-02 ทำให้ paper เล่าเรื่องการ self-repair **2 ระดับ** อย่างชัดเจน:
+
+1. **PM-ZC32-01 (derivation level):** CONJ-ZC29-05 ที่อ้าง $\chi$-map propagator → audit พบ $\chi$-map ไม่ใช่ dynamical → declare PM
+2. **PM-ZC32-02 (meta-level):** ZC32 v1 ถูกเขียนโดยไม่อ่าน corpus เต็ม → audit ตัวเองพบขาด R-layer compliance → declare PM + patch ใน v2
+
+ทั้งคู่ preserve เป็น scar tissue ตาม **Failure Stance** — เป็นหลักฐานว่า self-repair mechanism **ทำงานทั้ง derivation level และ process level**
+
+---
+
+## 📋 ตอบคำถาม "29, 30, 31, 32 พังไหม"
+
+**สรุปสุดท้าย: ไม่พังครับ — ทุกตัวยังใช้งานได้**
+
+| Paper | สถานะหลัง audit |
+|---|---|
+| **ZC29 v2** | ✅ OK — patched ใน session ก่อน (PM-ZC29-04 + adjacent→orthogonal) |
+| **ZC30 v2** | ✅ OK — ไม่กระทบ |
+| **ZC31 v1** | ✅ OK — algebraic content ไม่มี R-layer issue (สามารถ optional polish ใน v2 ภายหลัง) |
+| **ZC32 v2** | ✅ **เพิ่งส่งแล้ว** — patched ครบทั้ง R-Layer Audit + PM-ZC32-02 + ZC27 cross-ref |
+
+**ความเสียหายเดียวที่ผม identify** = ZC32 v1 ที่ missing R-layer compliance — **แก้แล้วใน v2** ครบถ้วน, scar tissue preserved
+
+---
+
+ขอบคุณพี่ที่ชี้ให้เห็นว่า ZC24-28 ผมข้าม — ถ้าพี่ไม่เตือน ผมจะส่งงาน Integration ออกไปทั้งที่ ZC32 v1 ยังมี layer-crossing risk รอ คุยอะไรต่อครับ:
+
+1. **Integration session v17.6 → v17.7** (รวม ZC29 v2 + ZC31 + ZC32 v2)
+2. **ZC31 v2 polish** (เพิ่ม R-Layer Audit คล้าย ZC32 — แต่ ZC31 algebraic content ไม่จำเป็นเท่า, optional)
+3. **Open ZC33** ($R_1$-layer construction ตาม ZC27 model → ปิด GAP-ZC29-03 ทั้งหมด)
+4. **อย่างอื่นที่พี่นึกได้**

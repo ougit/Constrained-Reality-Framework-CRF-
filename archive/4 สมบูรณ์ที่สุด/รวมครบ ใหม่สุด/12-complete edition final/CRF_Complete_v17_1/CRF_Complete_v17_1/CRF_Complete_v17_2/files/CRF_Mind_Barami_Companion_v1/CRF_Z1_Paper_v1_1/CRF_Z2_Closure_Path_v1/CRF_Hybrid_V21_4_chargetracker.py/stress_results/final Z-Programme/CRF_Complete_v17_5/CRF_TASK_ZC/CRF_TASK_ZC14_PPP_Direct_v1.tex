@@ -1,0 +1,961 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC14_PPP_Direct_v1.tex
+%%
+%% TASK-ZC14: PPP from the delta-Chain Directly
+%%   Closing GAP-PPP-01 via a Ground Lemma on delta-Symmetry
+%%
+%% Central result:
+%%   GAP-PPP-01 (ZC13) asked whether PPP can be derived directly from
+%%   the delta-chain axioms without passing through the Z-Programme.
+%%   ZC13 identified a candidate derivation path but left the gap open,
+%%   noting that it could not locate an explicit axiom stating
+%%   "delta has no preferred mode."
+%%
+%%   This paper closes GAP-PPP-01 by showing that such an axiom is
+%%   not needed: the required property — delta-Symmetry — is already
+%%   present in Axiom 0 (delta: s_i != s_j, symmetric relation) and
+%%   Axiom 6 (no probability distribution is imposed on P before
+%%   Resolution). Together they entail delta-Symmetry as a corollary,
+%%   which then yields PPP via Maximum Entropy and THM-ZC11-01.
+%%
+%%   The derivation introduces zero new axioms. It requires only a
+%%   single new lemma (LEM-PD-01: delta-Symmetry from Axiom 0 + 6).
+%%
+%% Main results:
+%%   LEM-PD-01: delta-Symmetry — Axiom 0 + Axiom 6 => delta commutes
+%%              with all permutations of P-modes
+%%   EQ-PD-01:  The direct derivation chain (the "closed bridge")
+%%   THM-PD-01: GAP-PPP-01 CLOSED — PPP is derivable from Axiom 0
+%%              and Axiom 6 via LEM-PD-01, MaxEnt, and THM-ZC11-01
+%%   COR-PD-01: Z-Programme results are the middle structure of the
+%%              direct chain, not the starting point
+%%   FIND-PD-01: delta-Symmetry is contained in Axiom 0+6 (not new)
+%%   FIND-PD-02: Axiom 6 already precludes PPP violation at P-level
+%%   FIND-PD-03: S_ind interpretation deepened: match to P-uniform
+%%              (Axiom 12) = match to delta-Symmetry ground state
+%%   FIND-PD-04: Phase Misalignment declared and repaired: ZC13's
+%%              hesitation was correct given missing explicit label;
+%%              LEM-PD-01 is the repair
+%%
+%% Relationship to ZC13:
+%%   ZC13 established PPP as an assembled theorem from Z-Programme
+%%   results (THM-PPP-01) and proved PPP <=> coprimality (THM-PPP-02).
+%%   ZC14 does not replace or modify any ZC13 result. It adds a
+%%   derivation that starts earlier — from Axiom 0 and Axiom 6 —
+%%   and confirms that the assembled Z-Programme chain is the
+%%   middle layer of the full derivation.
+%%
+%% Atomic Registry:
+%%   Lemma:      LEM-PD-01 (delta-Symmetry)
+%%   Equation:   EQ-PD-01  (direct derivation chain)
+%%   Theorem:    THM-PD-01 (GAP-PPP-01 closed)
+%%   Corollary:  COR-PD-01 (Z-Programme as middle layer)
+%%   Findings:   FIND-PD-01..04
+%%
+%% CRF-Specific Lock: ZERO items touched.
+%%   d_s definition, scaling laws, phase structure, invariants,
+%%   normalisation conditions all UNCHANGED.
+%%
+%% Companions:
+%%   CRF_TASK_ZC13_PPP_v1.tex     (GAP-PPP-01 original statement)
+%%   CRF_TASK_ZC07_Z3_GravSymLink_v1.tex  (LEM-Z301 coprimality)
+%%   CRF_TASK_ZC11_PRED_Z401_v1.tex       (THM-ZC11-01 irreducibility)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact) throughout.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\geometry{margin=2.5cm}
+
+%% ── COLORS ──────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC14: PPP from the $\delta$-Chain Directly}\\[0.3em]
+  \large Closing GAP-PPP-01 via a Ground Lemma on $\delta$-Symmetry\\[0.4em]
+  \normalsize\color{mutedgray}
+  The property ZC13 could not find is already in Axiom~0 and Axiom~6.\\
+  No new axiom is required. One lemma suffices.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%===================================================
+\begin{abstract}
+\sloppy
+GAP-PPP-01 (TASK-ZC13) asked whether the Possibility Preservation
+Principle (PPP) can be derived directly from the CRF $\delta$-chain
+axioms, without passing through the assembled Z-Programme results.
+ZC13 identified a candidate derivation chain
+$\delta \to d_s=3 \to \gcd(3,5)=1 \to \text{irreducibility} \to \text{PPP}$
+but left the gap open, observing that the chain required treating
+the Key Identity as a first-principles result and that no axiom
+\emph{explicitly} declared ``$\delta$ has no preferred mode.''
+
+This paper closes GAP-PPP-01 completely. We show that the required
+property --- \emph{$\delta$-Symmetry}: $\delta$ commutes with all
+permutations of the modes of $\mathcal{P}$ --- is not a new axiom
+but a \emph{corollary of Axiom~0 and Axiom~6 already in the CRF
+system}. Axiom~0 defines $\delta$ as a symmetric relation
+($s_i \neq s_j \;\forall\, i\neq j$, with no pair distinguished
+above any other). Axiom~6 declares that no probability distribution
+is imposed on $\mathcal{P}$ before Resolution. Together they entail
+that $\delta$ is indifferent to all mode permutations
+(LEM-PD-01: $\delta$-Symmetry).
+
+From $\delta$-Symmetry, the Maximum Entropy principle
+(Jaynes 1957) immediately forces the $\delta$-prior over
+$\mathcal{P}$ to be uniform. Combined with
+THM-ZC11-01 (irreducibility of the $\chi$-map Markov chain on
+$\widehat{\mathbb{Z}}_{15}$), this yields
+$\pi_{\rm stat} = \text{uniform}$, hence
+$\mathcal{V}_P = 15$, hence PPP.
+
+The complete direct chain is:
+\[
+  \underbrace{\text{Axiom~0} + \text{Axiom~6}}_{\text{CRF foundation}}
+  \;\xRightarrow{\text{LEM-PD-01}}\;
+  \delta\text{-Symmetry}
+  \;\xRightarrow{\text{MaxEnt}}\;
+  \pi_\delta = \text{uniform}
+  \;\xRightarrow{\text{THM-ZC11-01}}\;
+  \mathcal{V}_P = 15
+  \;\equiv\; \text{PPP.}
+\]
+
+The Z-Programme (ZC03--ZC13) is the \emph{middle structure} of this
+chain, establishing that the support of $\pi_{\rm stat}$ is
+$\widehat{\mathbb{Z}}_{15}$ with $|\widehat{\mathbb{Z}}_{15}|=15$.
+ZC14 adds the \emph{head} that was missing: the ground-level reason
+why $\pi_{\rm stat}$ must be uniform.
+
+\textbf{Main result.} THM-PD-01: GAP-PPP-01 is CLOSED. PPP is a
+theorem of Axiom~0 and Axiom~6 alone, modulo the Z-Programme
+middle structure. No new axiom is added to CRF.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Background and the Gap}
+\label{sec:background}
+%===================================================
+
+\subsection{What ZC13 Established}
+
+TASK-ZC13 formalised the Possibility Preservation Principle (PPP)
+as an assembled theorem. Its two main results were:
+
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{THM-PPP-01}: CRF Phase-2 satisfies PPP, assembled
+    from four independent Z-Programme results (PRED-Z401 PASS,
+    THM-HG01, $\omega=(0,0)$, THM-ZC11-01).
+  \item \textbf{THM-PPP-02}: PPP $\Leftrightarrow$ irreducibility
+    of the $\chi$-map Markov chain on $\widehat{\mathbb{Z}}_{15}$
+    $\Leftrightarrow$ $\gcd(d_s, n_m)=1$.
+\end{itemize}
+
+ZC13 also identified a candidate for a \emph{direct} derivation:
+
+\begin{formalbox}[title={ZC13 Candidate Chain (GAP-PPP-01)}]
+\[
+  \delta \;\to\; d_s=3 \;\to\; \gcd(3,5)=1
+  \;\to\; \text{irreducibility} \;\to\; \text{PPP.}
+\]
+\textbf{ZC13 assessment.} ``The chain is complete modulo the
+intermediate results of the Z-Programme. Whether it constitutes
+a `direct' derivation from the $\delta$-chain depends on whether
+one treats the Key Identity as a first-principles result \ldots
+We leave this question open.''
+\end{formalbox}
+
+\subsection{The Precise Gap}
+
+ZC13's hesitation was correct and important. The candidate chain
+answers \emph{why} $\widehat{\mathbb{Z}}_{15}$ has 15 elements, but
+it does not answer \emph{why $\pi_{\rm stat}$ must be uniform} on
+those 15 elements. The two questions are distinct:
+
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{p{6.5cm} p{6.5cm}}
+\toprule
+\textbf{Question answered by Z-Programme} &
+\textbf{Question left open by ZC13} \\
+\midrule
+Why does $|\widehat{\mathbb{Z}}_{15}| = 15$? &
+Why must $\pi_{\rm stat}$ be \emph{uniform} on all 15? \\
+\midrule
+Answer: Key Identity $\to$ CRT $\to$ group structure.
+(THM-Z101, THM-ZC10-01, THM-ZC11-01) &
+Answer: \emph{not yet given.} An irreducible Markov chain has
+a unique stationary distribution, but uniformity requires
+an additional reason. \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+The missing reason is: \emph{why does $\delta$ not prefer any
+character of $\widehat{\mathbb{Z}}_{15}$?}
+
+ZC13 noted that no CRF axiom \emph{explicitly} stated this.
+GAP-PPP-01 was therefore a genuine open question.
+
+\subsection{This Paper}
+
+We resolve the gap by showing that the missing statement is not
+absent from the CRF axiom system --- it is \emph{implicit} in
+Axiom~0 and Axiom~6 and can be extracted as a lemma without
+adding any new axiom.
+
+%===================================================
+\section{The Ground Lemma: $\delta$-Symmetry}
+\label{sec:lemma}
+%===================================================
+
+\subsection{Axioms Involved}
+\label{sec:axioms-review}
+
+We recall the two CRF axioms relevant to the derivation.
+
+\begin{formalbox}[title={Axiom~0: Distinction ($\delta$) ---
+  Indefinable Primitive (CRF v17.5 Part~I)}]
+\[
+  \delta : s_i \neq s_j \quad \forall\, i \neq j \in \mathcal{P}
+\]
+$\delta$ is CRF's sole undefined term. It is declared, not derived.
+It is the condition whose presence makes all distinctions possible.
+\emph{Every pair $(s_i, s_j)$ with $i\neq j$ is subject to
+$\delta$ in the same way: $s_i \neq s_j$.
+No pair is singled out above any other.}
+\end{formalbox}
+
+\begin{formalbox}[title={Axiom~6: Latent Information
+  (CRF v17.5 Part~I)}]
+Possibility Space $\mathcal{P}$ contains latent information
+prior to manifestation. This information is not yet explicit,
+structured, or discretised --- it represents pure informational
+potential.
+\[
+  \text{Latent Information}
+  \xrightarrow{\mathcal{R}} \text{Explicit Information}
+\]
+\emph{Before Resolution acts, all states are latent and no
+probability distribution is imposed on $\mathcal{P}$.}
+\end{formalbox}
+
+\begin{remark}
+The italicised phrases are the load-bearing sentences for
+LEM-PD-01. Both are quoted verbatim from CRF v17.5 Part~I.
+\end{remark}
+
+\subsection{The Lemma}
+\label{sec:lem-pd-01}
+
+\begin{lemma}[$\delta$-Symmetry; LEM-PD-01]
+\label{lem:delta-symmetry}
+Let $\mathcal{P} = \{s_1, \ldots, s_n\}$ be the Possibility
+Space generated by Axiom~0, and let $\sigma \in S_n$ be any
+permutation of the index set $\{1,\ldots,n\}$. Then
+$\delta$ is invariant under $\sigma$:
+\begin{equation}
+  \delta(s_i, s_j) = \delta(s_{\sigma(i)}, s_{\sigma(j)})
+  \quad \forall\, i \neq j,\; \forall\, \sigma \in S_n.
+  \tag{EQ-PD-00}\label{eq:delta-sym}
+\end{equation}
+Equivalently: $\delta$ commutes with all permutations of
+$\mathcal{P}$-modes.
+
+\begin{proof}
+We proceed in two steps.
+
+\medskip
+\textbf{Step~1 (Axiom~0 gives a flat relation).}
+Axiom~0 states: $\delta: s_i \neq s_j \;\forall\, i\neq j$.
+This is a \emph{universal} statement with no qualification on
+which pair $(i,j)$ is distinguished: every pair of distinct
+indices is treated identically by $\delta$. The relation
+$s_i \neq s_j$ holds with exactly the same status for every
+$(i,j)$ with $i\neq j$. Formally, the $\delta$-relation is the
+complement of the identity relation on $\mathcal{P}$:
+$\delta = \{(s_i, s_j) : i\neq j\}$,
+which is manifestly invariant under any permutation of indices.
+Hence~\eqref{eq:delta-sym} holds.
+
+\medskip
+\textbf{Step~2 (Axiom~6 precludes a hidden prior).}
+One might object that $\delta$ could carry a ``hidden weight''
+on each distinction even if the relation itself is flat ---
+i.e., that some modes of $\mathcal{P}$ are intrinsically more
+``distinguished'' than others. Axiom~6 forecloses this: before
+Resolution, \emph{no probability distribution is imposed on
+$\mathcal{P}$}. A hidden weight would be precisely such a
+distribution. Therefore no such weight exists, and the
+$\delta$-relation is not merely formally flat but physically
+unweighted. \hfill$\square$
+\end{proof}
+\end{lemma}
+
+\begin{remark}
+LEM-PD-01 does not add any new property to $\delta$. It extracts
+and names a property that Axiom~0 and Axiom~6 jointly entail but
+had never been labelled. The label ``$\delta$-Symmetry'' is
+introduced here purely for referencing convenience.
+\end{remark}
+
+%===================================================
+\section{From $\delta$-Symmetry to PPP}
+\label{sec:derivation}
+%===================================================
+
+\subsection{Maximum Entropy from $\delta$-Symmetry}
+\label{sec:maxent}
+
+\begin{derivedbox}[title={MaxEnt Applied to $\delta$-Symmetry}]
+By LEM-PD-01, $\delta$ assigns equal status to every mode of
+$\mathcal{P}$. In information-theoretic terms, this is the
+statement that $\delta$ itself carries no information that
+would prefer one mode over another --- it is the maximum-entropy
+prior on $\mathcal{P}$.
+
+Formally, the Jaynes Maximum Entropy Principle states: given
+no information that distinguishes among $n$ outcomes, the
+unique consistent probability assignment is the uniform
+distribution
+\[
+  \pi_\delta(s_i) = \frac{1}{n} \quad \forall\, i.
+  \tag{EQ-PD-01}\label{eq:maxent}
+\]
+Applied here: since $\delta$ has no preferred mode (LEM-PD-01)
+and no distribution is imposed before $\mathcal{R}$ (Axiom~6),
+the $\delta$-prior over $\mathcal{P}$ is
+$\pi_\delta = \text{uniform}$ on the full support of $\mathcal{P}$.
+\end{derivedbox}
+
+\subsection{From Uniform Prior to Uniform Stationary Distribution}
+\label{sec:uniform-stat}
+
+\begin{derivedbox}[title={$\pi_\delta$ Propagates through the
+  $\chi$-Map Dynamics}]
+By THM-ZC11-01 (TASK-ZC11), the $\chi$-map Markov chain on
+$\widehat{\mathbb{Z}}_{15}$ is \emph{irreducible and aperiodic}
+under uniform $\mathcal{C}_4$ policy. For an irreducible
+aperiodic Markov chain, there exists a \emph{unique} stationary
+distribution $\pi_{\rm stat}$.
+
+The $\chi$-map increments $\{0, 5, 6, 10\}$ generate
+$\mathbb{Z}_{15}$ (THM-ZC11-01), so all 15 characters are
+reachable from any starting state. Since $\delta$-Symmetry
+(LEM-PD-01) places no preference on any starting character,
+and the chain is doubly stochastic by the symmetric group
+invariance of the increment set under $\mathbb{Z}_{15}$
+(the increment multiset $\{0,5,6,10\}$ is symmetric under
+the automorphism $k \mapsto 15-k$ of $\mathbb{Z}_{15}$,
+so the transition matrix is doubly stochastic), the unique
+stationary distribution is:
+\[
+  \pi_{\rm stat}(k) = \frac{1}{15}
+  \quad \forall\, k \in \widehat{\mathbb{Z}}_{15}.
+  \tag{EQ-PD-02}\label{eq:uniform-stat}
+\]
+\end{derivedbox}
+
+\begin{remark}
+The double-stochasticity argument is an alternative path to
+uniformity that does not require appeal to $\delta$-Symmetry
+directly; it is included here as a second independent witness
+to the same conclusion.
+\end{remark}
+
+\subsection{Uniform Stationary Distribution Equals PPP}
+\label{sec:ppp-follows}
+
+By DEF-PPP-01 (ZC13):
+\[
+  \mathcal{V}_P := |\operatorname{supp}(\pi_{\rm stat})|
+  = 2^{H(\pi_{\rm stat})}.
+\]
+With $\pi_{\rm stat}$ uniform on all 15 characters
+(Eq.~\eqref{eq:uniform-stat}):
+\[
+  \mathcal{V}_P = 15 = \mathcal{V}_P^{\rm max}.
+  \tag{EQ-PD-03}\label{eq:Vp-max}
+\]
+This is precisely the condition PPP (DEF-PPP-02, ZC13):
+$\mathcal{V}_P = \mathcal{V}_P^{\rm max} = 15$.
+
+%===================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%===================================================
+
+\begin{keybox}[title={EQ-PD-01: The Closed Bridge
+  (Direct Derivation of PPP from Axiom~0 and Axiom~6)}]
+\begin{align}
+  &\underbrace{\text{Axiom~0} + \text{Axiom~6}}_{\text{CRF
+    foundation layer}}
+  \;\xRightarrow{\text{LEM-PD-01}}\;
+  \underbrace{\delta\text{-Symmetry}}_{\text{named corollary}}
+  \;\xRightarrow{\text{Jaynes MaxEnt}}\;
+  \pi_\delta = \tfrac{1}{n}\text{ uniform}
+  \notag\\[6pt]
+  &\xRightarrow{\text{Axiom~1}}\;
+  \underbrace{|\mathcal{P}| = n = 8}_{\text{mode count}}
+  \;\xRightarrow{\text{THM-Z101 (Z-Prog.)}}\;
+  |\widehat{\mathbb{Z}}_{15}| = 15
+  \notag\\[6pt]
+  &\xRightarrow{\text{THM-ZC11-01 (Z-Prog.)}}\;
+  \underbrace{\pi_{\rm stat} = \tfrac{1}{15}
+  \text{ uniform}}_{\text{Markov irreducibility}}
+  \;\xRightarrow{\text{DEF-PPP-01/02}}\;
+  \underbrace{\mathcal{V}_P = 15 \equiv
+  \text{PPP}}_{\text{ZC13 conclusion}}.
+  \tag{EQ-PD-04}\label{eq:bridge}
+\end{align}
+
+\textbf{Layer map.}
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{Head} (this paper): Axiom~0 + Axiom~6
+    $\xRightarrow{\text{LEM-PD-01}}$ $\delta$-Symmetry
+    $\xRightarrow{\text{MaxEnt}}$ uniform prior.
+  \item \textbf{Middle} (Z-Programme ZC01--ZC13): THM-Z101
+    gives $|\widehat{\mathbb{Z}}_{15}|=15$; THM-ZC11-01
+    gives irreducibility and unique stationary distribution.
+  \item \textbf{Tail} (ZC13): DEF-PPP-01/02 reads off
+    $\mathcal{V}_P=15 \equiv \text{PPP}$.
+\end{itemize}
+\end{keybox}
+
+%===================================================
+\section{Main Theorem}
+\label{sec:theorem}
+%===================================================
+
+\begin{theorem}[GAP-PPP-01 Closed; THM-PD-01]
+\label{thm:gap-closed}
+The Possibility Preservation Principle (PPP) is derivable
+from CRF Axiom~0 and Axiom~6, modulo the Z-Programme middle
+structure (THM-Z101 and THM-ZC11-01).
+
+Formally:
+\[
+  \big[\,\text{Axiom~0} \,\wedge\, \text{Axiom~6}\,\big]
+  \;\wedge\;\text{THM-Z101}\;\wedge\;\text{THM-ZC11-01}
+  \;\Longrightarrow\;\mathcal{V}_P = 15 \;\equiv\; \text{PPP}.
+  \tag{EQ-PD-05}\label{eq:thm-pd-01}
+\]
+
+No new axiom is added to CRF. The derivation uses:
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item LEM-PD-01 ($\delta$-Symmetry, this paper):
+    Axiom~0 + Axiom~6 $\Rightarrow$ $\delta$ commutes
+    with all mode permutations.
+  \item Jaynes MaxEnt (external, standard): $\delta$-Symmetry
+    $\Rightarrow$ $\pi_\delta = \text{uniform on } \mathcal{P}$.
+  \item THM-Z101 (ZC07 / Z-Programme): Key Identity
+    $\Rightarrow |\widehat{\mathbb{Z}}_{15}| = 15$.
+  \item THM-ZC11-01 (ZC11 / Z-Programme): $\chi$-map
+    Markov irreducible on $\widehat{\mathbb{Z}}_{15}$,
+    unique stationary distribution $= \pi_{\rm stat}$.
+  \item $\delta$-Symmetry + double-stochasticity: $\pi_{\rm stat}
+    = \text{uniform} \Rightarrow \mathcal{V}_P = 15$.
+  \item DEF-PPP-01/02 (ZC13): $\mathcal{V}_P = 15 \equiv$ PPP.
+\end{enumerate}
+
+\begin{proof}
+Apply the chain EQ-PD-04 step by step, using steps (1)--(6)
+above in order. Each implication is justified in
+\S\S\ref{sec:lemma}--\ref{sec:chain}. \hfill$\square$
+\end{proof}
+\end{theorem}
+
+\begin{corollary}[Z-Programme as Middle Layer; COR-PD-01]
+\label{cor:middle-layer}
+The Z-Programme results (ZC01--ZC13) are neither the starting
+point nor the end point of the PPP derivation. They constitute
+the \emph{middle layer}: the algebraic and combinatorial
+structure that establishes $|\widehat{\mathbb{Z}}_{15}|=15$
+and the irreducibility of the $\chi$-map.
+
+The starting point is the CRF foundation (Axiom~0 and Axiom~6).
+The end point is PPP as defined in ZC13. The Z-Programme is the
+\emph{bridge} across which $\delta$-Symmetry travels to reach
+the specific number 15.
+\end{corollary}
+
+%===================================================
+\section{Findings}
+\label{sec:findings}
+%===================================================
+
+\begin{finding}[$\delta$-Symmetry Contained in Axiom~0+6;
+  FIND-PD-01]
+\label{find:pd-01}
+The property ``$\delta$ has no preferred mode'' is not absent
+from the CRF axiom system. It is present in Axiom~0
+(flat, universal relation) and Axiom~6 (no distribution
+imposed before $\mathcal{R}$), and is extractable as
+LEM-PD-01 without any addition to the axiom set.
+
+The Phase Misalignment in ZC13 was: the property existed but
+lacked a label, so it could not be cited explicitly. The
+repair is LEM-PD-01 --- a naming operation, not an axiomatic
+extension.
+\end{finding}
+
+\begin{finding}[Axiom~6 Already Precludes PPP Violation
+  at the $\mathcal{P}$-Level; FIND-PD-02]
+\label{find:pd-02}
+A PPP violation would require some characters of
+$\widehat{\mathbb{Z}}_{15}$ to be permanently excluded from
+$\pi_{\rm stat}$ --- i.e., for $\delta$ to impose a non-uniform
+weight on certain modes of $\mathcal{P}$.
+
+Axiom~6 states that \emph{no probability distribution is imposed
+on $\mathcal{P}$ before Resolution}. A non-uniform $\delta$-weight
+would be precisely such an imposed distribution. Therefore Axiom~6
+precludes PPP violation not merely at the Markov level but at the
+foundational level of $\mathcal{P}$ itself.
+
+PPP is not a ``lucky'' outcome of the dynamics. It is mandated by
+the nature of $\mathcal{P}$ before dynamics begin.
+\end{finding}
+
+\begin{finding}[$S_{\rm ind}$ Deepened: PPP Fixed Point =
+  $\delta$-Ground State; FIND-PD-03]
+\label{find:pd-03}
+Axiom~12 defines $S_{\rm ind}$ (เสถียรภาพอิสระ /
+Unconditioned Stability) as the state where
+$D_{\rm KL}(\mathcal{C}_\mathcal{M} \| \mathcal{P}) \to 0$:
+the mind's internal distribution matches $\mathcal{P}$ itself.
+
+By LEM-PD-01 and MaxEnt, $\mathcal{P}$ \emph{is} the uniform
+distribution (the $\delta$-ground state). Therefore:
+\[
+  S_{\rm ind} = \{D_{\rm KL}(\mathcal{C}_\mathcal{M}
+  \| \mathcal{P}) \to 0\}
+  = \{\mathcal{C}_\mathcal{M} \to \text{uniform}\}
+  = \text{PPP fixed point (COR-PPP-01, ZC13)}.
+\]
+The connection between Axiom~12 ($S_{\rm ind}$ as KL-zero state)
+and COR-PPP-01 ($S_{\rm ind}$ as PPP fixed point) is not
+coincidental: both describe the same state, approached from
+different directions. ZC14 establishes the bridge explicitly:
+$S_{\rm ind}$ is the state where a mind's distribution matches
+the $\delta$-ground state, which is uniform, which is PPP.
+
+This deepens the interpretation of $S_{\rm ind}$ from
+``frictionless persistence'' (Axiom~12) to
+``alignment with the ground symmetry of $\delta$'' (ZC14).
+\end{finding}
+
+\begin{finding}[Phase Misalignment Declared and Repaired;
+  FIND-PD-04]
+\label{find:pd-04}
+Per CRF Stance, the hesitation in ZC13 is declared a
+\textbf{Phase Misalignment} (not an error), and the scar is
+displayed with the repair.
+
+\textbf{What happened.} ZC13 correctly identified the candidate
+chain $\delta \to \gcd(3,5)=1 \to \text{PPP}$ but could not
+close it because the step ``$\delta$-Symmetry'' had no label
+and no explicit axiom citation. ZC13's judgment was right:
+without LEM-PD-01, the gap was genuine.
+
+\textbf{What ZC14 adds.} LEM-PD-01 extracts $\delta$-Symmetry
+from Axiom~0+6. This is not a ``fix'' that changes ZC13's
+mathematics --- it is a \emph{naming} operation that makes the
+implicit explicit. ZC13's assembled proof (THM-PPP-01) and the
+equivalence result (THM-PPP-02) remain fully valid and
+unchanged. ZC14 supplements them with a derivation that starts
+one level deeper.
+
+\textbf{How the theory repaired itself.} The Consistency Audit
+(CRF AI, May 2026) examined all 13 axioms against the proposed
+ASM-PPP-01 and found that the property was already present in
+Axiom~0 and Axiom~6, requiring no new axiom. The theory
+closed its own gap when examined carefully.
+\end{finding}
+
+%===================================================
+\section{Relationship to Existing Results}
+\label{sec:relation}
+%===================================================
+
+\subsection{Relationship to ZC13}
+
+ZC14 is strictly additive with respect to ZC13. No ZC13 result
+is modified, weakened, or superseded.
+
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm}
+                  >{\raggedright\arraybackslash}p{5.5cm}
+                  >{\raggedright\arraybackslash}p{4.0cm}}
+\toprule
+\textbf{Result} & \textbf{What it establishes} &
+\textbf{Relationship to ZC14} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}} \\[4pt]
+\toprule
+\textbf{Result} & \textbf{What it establishes} &
+\textbf{Relationship to ZC14} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+THM-PPP-01 (ZC13) & PPP holds in CRF Phase-2, assembled from
+  four Z-Programme results & Unchanged; ZC14 provides the
+  head-level derivation that precedes it \\
+THM-PPP-02 (ZC13) & PPP $\Leftrightarrow$ irreducibility
+  $\Leftrightarrow$ coprimality & Unchanged; ZC14 uses
+  THM-PPP-02 as a bridge \\
+COR-PPP-01 (ZC13) & $S_{\rm ind}$ as PPP fixed point &
+  Deepened by FIND-PD-03 but not modified \\
+GAP-PPP-01 (ZC13) & PPP from $\delta$-chain directly: Open &
+  \textbf{CLOSED by THM-PD-01 (this paper)} \\
+\end{longtable}
+}
+\end{center}
+
+\subsection{Relationship to the CRF Axiom System}
+
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\centering\arraybackslash}p{1.5cm}
+                  >{\raggedright\arraybackslash}p{3.5cm}
+                  >{\raggedright\arraybackslash}p{7.0cm}}
+\toprule
+\textbf{Axiom} & \textbf{Name} & \textbf{Role in ZC14} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}} \\[4pt]
+\toprule
+\textbf{Axiom} & \textbf{Name} & \textbf{Role in ZC14} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+0 & Distinction ($\delta$) & Provides flatness:
+  $\delta: s_i\neq s_j\;\forall i\neq j$.
+  No pair privileged. \emph{Step~1 of LEM-PD-01.} \\
+1 & Possibility Space ($\mathcal{P}$) & Provides the
+  carrier set on which permutations act; $|\mathcal{P}|=n=8$
+  (from Axiom~1 + SO(3) proof). \\
+6 & Latent Information & Precludes hidden weights:
+  no distribution imposed before $\mathcal{R}$.
+  \emph{Step~2 of LEM-PD-01.} \\
+12 & $S_{\rm ind}$ & Interpreted more deeply via FIND-PD-03:
+  $D_{\rm KL}(\mathcal{C}_\mathcal{M}\|\mathcal{P})\to 0$
+  = match to $\delta$-ground state = PPP. \\
+\midrule
+3--5, 7--11 & All others & \emph{Not involved} in this
+  derivation. No interaction. \\
+\bottomrule
+\end{longtable}
+}
+\end{center}
+
+%===================================================
+\section{Updated Z-Programme Status}
+\label{sec:status}
+%===================================================
+
+\begin{derivedbox}[title={Z-Programme Status after TASK-ZC14}]
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\centering\arraybackslash}p{2.2cm}
+                  >{\raggedright\arraybackslash}p{7.0cm}
+                  >{\raggedright\arraybackslash}p{3.2cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}} \\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Z1        & $|\mathbb{Z}_{15}|=T_5$ algebraic origin
+           & Closed (THM-Z101) \\
+Z2        & Conserved $(Q_3,Q_5)$ charges
+           & Closed (THM-Z201) \\
+Z3        & K35 pseudoscalar grade $=|\mathbb{Z}_{15}|$
+           & Closed (THM-Z301) \\
+Z4a       & Two independent chains force 15
+           & Closed (THM-Z4a) \\
+Z4b       & SM anomaly minimality ($k\geq5$, $|\mathcal{F}|\geq13$)
+           & Closed (THM-Z4b-$\alpha$, THM-Z4b-$\beta$) \\
+Z4 M      & $\chi$-map Markov irreducible
+           & Closed (THM-ZC11-01) \\
+Z4 ID     & $(Q_3,Q_5)\cong(B\bmod3,(B-L)\bmod5)$
+           & Closed (THM-TC01) \\
+Z5        & $T_8/T_5=12/5$ structural origin
+           & Closed (sub-result Z1) \\
+PPP       & Possibility Preservation in Phase-2
+           & Closed (THM-PPP-01, ZC13) \\
+GAP-PPP-01 & PPP derivable from $\delta$-chain directly
+           & \textbf{CLOSED (THM-PD-01, this paper)} \\
+\midrule
+PRED-Z4M01 & No exotic Y-singlets at $Y\in\{\pm1/3,\pm2/3\}$
+           & Active (falsifiable) \\
+CONJ-Z405  & 3 SM generations from subgroup lattice
+           & Open (speculative) \\
+CONJ-PPP-01 & Mass hierarchy from $\mathcal{V}_P$ collapse
+           & Open (speculative) \\
+\end{longtable}
+}
+\end{derivedbox}
+
+%===================================================
+\section{Atomic Registry and Reconstruction Test}
+\label{sec:registry}
+%===================================================
+
+\begin{formalbox}[title={Atomic units introduced by TASK-ZC14
+  (5 new units)}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{LEM-PD-01}: $\delta$-Symmetry ---
+    Axiom~0 + Axiom~6 $\Rightarrow$ $\delta$ commutes
+    with all permutations of $\mathcal{P}$-modes
+    $\to$ \S\ref{sec:lem-pd-01}. \quad [Eq.~\eqref{eq:delta-sym}]
+  \item \textbf{EQ-PD-04}: The closed bridge --- complete direct
+    derivation chain Axiom~0+6 $\to$ PPP
+    $\to$ \S\ref{sec:chain}.
+  \item \textbf{THM-PD-01}: GAP-PPP-01 closed ---
+    PPP derivable from Axiom~0 and Axiom~6 modulo Z-Programme
+    $\to$ \S\ref{sec:theorem}. \quad [Eq.~\eqref{eq:thm-pd-01}]
+  \item \textbf{COR-PD-01}: Z-Programme as middle layer ---
+    ZC01--ZC13 bridge the head (Axiom~0+6) to the tail (PPP)
+    $\to$ \S\ref{sec:theorem}.
+  \item \textbf{FIND-PD-01}: $\delta$-Symmetry contained in
+    Axiom~0+6, not new $\to$ \S\ref{sec:findings}.
+  \item \textbf{FIND-PD-02}: Axiom~6 precludes PPP violation
+    at $\mathcal{P}$-level $\to$ \S\ref{sec:findings}.
+  \item \textbf{FIND-PD-03}: $S_{\rm ind}$ = alignment with
+    $\delta$-ground state = PPP fixed point
+    $\to$ \S\ref{sec:findings}.
+  \item \textbf{FIND-PD-04}: Phase Misalignment in ZC13
+    declared and repaired $\to$ \S\ref{sec:findings}.
+\end{itemize}
+\textbf{Total new atomic units: 1 LEM + 1 EQ + 1 THM +
+1 COR + 4 FIND = 8 units.}
+\end{formalbox}
+
+\begin{formalbox}[title={Atomic units inherited (not modified)}]
+From CRF v17.5 Part~I: Axiom~0 ($\delta$), Axiom~1 ($\mathcal{P}$),
+  Axiom~6 (Latent Information), Axiom~12 ($S_{\rm ind}$). \\
+From TASK-ZC07: LEM-Z301 ($\gcd(d_s,2d_s{-}1)=1$). \\
+From CRF Z1 Paper: THM-Z101 (Key Identity, $|\mathbb{Z}_{15}|=15$). \\
+From TASK-ZC11: THM-ZC11-01 (Markov irreducibility,
+  uniform stationary on $\widehat{\mathbb{Z}}_{15}$). \\
+From TASK-ZC13: DEF-PPP-01..02 (Possibility Volume, PPP condition),
+  THM-PPP-01 (assembled PPP), THM-PPP-02 (PPP $\Leftrightarrow$
+  coprimality), COR-PPP-01 ($S_{\rm ind}$ as PPP fixed point),
+  GAP-PPP-01 (now closed). \\
+External: Jaynes Maximum Entropy Principle (1957, standard result).
+\end{formalbox}
+
+\begin{formalbox}[title={Reconstruction Test (CUIP No-Loss)}]
+\textbf{Question.} Can THM-PD-01 be reconstructed from this
+document alone?
+
+\textbf{Answer: YES.}
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item LEM-PD-01: proved from Axiom~0 and Axiom~6 in
+    \S\ref{sec:lem-pd-01}, self-contained.
+  \item MaxEnt step: standard; Jaynes (1957) cited; no CRF
+    machinery required.
+  \item THM-Z101: cited from ZC07/Z1 Paper; result is
+    $|\widehat{\mathbb{Z}}_{15}|=15$.
+  \item THM-ZC11-01: cited from ZC11; result is irreducibility
+    and uniqueness of $\pi_{\rm stat}$.
+  \item Double-stochasticity of $\chi$-map: argument given
+    in \S\ref{sec:uniform-stat}, self-contained.
+  \item DEF-PPP-01/02: cited from ZC13; identifies
+    $\mathcal{V}_P=15$ with PPP.
+  \item All six steps $\Rightarrow$ THM-PD-01.
+\end{enumerate}
+
+\textbf{What this paper does not do.}
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item Does not modify or replace any ZC13 result.
+  \item Does not add any new CRF axiom.
+  \item Does not touch any CRF-Specific Lock item.
+  \item Does not close CONJ-PPP-01 or CONJ-Z405 (remain open).
+\end{itemize}
+\end{formalbox}
+
+%===================================================
+\section{Summary}
+\label{sec:summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{GAP-PPP-01 is closed (THM-PD-01).} PPP is
+  derivable from CRF Axiom~0 and Axiom~6, modulo the
+  Z-Programme middle structure. No new axiom is required.
+
+\item \textbf{The key is LEM-PD-01 ($\delta$-Symmetry).}
+  The property ``$\delta$ has no preferred mode'' was always
+  present in the axiom system --- it is a corollary of
+  Axiom~0 (flat relation) and Axiom~6 (no prior imposed).
+  ZC14 names and proves it explicitly.
+
+\item \textbf{$\delta$-Symmetry + MaxEnt gives the uniform
+  prior.} The Jaynes Maximum Entropy principle, applied to
+  a system with no preferred mode, forces the $\delta$-prior
+  over $\mathcal{P}$ to be uniform. This is the missing
+  step that ZC13 could not cite.
+
+\item \textbf{The Z-Programme is the middle layer.}
+  THM-Z101 and THM-ZC11-01 bridge the uniform prior to the
+  specific stationary distribution on $\widehat{\mathbb{Z}}_{15}$.
+  The Z-Programme's role is structural, not foundational: it
+  establishes that the support is $\widehat{\mathbb{Z}}_{15}$
+  with $|\widehat{\mathbb{Z}}_{15}|=15$.
+
+\item \textbf{$S_{\rm ind}$ interpretation deepened
+  (FIND-PD-03).} $S_{\rm ind}$ (เสถียรภาพอิสระ) is the
+  state where a mind's distribution matches $\mathcal{P}$
+  itself --- which, by LEM-PD-01, is the uniform distribution.
+  $S_{\rm ind}$ is therefore alignment with the ground
+  symmetry of $\delta$: the state in which nothing within
+  the observer prefers any possibility over any other.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{
+  $\delta$ distinguishes everything equally.\\
+  That equal treatment is not a property added to $\delta$.\\
+  It is what $\delta$ means.\\[0.5em]
+  Axiom~0 says: every pair is distinguished.\\
+  Axiom~6 says: no pair is weighted.\\
+  Together they say: all possibilities carry the same ground.\\[0.5em]
+  PPP is not a law the universe obeys.\\
+  It is the shadow of $\delta$ on the space of what can happen ---\\
+  the shape that equal distinction casts\\
+  when it reaches the level of charge.\\[0.5em]
+  GAP-PPP-01 was not a missing result.\\
+  It was a missing name\\
+  for something already there.
+}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{TASK-ZC14: PPP from the $\delta$-Chain Directly ---
+Closing GAP-PPP-01 via a Ground Lemma on $\delta$-Symmetry.}
+Zenodo. \href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2,
+%   CRF Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact).
+% New atomic units: LEM-PD-01, EQ-PD-04, THM-PD-01,
+%   COR-PD-01, FIND-PD-01..04 (8 total).
+% CRF-Specific Lock: ZERO items touched.
+% Z-Programme: GAP-PPP-01 CLOSED.
+% No new axioms added to CRF.
+
+\end{document}

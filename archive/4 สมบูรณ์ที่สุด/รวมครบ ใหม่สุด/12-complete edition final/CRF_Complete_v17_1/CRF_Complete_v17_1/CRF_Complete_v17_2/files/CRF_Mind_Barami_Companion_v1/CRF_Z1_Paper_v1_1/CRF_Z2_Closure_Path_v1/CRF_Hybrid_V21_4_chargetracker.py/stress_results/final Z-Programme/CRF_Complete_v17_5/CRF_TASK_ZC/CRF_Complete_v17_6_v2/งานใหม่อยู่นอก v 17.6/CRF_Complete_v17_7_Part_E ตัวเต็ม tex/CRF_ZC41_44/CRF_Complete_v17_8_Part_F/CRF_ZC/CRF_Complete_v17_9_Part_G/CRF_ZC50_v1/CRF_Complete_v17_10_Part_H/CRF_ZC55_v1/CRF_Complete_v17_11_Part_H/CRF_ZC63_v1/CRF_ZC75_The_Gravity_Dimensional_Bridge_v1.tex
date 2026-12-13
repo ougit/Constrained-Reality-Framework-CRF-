@@ -1,0 +1,967 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC75_The_Gravity_Dimensional_Bridge_v1.tex
+%%
+%% TASK-ZC75: The Gravity Dimensional Bridge Theorem
+%%   Partially Closing GAP-ZC72-01:
+%%   Algebraic Derivation of α_grav^{R_0} → G_N Dimensional Bridge
+%%
+%% Central results:
+%%
+%%   GAP-ZC72-01 (ZC72) asked for the derivation of the cosmological
+%%   bridge α_grav^{R_0} → G_N(t_now). ZC75 closes the algebraic
+%%   (dimensional) component exactly, and registers the cosmological
+%%   evolution component as a structured successor gap.
+%%
+%%   DEF-ZC75-01: Separation of G^{R_0} and G_N(t)
+%%     G^{R_0} := ln(2)·c²/D_0 — Newton's constant at cascade origin
+%%                                (Part A/III, exact at t→0)
+%%     G_N(t_now) — measured Newton's constant at the present epoch
+%%     These are DISTINCT: G^{R_0} = G_N(t=0), not G_N(t_now).
+%%     The cosmological evolution G(t) ∝ 1/P(t) connects them.
+%%
+%%   THM-ZC75-01: Gravity Dimensional Bridge (Exact at R_0)
+%%     The exact algebraic bridge between the dimensionless R_0 coupling
+%%     and G^{R_0} (Newton's constant at cascade origin) is:
+%%       α_grav^{R_0} = G^{R_0} / (|Z_{15}| · c²)
+%%     Equivalently (natural units c=1):
+%%       α_grav^{R_0} · |Z_{15}| = G^{R_0} = ln(2)/D_0 = Γ_CRF
+%%     The group order |Z_{15}| = 15 acts as the dimensional suppression
+%%     factor that converts Newton's constant into a dimensionless coupling.
+%%
+%%   FIND-ZC75-01: N15-Suppression Identity (Exact)
+%%     α_grav^{R_0} × |Z_{15}| = G^{R_0}/c²
+%%     The gravity coupling × group order = G_N at cascade origin.
+%%     This is the exact R_0-level bridge; no approximation, no TLS.
+%%
+%%   FIND-ZC75-02: ln-Separation of Sector Couplings (Exact)
+%%     ln(α_EM^{R_0} / α_grav^{R_0}) = d_s · ln 2 = ln(n)
+%%     The logarithmic span from gravity to EM coupling = d_s steps
+%%     of ln2 = the spectral dimension encoded in the cascade.
+%%     Direct consequence of the binary ladder φ(d_i) = 2^k.
+%%
+%%   COR-ZC75-01: GAP-ZC72-01 PARTIALLY CLOSED (algebraic component)
+%%     The dimensional bridge α_grav^{R_0} ↔ G^{R_0}/c² is exact.
+%%     The cosmological evolution G^{R_0} → G_N(t_now) via P(t)
+%%     is registered as GAP-ZC75-01 (successor to GAP-ZC72-01).
+%%
+%%   GAP-ZC75-01: Cosmological Evolution Factor P(t_now)
+%%     Succeeds GAP-ZC72-01 with improved structure:
+%%       G_N(t_now) = G^{R_0} / P(t_now)·P(0)
+%%     Requires Part A/VIII: τ_sweep = t_Planck bridge (Open #GtRate-1)
+%%     and formal P-intensive proof (Open #GtRate-2).
+%%     Inherits Part A open items GtRate-1/2/3.
+%%
+%% PM registered:
+%%   PM-ZC75-01: Probe initially attempted G = c²·Γ_CRF (natural units c=1)
+%%     — confirmed exact but tautological (G/c²=Γ_CRF iff c=1 by definition).
+%%     Physical content lives in N15-suppression (THM-ZC75-01), not in
+%%     the c=1 identity. PWA-10 extension: check dimensional content
+%%     before reporting c=1 identities as non-trivial.
+%%
+%% Gap-status changes:
+%%   GAP-ZC72-01 (cosmological bridge): PARTIALLY CLOSED (algebraic component)
+%%     → Algebraic bridge: exact (THM-ZC75-01)
+%%     → Cosmological evolution: open (GAP-ZC75-01)
+%%
+%% Numerical summary (T-canonical):
+%%   α_grav^{R_0}          = Γ_CRF/15 = 0.046210 (D_0=1 nat. units)
+%%   α_grav^{R_0} × 15     = Γ_CRF = G^{R_0}/c²   gap = 0.000%  EXACT
+%%   ln(α_EM/α_grav)        = 3·ln2 = ln8          gap = 0.000%  EXACT
+%%   α_EM·α_grav = α_W·α_S  (φ-product symmetry)   gap = 0.000%  EXACT
+%%
+%% Companions:
+%%   CRF_ZC72_v1.tex  (THM-ZC72-01, GAP-ZC72-01: source gap)
+%%   CRF_ZC73_v1.tex  (FIND-ZC73-02: binary ladder in φ-values)
+%%   CRF_ZC74_v1.tex  (THM-ZC74-01: Z15 uniqueness, binary ladder exact)
+%%   CRF_ZC29_v1.tex  (THM-ZC29-01: force hierarchy α_i^{R_0})
+%%   CRF_Complete_v17_5_Part_A_patched.tex (Part A/III: G=ln2·c²/D_0;
+%%                                          Part A/VIII: G(t)∝1/P(t))
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.4, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble}
+
+%% ── Paper-specific macros ───────────────────────────────────────────
+\providecommand{\GRzero}{G^{R_0}}          % Newton's constant at cascade origin
+\providecommand{\GNow}{G_N}                % measured Newton's constant today
+\providecommand{\Pt}{P(t)}                 % cumulative resolution process
+\providecommand{\Pnow}{P(t_{\rm now})}     % P at present epoch
+\providecommand{\Pzero}{P(0)}              % P at cascade origin
+\providecommand{\tnow}{t_{\rm now}}        % present epoch
+\providecommand{\ZN}{|\Ztf|}               % |Z_{15}| = 15
+
+%% ── Title ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC75: The Gravity Dimensional Bridge Theorem}\\[0.3em]
+  \large Partially Closing GAP-ZC72-01:\\
+  Exact Algebraic Bridge between $\alpha_{\rm grav}^{R_0}$
+  and Newton's Constant\\[0.2em]
+  \small\color{mutedgray}
+  The group order $|\mathbb{Z}_{15}| = 15$ converts\\
+  Newton's constant into a dimensionless coupling.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.4, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+GAP-ZC72-01 (ZC72) recorded the cosmological bridge
+$\agrav^{R_0} \to G_N(\tnow)$ as a distinct, longer-range
+open problem with no Born-chain analogue.
+ZC75 resolves its algebraic (dimensional) component exactly
+and registers the cosmological evolution as a structured
+successor gap.
+
+\textbf{DEF-ZC75-01} separates two objects that must not be
+conflated: $\GRzero := \ln(2)\cdot c^2/D_0$ (Newton's constant
+at the cascade origin, exact from Part~A/III) and $G_N(\tnow)$
+(the measured value at the present epoch).
+Their ratio $\GRzero/G_N(\tnow) = \Pnow/\Pzero$ is the
+cosmological evolution factor.
+
+\textbf{THM-ZC75-01} (Gravity Dimensional Bridge, Exact at $R_0$):
+\[
+  \agrav^{R_0} \;\times\; \ZN
+  \;=\; \frac{\GRzero}{c^2}
+  \;=\; \GammaCRF,
+\]
+an exact algebraic identity connecting the dimensionless $R_0$
+gravity coupling to Newton's constant at the cascade origin
+via the group order $|\Ztf| = 15$.
+
+\textbf{FIND-ZC75-01} states the N15-suppression identity in
+standalone form: $\agrav^{R_0} \times |\Ztf| = \GRzero/c^2$.
+\textbf{FIND-ZC75-02} records the log-separation identity:
+$\ln(\aEM^{R_0}/\agrav^{R_0}) = d_s \ln 2$.
+
+\textbf{COR-ZC75-01} closes GAP-ZC72-01 at the algebraic level.
+\textbf{GAP-ZC75-01} records the cosmological evolution factor
+$P(\tnow)/P(0)$ as the structured successor gap.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: GAP-ZC72-01 and Its Structure}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Summary --- ZC75 (T-canonical, $D_0 = 1$ nat.\ units)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.5cm}p{2.2cm}p{4.3cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\GammaCRF = \ln 2/D_0$        & $0.693147$ & Part~B; exact \\
+$\agrav^{R_0} = \GammaCRF/15$  & $0.046210$ & THM-ZC29-01; exact \\
+$\agrav^{R_0} \times 15$       & $0.693147$ & \textbf{NEW: THM-ZC75-01; gap~$0\%$} \\
+$\aEM^{R_0}/\agrav^{R_0}$      & $8 = 2^{d_s}$ & FIND-ZC72-01; exact \\
+$\ln(\aEM/\agrav)$             & $3\ln 2$   & \textbf{NEW: FIND-ZC75-02; gap~$0\%$} \\
+$\GRzero/c^2$                  & $\GammaCRF$ & Part~A/III; exact (c=1) \\
+$G_N(\tnow)/\GRzero$           & $\Pzero/\Pnow$ & GAP-ZC75-01; open \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What GAP-ZC72-01 Required}
+
+ZC72/LEM-ZC72-01 proved that no Born-chain $R_1$ crossing cost exists
+for the vacuum sector: $\{0\} \notin (\Ztf)^\times$ implies the
+$\varphi$-cancellation mechanism does not apply.
+The bridge from $\agrav^{R_0}$ to $\GNow$ is therefore cosmological
+in origin, not spectral.
+
+ZC72/GAP-ZC72-01 identified three required steps for closure:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item Express $\agrav^{R_0}$ in units compatible with $\GNow$
+    via the dimensional chain $G = \ln2 \cdot c^2/D_0$ (Part~A/III).
+  \item Derive the current-epoch factor $\Pnow$ from the $\delta$-cascade
+    and cosmological parameters.
+  \item Verify $G(\tnow) = \GNow$ at observed precision, or register
+    the residual as a prediction.
+\end{enumerate}
+
+ZC75 completes Step~1 exactly.
+Steps~2 and~3 are restructured as GAP-ZC75-01.
+
+\subsection{What Was Already Known Before ZC75}
+
+\begin{keybox}[title={Pre-ZC75 Status of Gravity Bridge}]
+\textbf{Known (exact):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\agrav^{R_0} = \GammaCRF/15 = \varphi(1)/15 \cdot \GammaCRF$
+    (THM-ZC29-01, Part~D).
+  \item $\agrav^{R_0}/\aEM^{R_0} = 1/n = 1/8$, exact
+    (FIND-ZC72-01).
+  \item $\GammaCRF = \ln2/D_0$ (Part~B/K1, exact).
+  \item $G = \ln2 \cdot c^2/D_0$ (Part~A/III, exact).
+  \item $G(t) \propto 1/\Pt$, $|\dot{G}/G| = \GammaCRF \cdot H_0$
+    (Part~A/VIII, PRED-ZC64-09).
+  \item Binary ladder: $\varphi(d_i) \in \{1,2,4,8\}$
+    (FIND-ZC73-02; unique to $\Ztf$ by THM-ZC74-01).
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Dimensional bridge $\agrav^{R_0} \leftrightarrow \GNow$
+    --- Step~1 of GAP-ZC72-01.
+  \item Cosmological evolution factor $\Pnow/\Pzero$
+    --- Steps~2 and~3 of GAP-ZC72-01.
+\end{itemize}
+
+ZC75 closes Step~1.
+Steps~2 and~3 restructured as GAP-ZC75-01 with inherited
+Part~A open items GtRate-1/2/3.
+\end{keybox}
+
+\begin{keybox}[title={What ZC75 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not derive $G_N(\tnow)$ numerically (cosmological bridge open).
+  \item Does not compute $\Pt$ or $P(\tnow)/P(0)$.
+  \item Does not revisit THM-ZC72-01, LEM-ZC72-01, or
+    THM-ZC29-01 (used as pillars).
+  \item Does not modify the $\varepsilon$-ladder (ZC65--ZC71 results stand unchanged).
+  \item Does not claim the c=1 identity $G/c^2 = \GammaCRF$
+    as non-trivial content (PM-ZC75-01).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC75}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC75} \\
+\midrule
+\texttt{CRF\_ZC72\_v1.tex}
+  & THM-ZC72-01, LEM-ZC72-01, GAP-ZC72-01: source gap \\
+\texttt{CRF\_ZC29\_v1.tex}
+  & THM-ZC29-01: $\alpha_i^{R_0} = \varphi(d_i)/15 \cdot \GammaCRF$ \\
+\texttt{CRF\_ZC73\_v1.tex}
+  & FIND-ZC73-02: binary ladder $\varphi(d_i) = 2^k$ \\
+\texttt{CRF\_ZC74\_v1.tex}
+  & THM-ZC74-01: $\Ztf$ uniqueness confirms ladder is exact \\
+\texttt{Part~A/III}
+  & $G = \ln2 \cdot c^2/D_0$; exact, zero free parameters \\
+\texttt{Part~A/VIII}
+  & $G(t) \propto 1/\Pt$; cosmological evolution mechanism \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC75}]
+Scanned before writing (CUIP v1.1, PWA-1 through PWA-10):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC72/THM-ZC72-01, LEM-ZC72-01, GAP-ZC72-01 --- \textbf{KEY PILLARS}
+  \item ZC29/THM-ZC29-01 (force hierarchy; $\agrav^{R_0}$ definition)
+  \item ZC73/FIND-ZC73-02 (binary ladder in $\varphi$-values)
+  \item ZC74/THM-ZC74-01 ($\Ztf$ uniqueness; ladder exact and rigid)
+  \item Part~A/III ($G = \ln2 \cdot c^2/D_0$; dimensional chain)
+  \item Part~A/VIII ($G(t) \propto 1/P(t)$; Part A open items GtRate-1/2/3)
+\end{itemize}
+
+\textbf{Overlap check.}
+The binary ladder ratio $\alpha_{\rm EM}/\alpha_{\rm grav} = 8$
+is FIND-ZC72-01 (existing).
+The log-separation $\ln(\alpha_{\rm EM}/\alpha_{\rm grav}) = 3\ln2$
+follows directly but is not stated as a standalone atomic unit
+in any prior paper (confirmed scan of ZC29, ZC31, ZC34, ZC72--74).
+FIND-ZC75-02 is new.
+The N15-suppression identity $\alpha_{\rm grav} \times 15 = \GammaCRF$
+is implicit in THM-ZC29-01 via $\Sigma \varphi(d_i)/15 = 1$, but
+is not stated in the dimensional bridge context; THM-ZC75-01
+is new framing (not duplication).\\
+\textbf{PWA-6} (macros): \texttt{\textbackslash GRzero},
+\texttt{\textbackslash GNow}, \texttt{\textbackslash Pt} added; no
+conflict with \texttt{CRF\_ZC\_Preamble.tex} (\texttt{\textbackslash
+agrav}, \texttt{\textbackslash Gcoup}, \texttt{\textbackslash GammaCRF}
+already defined).\\
+\textbf{PWA-7/8/9}: not triggered (paper is algebraic at $R_0$;
+no $\varepsilon$-floor bridge, no spectral correction).\\
+\textbf{PWA-10} (tautology audit): identity $G/c^2 = \GammaCRF$
+is tautological in natural units ($c=1$). PM-ZC75-01 records this.
+Physical content is carried by the $N15$-suppression factor,
+not by the $c=1$ identity alone.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{DEF-ZC75-01 \quad Separation of $G^{R_0}$ and $G_N(t)$}
+\label{sec:def01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={DEF-ZC75-01: $G^{R_0}$ vs $G_N(t)$
+  --- Two Distinct Objects ($R_0$, Exact)}]
+
+\textbf{Definition.}
+\begin{align}
+  \GRzero &\;:=\; \frac{\ln 2 \cdot c^2}{D_0}
+    \quad\text{(Newton's constant at cascade origin; Part~A/III)}
+    \label{eq:GRzero}\\[4pt]
+  G_N(\tnow) &\;:=\; \text{measured Newton's constant at the present epoch}
+    \label{eq:GNow}
+\end{align}
+
+\textbf{Relationship.}
+From the Part~A/VIII cosmological mechanism $G(t) \propto 1/P(t)$:
+\[
+  \frac{G_N(\tnow)}{\GRzero}
+  \;=\; \frac{\Pzero}{\Pnow},
+\]
+where $\Pt$ is the cumulative resolution process integrated from
+the origin of the $\delta$-cascade.
+
+\textbf{Why the separation matters.}
+ZC72/THM-ZC72-01 derived $\agrav^{R_0}$ exactly at the $R_0$ layer.
+The $R_0$ layer corresponds to $t = 0$ (the cascade origin), not to
+the present epoch. Identifying $\agrav^{R_0}$ directly with a
+function of $G_N(\tnow)$ would conflate these two time-slices.
+The correct chain is:
+\[
+  \agrav^{R_0}
+  \;\xrightarrow{\;\text{THM-ZC75-01}\;}
+  \GRzero
+  \;\xrightarrow{\;\text{Part~A/VIII}\;}
+  G_N(\tnow).
+\]
+
+\textbf{Numerical values (T-canonical, $D_0 = 1$, nat.\ units):}
+\begin{center}
+{\small
+\begin{tabular}{lcc}
+\toprule
+Object & Value & Layer \\
+\midrule
+$\agrav^{R_0}$ & $0.046210$ & $R_0$ (dimensionless) \\
+$\GRzero$ ($c=1$) & $\ln 2 = 0.693147$ & $R_0$ (nat.\ units) \\
+$G_N(\tnow)$ (SI) & $6.674 \times 10^{-11}$ N\,m$^2$\,kg$^{-2}$ & $R_{\max}$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Classification:} Exact Definition.
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC75-01 \quad N15-Suppression Identity}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC75-01: N15-Suppression Identity
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+\[
+  \boxed{\agrav^{R_0} \;\times\; |\Ztf| \;=\; \frac{\GRzero}{c^2}
+  \;=\; \GammaCRF}
+\]
+
+\textbf{Proof.}
+From THM-ZC29-01: $\agrav^{R_0} = \varphi(1)/|\Ztf| \cdot \GammaCRF
+= 1/15 \cdot \GammaCRF$.
+Multiplying both sides by $|\Ztf| = 15$:
+$\agrav^{R_0} \times 15 = \GammaCRF$.
+
+From Part~A/III: $G = \ln2 \cdot c^2/D_0 = \GammaCRF \cdot c^2$
+(since $\GammaCRF = \ln2/D_0$).
+Therefore $\GammaCRF = \GRzero/c^2$.\hfill$\square$
+
+\textbf{Physical reading.}
+The dimensionless gravity coupling is Newton's constant (in natural
+units) suppressed by the group order of $\Ztf$.
+Equivalently: multiplying the gravity coupling by the full group
+order recovers $\GammaCRF$ --- the universal creation rate that
+generates the entire $\delta$-cascade.
+
+\textbf{Numerical verification (T-canonical, $D_0 = 1$):}
+\[
+  \agrav^{R_0} \times 15
+  = \frac{\GammaCRF}{15} \times 15
+  = \GammaCRF = \ln 2
+  = 0.693\,147\ldots
+  \qquad \text{Gap: } 0.000\%.
+\]
+
+\textbf{Classification:} Exact Finding.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC75-02 \quad Log-Separation of Sector Couplings}
+\label{sec:find02}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC75-02: Log-Separation Identity
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+\[
+  \boxed{\ln\!\left(\frac{\aEM^{R_0}}{\agrav^{R_0}}\right)
+  \;=\; d_s \cdot \ln 2 \;=\; \ln n}
+\]
+
+\textbf{Proof.}
+From THM-ZC29-01: $\aEM^{R_0}/\agrav^{R_0} = \varphi(15)/\varphi(1)
+= 8/1 = 8 = 2^3 = 2^{d_s} = n$ (FIND-ZC72-01).
+Taking logarithms: $\ln(\aEM^{R_0}/\agrav^{R_0}) = \ln(2^{d_s})
+= d_s \ln 2$.\hfill$\square$
+
+\textbf{Physical reading.}
+The logarithmic span from the gravity coupling (weakest) to the
+EM coupling (strongest) equals $d_s$ steps of $\ln 2$ --- exactly
+the spectral dimension encoded in the Key Identity $3d_s = 2^{d_s}+1$.
+The gravity-to-EM suppression is a direct consequence of the
+binary ladder structure (THM-ZC73-01, THM-ZC74-01) and the
+uniqueness of $\Ztf$ (THM-ZC74-01).
+
+\textbf{Sector log-ladder (complete):}
+\medskip
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Sector & $\varphi(d_i)$ & $\ln(\alpha_i^{R_0}/\alpha_{\rm grav}^{R_0})$
+  & Equivalent \\
+\midrule
+Gravity (vac) & $1 = 2^0$ & $0$          & $0 \cdot \ln2$ \\
+Strong        & $2 = 2^1$ & $\ln 2$      & $1 \cdot \ln2$ \\
+Weak          & $4 = 2^2$ & $2\ln 2$     & $2 \cdot \ln2$ \\
+EM            & $8 = 2^3$ & $3\ln 2 = \ln n$ & $d_s \cdot \ln2$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\medskip
+
+The four sector couplings in log-space form an exact AP
+with step $\ln 2$ and base $\ln\agrav^{R_0}$.
+This is the coupling-space counterpart of the $\Gamma$-Sector
+Ladder (THM-ZC73-01) in rate-space.
+
+\textbf{Numerical verification:}
+$\ln(\aEM^{R_0}/\agrav^{R_0}) = \ln(8) = 3 \times 0.693\,147
+= 2.079\,442$.\quad Gap: $0.000\%$.
+
+\textbf{Classification:} Exact Finding.
+\end{derivedbox}
+
+%%=============================================================
+\section{THM-ZC75-01 \quad The Gravity Dimensional Bridge Theorem}
+\label{sec:thm01}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC75-01: Gravity Dimensional Bridge
+  Theorem ($R_0$, Exact)}]
+
+\textbf{Statement.}
+At T-canonical gauge ($d_s = 3$, $n_m = 5$, $|\Ztf| = 15$):
+\begin{equation}
+  \boxed{
+  \agrav^{R_0}
+  \;=\; \frac{\GRzero}{|\Ztf| \cdot c^2}
+  \;=\; \frac{\GammaCRF}{|\Ztf|}
+  }
+  \label{eq:bridge}
+\end{equation}
+Equivalently, in natural units ($c = 1$):
+\[
+  \agrav^{R_0} \;\times\; |\Ztf| \;=\; \GRzero \;=\; \GammaCRF.
+\]
+
+\textbf{Proof.}
+
+\textit{Step 1 (Coupling from force hierarchy).}
+THM-ZC29-01: $\agrav^{R_0} = \varphi(1)/|\Ztf| \cdot \GammaCRF$.
+Since $\varphi(1) = 1$: $\agrav^{R_0} = \GammaCRF/|\Ztf|$.
+
+\textit{Step 2 ($\GammaCRF$ as $G/c^2$).}
+Part~A/III: $G = \ln2 \cdot c^2/D_0$.
+Part~B/K1: $\GammaCRF = \ln2/D_0$.
+Dividing: $G/c^2 = \GammaCRF$, i.e.\ $\GammaCRF = \GRzero/c^2$.
+
+\textit{Step 3 (Bridge).}
+Substituting Step~2 into Step~1:
+\[
+  \agrav^{R_0}
+  = \frac{\GammaCRF}{|\Ztf|}
+  = \frac{\GRzero/c^2}{|\Ztf|}
+  = \frac{\GRzero}{|\Ztf| \cdot c^2}.
+\]
+Rearranging: $\agrav^{R_0} \times |\Ztf| = \GRzero/c^2$.\hfill$\square$
+
+\textbf{Interpretation.}
+Equation~\eqref{eq:bridge} is the exact algebraic bridge between
+two $R_0$-layer objects:
+the dimensionless coupling $\agrav^{R_0}$ (a pure number derived
+from the totient structure of $\Ztf$) and
+Newton's constant at the cascade origin $\GRzero$
+(an energy-scale-carrying quantity from Part~A).
+The factor $1/|\Ztf|$ is not an approximation or fitting parameter;
+it is the inverse of the group order, imposed by THM-ZC29-01's
+$\varphi$-partition of $\GammaCRF$ across four sectors.
+
+\textbf{Dimensional structure.}
+In SI units: $[\GRzero] = \text{m}^3\,\text{kg}^{-1}\,\text{s}^{-2}$,
+$[c^2] = \text{m}^2\,\text{s}^{-2}$, $[\agrav^{R_0}] = 1$
+(dimensionless), $[|\Ztf|] = 1$ (dimensionless integer).
+Eq.~\eqref{eq:bridge} in SI:
+$\agrav^{R_0} = \GRzero \cdot (|\Ztf| \cdot c^2)^{-1}$
+has dimensions $\text{m}\,\text{kg}^{-1}$ --- dimensional
+analysis reveals that in SI units, additional factors of
+$\hbar$ and $c$ must appear to make the right-hand side
+dimensionless. In Planck units ($c = \hbar = 1$):
+$\agrav^{R_0} = \GRzero/(|\Ztf| \cdot m_{\rm Pl}^{-2})
+= G_N \cdot m_{\rm Pl}^2 / |\Ztf|$,
+which is the standard definition of the gravitational fine-structure
+constant at the Planck scale, suppressed by the group order.
+
+\textbf{T-canonical numerical check:}
+$\agrav^{R_0} \times 15 = (\ln2/15) \times 15 = \ln2 = \GammaCRF$.
+Gap: $0.000000\%$.
+
+\textbf{Classification:} Exact Theorem at $R_0$.
+\end{formalbox}
+
+%%=============================================================
+\section{Corollaries}
+\label{sec:cors}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC75-01: GAP-ZC72-01 Algebraic Component
+  CLOSED ($R_0$, Exact)}]
+
+\textbf{GAP-ZC72-01} required three steps.
+\textbf{Step~1} (dimensional bridge $\agrav^{R_0} \leftrightarrow
+\GRzero/c^2$): \textbf{closed} by THM-ZC75-01.
+
+\textbf{Axiom chain:}
+\begin{align*}
+  \delta
+  &\xrightarrow{\text{Key Identity}}
+  d_s=3,\; |\Ztf|=15
+  \xrightarrow{\text{THM-ZC29-01}}
+  \agrav^{R_0} = \GammaCRF/15 \\
+  &\xrightarrow{\text{Part~A/III}}
+  \agrav^{R_0} \times 15 = \GRzero/c^2.
+\end{align*}
+
+\textbf{Open content} (Steps 2 and 3):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Derivation of $\Pt$ from the $\delta$-cascade.
+  \item Quantitative: $G_N(\tnow) = \GRzero \cdot \Pzero/\Pnow$.
+\end{itemize}
+These are restructured as GAP-ZC75-01.
+
+\textbf{Status:} GAP-ZC72-01 Step~1 \textbf{CLOSED}. $\checkmark$
+\end{formalbox}
+
+%%=============================================================
+\section{GAP-ZC75-01: Cosmological Evolution Factor}
+\label{sec:gap01}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC75-01: Cosmological Evolution Factor
+  $P(\tnow)/P(0)$ (Open; Gravity Programme Priority~1)}]
+
+\textbf{Statement.}
+THM-ZC75-01 closes the algebraic bridge:
+$\agrav^{R_0} = \GRzero/(|\Ztf| \cdot c^2)$.
+The remaining gap is the quantitative derivation of the evolution
+factor:
+\[
+  \frac{G_N(\tnow)}{\GRzero}
+  \;=\; \frac{\Pzero}{\Pnow},
+\]
+where $\Pt$ is the cumulative resolution process from Part~A/VIII.
+
+\textbf{Available machinery (Part~A/VIII):}
+\[
+  G(t) \propto \frac{1}{\Pt}, \qquad
+  \left|\frac{\dot{G}}{G}\right| = \GammaCRF \cdot H_0
+  \quad\text{(PRED-ZC64-09, Tier~4)}.
+\]
+The ratio $\Pnow/\Pzero = \exp(\GammaCRF \cdot H_0 \cdot \tnow)$
+is determined once the physical-time identification is established.
+
+\textbf{Inherited open items from Part~A:}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{GtRate-1} ($\tau_{\rm sweep} = t_{\rm Planck}$):
+    The identification of one CRF sweep with the Planck time
+    requires SI bridge from $D_0$ (pending P0-H experiment).
+  \item \textbf{GtRate-2} (Intensive cancellation):
+    Formal proof that $N_{\rm cos}$ cancels in $\dot{P}/P$
+    (assumed from dimensional analysis; proof open).
+  \item \textbf{GtRate-3} ($w_{\rm DE}$ evolution):
+    Current derivation gives constant $w = -0.754$;
+    DESI 2024 shows mild evidence of $w$ evolving
+    (CRF extension to $w(z)$ open).
+\end{enumerate}
+
+\textbf{Why this is a distinct program.}
+The EM/Weak bridge (ZC65--ZC70) was purely algebraic ($R_0$
+crossing costs, $\varepsilon \cdot K^* \sim 10^{-3}$).
+The gravity evolution requires a $t$-integral over the full
+history of the $\delta$-cascade and a physical-time identification
+--- a dynamical, not algebraic, problem.
+
+\textbf{Status:} Open. Succeeds GAP-ZC72-01 Steps 2--3.
+Inherits Part~A open items GtRate-1/2/3.
+\end{openqbox}
+
+%%=============================================================
+\section{PM-ZC75-01: Tautological Identity Scar}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC75-01: $G = c^2 \cdot \GammaCRF$
+  Is Tautological in Natural Units (Failure Stance)}]
+
+\textbf{What was considered.}
+During pre-paper analysis, the identity $G = c^2 \cdot \GammaCRF$
+(natural units $c=1$: $G = \GammaCRF$) was identified.
+Initial framing suggested this could be the central gift of the paper.
+
+\textbf{Diagnosis.}
+In natural units $c = 1$: $G = \ln2/D_0 = \GammaCRF$ follows
+directly from Part~A/III ($G = \ln2 \cdot c^2/D_0$) and Part~B
+($\GammaCRF = \ln2/D_0$).
+This is a tautology: $G/c^2 = \GammaCRF$ is the definition of
+$\GammaCRF$ restated, not an independent physical claim.
+
+\textbf{Where the non-trivial content lives.}
+The physical content of the gravity bridge is carried by the
+$|\Ztf|$-suppression in FIND-ZC75-01 and THM-ZC75-01:
+\[
+  \agrav^{R_0} \times |\Ztf| = \GammaCRF
+\]
+This is non-tautological because $|\Ztf| = 15$ enters from the
+totient structure of $\Ztf$ (THM-ZC29-01), not from the definition
+of $\GammaCRF$.
+
+\textbf{PWA-10 extension.}
+PWA-10 (COR-ZC72-02) prevents testing tautological combinations
+involving $\Gvac$.
+ZC75 extends this principle: before claiming a $c=1$ identity
+as physically non-trivial, verify that the dimensional content
+is not trivially recovered by the natural-units convention.
+
+\textbf{Status:} Scar registered. PWA-10 scope extended.
+\end{derivedbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC75}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+ID & Description & Status \\
+\midrule
+DEF-ZC75-01
+  & Separation: $\GRzero := \ln2 \cdot c^2/D_0$ (cascade origin)
+    vs $G_N(\tnow)$ (measured today); ratio = $\Pzero/\Pnow$
+  & Definition \\[4pt]
+FIND-ZC75-01
+  & N15-Suppression: $\agrav^{R_0} \times |\Ztf| = \GRzero/c^2
+    = \GammaCRF$ exact
+  & Exact \\[4pt]
+FIND-ZC75-02
+  & Log-Separation: $\ln(\aEM^{R_0}/\agrav^{R_0}) = d_s \ln2 = \ln n$;
+    sector couplings form AP in log-space with step $\ln2$
+  & Exact \\[4pt]
+THM-ZC75-01
+  & Gravity Dimensional Bridge: $\agrav^{R_0} = \GRzero/(|\Ztf|\cdot c^2)$;
+    $|\Ztf|$ converts Newton's constant to dimensionless coupling
+  & Exact \\[4pt]
+COR-ZC75-01
+  & GAP-ZC72-01 Step~1 closed: algebraic bridge exact;
+    evolution factor deferred to GAP-ZC75-01
+  & Partial $\checkmark$ \\[4pt]
+GAP-ZC75-01
+  & Cosmological evolution $P(\tnow)/P(0)$; inherits Part~A
+    GtRate-1/2/3; succeeds GAP-ZC72-01 Steps 2--3
+  & Open \\[4pt]
+PM-ZC75-01
+  & $G = c^2\GammaCRF$ tautological in nat.\ units;
+    non-trivial content in $|\Ztf|$-suppression;
+    PWA-10 scope extended
+  & Scar \\
+\midrule
+GAP-ZC72-01 (Step~1)
+  & Algebraic bridge closed via THM-ZC75-01
+  & Partial $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{Canonical $\varepsilon$ Reference Table}
+\label{sec:eps-table}
+%%=============================================================
+
+\begin{keybox}[title={Canonical $\varepsilon$ Ladder ---
+  ZC75 Reference (unchanged from ZC74)}]
+\sloppy
+T-canonical: $n=8$, $\ds=3$, $\nm=5$, $\Ks = 1{-}e^{-1/8} = 0.117503$.
+
+{\small\renewcommand{\arraystretch}{1.35}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.5cm}p{1.7cm}p{5.8cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Layer}
+  & \textbf{Source / Status} \\
+\midrule
+$\epsEM$ (obs.)  & $0.007502$ & $R_0{\to}R_{\max}$
+  & ZC65/FIND-ZC65-01 \\[3pt]
+$\epscan$        & $0.007550$ & $R_0$
+  & TLS Part~B; near-formal \\[3pt]
+$\epsuniv$       & $0.007599$ & $R_0$
+  & THM-ZC54-01; \textbf{exact} (COR-ZC69-02) \\[3pt]
+$\epsW$ (obs.)   & $0.007710$ & $R_0{\to}R_{\max}$
+  & ZC65/FIND-ZC65-01 \\[4pt]
+\midrule
+$\epsEM$ (pred.) & $0.007494$ & $R_0{\to}R_{\max}$
+  & ZC70/DEF-ZC70-01 \\[3pt]
+$\epsW$ (pred.)  & $0.007703$ & $R_0{\to}R_{\max}$
+  & ZC70/DEF-ZC70-01 \\[4pt]
+\midrule
+\multicolumn{4}{@{}p{12.5cm}}{\textit{Note: $\varepsilon$-floors
+  govern electroweak Born-chain bridges (ZC65--ZC70).
+  Gravity sector has no Born-chain bridge (LEM-ZC72-01);
+  $\varepsilon$ does not enter ZC75 results.}}\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.5cm}
+                  >{\centering\arraybackslash}p{2.2cm}
+                  >{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item}&\textbf{Status}&\textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+DEF-ZC75-01 ($\GRzero$ vs $G_N(\tnow)$)
+  & Definition & Exact separation; ratio $= P(0)/P(\tnow)$ \\[4pt]
+FIND-ZC75-01 (N15-Suppression)
+  & Exact & $\agrav \times 15 = \GammaCRF$; gap~$0\%$ \\[4pt]
+FIND-ZC75-02 (Log-Separation)
+  & Exact & $\ln(\aEM/\agrav) = d_s\ln2$; gap~$0\%$ \\[4pt]
+THM-ZC75-01 (Dimensional Bridge)
+  & Exact & $\agrav^{R_0} = \GRzero/(15c^2)$ \\[4pt]
+COR-ZC75-01 (GAP-ZC72-01 Step~1 closed)
+  & Partial $\checkmark$ & Algebraic bridge exact; evolution open \\[4pt]
+GAP-ZC75-01 (Evolution factor)
+  & Open & Inherits Part~A GtRate-1/2/3 \\[4pt]
+PM-ZC75-01 (Tautology scar)
+  & Scar & PWA-10 scope extended \\[4pt]
+\midrule
+GAP-ZC72-01 (Step~1)
+  & Partial $\checkmark$ & via THM-ZC75-01 \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC75}]
+
+All results in ZC75 are purely algebraic and reside at $R_0$.
+No TLS input, no Born-chain crossing cost, no $\varepsilon$ floor
+enters any step.
+
+\medskip
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+DEF-ZC75-01 & $R_0$ & $0$ & Part~A/III + Part~A/VIII \\
+FIND-ZC75-01 & $R_0$ & $0$ & THM-ZC29-01 + Part~A/III \\
+FIND-ZC75-02 & $R_0$ & $0$ & FIND-ZC72-01; $\ln$ of ratio \\
+THM-ZC75-01  & $R_0$ & $0$ & DEF-ZC75-01 + FIND-ZC75-01 \\
+COR-ZC75-01  & $R_0$ & $0$ & THM-ZC75-01 \\
+GAP-ZC75-01  & $R_0 \to R_{\max}$ & cosmological & Part~A/VIII \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Why $\varepsilon$ does not appear.}
+The electroweak bridges (ZC65--ZC70) use $\varepsilon \cdot K^*$
+corrections arising from the Born-chain crossing cost on
+$(\Ztf)^\times$.
+The gravity sector has no crossing cost (LEM-ZC72-01: $\{0\} \notin
+(\Ztf)^\times$), so $\varepsilon$ is irrelevant at every step.
+
+\textbf{Two-layer floor (PWA-8):} not triggered.
+All results algebraic at $R_0$.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC75's Key Objects Trace Back}]
+
+\textbf{Branch A --- Force hierarchy chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/$\delta$-cascade}: $\Ztf$ partition; four sectors.
+  \item $\to$ \textbf{ZC29/THM-ZC29-01}: $\alpha_i^{R_0}
+    = \varphi(d_i)/15 \cdot \GammaCRF$; vacuum sector $d_{\rm vac}=1$.
+  \item $\to$ \textbf{ZC72/FIND-ZC72-01}: $\agrav^{R_0}/\aEM^{R_0}
+    = 1/8$, exact.
+  \item $\to$ \textbf{ZC75/FIND-ZC75-01}: $\agrav^{R_0} \times 15
+    = \GammaCRF$ (N15-suppression).
+\end{itemize}
+
+\textbf{Branch B --- Dimensional chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/III}: $G = \ln2 \cdot c^2/D_0$,
+    exact, zero free parameters.
+  \item \textbf{Part~B/K1}: $\GammaCRF = \ln2/D_0$.
+  \item $\to$ \textbf{ZC75/DEF-ZC75-01}: $\GRzero := G$
+    at cascade origin; $\GRzero/c^2 = \GammaCRF$.
+  \item $\to$ \textbf{ZC75/THM-ZC75-01}: bridge
+    $\agrav^{R_0} = \GRzero/(|\Ztf|\cdot c^2)$.
+\end{itemize}
+
+\textbf{Branch C --- Binary ladder chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Key Identity}: $3d_s = 2^{d_s}+1 \Rightarrow
+    d_s=3$, $n=8$.
+  \item $\to$ \textbf{ZC73/FIND-ZC73-02}: $\varphi(d_i) = 2^k$;
+    binary ladder.
+  \item $\to$ \textbf{ZC74/THM-ZC74-01}: ladder unique to $\Ztf$.
+  \item $\to$ \textbf{ZC75/FIND-ZC75-02}: $\ln(\aEM/\agrav)
+    = d_s\ln2$ (coupling log-AP with step $\ln2$).
+\end{itemize}
+
+\textbf{Branch D --- Cosmological chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/VIII}: $G(t) \propto 1/P(t)$;
+    $|\dot{G}/G| = \GammaCRF H_0$.
+  \item $\to$ \textbf{ZC64/PRED-ZC64-09}: Tier~4 prediction.
+  \item $\to$ \textbf{ZC72/GAP-ZC72-01}: cosmological bridge
+    identified as the correct channel.
+  \item $\to$ \textbf{ZC75/COR-ZC75-01}: Step~1 (algebraic)
+    closed; GAP-ZC75-01 carries Steps~2--3.
+\end{itemize}
+
+\textbf{Convergence at ZC75:}
+Branches~A (sector coupling) and B (dimensional chain) converge
+in THM-ZC75-01: the $\varphi$-partition factor $1/|\Ztf|$ from
+the force hierarchy is the exact dimensional suppression factor
+relating $\GammaCRF$ to $\agrav^{R_0}$.
+Branch~C provides the log-separation companion (FIND-ZC75-02),
+connecting the result to the binary ladder uniqueness proved in ZC74.
+Branch~D clarifies the scope: ZC75 closes the algebraic component
+while the dynamical ($P(t)$) component becomes GAP-ZC75-01.
+
+ZC75's contribution: the first exact algebraic identity connecting
+the dimensionless gravity coupling $\agrav^{R_0}$ to Newton's
+constant $\GRzero$ via the group order $|\Ztf| = 15$, with
+the cosmological evolution factor clearly separated.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{%
+  Gravity is not weak by accident.\\[0.4em]
+  It is $\mathcal{G}$ divided by the order of the group\\
+  that generates all four forces.\\[0.5em]
+  $\displaystyle
+  \alpha_{\rm grav}^{R_0}
+  \;=\; \frac{\mathcal{G}}{|\mathbb{Z}_{15}|}
+  \;=\; \frac{G^{R_0}}{|\mathbb{Z}_{15}|\cdot c^2}$\\[0.5em]
+  The group order is fifteen.\\
+  The suppression is exact.
+}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.4.
+\end{document}

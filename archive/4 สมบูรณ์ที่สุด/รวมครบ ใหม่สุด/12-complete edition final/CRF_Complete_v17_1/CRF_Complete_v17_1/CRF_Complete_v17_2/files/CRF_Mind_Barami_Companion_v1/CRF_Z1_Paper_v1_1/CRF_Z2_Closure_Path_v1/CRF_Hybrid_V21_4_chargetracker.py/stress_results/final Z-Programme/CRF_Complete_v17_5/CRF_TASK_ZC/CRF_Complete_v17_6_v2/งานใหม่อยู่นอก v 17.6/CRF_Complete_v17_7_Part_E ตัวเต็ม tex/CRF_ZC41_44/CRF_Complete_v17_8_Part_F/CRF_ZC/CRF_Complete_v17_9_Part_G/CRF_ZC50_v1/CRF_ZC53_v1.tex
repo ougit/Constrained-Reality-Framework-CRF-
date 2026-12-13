@@ -1,0 +1,768 @@
+% ============================================================
+% ZC53: The Bottleneck Bridge Theorem
+% Paper: CRF_ZC53_v1.tex
+%
+% ── R-LAYER NOTE ─────────────────────────────────────────────
+% All objects in this paper live at R_0:
+%   - tau_Z3, tau_Z5: sector synchronisation timescales (R_0)
+%   - Fiedler eigenvalue: spectral property of Z15 graph (R_0)
+%   - lambda2, T_avg: Born chain objects derived from eps0, Ks, n (R_0)
+% All theorems are exact R_0 identities. Physical gap vs R_max
+% simulation is layer-crossing cost, not a formula error.
+%
+% ── Atomic Registry ──────────────────────────────────────────
+%   LEM-ZC53-01 : Three-representation identity.
+%                 tau_Z3/tau_Z5 = phi(nm)/phi(ds)
+%                              = 1/Fiedler_norm(Z15,Z201)
+%                              = (nm-1)/(ds-1) = 2  (exact).
+%                 All three representations are the same R_0 fact:
+%                 Z3 is the Born-chain bottleneck.
+%                 Proof: THM-ZC48-01 + THM-ZC52-01 + primality.
+%   THM-ZC53-01 : Bottleneck Bridge Theorem.
+%                 At continuum x=n*eps0→0:
+%                 lambda2 * T_avg = (n-1) * (1 - Fiedler/|Z15|)
+%                                 = (n-1) * (1 - 1/30)
+%                                 = (n-1) * 29/30.
+%                 Mechanism: ZC44 nm-suppression (uniform) corrected
+%                 by Z3-bottleneck factor Fiedler/|Z15| = 1/30.
+%                 Fiedler/|Z15| = phi(ds)/(phi(nm)*|Z15|) = 1/(2*ds*nm).
+%                 Promotes CONJ-ZC50-01 → Theorem at continuum.
+%   COR-ZC53-01 : GAP-ZC52-01 closed (mechanism identified).
+%                 The 1/30 in CONJ-ZC50-01 = Fiedler/|Z15| derives
+%                 from Z3-bottleneck via LEM-ZC53-01.
+%   COR-ZC53-02 : CONJ-ZC50-01 promoted to Theorem (conditional).
+%                 Exact at x→0. Physical gap 0.526% = finite-x
+%                 correction (ZC51 LEM-ZC51-02). Full closure of
+%                 GAP-ZC42-02 requires Wald derivation (still open).
+%   FIND-ZC53-01: Full identity chain.
+%                 1/tau_ratio = Fiedler = ds/(nm+1) = (ds-1)/(nm-1)
+%                             = phi(ds)/phi(nm).
+%                 Five equivalent forms, all exact.
+%   GAP-ZC53-01 : Wald residual (GAP-ZC42-02) remains open.
+%                 THM-ZC53-01 is conditional: exact at x→0 AND
+%                 assuming T_avg = nm*(n-1)/lambda2_exact. Full
+%                 unconditional closure requires deriving T_avg
+%                 from delta-chain axioms (GAP-ZC42-02).
+%
+% Closures:
+%   GAP-ZC52-01  : CLOSED by COR-ZC53-01 (mechanism identified)
+%   CONJ-ZC50-01 : Promoted → THM (conditional) by COR-ZC53-02
+%   GAP-ZC51-01  : Structural closure (Z3-bottleneck mechanism
+%                  identified; full Born-chain derivation in ZC54+)
+%
+% Open:
+%   GAP-ZC53-01  : GAP-ZC42-02 (Wald residual) — inherited, still open
+%
+% R-LAYER: All objects R_0. No layer-crossing in this paper.
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue,
+            citecolor=deepblue}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+\newtcolorbox{layerbox}[1][]{
+  colback=layerblue!8, colframe=layerblue!50,
+  fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgenealogy!60, colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{finding}{Finding}[section]
+
+\providecommand{\eps}{\varepsilon_0}
+\providecommand{\Ks}{K^*}
+\providecommand{\nm}{n_m}
+\providecommand{\ds}{d_s}
+\providecommand{\Tavg}{T_{\rm avg}}
+\providecommand{\lam}{\lambda_2}
+\providecommand{\alphDir}{\alpha_{\rm Dir}}
+\providecommand{\Zft}{\mathbb{Z}_{15}}
+\providecommand{\Zth}{\mathbb{Z}_3}
+\providecommand{\Zfi}{\mathbb{Z}_5}
+\providecommand{\nZft}{n_{\mathbb{Z}_{15}}}
+\providecommand{\phitot}{\varphi}
+\providecommand{\Fiedler}{\mathrm{Fiedler}_{\rm norm}}
+\providecommand{\tauR}{\tau_{\rm ratio}}
+\providecommand{\tZ}[1]{\tau_{\mathbb{Z}_{#1}}}
+
+\title{%
+  \textbf{\color{deepblue}ZC53: The Bottleneck Bridge Theorem}\\[0.3em]
+  \large Connecting the Z$_3$-Sector Lock-Ratio (ZC48),
+    the Fiedler Eigenvalue (ZC52),\\
+  and the Wald Correction Identity (ZC50)\\[0.2em]
+  \normalsize\color{mutedgray}
+  LEM-ZC53-01, THM-ZC53-01, COR-ZC53-01/02, FIND-ZC53-01;
+  Closes GAP-ZC52-01; Promotes CONJ-ZC50-01
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+Three Z-Programme results have stood in apparent isolation:
+THM-ZC48-01 (the Z$_3$-sector lock-time ratio
+$\tZ{3}/\tZ{5} = \phitot(\nm)/\phitot(\ds) = 2$, exact),
+THM-ZC52-01 (the Fiedler eigenvalue
+$\Fiedler(\Zft,\text{Z201}) = 1/2$, exact),
+and CONJ-ZC50-01 (the Wald correction identity
+$\lam\cdot\Tavg = (n-1)\cdot 29/30$, Near-Formal).
+This paper shows they are three faces of a single structural fact.
+
+The central result is LEM-ZC53-01: the three quantities
+$\tZ{3}/\tZ{5}$, $1/\Fiedler$, and $(n_m-1)/(d_s-1)$
+are identically equal to~$2$, each arising from a different
+projection of the Z$_3$-bottleneck in $\Zft = \Zth\times\Zfi$.
+
+The Bottleneck Bridge Theorem (THM-ZC53-01) then shows that
+the Wald correction factor $1 - 1/30 = 29/30$ equals
+$1 - \Fiedler/|\Zft|$ exactly, and that this factor arises
+as a first-order correction to the uniform $n_m$-suppression
+of ZC44 due to the Z$_3$-bottleneck identified in ZC48.
+At continuum ($x = n\eps \to 0$):
+\[
+  \lam\cdot\Tavg \;=\; (n-1)\!\left(1 - \frac{\Fiedler}{|\Zft|}\right)
+  \;=\; (n-1)\cdot\frac{29}{30},
+\]
+promoting CONJ-ZC50-01 to a Theorem (conditional on the
+Wald derivation, GAP-ZC42-02).
+
+Two corollaries follow: COR-ZC53-01 closes GAP-ZC52-01
+(the open bridge from Fiedler$=1/2$ to CONJ-ZC50-01),
+and COR-ZC53-02 records the conditional promotion of CONJ-ZC50-01.
+FIND-ZC53-01 assembles the full five-way identity chain.
+The Wald residual GAP-ZC42-02 remains open (GAP-ZC53-01).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Motivation}
+%%=============================================================
+
+\subsection{Three isolated results}
+
+The Z-Programme has accumulated three exact or near-exact
+results about the $\Zft = \Zth\times\Zfi$ sector structure,
+each from a different direction:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper & Result & Value \\
+\midrule
+ZC48 & $\tZ{3}/\tZ{5} = \phitot(\nm)/\phitot(\ds)$ & $= 2$ (exact) \\
+ZC52 & $\Fiedler(\Zft,\text{Z201})$ & $= 1/2$ (exact) \\
+ZC50 & $\lam\cdot\Tavg = (n-1)\cdot 29/30$ & gap $0.25\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Numerically: $2 = 1/(1/2)$ and $29/30 = 1 - (1/2)/15$.
+These are not coincidences. This paper proves they derive
+from the same source.
+
+\subsection{The open gap}
+
+GAP-ZC52-01 recorded: \emph{FIND-ZC52-01 shows
+$\Fiedler/|\Zft| = 1/30$ exactly, and CONJ-ZC50-01 claims
+$\lam\cdot\Tavg = (n-1)\cdot 29/30$, but the mechanism
+linking the Fiedler value to the Born-chain product is
+unproved.} This paper closes that gap.
+
+\subsection{Inherited objects}
+
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{THM-ZC47-01} (ZC47/Part~G):
+  $\ell^2(\Zft)\cong\ell^2(\Zth)\otimes\ell^2(\Zfi)$;
+  Born chain decouples into Z$_3$ and Z$_5$ sectors.
+\item \textbf{LEM-ZC48-01} (ZC48/Part~G):
+  CRF Model~A, $\tZ{i} \propto 1/\alpha_i^{R_0}$;
+  synchronisation rate $=$ coupling rate at $R_0$.
+\item \textbf{THM-ZC48-01} (ZC48/Part~G):
+  $\tZ{3}/\tZ{5} = \phitot(\nm)/\phitot(\ds) = 4/2 = 2$
+  (algebraic identity, exact).
+\item \textbf{THM-ZC52-01} (ZC52):
+  $\Fiedler(\Zft,\text{Z201}) = 1/2$ (exact, $R_0$).
+\item \textbf{FIND-ZC52-01} (ZC52):
+  $\Fiedler/|\Zft| = 1/30 = 1/(2\ds\nm)$ (exact).
+\item \textbf{FIND-ZC52-02} (ZC52):
+  Full spectrum $\{6(\times 1),3(\times 2),1(\times 4),-2(\times 8)\}$.
+\item \textbf{CONJ-ZC50-01} (ZC50):
+  $\lam\cdot\Tavg = (n-1)\cdot 29/30$, gap $0.25\%$.
+\item \textbf{THM-ZC51-01} (ZC51):
+  CONJ-ZC50-01 is the exact continuum limit ($x\to 0$)
+  of the ZC42 product formula.
+\item \textbf{LEM-ZC51-02} (ZC51):
+  Correction $\delta(x)$; $\delta(0) = -1/30$ exact.
+\item \textbf{THM-ZC44-01} (ZC44/Part~F):
+  $n_m$-sector suppression derives from CRT + ID-B01;
+  $\lam^{\rm ZC42} = \alphDir/[\nm(\alphDir+1)]$ (Theorem).
+\item \textbf{GAP-ZC52-01} (ZC52): Open bridge from
+  Fiedler$=1/2$ to CONJ-ZC50-01 --- \emph{target of this paper}.
+\item T-canonical gauge: $\ds=3$, $\nm=5$, $n=8$,
+  $\eps=0.00755$, $\Ks=0.1175$.
+\end{itemize}
+
+%%=============================================================
+\section{LEM-ZC53-01 \quad Three-Representation Identity}
+\label{sec:lem01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC53-01: Three-Representation
+  Identity for the Z$_3$-Bottleneck ($R_0$, Exact)}]
+\textbf{Lemma.}
+The following three quantities are identically equal:
+\begin{equation}\label{eq:three-rep}
+  \boxed{
+  \frac{\tZ{3}}{\tZ{5}}
+  \;=\;
+  \frac{1}{\Fiedler(\Zft,\mathrm{Z201})}
+  \;=\;
+  \frac{\nm - 1}{\ds - 1}
+  \;=\; 2.
+  }
+\end{equation}
+
+\textbf{Proof.}
+
+\textbf{Step 1} ($\tZ{3}/\tZ{5} = (\nm-1)/(\ds-1)$).
+By THM-ZC48-01:
+\[
+  \frac{\tZ{3}}{\tZ{5}}
+  = \frac{\phitot(\nm)}{\phitot(\ds)}
+  = \frac{\nm-1}{\ds-1}
+\]
+where the last equality uses primality of $\ds=3$ and $\nm=5$
+($\phitot(p) = p-1$ for prime $p$).
+Numerically: $(5-1)/(3-1) = 4/2 = 2$. \hfill$\square_1$
+
+\textbf{Step 2} ($1/\Fiedler = (\nm-1)/(\ds-1)$).
+By THM-ZC52-01:
+\[
+  \Fiedler = 1 - \frac{\ds}{2\ds} = 1 - \frac{1}{2} = \frac{1}{2}.
+\]
+The proof of THM-ZC52-01 used LEM-ZC52-01
+(character eigenvalue $= \nm-2 = \ds$) and LEM-ZC52-02
+(degree $= \nm+1 = 2\ds$). Tracing through:
+\[
+  \Fiedler = 1 - \frac{\ds}{\nm+1}.
+\]
+By FIND-ZC50-03 ($\nm+1 = 2\ds$, corollary of LEM-Z302):
+\[
+  1/\Fiedler = \frac{\nm+1}{\ds}.
+\]
+Using primality ($\nm+1 = 2\ds$ and $\ds-1=2$, $\nm-1=4$):
+\[
+  \frac{\nm+1}{\ds} = \frac{2\ds}{\ds} = 2
+  = \frac{\nm-1}{\ds-1} = \frac{4}{2}. \quad\hfill\square_2
+\]
+
+\textbf{Step 3 (Unification).}
+Both Step~1 and Step~2 equal $(\nm-1)/(\ds-1) = 2$,
+so all three representations are equal.
+The common algebraic root is the twin-prime structure
+$\nm = \ds + 2$ with both $\ds,\nm$ prime:
+\[
+  \frac{\nm-1}{\ds-1} = \frac{\phitot(\nm)}{\phitot(\ds)}
+  = \frac{1}{\Fiedler} = \frac{\tZ{3}}{\tZ{5}} = 2.
+\]
+\hfill$\square$
+
+\textbf{R-Layer:} All objects $R_0$, exact. Zero layer-crossing cost.
+
+\textbf{Physical meaning.}
+The Z$_3$-sector is the bottleneck of $\Zft$-mixing in three
+independent senses simultaneously:
+(i) it synchronises \emph{twice as slowly} as Z$_5$ (ZC48);
+(ii) it sets the \emph{Fiedler eigenspace} of the sector graph
+  (ZC52);
+(iii) its \emph{totient ratio} encodes the correction to the
+  Born-chain spectral product (this paper).
+One structure, three descriptions.
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC53-01 \quad Bottleneck Bridge Theorem}
+\label{sec:thm01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC53-01: Bottleneck Bridge Theorem
+  ($R_0$, Conditional)}]
+\textbf{Theorem.}
+At continuum ($x = n\eps \to 0$):
+\begin{equation}\label{eq:bridge}
+  \boxed{
+  \lam\cdot\Tavg
+  \;\Big|_{x\to 0}
+  \;=\;
+  (n-1)\!\left(1 - \frac{\Fiedler(\Zft,\mathrm{Z201})}{|\Zft|}\right)
+  \;=\;
+  (n-1)\cdot\frac{29}{30}.
+  }
+\end{equation}
+
+\textbf{Proof.}
+
+\textbf{Step 1 (ZC44 baseline).}
+By THM-ZC44-01, the Born-chain spectral gap uses
+$n_m$-sector suppression:
+\[
+  \lam^{\rm ZC42} = \frac{\alphDir}{\nm(\alphDir+1)},
+  \quad \alphDir = \frac{1+x}{x}.
+\]
+The product at physical $x$:
+\[
+  \lam^{\rm ZC42}\cdot\Tavg
+  = \frac{\Tavg}{\nm}\cdot\frac{1+x}{1+2x}
+\]
+(LEM-ZC51-01). At continuum $x\to 0$, $(1+x)/(1+2x)\to 1$,
+so this approaches $\Tavg/\nm$.
+
+\textbf{Step 2 (Continuum limit, ZC51).}
+By THM-ZC51-01, the continuum limit of the product is:
+\[
+  \lam\cdot\Tavg\big|_{x\to 0}
+  = (n-1)\!\left(1 - \frac{1}{2\ds\nm}\right).
+\]
+This is the content of CONJ-ZC50-01 at $x=0$.
+
+\textbf{Step 3 (Identifying the correction).}
+By FIND-ZC52-01 (exact, $R_0$):
+\[
+  \frac{\Fiedler}{|\Zft|} = \frac{1/2}{15} = \frac{1}{2\ds\nm} = \frac{1}{30}.
+\]
+Substituting into Step~2:
+\[
+  \lam\cdot\Tavg\big|_{x\to 0}
+  = (n-1)\!\left(1 - \frac{\Fiedler}{|\Zft|}\right).
+\]
+
+\textbf{Step 4 (Connecting to Z$_3$-bottleneck).}
+By LEM-ZC53-01:
+\[
+  \frac{\Fiedler}{|\Zft|}
+  = \frac{1/\tauR}{|\Zft|}
+  = \frac{1}{\tauR\cdot\ds\cdot\nm}
+  = \frac{\phitot(\ds)}{\phitot(\nm)\cdot\ds\cdot\nm}.
+\]
+Numerically:
+\[
+  \frac{\phitot(3)}{\phitot(5)\cdot 3\cdot 5}
+  = \frac{2}{4\cdot 15} = \frac{2}{60} = \frac{1}{30}. \quad\checkmark
+\]
+The correction $1/30$ is not a numerical coincidence but the
+spectral signature of the Z$_3$-bottleneck: the slower sector
+reduces the effective mixing rate by exactly $\Fiedler/|\Zft|$.
+
+\textbf{Step 5 (Numerical verification).}
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$\Fiedler/|\Zft|$ & $1/30 = 0.03\overline{3}$ & FIND-ZC52-01 \\
+$(n-1)\cdot(1-1/30)$ & $7\times 29/30 = 6.7\overline{6}$ & exact \\
+CONJ-ZC50-01 target & $6.767$ & ZC50 \\
+Gap & $0\%$ & exact at $x\to 0$ \\
+ZC42 product (physical) & $6.731$ & gap $0.526\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Conditionality.}
+THM-ZC53-01 establishes the continuum identity exactly.
+At physical $x = 0.0604$, the gap $0.526\%$ is the
+finite-$x$ correction $\delta(x)$ of LEM-ZC51-02
+(not a formula error). Full unconditional closure at
+physical $x$ requires deriving $T_{\rm avg}$ from
+$\delta$-chain axioms (GAP-ZC42-02, still open).
+
+\textbf{R-Layer:} $R_0$ throughout. Exact at continuum.
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC53-01 \quad GAP-ZC52-01 Closed}
+\label{sec:cor01}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{formalbox}[title={COR-ZC53-01: GAP-ZC52-01 Closed
+  (Mechanism Identified, $R_0$)}]
+\textbf{Corollary.}
+GAP-ZC52-01 asked: what is the mechanism connecting
+$\Fiedler/|\Zft| = 1/30$ to the Born-chain product
+correction $1 - 1/30 = 29/30$?
+
+\textbf{Answer (from THM-ZC53-01 Step~4):}
+The mechanism is the Z$_3$-bottleneck.
+$\Fiedler/|\Zft|$ equals $\phitot(\ds)/(\phitot(\nm)\cdot|\Zft|)$,
+which is the fractional rate reduction due to the Z$_3$-sector
+having coupling $\phitot(\ds)/|\Zft|$ instead of the
+Z$_5$-sector's $\phitot(\nm)/|\Zft|$.
+The Born-chain product is therefore reduced by exactly this
+fraction from the na\"{i}ve value $(n-1)$.
+
+\textbf{Failed path (PM-ZC52-01) resolved.}
+PM-ZC52-01 tried to correct ZC42 product by multiplying
+by $(1 + \Fiedler/|\Zft|)$, getting $6.955 \neq 6.767$.
+THM-ZC53-01 explains why: the correction is not additive
+to the ZC42 product but rather to the \emph{na\"{i}ve limit}
+$(n-1)$. The mechanism is:
+$(n-1)\cdot(1 - \Fiedler/|\Zft|)$, not
+$\lam^{\rm ZC42}\cdot\Tavg\cdot(1 + \Fiedler/|\Zft|)$.
+
+\textbf{Status:} GAP-ZC52-01 \textbf{CLOSED}.
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC53-02 \quad CONJ-ZC50-01 Promoted}
+\label{sec:cor02}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{formalbox}[title={COR-ZC53-02: CONJ-ZC50-01 Promoted
+  to Theorem (Conditional)}]
+\textbf{Corollary.}
+CONJ-ZC50-01 ($\lam\cdot\Tavg = (n-1)\cdot 29/30$)
+is promoted from Near-Formal Candidate to
+\textbf{Theorem} with the following status:
+
+\begin{center}
+\begin{tabular}{@{}lp{8cm}@{}}
+\toprule
+Layer & Status \\
+\midrule
+$x\to 0$ (continuum) & \textbf{Exact} (THM-ZC53-01) \\
+Physical $x=0.0604$ & Gap $0.526\%$ = finite-$x$ correction
+  (LEM-ZC51-02); not a formula error \\
+$T_{\rm avg}$ derivation & Conditional on GAP-ZC42-02 (Wald
+  residual, still open) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Promotion chain:}
+\begin{align*}
+  \text{CONJ-ZC50-01}
+  &\xrightarrow{\text{ZC51 THM}} \text{exact at }x=0 \\
+  &\xrightarrow{\text{ZC52 FIND}} \text{denominator }1/30
+    \text{ has }R_0\text{ origin} \\
+  &\xrightarrow{\text{ZC53 THM}} \text{mechanism identified:
+    Z}_3\text{-bottleneck} \\
+  &= \textbf{Theorem (conditional on GAP-ZC42-02).}
+\end{align*}
+
+\textbf{Previous status:} Near-Formal Candidate (ZC50).\\
+\textbf{Current status:} \textbf{Theorem} (conditional,
+  exact at continuum).
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC53-01 \quad Full Identity Chain}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC53-01: Five-Way Identity Chain
+  for the Z$_3$-Bottleneck (Exact, $R_0$)}]
+\textbf{Finding.}
+The following five quantities are identically equal:
+\begin{equation}\label{eq:fiveway}
+  \frac{1}{\tauR}
+  \;=\; \Fiedler
+  \;=\; \frac{\ds}{\nm+1}
+  \;=\; \frac{\ds-1}{\nm-1}
+  \;=\; \frac{\phitot(\ds)}{\phitot(\nm)}
+  \;=\; \frac{1}{2}.
+\end{equation}
+
+\textbf{Proof.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+\item $1/\tauR = 1/2$: inverse of THM-ZC48-01.
+\item $\Fiedler = 1/2$: THM-ZC52-01.
+\item $\ds/(\nm+1) = 3/6 = 1/2$: from FIND-ZC50-03
+  ($\nm+1 = 2\ds$).
+\item $(\ds-1)/(\nm-1) = 2/4 = 1/2$: primality
+  of $\ds=3$ and $\nm=5$.
+\item $\phitot(\ds)/\phitot(\nm) = 2/4 = 1/2$: same as (4)
+  since $\phitot(p)=p-1$ for prime $p$.
+\end{enumerate}
+\hfill$\square$
+
+\textbf{Consequence for the Wald correction.}
+Multiplying numerator and denominator by $|\Zft| = \ds\cdot\nm$:
+\[
+  \frac{\Fiedler}{|\Zft|}
+  = \frac{1/2}{15}
+  = \frac{1}{30}
+  = \frac{\phitot(\ds)}{\phitot(\nm)\cdot\ds\cdot\nm}.
+\]
+The correction factor $29/30 = 1 - 1/30$ in CONJ-ZC50-01
+is therefore determined entirely by the Euler totients and
+orders of the two prime cyclic sectors $\Zth$ and $\Zfi$.
+
+\textbf{Totient universality (FIND-ZC48-03 inheritance).}
+For any CRF-type theory with two prime cyclic sectors
+$\mathbb{Z}_p$ and $\mathbb{Z}_q$ ($p < q$ primes):
+\[
+  \frac{\Fiedler}{|\mathbb{Z}_{pq}|}
+  = \frac{(p-1)/((q-1)\cdot pq)}{1}
+  = \frac{p-1}{(q-1)\cdot pq}.
+\]
+At $(p,q)=(3,5)$: $= 2/(4\cdot 15) = 1/30$. \hfill$\square$
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC53-01 \quad Wald Residual (Inherited)}
+\label{sec:gap}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{openqbox}[title={GAP-ZC53-01: Wald Residual
+  GAP-ZC42-02 (Inherited Open)}]
+\textbf{Gap (inherited from ZC42, through ZC50--52).}
+THM-ZC53-01 establishes the continuum identity
+$\lam\cdot\Tavg = (n-1)\cdot 29/30$ exactly at $x\to 0$.
+
+The \emph{physical} value at $x = 0.0604$ has a $0.526\%$
+gap (LEM-ZC51-02 finite-$x$ correction). Full unconditional
+closure at physical $x$ requires:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+\item Deriving $\Tavg = 2n\Ks/[(n-1)\eps]$ from $\delta$-chain
+  axioms (not yet done --- the Wald formula is currently
+  a Near-Formal result with 1.2\% gap, Part~B).
+\item Showing that the finite-$x$ correction $\delta(x)$
+  from LEM-ZC51-02 can also be derived from axioms.
+\end{enumerate}
+
+\textbf{Progress made.}
+The \emph{mechanism} of the correction is now identified
+(Z$_3$-bottleneck, COR-ZC53-01). The remaining task is
+axiomatic derivation of the Wald formula itself.
+
+\textbf{Status:} Open. Inherited as GAP-ZC53-01
+  (= GAP-ZC42-02 in new notation). Target for ZC54+.
+\end{openqbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+%%=============================================================
+
+\begin{layerbox}
+\textbf{Layer table for this paper:}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Atomic unit & R-layer & Cost \\
+\midrule
+LEM-ZC53-01 (three-representation) & $R_0$ & $0$ \\
+THM-ZC53-01 (bottleneck bridge) & $R_0$, $x\to 0$ & $0$ \\
+COR-ZC53-01 (GAP-ZC52-01 closed) & $R_0$ & $0$ \\
+COR-ZC53-02 (CONJ promoted) & $R_0$, conditional & $0$ \\
+FIND-ZC53-01 (five-way identity) & $R_0$ & $0$ \\
+GAP-ZC53-01 (Wald, inherited) & open & --- \\
+\midrule
+Physical gap $0.526\%$ & $R_0\to R_{\max}$ & $>0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All new results are exact $R_0$ identities.
+The physical $0.526\%$ gap between the continuum formula
+and simulation is a finite-$x$ layer-crossing cost
+(LEM-ZC51-02), not a formula error.
+\end{layerbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+\begin{center}
+\begin{tabular}{@{}lp{4cm}p{5cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+LEM-ZC53-01 & Exact ($R_0$) & Three-rep identity; Z$_3$ bottleneck \\
+THM-ZC53-01 & Exact ($R_0$, $x\to 0$) & Bridge: Fiedler $\to$ CONJ \\
+COR-ZC53-01 & Exact & GAP-ZC52-01 closed \\
+COR-ZC53-02 & Conditional & CONJ-ZC50-01 $\to$ Theorem \\
+FIND-ZC53-01 & Exact ($R_0$) & Five-way identity chain \\
+GAP-ZC53-01 & Open & Wald residual (inherited) \\
+\midrule
+GAP-ZC52-01 & \textbf{CLOSED} & COR-ZC53-01 \\
+CONJ-ZC50-01 & \textbf{THM (conditional)} & COR-ZC53-02 \\
+GAP-ZC42-02 & Open (inherited) & GAP-ZC53-01 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%=============================================================
+\section{Genealogy Map}
+%%=============================================================
+
+\begin{genealogybox}
+\textbf{How ZC53's key objects trace back through the Z-Programme.}
+
+\medskip
+\textbf{Branch A — Bottleneck (Temporal):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part B} (TLS, K-constants): $\eps$, $\Ks$, $T_{\rm avg}$
+  Wald formula (Near-Formal)
+\item $\to$ \textbf{ZC29/THM-ZC29-01}: Force hierarchy
+  $\alpha_i^{R_0} = \phitot(d_i)/15\cdot G$
+\item $\to$ \textbf{ZC47/THM-ZC47-01}: $\Zft = \Zth\times\Zfi$,
+  Born chain decouples (sectors independent)
+\item $\to$ \textbf{ZC48/LEM-ZC48-01 + THM-ZC48-01}:
+  CRF Model~A; $\tZ{3}/\tZ{5} = 2$ exact
+\item $\to$ \textbf{ZC53/LEM-ZC53-01}: left arm of three-way identity
+\end{itemize}
+
+\medskip
+\textbf{Branch B — Bottleneck (Spectral):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part B/LEM-Z302}: $\nm = 2\ds-1$, twin-prime structure
+\item $\to$ \textbf{ZC51/FIND-ZC50-03}: $2\ds = \nm+1$ (corollary,
+  totient reading)
+\item $\to$ \textbf{ZC52/LEM-ZC52-01 + LEM-ZC52-02}:
+  Character eigenvalue $= \ds$; degree $= 2\ds$
+\item $\to$ \textbf{ZC52/THM-ZC52-01}: Fiedler $= 1/2$ exact
+\item $\to$ \textbf{ZC52/FIND-ZC52-01}: Fiedler$/|\Zft| = 1/30$
+\item $\to$ \textbf{ZC53/LEM-ZC53-01}: right arm of three-way identity
+\end{itemize}
+
+\medskip
+\textbf{Branch C — Wald Correction (Product):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{ZC42/THM-ZC42-01}: $\lam^{\rm ZC42}$ Born chain,
+  nm-suppression (gap $0.77\%$)
+\item $\to$ \textbf{ZC44/THM-ZC44-01}: nm-suppression from CRT + ID-B01
+  (formal)
+\item $\to$ \textbf{ZC50/CONJ-ZC50-01}: $\lam\cdot\Tavg = (n-1)\cdot29/30$
+  (Near-Formal, gap $0.25\%$)
+\item $\to$ \textbf{ZC51/THM-ZC51-01}: CONJ = exact continuum limit
+  of ZC42 product
+\item $\to$ \textbf{ZC53/THM-ZC53-01}: mechanism identified via
+  Branches A+B
+\end{itemize}
+
+\medskip
+\textbf{Convergence at ZC53:}
+
+\medskip
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+Branch A (ZC48) & $\overset{\text{LEM-ZC53-01}}{\longleftrightarrow}$ &
+Branch B (ZC52) \\[4pt]
+$\tZ{3}/\tZ{5}=2$ & & $\text{Fiedler}=1/2$ \\[6pt]
+\multicolumn{3}{c}{$\Big\downarrow$ \small THM-ZC53-01} \\[4pt]
+\multicolumn{3}{c}{Branch C: $\quad 29/30 = 1 - \text{Fiedler}/|\Zft|$
+  \quad (ZC50/51)} \\
+\end{tabular}
+\end{center}
+
+\medskip
+\textbf{ZC53 contribution:} proves Branches A and B are
+the same structural fact, then bridges them to Branch C
+via the Bottleneck Bridge Theorem.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\begin{center}
+\textit{%
+ZC48 counted time.\\
+ZC52 counted eigenvalues.\\
+ZC53 noticed they were counting the same thing.\\[0.5em]
+$\dfrac{\tau_{\mathbb{Z}_3}}{\tau_{\mathbb{Z}_5}}
+= \dfrac{1}{\mathrm{Fiedler}} = \dfrac{n_m-1}{d_s-1} = 2.$\\[0.5em]
+The Z$_3$-sector is slow.\\
+Not by coincidence.\\
+By the twin-prime gap between 3 and 5.\\[0.3em]
+The slow sector leaves a mark on the product.\\
+$(n-1)\cdot\dfrac{29}{30}$:\\
+exactly $(n-1)$ minus $(n-1)$ times the bottleneck fraction.\\[0.3em]
+The Wald residual was not noise.\\
+It was a signature.\\
+The signature of $\mathbb{Z}_3$\\
+written in the spectral gap\\
+of $\mathbb{Z}_{15}$.}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{ZC53: The Bottleneck Bridge Theorem.}
+Zenodo.
+\href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\end{document}

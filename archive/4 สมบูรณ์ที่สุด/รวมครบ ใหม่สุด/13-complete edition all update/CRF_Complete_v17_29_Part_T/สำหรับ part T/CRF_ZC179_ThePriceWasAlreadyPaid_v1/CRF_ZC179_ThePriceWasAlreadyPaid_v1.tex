@@ -1,0 +1,798 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC179_ThePriceWasAlreadyPaid_v1.tex
+%%
+%% TASK-ZC179: ZC177/ZC178 killed two geometric tracking claims on the
+%%   EMBEDDING axis. One canonical geometric claim survived untested,
+%%   because it lives on a different axis: Part B's per-phase beta
+%%   spectrum, beta(d_s) = d_s*G (G = ln2/D_0 = 0.737371), status
+%%   "Derived" — Phase 0/1 (pre-percolation) beta = G = 0.737;
+%%   Phase 2 (post-lock) beta = 3G = 2.2121. The x3 jump across the
+%%   percolation transition had never been measured. This paper
+%%   measures it within single runs. Gates locked in
+%%   CRF_ZC179_BetaSpectrum_PhaseAxis_PreCommit_v1.md before any probe.
+%%
+%% Central results:
+%%   NOT-ZC179-01: KILL-SPECTRUM. Before percolation (f_II < 0.147,
+%%                 node mass ~1.15, no space yet) each R-event already
+%%                 pays |beta| = 2.31; after, 2.15. Ratio 0.933, not 3;
+%%                 |PRE-POST|/POST = 0.072 < 0.15 gate. The per-phase
+%%                 price ladder has no event-level support.
+%%   OBS-ZC179-01: the same data upholds the n-reading of K11:
+%%                 beta = ln(n)/D_0 = ln(8)/D_0 = 2.2121 predicts flat
+%%                 from event one, because the 8 modes of Possibility
+%%                 Space exist before geometry. Measured
+%%                 PRE/POST/POST_cryst = 2.31/2.15/2.28 (all within
+%%                 ~5%). The "3" in the price is log2(8).
+%%   OBS-ZC179-02: (strange gift) the ZC178 halving is a POST-
+%%                 percolation structure. PRE: psi_grad(fire) = 0.0404
+%%                 (full field value), f12 = 1.55. POST: 0.0176
+%%                 (halved), f12 = 1.50. The lock switches on at
+%%                 percolation.
+%%   FIND-ZC179-01: TLS validation of beta = d_s*G is conditional —
+%%                 TLS v2/v3 hardcode DS_GEOM = 3.031 as input
+%%                 (sigmoid-modeled trajectory); Part B's own master
+%%                 table lists the identity as Hypothesis 0.0006%.
+%%   GAP-ZC179-01: what switches at percolation to halve the Psi
+%%                 reading? (successor to GAP-ZC178-01, now dated)
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   dim 8, N=500, 550 sweeps, seeds 5000/5001/5002 (PWA-30)
+%%   audit: sum(r_history) == len(tier_events) exact, all seeds
+%%   s* (first sweep f_II >= 0.147): 43 / 44 / 43
+%%   PRE  (all tiers): n=1049/1061/1061; |beta| 2.3102/2.3054/2.1857
+%%   POST (all tiers): n=4530/4540/4585; |beta| 2.1681/2.1443/2.1502
+%%   POST (cryst)    : n=2173/2170/2248; |beta| 2.2919/2.2624/2.2838
+%%   pooled: |beta|_PRE = 2.3054, |beta|_POST = 2.1502, ratio 0.933
+%%   PRE  f12 1.5549/1.5527/1.5397; phi_var .4821/.4810/.4698;
+%%        psi_grad .04041/.04158/.03982; mass_med 1.150
+%%   POST f12 1.5036/1.5033/1.5050; phi_var .4748/.4746/.4757;
+%%        psi_grad .01763/.01763/.01773; mass_med 1.900
+%%   targets: G = 0.737371, 3G = 2.2121; d_s/(2 ln 2) = 2.164;
+%%            F/ln 2 (TLS v3) = 2.2013
+%%   Possibility Space reference: d_s^{X_8} = 2.80 (Part B, pre-
+%%     geometric spectral dimension of the 8D substrate)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not test K3's entropy channel ((H_a+H_b)/2 = sqrt(d_s))
+%%   - Does not adjudicate the s* = 43 vs ThetaTower t_crit ~ 5.7
+%%     discrepancy (recorded as cross-era, left open)
+%%   - Does not promote the K11 agreement past OBS (single engine
+%%     family; the flatness is consistent with K11, not a derivation
+%%     of it)
+%%   - Does not explain the halving switch
+%%
+%% PM registered: [none new]
+%%
+%% Gap-status changes:
+%%   GAP-ZC178-01 (halving mechanism): SHARPENED — now dated to the
+%%     percolation transition; re-registered as GAP-ZC179-01
+%%   Part B "Beta spectrum: beta(d_s) = d_s*G per phase — Derived":
+%%     ANNOTATED (append-only; not erased) pending governance batch
+%%
+%% Companions:
+%%   CRF_ZC179_BetaSpectrum_PhaseAxis_PreCommit_v1.md (instrument)
+%%   CRF_ZC179_RunLog_v1.md (raw run record)
+%%   CRF_ZC178_WhatFiringReads_v1.tex (predecessor)
+%%   CRF_Complete_v17_16_Part_B.tex (K11, beta spectrum, Possibility
+%%     Space d_s = 2.80)
+%%   CRF_TLS_v3.py / CRF_TLS_v2.py (DS_GEOM input, source-verified)
+%%   CRF_ThreePhase / CRF_ThetaTower (f_II,crit = 0.147)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8
+%% Gauge: T-canonical; single dim (8) — this is a WITHIN-run phase-axis
+%%   probe, not an embedding scan (PWA-23 not engaged).
+%% CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner)
+%%
+%% Discovery origin: the author's account of the price, given in plain
+%%   terms before the probe was designed — a walker at a three-way
+%%   fork, choosing one way and losing two.
+%%
+%% Closing tone: B (contemplative)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\Om}{\Omega}
+\newcommand{\Neff}{N_{\mathrm{eff}}}
+\newcommand{\FO}{F_{\Om}}
+
+
+\title{\textbf{ZC179 --- The Price Was Already Paid}\\[0.35em]
+\large Before Space Exists, Every Resolution Event Already Costs the
+Full Amount: the Per-Phase Price Ladder Is Killed, and What Survives
+Says the Price Is a Property of the Fork, Not of the World.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+Walk toward a three-way fork and choose the left path: the other two
+possibilities are gone. In CRF that loss has a number. Each resolution
+event converts possibility into fact and pays $\beta$ --- measured
+$\approx 2.21$ --- in lost possibility per unit of crystallised mass.
+
+The corpus records a \emph{ladder} for this price. Part~B's beta
+spectrum states $\beta(d_s) = d_s\mathcal{G}$ per cosmic phase: before
+space percolates, $\beta = \mathcal{G} = 0.737$; after,
+$\beta = 3\mathcal{G} = 2.2121$. Two earlier papers killed geometric
+tracking claims on the embedding axis but could not touch this one,
+which lives on the \emph{time} axis inside a single run. Nobody had
+measured the jump.
+
+\textbf{NOT-ZC179-01.} There is no jump. Before percolation --- while
+the Phase~II fraction is under $0.147$ and node mass is $\approx 1.15$
+--- events already pay $2.31$. After, they pay $2.15$. The measured
+ratio is $0.933$ where the ladder predicts $3$, and the difference is
+inside the KILL gate at $7.2\%$. The per-phase price ladder has no
+event-level support.
+
+\textbf{OBS-ZC179-01.} The same data upholds a different canonical
+reading. Part~B's structural key gives
+$\beta = \ln(n)/D_0$ with $n = 2^{d_s} = 8$: the price is the Born
+entropy of the choice set, and the $8$ modes of Possibility Space
+exist \emph{before} geometry does. That form predicts a flat
+$2.2121$ from the first event --- measured $2.31/2.15/2.28$ across
+bins, all within $\approx 5\%$. The ``$3$'' in the price is
+$\log_2 8$: a property of the fork, not of the space one is standing
+in.
+
+\textbf{OBS-ZC179-02.} A gift nobody asked for: the identity-channel
+halving discovered in ZC178 \emph{switches on at percolation}. Before
+space, firing reads the field's speciation gradient whole
+($0.0404$); after, half ($0.0176$). The event-time lock is a
+post-percolation structure.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+
+%%=============================================================
+\section{The price, in plain terms}
+\label{sec:plain}
+%%=============================================================
+
+\begin{discoverybox}[title={Discovery Origin --- the author's account,
+given before the probe was designed}]
+Suppose a person walking forward reaches a fork with three ways. They
+choose the left. The possibilities of the other two are gone. The
+price paid is possibility itself. In the space of the possible, before
+anything is real, possibility is unlimited; once a decision is made,
+some of it disappears --- and then new entanglements form, new
+possibilities appear, and the next decision spends some of those in
+turn.
+
+\smallskip
+Formalised: $\beta$ is the exchange rate between possibility (IDV) and
+crystallised fact ($\Omega$). CRF measures $\beta \approx 2.21$: every
+unit of mass that becomes real costs about $2.21$ units of
+possibility. This paper asks whether that rate depends on \emph{where
+the walker is standing} --- specifically, whether it changes when
+space itself comes into being.
+\end{discoverybox}
+
+The two spaces named in that account already exist in CRF. Part~B
+calls the pre-geometric substrate \emph{Possibility Space} $\mathcal{P}$:
+$N$ nodes carrying $n = 8$ modes, with a measured pre-geometric
+spectral dimension $d_s^{X_8} = 2.80 < 3$ --- ``the vacuum
+dimensionality, before any constraint has selected a geometry.'' Space
+in CRF is not a container the nodes sit in; it is what appears when
+enough of them crystallise. The operator $\beta$ runs between the two
+sides of that appearance, which is exactly why its behaviour across
+the transition is worth measuring.
+
+%%=============================================================
+\section{The claim under test}
+\label{sec:claim}
+%%=============================================================
+
+\begin{keybox}[title={Part B's beta spectrum (status in the corpus:
+``Derived'')}]
+With the universal coupling $\mathcal{G} = \alpha/D_0 = \ln 2/D_0 =
+0.737371$:
+\[
+  \beta(d_s) = d_s \cdot \mathcal{G}
+  \quad\Longrightarrow\quad
+  \beta_{\text{Phase 0/1}} = 1\cdot\mathcal{G} = 0.737,
+  \qquad
+  \beta_{\text{Phase 2}} = 3\cdot\mathcal{G} = 2.2121 .
+\]
+Phase 0/1 is the pre-geometric era ($d_s = 1$: a scalar chain, no
+space). Phase 2 begins when the Phase~II fraction reaches
+$f_{\mathrm{II,crit}} = 1 - e^{-\sqrt{\varphi}/n} = 0.14700$ and the
+spectral dimension jumps to $3$. The spectrum therefore predicts a
+\textbf{threefold jump in the price} at the percolation transition.
+\end{keybox}
+
+Two prior papers in this arc killed geometric claims about $\beta$ on
+the \emph{embedding} axis --- comparing engine configurations with
+different mode counts. Those runs cannot test the spectrum, because
+the spectrum is not a statement about configurations: it is a
+statement about two eras inside one history. The correct axis is time
+within a single run, and it had never been used.
+
+\begin{probebox}[title={Pre-committed design (ZC179 pre-commit; gates
+fixed before the run)}]
+\textbf{Instrument.} \texttt{CRF\_Hybrid\_V20\_5.py} verbatim, dim 8,
+$N = 500$, $550$ sweeps, fresh seeds $\{5000,5001,5002\}$ (PWA-30).
+Phase marker from the engine's own Phase~II count; events mapped to
+sweeps by cumulative event counts.
+
+\textbf{Mandatory audit before any verdict (PWA-24).}
+(a) the event$\to$sweep map must be exact
+($\sum r_{\mathrm{history}} = $ number of logged events);
+(b) $f_{\mathrm{II}}$ must actually cross $0.147$ upward, with $s^*$
+recorded as the crossing sweep. Failure of either $\Rightarrow$ stop,
+no verdict.
+
+\textbf{Split.} PRE $=$ sweeps $[0, s^*-3]$; POST $=$ sweeps
+$[s^*+3, 550]$; the transition window is excluded from both. PRE uses
+all tiers --- declared in advance, since before percolation no node
+has crystallised and a crystallised-tier cut would empty the bin by
+construction.
+
+\textbf{Gates.} CONFIRM-SPECTRUM: $|\beta|_{\mathrm{PRE}} \in
+[0.55,0.95]$ and $|\beta|_{\mathrm{POST}} \in [2.00,2.45]$ and ratio
+$\in [2.4,3.6]$. KILL-SPECTRUM: $|{\rm PRE}-{\rm POST}|/{\rm POST}
+< 0.15$. Otherwise AMBIGUOUS, recorded with its measured ratio.
+Minimum $n_{\mathrm{PRE}} = 300$ pooled.
+\end{probebox}
+
+%%=============================================================
+\section{NOT-ZC179-01: there is no ladder}
+\label{sec:not1}
+%%=============================================================
+
+\begin{notresultbox}[title={NOT-ZC179-01: KILL-SPECTRUM on the
+pre-committed clause}]
+Audit passed on all three seeds: event$\to$sweep map exact;
+$f_{\mathrm{II}}$ crosses $0.147$ at $s^* = 43/44/43$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\textbf{seed} & $s^*$ & $n_{\mathrm{PRE}}$ &
+  $|\beta|_{\mathrm{PRE}}$ & $|\beta|_{\mathrm{POST}}$ \\
+\midrule
+5000 & 43 & 1049 & $2.3102$ & $2.1681$ \\
+5001 & 44 & 1061 & $2.3054$ & $2.1443$ \\
+5002 & 43 & 1061 & $2.1857$ & $2.1502$ \\
+\midrule
+pooled & --- & 3171 & $\mathbf{2.3054}$ & $\mathbf{2.1502}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ratio POST/PRE $= 0.933$ where the spectrum predicts $3$.
+$|{\rm PRE}-{\rm POST}|/{\rm POST} = 0.072 < 0.15$: the KILL gate.
+The price is not merely un-laddered --- it is very slightly
+\emph{higher} before space than after, the opposite sign of the
+prediction. \textbf{Status: Not-Result (measured); E4 cap, OBS
+level.}
+\end{notresultbox}
+
+\physmeaning{Before there is space to be real in, becoming real
+already costs the full price. A node in the pre-geometric era ---
+average mass $1.15$, no crystallised neighbours, no dimension to speak
+of --- pays what its descendants will pay once the world has three
+dimensions. Whatever the price is buying, it is not buying room.}
+
+%%=============================================================
+\section{OBS-ZC179-01: what the same data upholds}
+\label{sec:obs1}
+%%=============================================================
+
+A killed prediction is only half of a measurement. The flatness that
+killed the ladder is itself a prediction of a different canonical
+form --- and one the corpus derives from a deeper place.
+
+\begin{obsbox}[title={OBS-ZC179-01: the $n$-reading of K11 survives the
+same data}]
+Part~B's structural key states $n = 2^{d_s}$, hence
+$\ln n = d_s \ln 2$, hence
+\[
+  \beta = \frac{\ln n}{D_0} = \frac{d_s\alpha}{D_0}
+  = \frac{\ln 8}{D_0} = 2.21211 \qquad (\text{K11}).
+\]
+Read in the $n$ direction, the price is the Born entropy of the
+\emph{choice set} --- eight modes to resolve among --- and those eight
+modes exist in Possibility Space from sweep zero, before any geometry
+percolates. This form therefore predicts a \emph{flat} $2.2121$ across
+the transition.
+
+Measured: PRE $2.3054$, POST (all tiers) $2.1502$, POST (crystallised
+tier) $2.2838$ --- all within $\approx 5\%$ of $2.2121$, across a
+transition that the alternative reading expected to change the value
+by a factor of three.
+
+The $3$ in the price is $\log_2 8$: an exponent of the powerset, not a
+measured spatial dimension. \textbf{Status: Measured (OBS; consistency,
+not derivation --- single engine family).}
+\end{obsbox}
+
+\physmeaning{The walker at the fork pays for the fork, not for the
+country. Eight ways to go, $\ln 8$ of possibility spent --- and it
+makes no difference whether the ground underfoot has yet agreed to be
+three-dimensional. This is why the price could never track the
+geometry in any of the three probes that looked for it: geometry is
+downstream of the choice set, and the bill is written upstream.}
+
+%%=============================================================
+\section{OBS-ZC179-02: the lock switches on at percolation}
+\label{sec:obs2}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC179-02: the identity-channel halving is a
+post-percolation structure}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+\textbf{at fire} & \textbf{PRE} & \textbf{POST} &
+  \textbf{field value} \\
+\midrule
+$\psi_{\mathrm{grad}}$ & $0.0404$ & $0.0176$ & $0.0360$ \\
+$\varphi_{\mathrm{var}}$ & $0.4810$ & $0.4748$ & $0.4734$ \\
+$f_{12}$ & $1.5549$ & $1.5036$ & $1.527$ \\
+median mass & $1.150$ & $1.900$ & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+(Medians pooled over three seeds; PRE all tiers, POST all tiers.)
+
+ZC178 found that firing reads half the population's speciation
+gradient. This run dates that halving: before percolation, firing
+reads the field value \emph{whole} ($0.0404$ against a field $0.0360$
+--- if anything, slightly above); after, half. The event-time lock
+established in ZC177 is therefore not a property of firing as such. It
+is a property of firing \emph{in a percolated world}.
+\textbf{Status: Measured (OBS).}
+\end{obsbox}
+
+\physmeaning{The appearance of space did not change the price. It
+changed what the event \emph{reads} while paying it. Geometry is
+absent from the ledger and present in the conditioning --- which is a
+sharper place to look for it than any of the three ledgers we have
+now emptied.}
+
+%%=============================================================
+\section{FIND-ZC179-01: what TLS does and does not certify}
+\label{sec:find1}
+%%=============================================================
+
+\begin{formalbox}[title={FIND-ZC179-01: the TLS validation of
+$\beta = d_s\mathcal{G}$ is conditional (source-verified)}]
+The Thermodynamic Limit Simulator (TLS v2/v3) is the corpus's
+seed-free, $N\to\infty$ instrument, and reproduces
+$\beta = d_s\mathcal{G}$ to $0.0006\%$. Reading the source: TLS sets
+\texttt{DS\_GEOM = 3.031} --- the V20.3 ensemble measurement,
+hardcoded --- and models the geometric trajectory as a sigmoid
+stepping to that value at the lock; the ``entropic $d_s$'' branch is
+tuned to agree with it at the crossing. The spatial dimension is an
+\emph{input}, not an emergent output.
+
+Consequently TLS certifies the internal consistency of the identity
+given $d_s$; it does not derive the $d_s$ dependence, and it cannot
+adjudicate the per-phase ladder, whose whole content is what happens
+when $d_s$ changes. Part~B's own master table is already correct on
+this point: it lists $\beta = d_s\mathcal{G}$ as \emph{Hypothesis}
+($0.0006\%$), even where the per-phase spectrum row reads
+``Derived.'' This paper's KILL applies to the spectrum row, which is
+annotated rather than erased (scar discipline). \textbf{Status:
+Finding (source-verified; governance entry queued).}
+\end{formalbox}
+
+%%=============================================================
+\section{What this does and does not touch}
+\label{sec:scope}
+%%=============================================================
+
+The entropy-channel identity $(H_a + H_b)/2 = \sqrt{d_s}$ is untested
+here and undamaged; it remains the only route by which the measured
+geometry enters the $\beta$ accounting without an intermediary, and it
+deserves its own pre-commit. The K11 agreement in
+OBS-ZC179-01 is consistency on a single engine family, not a
+derivation. The crossing sweep $s^* \approx 43$ sits far from
+ThetaTower's $t_{\mathrm{crit}} \approx 5.7$ sweeps; the discrepancy
+is recorded as a cross-era instrument question and left open. The
+halving switch is dated, not explained.
+
+%%=============================================================
+\section{Gap status}
+\label{sec:gaps}
+%%=============================================================
+
+\begin{gapbox}[title={GAP-ZC179-01 (sharpened from GAP-ZC178-01): what
+switches at percolation?}]
+The identity-channel reading at fire changes from whole to half across
+$f_{\mathrm{II,crit}}$, while the phase channel and the price do not
+change at all. Candidate directions, none gated yet: (a) the arrival
+of crystallised neighbours changes the local $\Psi$ landscape a firing
+node samples; (b) the threshold condition itself acquires a mass
+dependence once $\Omega$ becomes a $3$-vector; (c) the halving is a
+tier-composition effect of the PRE bin (young nodes only) rather than
+a transition effect --- distinguishable by conditioning POST events on
+mass $\approx 1.15$. Direction (c) is the cheapest and must be run
+first: it is a falsification test of the other two.
+\end{gapbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{keybox}[title={Master Status Table --- ZC179}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Note} \\
+\midrule
+Per-phase price ladder $\beta = d_s\mathcal{G}$ & Killed (event level)
+  & ratio $0.933$ vs $3$ \\
+$\beta$ flat across percolation & Measured & $2.31 / 2.15 / 2.28$ \\
+K11 $n$-reading $\beta = \ln(n)/D_0$ & Upheld (consistency) &
+  predicts flat $2.2121$ \\
+Halving switches at percolation & Measured & $0.0404 \to 0.0176$ \\
+TLS certification of $d_s$ dependence & Conditional & $d_s$ is input \\
+Entropy channel (K3) & Untested & own pre-commit needed \\
+$s^*$ vs $t_{\mathrm{crit}}$ & Recorded & cross-era, open \\
+Halving mechanism & Open & GAP-ZC179-01 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+The chain runs from a fork in a road to a bill that does not depend on
+the country.
+
+\begin{chainbox}[title={Direct Derivation Chain: the price and the
+choice set}]
+\[
+\begin{array}{rcl}
+\text{Possibility Space } \mathcal{P} &:& N \text{ nodes},\
+  n = 8 \text{ modes},\ d_s^{X_8} = 2.80,\ \text{no geometry}\\[0.3em]
+\downarrow && \text{a node crosses threshold: one mode is
+  resolved}\\[0.3em]
+\text{price paid} &:& \beta = \ln(n)/D_0 = \ln 8 / D_0 = 2.2121
+  \quad (\text{K11})\\[0.3em]
+\downarrow && \text{prediction: flat across the percolation
+  transition}\\[0.3em]
+\text{measured} &:& 2.31\ (\text{PRE}),\ 2.15\ (\text{POST}),\
+  2.28\ (\text{POST, cryst})\\[0.3em]
+\text{ladder prediction} &:& 0.737 \to 2.212,\ \text{ratio } 3
+  \quad \Longrightarrow\ \textbf{killed}\\[0.3em]
+\Rightarrow && \text{the } 3 \text{ in the price is } \log_2 8,
+  \text{ not } d_s
+\end{array}
+\]
+\textbf{Reading.} Both readings of $\beta$ agree numerically at the
+gauge point, because $n = 2^{d_s}$ makes $\ln n = d_s \ln 2$ there.
+They disagree about \emph{what changes when}, and that is a
+measurable difference. The measurement says the price is fixed by the
+size of the choice set, which is present from the beginning, rather
+than by the dimension of the space, which arrives at sweep $43$. The
+walker pays for the fork.
+\end{chainbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC179}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{8.4cm} l@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+NOT-ZC179-01 & KILL-SPECTRUM: $|\beta|_{\mathrm{PRE}} = 2.3054$
+  ($n{=}3171$), $|\beta|_{\mathrm{POST}} = 2.1502$; ratio $0.933$ vs
+  predicted $3$; deviation $7.2\% < 15\%$ gate; audit passed
+  (map exact, $s^* = 43/44/43$) & Measured \\
+OBS-ZC179-01 & K11 $n$-reading upheld: $\beta = \ln(8)/D_0 = 2.2121$
+  predicts flat; measured $2.31/2.15/2.28$ across bins (within
+  $\approx 5\%$); the $3$ in the price is $\log_2 8$ & Measured \\
+OBS-ZC179-02 & the ZC178 halving is post-percolation:
+  $\psi_{\mathrm{grad}}$(fire) $0.0404$ (PRE) $\to 0.0176$ (POST),
+  field $0.0360$; $\varphi_{\mathrm{var}}$ and $|\beta|$ unchanged
+  across the transition & Measured \\
+FIND-ZC179-01 & TLS v2/v3 hardcode \texttt{DS\_GEOM} $= 3.031$ and
+  model the trajectory as a sigmoid; TLS certification of the $d_s$
+  dependence is conditional; Part~B lists the identity as Hypothesis
+  & Finding \\
+GAP-ZC179-01 & mechanism of the percolation-dated halving; candidate
+  (c) (tier-composition confound) declared cheapest and first & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).}
+\texttt{CRF\_Hybrid\_V20\_5} dynamics and its per-event log and
+Phase~II history; Part~B's K11 chain, beta spectrum row, universal
+coupling $\mathcal{G} = \alpha/D_0$, and the Possibility Space
+spectral dimension $d_s^{X_8} = 2.80$; ThreePhase/ThetaTower's
+$f_{\mathrm{II,crit}} = 0.147$; ZC178's OBS-01 (the halving) as the
+object dated here; PWA-19/24/30, DEF-RN06, E4 cap as governance.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All ZC179 IDs are new;
+GAP-ZC178-01 is superseded in sharpened form by GAP-ZC179-01.
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Research Note --- ZC179}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+  >{\raggedright\arraybackslash}p{2.3cm}
+  >{\raggedright\arraybackslash}p{2.7cm}
+  >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+Possibility Space $\mathcal{P}$ & pre-R0 & --- & $n = 8$ modes,
+  $d_s^{X_8} = 2.80$ (Part B) \\
+choice set ($n$ modes) & sets R$_{\max}$ price & $\ln n / D_0$ &
+  K11 \\
+$\beta_{\mathrm{ev}}$ & R$_{\max}$ & $\approx 2.2$ per event &
+  flat across percolation \\
+$\psi_{\mathrm{grad}}$ reading & R1 $\to$ R$_{\max}$ & conditioning,
+  not cost & halves at $f_{\mathrm{II,crit}}$ \\
+$d_s$ (percolated geometry) & R$_{\max}$ aggregate & --- & arrives at
+  $s^* \approx 43$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Key R-layer remark.} The transition separates two things the
+corpus had bundled: what an event \emph{costs} (fixed by the choice
+set, upstream of geometry) and what an event \emph{reads} (conditioned
+by the percolated world, downstream of it). $\beta$ operates between
+the pre-real and the real --- the author's ``two worlds'' --- and this
+run shows the operator's rate is set on the far side of the boundary,
+while its input is sampled on the near side.
+\end{rlayerbox}
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Recap --- ZC179 (T-canonical)}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{4.0cm}
+  >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Note} \\
+\midrule
+$s^*$ (crossing sweep) & $43 / 44 / 43$ & sharp: $0.116 \to 0.158$ in
+  one sweep \\
+$|\beta|_{\mathrm{PRE}}$ & $2.3054$ pooled & $n = 3171$, all tiers \\
+$|\beta|_{\mathrm{POST}}$ & $2.1502$ pooled & all tiers \\
+$|\beta|_{\mathrm{POST}}$ (cryst) & $2.2838$ & continuity with
+  ZC178 \\
+ratio POST/PRE & $0.933$ & ladder predicts $3$ \\
+$\psi_{\mathrm{grad}}$(fire) & $0.0404 \to 0.0176$ & PRE $\to$ POST \\
+$f_{12}$(fire) & $1.5549 \to 1.5036$ & PRE $\to$ POST \\
+targets & $\mathcal{G} = 0.7374$, $3\mathcal{G} = 2.2121$ &
+  also $2.164$, $2.2013$ (recorded) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Grid: dim 8, $N = 500$, $550$ sweeps, seeds $\{5000,5001,5002\}$;
+PRE $=$ sweeps $[0, s^*{-}3]$, POST $=[s^*{+}3, 550]$; audit
+(map exactness, marker crossing) passed on every seed.
+\end{keybox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC179's Key Objects Trace Back}]
+
+\textbf{Branch A --- the price:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{\#21 family}: $\beta$ measured per collapse
+    ($2.212 \pm 0.015$).
+  \item $\to$ \textbf{Part B (K11)}: $\beta = \ln(n)/D_0$ from the
+    structural key $n = 2^{d_s}$.
+  \item $\to$ \textbf{Part B (spectrum row)}: the same identity read
+    in the $d_s$ direction, per phase.
+  \item $\to$ \textbf{ZC179}: the two readings separated by
+    measurement; the $n$ reading survives, the $d_s$ ladder does not.
+\end{itemize}
+
+\textbf{Branch B --- the transition:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ThreePhase / ThetaTower}: $f_{\mathrm{II,crit}} =
+    1 - e^{-\sqrt{\varphi}/n} = 0.147$; $d_s$ steps at percolation.
+  \item $\to$ \textbf{V20.5 engine}: Phase~II history logged per
+    sweep --- the marker used here.
+  \item $\to$ \textbf{ZC179}: the first probe to split events by the
+    transition rather than by configuration.
+\end{itemize}
+
+\textbf{Branch C --- the lock:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC177}: $f_{12}$ locked at fire.
+  \item $\to$ \textbf{ZC178}: the lock's composition --- phase
+    unchanged, identity halved.
+  \item $\to$ \textbf{ZC179/OBS-02}: the halving dated to
+    percolation; the lock is a property of a percolated world.
+\end{itemize}
+
+\textbf{Convergence at ZC179:} the arc's three probes have now
+emptied every ledger in which the measured geometry was thought to
+appear --- tracking, price, and phase ladder --- and in the same
+motion located where geometry actually acts: not in what an event
+costs, but in what an event reads. The author's account of the fork
+survives as the paper's physical content, with one correction the
+measurement supplied: the fork is paid for wherever you are standing.
+\end{genealogybox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC179 came to be written}]
+\textbf{Lineage.} ZC178's KILL on the embedding axis left one
+canonical geometric claim standing on a different axis $\to$ the
+author's plain account of the price (the fork) supplied the physical
+frame $\to$ source read: Part~B's spectrum row, K11, and the TLS
+source's hardcoded $d_s$ $\to$ pre-commit locked with a two-sided
+verdict logic, including the author's declared willingness to retire
+his own picture if the ladder failed $\to$ grid run on fresh seeds
+$\to$ audit passed $\to$ verdict read once $\to$ \textbf{ZC179}.
+
+\smallskip
+\textbf{Governance.} PWA-19 (gates before data; single read), PWA-4
+(TLS and Part~B read in source before reasoning), PWA-24 (map
+exactness and marker crossing audited before any verdict), PWA-30
+(fresh 5000-family seeds), DEF-RN06 (the $\approx 5\%$ agreements
+recorded, not matched), E4 cap (single engine family; OBS only).
+Queued for the governance batch: annotation of Part~B's beta spectrum
+row (append-only, ``Derived'' $\to$ event-level KILL recorded
+alongside); FIND-ZC179-01 as a Bug Register pedigree entry on the
+conditional TLS certification; the $s^*$ versus $t_{\mathrm{crit}}$
+cross-era discrepancy as an open instrument note.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{Three ways at the fork, and one is chosen.\\
+The other two are paid for --- before there is any ground\\
+to say the walking happened on.\\
+Space did not set the price. It only changed\\
+what the traveller could see while paying it.}
+\end{center}
+
+\end{document}

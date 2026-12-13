@@ -1,0 +1,262 @@
+import numpy as np
+from itertools import combinations
+import matplotlib.pyplot as plt
+from scipy.stats import linregress
+import warnings
+warnings.filterwarnings("ignore")
+
+# =========================================================
+# CRF V20.2: The Speciation Epoch (Balanced CWRC)
+# =========================================================
+
+class CRFV20_2_SpeciationEpoch:
+
+    def __init__(self, N=1000, dim=8, k=25):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+
+        self.ln2 = np.log(2)
+        self.I_eff = 0.7007
+        self.epsilon_0 = abs(self.I_eff - self.ln2) 
+        self.D_0 = 1.0 
+        self.mass_coupling = 0.05 
+
+        self.P = self.init_P()
+        self.X = self.init_X()
+        self.metric = [np.eye(dim) for _ in range(N)]
+        
+        self.Phi = np.random.rand(self.N) * 2 * np.pi 
+        self.Psi = np.random.randn(self.N) * 0.1 
+        
+        self.local_info_weight = np.zeros(N) 
+        self.node_mass = np.ones(N)    
+        self.NOISE_MIN = self.epsilon_0 * 0.8
+        
+        self.history_ds = []
+        self.history_res = []
+        self.history_ecology = []
+        self.history_psi = [] 
+
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p + self.EPS) / (q + self.EPS)))
+
+    def KL_sym(self, p, q):
+        return 0.5 * (self.KL(p, q) + self.KL(q, p))
+
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL_sym(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    def born_rule_resolution(self, i, idx_i):
+        target = np.mean([self.P[j] for j in idx_i], axis=0)
+        alpha = (target + self.epsilon_0) * (1.0 / self.epsilon_0)
+        return np.random.dirichlet(alpha)
+
+    def compute_ds(self, idx):
+        W = np.zeros((self.N, self.N))
+        for i in range(self.N):
+            for j in idx[i]:
+                W[i, j] = np.exp(-self.KL_sym(self.P[i], self.P[j]))
+        row_sums = W.sum(axis=1); row_sums[row_sums == 0] = 1.0
+        W = W / row_sums[:, np.newaxis]
+        W3 = W @ W @ W
+        p_return = np.trace(W3) / self.N
+        
+        if p_return <= 0 or p_return >= 1: return np.nan
+        return -2 * np.log(p_return) / np.log(3.0)
+
+    def analyze_ecology(self, mean_KLs, local_res, theta_thresholds):
+        phases = {'wave': 0, 'critical': 0, 'chaotic': 0, 'frozen': 0, 'collapse_core': 0}
+        mass_95th = np.percentile(self.node_mass, 95)
+        
+        for i in range(self.N):
+            kl = mean_KLs[i]
+            res = local_res[i]
+            mass = self.node_mass[i]
+            barrier = theta_thresholds[i] * np.sqrt(mass)
+            
+            if mass >= mass_95th and mass > 2.0: phases['collapse_core'] += 1
+            elif kl < barrier * 0.5 and mass > 1.2: phases['frozen'] += 1
+            elif kl >= barrier and res > 0.5: phases['critical'] += 1
+            elif kl >= barrier and res <= 0.5: phases['chaotic'] += 1
+            else: phases['wave'] += 1
+                
+        for key in phases: phases[key] = (phases[key] / self.N) * 100.0
+        return phases
+
+    def sweep(self, step):
+        idx = self.get_neighbors()
+        
+        newPhi = np.copy(self.Phi)
+        newPsi = np.copy(self.Psi)
+        
+        for i in range(self.N):
+            coupling_sum = 0
+            psi_influence = 0
+            
+            for j in idx[i]:
+                # ⭐️ FIX 1: Stricter Speciation (หาร 0.1) 
+                # โหนดจะคุยกันก็ต่อเมื่อ Psi (อัตลักษณ์) ใกล้เคียงกันมากๆ เท่านั้น
+                sel_coupling = np.exp(-abs(self.Psi[i] - self.Psi[j]) / 0.1)
+                
+                wave_interaction = self.KL(self.P[i], self.P[j]) * np.sin(self.Phi[j] - self.Phi[i])
+                coupling_sum += wave_interaction * sel_coupling
+                
+                psi_influence += self.Psi[j] * sel_coupling
+                
+            # ⭐️ FIX 2: Weaker Global Sync (คูณ 0.1)
+            # ชะลอการดึงเฟสเข้าหากัน เพื่อให้ระบบมีเวลาสร้างโครงสร้าง
+            newPhi[i] += 0.1 * (coupling_sum / self.k)
+            
+            newPsi[i] = 0.9 * self.Psi[i] + 0.1 * (psi_influence / (self.k + self.EPS)) + (0.02 * np.random.randn())
+            
+        self.Phi = newPhi % (2 * np.pi)
+        self.Psi = newPsi
+
+        current_ds = self.compute_ds(idx)
+        
+        mean_KLs = np.zeros(self.N)
+        local_res = np.zeros(self.N)
+        theta_thresholds = np.zeros(self.N)
+        
+        for i in range(self.N):
+            mean_KLs[i] = np.mean([self.KL_sym(self.P[i], self.P[j]) for j in idx[i]])
+            local_res[i] = np.mean([(np.cos(self.Phi[j] - self.Phi[i]) + 1.0) / 2.0 for j in idx[i]])
+            theta_thresholds[i] = 1.0 - np.exp(-mean_KLs[i] / self.D_0)
+
+        ecology = self.analyze_ecology(mean_KLs, local_res, theta_thresholds)
+        self.history_ecology.append(ecology)
+        
+        global_res = np.mean(local_res)
+        self.history_res.append(global_res)
+        self.history_ds.append(current_ds)
+        self.history_psi.append(np.copy(self.Psi)) 
+
+        if ecology['wave'] > 90.0 and step % 20 == 0:
+            spark_idx = np.random.choice(self.N, int(self.N * 0.05), replace=False)
+            for i in spark_idx:
+                self.Phi[i] += np.pi 
+                self.P[i] = np.random.dirichlet(np.ones(self.dim)) 
+                self.Psi[i] += np.random.randn() * 0.5 
+                
+        if 0.7 < global_res < 1.0 and 2.7 < current_ds < 3.3:
+            self.NOISE_MIN *= 0.99 
+
+        self.P += self.NOISE_MIN * np.random.randn(self.N, self.dim)
+        self.P = np.maximum(self.P, self.EPS)
+        self.P /= self.P.sum(axis=1, keepdims=True)
+
+        r_events = 0
+        for i in range(self.N):
+            barrier = theta_thresholds[i] * np.sqrt(self.node_mass[i])
+            
+            interference = np.sum([max(0, np.cos(self.Phi[j] - self.Phi[i])) * self.KL(self.P[i], self.P[j]) for j in idx[i]])
+            self.local_info_weight[i] += interference
+                
+            self.node_mass[i] = 1.0 + self.mass_coupling * np.log1p(self.local_info_weight[i])
+
+            if mean_KLs[i] > barrier:
+                self.P[i] = self.born_rule_resolution(i, idx[i])
+                
+                phase_force = np.zeros(self.dim)
+                G_new = np.copy(self.metric[i])
+                
+                for j in idx[i]:
+                    vec = self.X[j] - self.X[i]
+                    phase_diff = self.Phi[j] - self.Phi[i]
+                    
+                    # ใช้ Stricter Speciation เดียวกันในการสร้างแรงผลักดันและเรขาคณิต
+                    sel_coupling = np.exp(-abs(self.Psi[i] - self.Psi[j]) / 0.1)
+                    
+                    phase_force += np.sin(phase_diff) * vec * sel_coupling
+                    G_new += 0.002 * np.cos(phase_diff) * np.outer(vec, vec) * sel_coupling
+                    
+                phase_force /= self.k
+                self.X[i] += 0.08 * phase_force + (self.NOISE_MIN * np.random.randn(self.dim))
+                
+                G_new /= (np.trace(G_new) / self.dim + self.EPS)
+                self.metric[i] = 0.95 * self.metric[i] + 0.05 * G_new
+                r_events += 1
+
+        return current_ds, global_res, r_events, np.max(self.node_mass), ecology
+
+    def run(self, max_sweeps=250):
+        print(f"🌌 Starting V20.2 The Speciation Epoch (Balanced CWRC)")
+        for sweep_idx in range(max_sweeps):
+            ds, res, r_count, max_mass, eco = self.sweep(sweep_idx)
+            
+            sym = "🟢" if res > 0.7 else "🟡" if res > 0.3 else "🔴"
+            ds_str = f"{ds:.2f}" if not np.isnan(ds) else "NaN "
+            if sweep_idx % 20 == 0:
+                print(f"Sweep {sweep_idx:3d} | {sym} Res={res:.2f} | d_s={ds_str} | R-Events={r_count:4d} | MaxMass={max_mass:.2f}x")
+                print(f"   [Eco] Wave:{eco['wave']:.0f}% | Crit:{eco['critical']:.0f}% | Chao:{eco['chaotic']:.0f}% | Froz:{eco['frozen']:.0f}% | Core:{eco['collapse_core']:.0f}%")
+
+# =========================================================
+# V20.2 Analyzer
+# =========================================================
+def analyze_speciation_universe(sim):
+    fig, axs = plt.subplots(1, 3, figsize=(18, 5))
+    steps = np.arange(len(sim.history_ds))
+
+    axs[0].plot(steps, sim.history_ds, 'g-', label="Spectral Dim (d_s)", linewidth=2)
+    axs[0].plot(steps, sim.history_res, 'b--', label="Wave Resonance", linewidth=2)
+    axs[0].axhline(y=3.0, color='r', linestyle=':', label='Target 3D')
+    axs[0].set_title("1. Dimensional & Phase Evolution")
+    axs[0].set_xlabel("Sweep")
+    axs[0].legend()
+    axs[0].grid(True, ls=":", alpha=0.6)
+
+    wave = [e['wave'] for e in sim.history_ecology]
+    critical = [e['critical'] for e in sim.history_ecology]
+    chaotic = [e['chaotic'] for e in sim.history_ecology]
+    frozen = [e['frozen'] for e in sim.history_ecology]
+    core = [e['collapse_core'] for e in sim.history_ecology]
+
+    axs[1].stackplot(steps, wave, frozen, chaotic, critical, core, 
+                     labels=['Wave', 'Frozen', 'Chaotic', 'Critical', 'Core'],
+                     colors=['lightblue', 'lightgray', 'salmon', 'orange', 'purple'], alpha=0.8)
+    axs[1].set_title("2. Phase Ecology Dynamics")
+    axs[1].set_xlabel("Sweep")
+    axs[1].legend(loc='lower left')
+    axs[1].set_ylim(0, 100)
+
+    final_psi = sim.history_psi[-1]
+    axs[2].hist(final_psi, bins=40, color='teal', edgecolor='black', alpha=0.8)
+    axs[2].set_title(r"3. Particle Speciation ($\Psi$ Modes)")
+    axs[2].set_xlabel(r"Pattern Mode $\Psi$ (Matter Identity)")
+    axs[2].set_ylabel("Node Count")
+    axs[2].grid(True, ls=":", alpha=0.6)
+
+    plt.tight_layout()
+    plt.show()
+
+if __name__ == "__main__":
+    sim = CRFV20_2_SpeciationEpoch(N=1000, dim=8, k=25)
+    sim.run(250)
+    analyze_speciation_universe(sim)
+
+ผล
+
+🌌 Starting V20.2 The Speciation Epoch (Balanced CWRC) Sweep 0 | 
+🟡 Res=0.52 | d_s=8.26 | R-Events=1000 | MaxMass=1.07x [Eco] Wave:0% | Crit:61% | Chao:39% | Froz:0% | Core:0% Sweep 20 | 
+🟡 Res=0.52 | d_s=8.26 | R-Events= 5 | MaxMass=1.15x [Eco] Wave:100% | Crit:0% | Chao:0% | Froz:0% | Core:0% Sweep 40 | 
+🟡 Res=0.52 | d_s=8.28 | R-Events= 10 | MaxMass=1.17x [Eco] Wave:99% | Crit:1% | Chao:0% | Froz:0% | Core:0% Sweep 60 | 
+🟡 Res=0.51 | d_s=8.21 | R-Events= 5 | MaxMass=1.20x [Eco] Wave:100% | Crit:0% | Chao:0% | Froz:0% | Core:0% Sweep 80 | 
+🟡 Res=0.52 | d_s=8.19 | R-Events= 7 | MaxMass=1.21x [Eco] Wave:99% | Crit:0% | Chao:0% | Froz:0% | Core:0% Sweep 100 | 
+🟡 Res=0.52 | d_s=8.17 | R-Events= 4 | MaxMass=1.23x [Eco] Wave:100% | Crit:0% | Chao:0% | Froz:0% | Core:0% Sweep 120 | 
+🟡 Res=0.52 | d_s=8.14 | R-Events= 8 | MaxMass=1.24x [Eco] Wave:99% | Crit:1% | Chao:0% | Froz:0% | Core:0%

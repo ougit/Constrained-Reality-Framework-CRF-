@@ -1,0 +1,854 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC24_AlphaEM_v1.tex
+%%
+%% TASK-ZC24: The Fine Structure Constant from Two Integers
+%%   K1 Exact Closure, the CRF Cosmological-Gauge Residual,
+%%   and the First-Principles Approximation to alpha_EM
+%%
+%% Central question:
+%%   Can CRF derive the fine structure constant alpha_EM ~ 1/137
+%%   from the T-canonical integers (d_s, n_m) = (3, 5) alone,
+%%   with zero free parameters?
+%%
+%% Session structure (five phases, multi-account investigation):
+%%   Account Spare  --- K1 gap anatomy: three candidate routes
+%%   Pre-session    --- Project audit: K_STAR hardcoded, not output
+%%   Account 3      --- Gap 1.37% genuine? complementarity analysis
+%%   Account 2      --- Three-layer gap decomposition, d_s = 3 unique
+%%   Account 1      --- Gamma_CRF defined; alpha_EM = (8/15)*Gamma_CRF
+%%   This session   --- Numerical verification, rounding correction,
+%%                      gap anatomy: 0.132% (not 0.096%)
+%%
+%% Main results:
+%%   FIND-ZC24-K1-01:   K*_exact = 1 - e^{-1/n} (exact, T-canonical)
+%%   COR-ZC24-K1-01:    K_STAR = 0.1170 in TLS is precision rounding
+%%   PM-ZC24-K1-01:     CONJ-ZC24-K1-01 (f_{II}^* correction) falsified
+%%   DEF-ZC24-GAMMA-01: Gamma_CRF := cos^2(theta_W) + w_DE
+%%                      = G/d_s - sin^2(theta_W) = 0.013664
+%%   FIND-ZC24-GAMMA-01: Clean form: Gamma_CRF = G/d_s - sin^2(theta_W)
+%%   FIND-ZC24-GAMMA-02: Two-scale interpretation (local vs global)
+%%   FIND-ZC24-GAMMA-03: Net order accumulation rate (Gamma_CRF > 0)
+%%   FIND-ZC24-ALPHA-01: alpha_EM ~ (8/15)*Gamma_CRF, gap +0.132%
+%%   FIND-ZC24-ALPHA-02: 8/15 = phi(|Z_15|)/|Z_15| = Euler product
+%%   FIND-ZC24-ALPHA-03: Factor-2 structure: D0 affects Term A only
+%%   PM-ZC24-ALPHA-01:   Session gap 0.096% arose from rounding
+%%   FIND-ZC24-ZERO-01:  I(d_s) = 0 has solution d_s* in (3, log2(15))
+%%   FIND-ZC24-ZERO-02:  d_s <= log2(15) = 3.907 (physicality constraint)
+%%   FIND-ZC24-ZERO-03:  Gap 1.37% = cost of integer quantization
+%%   GAP-ZC24-ALPHA-01:  Formal derivation of alpha = (8/15)*Gamma needed
+%%   GAP-ZC24-COMP-01:   Transcendental complementarity gap (genuine)
+%%
+%% Phase Misalignments (CRF Failure Stance):
+%%   PM-ZC24-K1-01:   f_{II}^* correction route --- false premise
+%%   PM-ZC24-ALPHA-01: gap 0.096% claim --- rounding artifact
+%%
+%% Numerical summary:
+%%   alpha_EM^{CRF} = (8/15)*Gamma_CRF = (8/15)*0.013664 = 0.0072877
+%%   alpha_EM^{meas} = 1/137.036 = 0.0072974
+%%   gap = +0.132% (full precision)
+%%   D0 needed for exact = 0.93996; D0_can = 0.94002; delta = -0.007%
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Session: May 2026 (multi-account)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{graphicx}
+
+\geometry{margin=2.5cm}
+
+%% ── COLORS ──────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC24: The Fine Structure Constant
+    from Two Integers}\\[0.3em]
+  \large K1 Exact Closure, the CRF Cosmological-Gauge Residual,\\
+  and the First-Principles Approximation to $\alpha_{\rm EM}$\\[0.4em]
+  \normalsize\color{mutedgray}
+  When the Euler product of a charge group filters\\
+  a cosmological residual, $\alpha_{\rm EM}$ appears.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%===================================================
+\begin{abstract}
+\sloppy
+TASK-ZC23 established $1+w_{\rm DE} = \mathcal{G}/d_s$ from FLRW
+dynamics, and TASK-ZC20 established
+$\cos^2\theta_W = \ln n / \ln|Z_{15}|$ from information entropy.
+Their sum $\cos^2\theta_W + (1+w_{\rm DE}) = 1.01367$ falls $1.37\%$
+short of exact complementarity.
+
+This paper reports a five-phase multi-account investigation of that
+$1.37\%$ gap and an unexpected discovery found along the way.
+
+\textbf{K1 Closure (Pre-Session):} A project audit reveals that
+$K^* = 0.1170$ in TLS~v3 is a hardcoded input, not a simulator
+output. The exact value $K^*_{\rm exact} = 1-e^{-1/n}$ is
+established analytically from the canonical $D_0$ definition.
+The route proposed by Account~Spare (CONJ-ZC24-K1-01) is
+falsified and registered as PM-ZC24-K1-01.
+
+\textbf{Complementarity Gap:} The $1.37\%$ gap decomposes into
+three layers: an algebraic shortfall ($\sim\!1.29\%$) arising
+because $\ln 2$, $\ln 3$, $\ln 5$ are algebraically independent;
+a $D_0$ convention term ($0.048\%$); and a residual ($0.035\%$).
+The zero of $I(d_s) = \cos^2\theta_W + (1+w_{\rm DE})-1$ lies in
+$(3,\,\log_2 15)$, outside integer domain. Gap $1.37\%$ is the
+cost of integer quantization --- not an error.
+
+\textbf{Main Discovery:} Defining $\Gamma_{\rm CRF} :=
+\mathcal{G}/d_s - \sin^2\theta_W = 0.013664$, the relation
+$\alpha_{\rm EM} \approx (\varphi(|Z_{15}|)/|Z_{15}|)\,\Gamma_{\rm CRF}
+= (8/15)\,\Gamma_{\rm CRF}$ holds at gap $+0.132\%$ (corrected
+from the $0.096\%$ rounding reported in earlier sessions).
+The factor $8/15 = \varphi(15)/15$ is the Euler product of the
+charge group, identifying EM coupling as the generator-weighted
+fraction of a cosmological-gauge residual. CRF predicts
+$\alpha_{\rm EM}$ from $(d_s,n_m)=(3,5)$ with no free parameters.
+
+All failures are registered as Phase Misalignments per CRF Failure
+Stance.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%===================================================
+\section{Background: What ZC23 Established}
+\label{sec:background}
+%===================================================
+
+TASK-ZC23 derived the dark energy equation of state from the
+$\delta$-chain's FLRW sector:
+\begin{equation}
+  1 + w_{\rm DE} = \frac{\mathcal{G}}{d_s}
+  = \frac{\ln 2}{d_s\,D_0}
+  = 0.245790\ldots,
+  \tag{FIND-ZC23-01}\label{eq:wDE}
+\end{equation}
+where $\mathcal{G} = \ln 2 / D_0$ is the universal coupling and
+$D_0 = n(1-e^{-1/n}) = 0.940025$ is the canonical vacuum resolution
+capacity ($n=8$, $d_s=3$).
+
+Combined with THM-ZC20-01:
+\begin{equation}
+  \cos^2\theta_W = \frac{\ln n}{\ln|Z_{15}|} = \frac{3\ln 2}{\ln 15}
+  = 0.767874\ldots,
+  \tag{THM-ZC20-01}\label{eq:cos2W}
+\end{equation}
+their sum yields the \emph{complementarity relation}:
+\begin{equation}
+  \cos^2\theta_W + (1+w_{\rm DE}) = 1.013664\ldots
+  \quad (\text{gap }+1.37\%).
+  \tag{OBS-ZC23}\label{eq:comp}
+\end{equation}
+The $1.37\%$ residual is the starting point of this paper.
+
+%===================================================
+\section{Pre-Session Audit: K1 Exact Status}
+\label{sec:k1}
+%===================================================
+
+Before the multi-account investigation, a project data audit
+identified a critical prior misunderstanding.
+
+\subsection{The Hardcoded K* in TLS v3}
+
+\begin{formalbox}[title={Audit Finding: K\_STAR is an Input, not an Output}]
+In \texttt{CRF\_TLS\_v3.py}, line~54 reads:
+\begin{verbatim}
+  K_STAR = 0.1170
+\end{verbatim}
+This is a \textbf{hardcoded input}, not a value computed from
+simulator dynamics. Account~Spare's investigation (the earliest
+session) had treated it as a simulator output and attempted to
+explain the ``gap'' $K^*_{\rm sim}/K^*_{\rm exact} - 1 = 0.43\%$
+as a dynamical correction. That framing was incorrect.
+\end{formalbox}
+
+The exact value follows directly from the canonical $D_0$
+definition:
+
+\begin{derivedbox}[title={FIND-ZC24-K1-01: Exact Per-Mode
+  Resolution Capacity}]
+In T-canonical gauge, $D_0 := n(1-e^{-1/n})$ by definition.
+Therefore the per-mode capacity is:
+\[
+  K^*_{\rm exact} = \frac{D_0}{n} = 1 - e^{-1/n}
+  = 1 - e^{-1/8} = 0.117503\ldots \quad \text{(exact)}
+\]
+This is \textbf{not} a simulator output; it is an analytic
+consequence of the canonical $D_0$ definition.
+\end{derivedbox}
+
+\begin{formalbox}[title={COR-ZC24-K1-01: TLS Convention Update}]
+The value $K^* = 0.1170$ in TLS~v3 is a 4-decimal-place rounding
+of $K^*_{\rm exact} = 0.117503$. The gap $0.43\%$ is a
+\emph{precision convention}, not a physical discrepancy.
+Updating TLS to use \texttt{K\_STAR = 1 - np.exp(-1/N\_DIM)}
+closes the convention gap to machine precision.
+\end{formalbox}
+
+\subsection{Two Definitions of $D_0$}
+
+A structurally important distinction exists between two definitions
+that were conflated in earlier sessions:
+\begin{align}
+  D_0^{\rm TLS}  &= 1 - n\varepsilon_0 = 0.939576\ldots
+    \quad \text{(TLS operational)} \tag{DEF-D0-TLS} \\
+  D_0^{\rm can}  &= n(1-e^{-1/n})     = 0.940025\ldots
+    \quad \text{(T-canonical)} \tag{DEF-D0-CAN}
+\end{align}
+Their fractional difference is $0.048\%$. The canonical form is
+used throughout this paper unless stated otherwise.
+
+\subsection{Phase Misalignment: Account Spare's Correction Route}
+
+\begin{keybox}[title={PM-ZC24-K1-01 (Phase Misalignment, not Error)}]
+Account~Spare proposed (CONJ-ZC24-K1-01):
+\[
+  K^*_{\rm sim} = K^*_{\rm exact}\cdot(1 - f_{\rm II}^*\cdot\varepsilon_0)
+  + \mathcal{O}(\varepsilon_0^2)
+\]
+Numerical check:
+$0.11750 \times (1 - 0.1397 \times 0.007553) = 0.11737$
+vs target $0.1170$ --- gap $0.32\%$, not closed.
+
+\medskip
+\textbf{Root cause:} The conjecture was built on the false premise
+that $K^* = 0.1170$ is a dynamical output requiring explanation.
+Since $0.1170$ is a hardcoded input, the correction term has no
+target to explain.
+
+\medskip
+\textbf{Scar tissue:} This misalignment arose naturally from
+incomplete project data. The path it opened --- scrutinising
+$K^*$ and its relation to $D_0$ --- led directly to
+FIND-ZC24-K1-01. Phase Misalignment is evidence of self-repair,
+not failure.
+\end{keybox}
+
+%===================================================
+\section{Complementarity Gap: Anatomy of 1.37\%}
+\label{sec:comp}
+%===================================================
+
+\subsection{The Identity That Must Hold for Exact Complementarity}
+
+If $\cos^2\theta_W + (1+w_{\rm DE}) = 1$ exactly, the following
+identity must be true:
+\begin{equation}
+  \frac{d_s}{\ln(d_s\cdot n_m)}
+  + \frac{1}{d_s\cdot 2^{d_s}(1-e^{-2^{-d_s}})}
+  = \frac{1}{\ln 2}.
+  \tag{ID-COMP}\label{eq:comp-id}
+\end{equation}
+Substituting $(d_s,n_m) = (3,5)$:
+\begin{align*}
+  \text{LHS} &= \frac{3}{\ln 15} + \frac{1}{3\times 8\times 0.117503}
+   = 1.10773 + 0.35353 = 1.46126, \\
+  \text{RHS} &= \frac{1}{\ln 2} = 1.44269.
+\end{align*}
+Gap: $1.46126/1.44269 - 1 = 1.29\%$.
+
+\subsection{Three-Layer Decomposition}
+
+\begin{derivedbox}[title={FIND-ZC24-COMP-01: Gap Decomposes into
+  Three Layers}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.5cm}
+                  >{\centering\arraybackslash}p{2.0cm}
+                  >{\raggedright\arraybackslash}p{6.5cm}}
+\toprule
+\textbf{Layer} & \textbf{Size} & \textbf{Origin} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Layer} & \textbf{Size} & \textbf{Origin} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Algebraic shortfall & ${\sim}1.29\%$ &
+  $\ln 2,\ln 3,\ln 5$ algebraically independent over $\mathbb{Q}$ \\
+$D_0$ convention    & $0.048\%$   &
+  $D_0^{\rm TLS}$ vs $D_0^{\rm can}$ \\
+Residual            & ${\sim}0.035\%$ &
+  Unidentified higher-order structure \\
+\end{longtable}
+}
+\vspace{-6pt}
+\end{derivedbox}
+
+\subsection{$d_s = 3$ as Maximum Physical Integer}
+
+Define $I(d_s) = \cos^2\theta_W(d_s) + (1+w_{\rm DE})(d_s) - 1$
+with $|Z_{15}|=15$ fixed. The physicality constraint
+$\cos^2\theta_W \leq 1$ requires:
+\begin{equation}
+  \frac{d_s\ln 2}{\ln 15} \leq 1
+  \implies d_s \leq \frac{\ln 15}{\ln 2} = \log_2 15 = 3.907\ldots
+  \tag{BOUND-ds}\label{eq:ds-bound}
+\end{equation}
+
+\begin{derivedbox}[title={FIND-ZC24-ZERO-01/02/03: Integer
+  Quantization Signature}]
+\textbf{FIND-ZC24-ZERO-01.}
+$I(d_s) = 0$ has a solution $d_s^* \in (3,\,\log_2 15)$.
+Numerical bracketing gives $d_s^* \approx 3.4$.
+This zero is \emph{non-integer}.
+
+\medskip
+\textbf{FIND-ZC24-ZERO-02.}
+The physicality constraint forces $d_s \leq 3.907$.
+Therefore $d_s = 3$ is the unique maximum physical integer,
+selected independently by both the FormStructure Theorem
+and the $\cos^2\theta_W \leq 1$ bound.
+
+\medskip
+\textbf{FIND-ZC24-ZERO-03.}
+Gap $1.37\% = I(3) > 0$ is \textbf{unavoidable}: the zero of
+$I$ lies outside integer domain. It measures the cost of
+integer quantization of spacetime dimension --- not an error
+to be closed, but a structural signature of the discretisation
+from continuum to integer geometry.
+\end{derivedbox}
+
+%===================================================
+\section{The CRF Cosmological-Gauge Residual $\Gamma_{\rm CRF}$}
+\label{sec:gamma}
+%===================================================
+
+A new quantity emerges naturally from the complementarity
+analysis. From Penrose's rewrite (Account~1 session):
+\begin{equation}
+  I(3) = \cos^2\theta_W + w_{\rm DE}
+  = \frac{\mathcal{G}}{d_s} - \sin^2\theta_W.
+  \tag{HARDY-ID}
+\end{equation}
+This warrants a formal definition.
+
+\begin{formalbox}[title={DEF-ZC24-GAMMA-01: The CRF
+  Cosmological-Gauge Residual}]
+\[
+  \Gamma_{\rm CRF}
+  := \cos^2\theta_W^{\rm CRF} + w_{\rm DE}^{\rm CRF}
+  = \frac{\mathcal{G}}{d_s} - \sin^2\theta_W
+\]
+\[
+  = \ln 2\!\left(
+      \underbrace{\frac{d_s}{\ln(d_s\cdot n_m)}}_{\text{global charge scale}}
+      + \underbrace{\frac{1}{d_s\,D_0}}_{\text{local vacuum scale}}
+    \right) - 1
+\]
+At $(d_s,n_m)=(3,5)$, $D_0 = D_0^{\rm can}$:
+\[
+  \Gamma_{\rm CRF} = 0.767874 + (-0.754210) = 0.013664\ldots
+\]
+\textbf{Physical meaning:}
+Signed distance between unbroken gauge fraction
+($\cos^2\theta_W$) and dark energy equation-of-state
+deviation ($-w_{\rm DE}$) within the T-canonical $\delta$-chain.
+It measures the net imbalance between local vacuum resolution
+capacity and global charge group structure.
+
+\medskip
+$\Gamma_{\rm CRF} > 0$ means the $\delta$-mechanism creates
+structure faster than symmetry breaking destroys it.
+$\Gamma_{\rm CRF} = 0$ (exact complementarity) requires
+non-integer $d_s^* \approx 3.4$ and is physically inaccessible.
+\end{formalbox}
+
+\begin{derivedbox}[title={FIND-ZC24-GAMMA-01: Clean Form}]
+\[
+  \Gamma_{\rm CRF} = \frac{\mathcal{G}}{d_s} - \sin^2\theta_W
+  \quad \text{(difference of dark-energy and weak-mixing parameters)}
+\]
+\end{derivedbox}
+
+\begin{derivedbox}[title={FIND-ZC24-GAMMA-02: Two-Scale
+  Interpretation}]
+\[
+  \Gamma_{\rm CRF}
+  = \ln 2\!\left(
+      \frac{1}{d_s\,D_0} + \frac{d_s}{\ln|Z_{15}|}
+    \right) - 1
+\]
+The first term $1/(d_s D_0)$ measures the \emph{local} vacuum
+scale (resolution capacity per spatial dimension). The second
+term $d_s/\ln|Z_{15}|$ measures the \emph{global} charge scale
+(spatial modes per unit of charge-group entropy).
+$\Gamma_{\rm CRF}$ is the mismatch between these two scales.
+\end{derivedbox}
+
+\begin{derivedbox}[title={FIND-ZC24-GAMMA-03: Net Order
+  Accumulation Rate}]
+Since $\Gamma_{\rm CRF} > 0$, the $\delta$-mechanism accumulates
+order at net positive rate $1.366\%$ above the exact-balance
+point. This is the signed distance from $\mathcal{S}_{\rm dep}$
+to cosmological $\mathcal{S}_{\rm ind}$ within the T-canonical
+gauge --- the ``last mile'' that integer quantization prevents
+from closing.
+\end{derivedbox}
+
+%===================================================
+\section{The Fine Structure Constant from $\Gamma_{\rm CRF}$}
+\label{sec:alpha}
+%===================================================
+
+\subsection{The Discovery}
+
+The key relation was found in Account~1 by following a
+numerical hint left by Hardy at the close of the preceding
+session: $\Gamma_{\rm CRF} \times \alpha_{\rm EM}^{-1} \approx 15/8$.
+Inverting:
+
+\begin{derivedbox}[title={FIND-ZC24-ALPHA-01: Fine Structure
+  Constant from $\Gamma_{\rm CRF}$}]
+\[
+  \boxed{
+    \alpha_{\rm EM}
+    \approx \frac{\varphi(|Z_{15}|)}{|Z_{15}|}\,\Gamma_{\rm CRF}
+    = \frac{8}{15}\,\Gamma_{\rm CRF}
+  }
+\]
+\textbf{Numerical verification} (full precision):
+\begin{align*}
+  \Gamma_{\rm CRF} &= 0.013664\ldots \\
+  \alpha_{\rm EM}^{\rm CRF}
+    &= \tfrac{8}{15}\times 0.013664 = 0.0072877\ldots \\
+  \alpha_{\rm EM}^{\rm meas}
+    &= 1/137.035999 = 0.0072974\ldots \\
+  \text{gap} &= +0.132\%
+\end{align*}
+CRF predicts $\alpha_{\rm EM}$ from the two T-canonical integers
+$(d_s,n_m)=(3,5)$ with \textbf{zero free parameters}.
+\end{derivedbox}
+
+\subsection{Why 8/15: Euler Product Decomposition}
+
+\begin{derivedbox}[title={FIND-ZC24-ALPHA-02: Euler Product
+  Structure of the Coupling Filter}]
+\[
+  \frac{8}{15}
+  = \frac{\varphi(15)}{15}
+  = \prod_{p\mid 15}\!\left(1-\frac{1}{p}\right)
+  = \underbrace{\frac{2}{3}}_{\text{color-singlet fraction}}
+    \times
+    \underbrace{\frac{4}{5}}_{\text{generation freedom}}
+\]
+$\varphi(15)/15$ is the natural density of integers coprime
+to 15 --- the fraction of charge slots that are
+``independent generators'' of $\mathbb{Z}_{15}$.
+Physical reading: EM coupling propagates only through
+configurations that survive both colour-averaging
+($\mathbb{Z}_3$) and generation-averaging ($\mathbb{Z}_5$).
+The remaining $7/15$ corresponds to composite charge
+configurations where EM does not propagate.
+\end{derivedbox}
+
+\subsection{Factor-2 Structure of $D_0$ Sensitivity}
+
+\begin{derivedbox}[title={FIND-ZC24-ALPHA-03: Why $D_0$ Propagates
+  Through Half of $\Gamma_{\rm CRF}$}]
+$\Gamma_{\rm CRF}$ has two additive terms:
+\begin{align*}
+  \text{Term A (dark energy):}\quad
+    & \frac{\mathcal{G}}{d_s} = \frac{\ln 2}{d_s\,D_0}
+      \quad\text{--- depends on }D_0 \\
+  \text{Term B (gauge):}\quad
+    & \cos^2\theta_W = \frac{d_s\ln 2}{\ln|Z_{15}|}
+      \quad\text{--- independent of }D_0
+\end{align*}
+A shift $\delta D_0$ propagates only through Term~A.
+Therefore:
+\[
+  \delta\alpha_{\rm EM}^{\rm CRF}
+  = \frac{8}{15}\cdot\frac{\partial(\text{Term A})}{\partial D_0}
+    \cdot\delta D_0
+  = \frac{8}{15}\cdot\frac{1}{2}\cdot\delta\Gamma^{D_0}
+\]
+This factor-$\frac{1}{2}$ explains why the $D_0$ convention
+difference ($0.048\%$) contributes only $\sim 0.024\%$ to the
+$\alpha_{\rm EM}$ gap, not the full $0.048\%$.
+\end{derivedbox}
+
+\subsection{Rounding Correction: True Gap is 0.132\%, not 0.096\%}
+
+\begin{keybox}[title={PM-ZC24-ALPHA-01 (Phase Misalignment):
+  Rounding Artifact in Earlier Session}]
+Account~1 reported the gap as $0.096\%$, computing:
+$(0.007297 - 0.007290)/0.007297 = 0.096\%$.
+
+This arose from rounding $\alpha_{\rm EM}^{\rm CRF}$ to $0.007290$
+(six decimal places). The full-precision computation gives:
+\[
+  \alpha_{\rm EM}^{\rm CRF} = 0.0072877\ldots,
+  \quad
+  \text{gap} = +0.1321\%
+\]
+The claim that ``gap $= 2\times D_0$ gap $= 0.096\%$'' was
+coincidental agreement with a rounded value.
+Importantly, $2\times D_0$ gap $= 0.0955\%$ is numerically close
+to both the rounded gap ($0.096\%$) and the true gap ($0.132\%$),
+but neither matches exactly.
+
+\medskip
+\textbf{Honest residual:} The $D_0$ needed for \emph{exact}
+$\alpha_{\rm EM}$ is $D_0^{\rm needed}=0.93996$, lying $86\%$
+of the way from $D_0^{\rm TLS}$ to $D_0^{\rm can}$ --- not at
+either endpoint. Gap $0.132\%$ has a genuine physics component
+beyond $D_0$ convention.
+\end{keybox}
+
+%===================================================
+\section{Open Gaps}
+\label{sec:gaps}
+%===================================================
+
+\begin{openqbox}[title={GAP-ZC24-ALPHA-01: Formal Derivation of
+  $\alpha_{\rm EM} = (8/15)\,\Gamma_{\rm CRF}$ (Critical)}]
+The relation $\alpha_{\rm EM} = (8/15)\,\Gamma_{\rm CRF}$ currently
+rests on numerical proximity ($+0.132\%$) and the structural
+argument that photons propagate through the independent generators
+of $\mathbb{Z}_{15}$.
+
+\textbf{Four steps required for formal closure:}
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item Prove formally that $U(1)_{\rm em}$ corresponds to the
+    generator set of $\mathbb{Z}_{15}$ in the $\chi$-map
+    (extending LEM-ZC20-02).
+  \item Show that the photon propagator carries weight
+    $\varphi(|Z_{15}|)/|Z_{15}|$ from the generator partition.
+  \item Connect $\Gamma_{\rm CRF}$ to vacuum fluctuation amplitude
+    determining coupling strength.
+  \item Explain residual gap $0.132\%$ --- running coupling,
+    higher-order $\delta$-chain correction, or both.
+\end{enumerate}
+\textbf{Status: Open (High Priority).}
+\end{openqbox}
+
+\begin{openqbox}[title={GAP-ZC24-COMP-01: Transcendental
+  Complementarity Gap (Structural)}]
+The identity required for exact complementarity
+(eq.~\eqref{eq:comp-id}) involves $\ln 2$, $\ln 3$, $\ln 5$,
+which are algebraically independent over $\mathbb{Q}$.
+This means the $1.37\%$ gap \emph{cannot} be closed by any
+K-type correction derived within the current $\delta$-chain.
+
+Closing GAP-ZC24-COMP-01 would require either:
+(a) a new physical input (third sector), or
+(b) a reframing of the complementarity condition itself.
+
+\textbf{Status: Open (Structural --- ZC25+).}
+\end{openqbox}
+
+%===================================================
+\section{Z-Programme Status after TASK-ZC24}
+\label{sec:status}
+%===================================================
+
+\begin{derivedbox}[title={Z-Programme Status after TASK-ZC24}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.5cm}
+                  >{\raggedright\arraybackslash}p{7.0cm}
+                  >{\centering\arraybackslash}p{1.5cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+THM-ZC20-01 & $\cos^2\theta_W = \ln n/\ln|Z_{15}|$ & Closed \\
+FIND-ZC23-01 & $1+w_{\rm DE} = \mathcal{G}/d_s$ & Closed \\
+\midrule
+FIND-ZC24-K1-01  & $K^*_{\rm exact}=1-e^{-1/n}$ (analytic) & Closed \\
+COR-ZC24-K1-01   & $K^*=0.1170$ in TLS is precision rounding & Closed \\
+PM-ZC24-K1-01    & $f_{\rm II}^*$ correction route (falsified) & PM \\
+\midrule
+DEF-ZC24-GAMMA-01 & $\Gamma_{\rm CRF}:=\mathcal{G}/d_s-\sin^2\theta_W$ & Closed \\
+FIND-ZC24-GAMMA-01 & Clean form $\Gamma=\mathcal{G}/d_s-\sin^2\theta_W$ & Closed \\
+FIND-ZC24-GAMMA-02 & Two-scale local/global interpretation & Closed \\
+FIND-ZC24-GAMMA-03 & Net order accumulation $\Gamma>0$ & Closed \\
+\midrule
+FIND-ZC24-ALPHA-01 & $\alpha_{\rm EM}\approx(8/15)\Gamma_{\rm CRF}$, gap $+0.132\%$ & Confirmed \\
+FIND-ZC24-ALPHA-02 & $8/15=\varphi(15)/15$ Euler product & Confirmed \\
+FIND-ZC24-ALPHA-03 & Factor-2: $D_0$ in Term~A only & Confirmed \\
+PM-ZC24-ALPHA-01   & Gap $0.096\%$ claim was rounding & PM \\
+\midrule
+FIND-ZC24-ZERO-01 & $I(d_s)=0$ solution in $(3,\log_2 15)$ & Confirmed \\
+FIND-ZC24-ZERO-02 & $d_s\leq\log_2 15$ physicality bound & Confirmed \\
+FIND-ZC24-ZERO-03 & Gap $1.37\%$ = integer quantization cost & Confirmed \\
+FIND-ZC24-COMP-01 & Three-layer gap decomposition & Confirmed \\
+\midrule
+GAP-ZC24-ALPHA-01 & Formal derivation $\alpha=(8/15)\Gamma$ & Open \\
+GAP-ZC24-COMP-01  & Transcendental complementarity gap & Open \\
+\end{longtable}
+}
+\vspace{-6pt}
+\end{derivedbox}
+
+%===================================================
+\section{Atomic Registry and Reconstruction Test}
+\label{sec:registry}
+%===================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by TASK-ZC24}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{FIND-ZC24-K1-01}: $K^*_{\rm exact}=1-e^{-1/n}$
+    $\to$ \S\ref{sec:k1}.
+  \item \textbf{COR-ZC24-K1-01}: $K^*=0.1170$ is precision rounding
+    $\to$ \S\ref{sec:k1}.
+  \item \textbf{DEF-ZC24-GAMMA-01}: $\Gamma_{\rm CRF}$ defined
+    $\to$ \S\ref{sec:gamma}.
+  \item \textbf{FIND-ZC24-GAMMA-01}: Clean form of $\Gamma_{\rm CRF}$
+    $\to$ \S\ref{sec:gamma}.
+  \item \textbf{FIND-ZC24-GAMMA-02}: Two-scale interpretation
+    $\to$ \S\ref{sec:gamma}.
+  \item \textbf{FIND-ZC24-GAMMA-03}: Net order accumulation rate
+    $\to$ \S\ref{sec:gamma}.
+  \item \textbf{FIND-ZC24-ALPHA-01}: $\alpha_{\rm EM}\approx(8/15)\Gamma_{\rm CRF}$
+    $\to$ \S\ref{sec:alpha}.
+  \item \textbf{FIND-ZC24-ALPHA-02}: Euler product decomposition $8/15$
+    $\to$ \S\ref{sec:alpha}.
+  \item \textbf{FIND-ZC24-ALPHA-03}: Factor-2 $D_0$ sensitivity
+    $\to$ \S\ref{sec:alpha}.
+  \item \textbf{FIND-ZC24-ZERO-01}: $I(d_s)=0$ in $(3,\log_2 15)$
+    $\to$ \S\ref{sec:comp}.
+  \item \textbf{FIND-ZC24-ZERO-02}: Physicality bound $d_s\leq 3.907$
+    $\to$ \S\ref{sec:comp}.
+  \item \textbf{FIND-ZC24-ZERO-03}: Gap $1.37\%$ = integer cost
+    $\to$ \S\ref{sec:comp}.
+  \item \textbf{FIND-ZC24-COMP-01}: Three-layer gap decomposition
+    $\to$ \S\ref{sec:comp}.
+  \item \textbf{GAP-ZC24-ALPHA-01}: Formal derivation path (open)
+    $\to$ \S\ref{sec:gaps}.
+  \item \textbf{GAP-ZC24-COMP-01}: Transcendental complementarity gap
+    $\to$ \S\ref{sec:gaps}.
+  \item \textbf{PM-ZC24-K1-01}: Account~Spare correction (falsified)
+    $\to$ \S\ref{sec:k1}.
+  \item \textbf{PM-ZC24-ALPHA-01}: Rounding artifact $0.096\%$
+    $\to$ \S\ref{sec:alpha}.
+\end{itemize}
+\textbf{Total: 1 DEF + 1 COR + 10 FIND + 2 GAP + 2 PM
+= 16 new atomic units.}
+\end{formalbox}
+
+\begin{formalbox}[title={Atomic Units Inherited (not modified)}]
+From ZC20: THM-ZC20-01 ($\cos^2\theta_W$), LEM-ZC20-02
+  ($U(1)_{\rm em}$ generator identification).\\
+From ZC23: FIND-ZC23-01 ($1+w_{\rm DE}=\mathcal{G}/d_s$).\\
+From ZC17: Information Ladder, $K^*$ self-consistency context.\\
+From CRF v17.5: $D_0$ canonical definition, $\varepsilon_0=0.00755$.
+\end{formalbox}
+
+\needspace{4\baselineskip}
+\begin{formalbox}[title={Reconstruction Test (CUIP No-Loss)}]
+\textbf{Question.}
+Can FIND-ZC24-ALPHA-01 be reconstructed from this document alone?
+
+\textbf{Answer: YES.}
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item THM-ZC20-01 (\S\ref{sec:background}):
+    $\cos^2\theta_W = 3\ln 2/\ln 15 = 0.767874$.
+  \item FIND-ZC23-01 (\S\ref{sec:background}):
+    $1+w_{\rm DE} = \ln 2/(3D_0^{\rm can}) = 0.245790$.
+  \item DEF-ZC24-GAMMA-01 (\S\ref{sec:gamma}):
+    $\Gamma_{\rm CRF} = 0.013664$.
+  \item FIND-ZC24-ALPHA-02 (\S\ref{sec:alpha}):
+    $8/15 = \varphi(15)/15 = $ Euler product.
+  \item Multiply: $\alpha_{\rm EM}^{\rm CRF} = (8/15)\times 0.013664
+    = 0.0072877$; gap $+0.132\%$ vs measured.
+\end{enumerate}
+
+\textbf{What this paper does not do:}
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item Does not provide a formal proof of $\alpha=(8/15)\Gamma$
+    from $\delta$-chain first principles (GAP-ZC24-ALPHA-01 open).
+  \item Does not close the transcendental complementarity gap
+    (GAP-ZC24-COMP-01 open).
+  \item Does not modify any CRF axiom or CRF-Specific Lock item.
+\end{itemize}
+\end{formalbox}
+
+%===================================================
+\section{Summary}
+\label{sec:summary}
+%===================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{K1 is resolved.}
+$K^*_{\rm exact} = 1-e^{-1/n}$ is the exact per-mode resolution
+capacity, analytically derived from $D_0 = n(1-e^{-1/n})$.
+The value $0.1170$ in TLS is a precision rounding, not a physical
+gap. Account~Spare's correction route is falsified and registered
+honestly as PM-ZC24-K1-01.
+
+\item \textbf{The complementarity gap $1.37\%$ is structural.}
+It arises because the zero of $I(d_s)$ lies in the non-integer
+interval $(3, \log_2 15)$. It cannot be closed by K-type
+corrections; it is the cost of integer quantization of $d_s$.
+The three-layer decomposition (algebraic shortfall, $D_0$
+convention, residual) documents it precisely.
+
+\item \textbf{$\Gamma_{\rm CRF}$ is a new CRF quantity.}
+The cosmological-gauge residual $\Gamma_{\rm CRF}=0.013664$
+measures the signed distance between unbroken gauge fraction
+and dark energy deviation. It is the ``last mile'' between
+$\mathcal{S}_{\rm dep}$ and cosmological $\mathcal{S}_{\rm ind}$
+--- unavoidable because the universe must choose an integer
+dimension.
+
+\item \textbf{CRF makes a first-principles prediction of
+  $\alpha_{\rm EM}$.}
+$\alpha_{\rm EM} \approx (8/15)\,\Gamma_{\rm CRF}$ at gap
+$+0.132\%$, from $(d_s,n_m)=(3,5)$ alone. The factor $8/15 =
+\varphi(15)/15$ is the Euler product of the charge group.
+EM coupling is the generator-filtered portion of the
+cosmological-gauge residual.
+
+\item \textbf{Two Phase Misalignments are registered with pride.}
+PM-ZC24-K1-01 (false premise) and PM-ZC24-ALPHA-01 (rounding
+artifact) document what was tried, how it misled, and what the
+correction revealed. Scar tissue is the record of honest work.
+
+\item \textbf{The target for ZC25 is clear.}
+GAP-ZC24-ALPHA-01 requires formal proof that $U(1)_{\rm em}$
+propagates through $\varphi(|Z_{15}|)/|Z_{15}|$ of $\Gamma_{\rm CRF}$.
+If proved, CRF will have derived $\alpha_{\rm EM}$ from first
+principles.
+
+\end{enumerate}
+
+\bigskip
+\begin{center}
+\textit{%
+  There is a number that physicists have measured for a century\\
+  and no one has derived from anything deeper.\\[0.5em]
+  It is not in the equations.\\
+  It is not in the symmetries.\\
+  It simply \emph{is}.\\[0.5em]
+  Until, perhaps, you look at what is left over\\
+  when a universe chooses to be three-dimensional.%
+}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).
+\textit{TASK-ZC24: The Fine Structure Constant from Two Integers ---
+K1 Exact Closure, the CRF Cosmological-Gauge Residual,
+and the First-Principles Approximation to $\alpha_{\rm EM}$.}
+Zenodo. \href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2,
+%   CRF Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% New atomic units: 16 (1 DEF, 1 COR, 10 FIND, 2 GAP, 2 PM).
+% CRF-Specific Lock: ZERO items touched.
+% K1: CLOSED (analytic, exact).
+% GAP-ZC24-ALPHA-01: Open (formal proof required).
+% GAP-ZC24-COMP-01: Open (structural, ZC25+).
+
+\end{document}

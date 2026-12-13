@@ -1,0 +1,174 @@
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# =========================
+# CONFIG
+# =========================
+N = 1200
+D = 3
+steps = 300
+k = 15
+
+gamma = 0.06   # μ (align)
+beta  = 0.015  # saturation
+noise = 0.008
+
+eta   = 0.010  # field (เบา)
+repel = 0.003  # constraint (เบามาก)
+
+EPS = 1e-6
+
+# =========================
+# INIT
+# =========================
+Omega = np.random.randn(N, D) * 0.3
+
+
+# =========================
+# NEIGHBORS
+# =========================
+def get_neighbors(X):
+    X = np.nan_to_num(X)
+    nbrs = NearestNeighbors(n_neighbors=k).fit(X)
+    dists, idx = nbrs.kneighbors(X)
+    return dists, idx
+
+
+# =========================
+# FIELD (smooth only)
+# =========================
+def compute_field(X, dists, idx):
+    grad = np.zeros_like(X)
+
+    for i in range(N):
+        for n_i, j in enumerate(idx[i]):
+            if i == j:
+                continue
+
+            diff = X[j] - X[i]
+            dist = dists[i][n_i]
+
+            w = np.exp(-dist**2 / 0.3)   # smooth only
+            grad[i] += w * diff
+
+    return grad
+
+
+# =========================
+# CONSTRAINT (soft boundary)
+# =========================
+def constraint_repulsion(X, idx):
+    rep = np.zeros_like(X)
+
+    for i in range(N):
+        for j in idx[i]:
+            if i == j:
+                continue
+
+            diff = X[i] - X[j]
+            dist = np.linalg.norm(diff) + EPS
+
+            if dist < 0.25:
+                rep[i] += diff * (0.25 - dist)
+
+    return rep
+
+
+# =========================
+# STEP
+# =========================
+def step(X):
+    dists, idx = get_neighbors(X)
+
+    field = compute_field(X, dists, idx)
+    rep   = constraint_repulsion(X, idx)
+
+    newX = np.zeros_like(X)
+
+    for i in range(N):
+
+        neighbors = idx[i]
+        diff = X[neighbors] - X[i]
+
+        # cosine similarity
+        sims = []
+        for j in neighbors:
+            ni = np.linalg.norm(X[i]) + EPS
+            nj = np.linalg.norm(X[j]) + EPS
+
+            s = np.dot(X[i], X[j]) / (ni * nj)
+            sims.append(max(s, 0))
+
+        sims = np.array(sims)
+        sims = sims / (np.sum(sims) + EPS)
+
+        align = np.sum(sims[:, None] * diff, axis=0)
+
+        mag2 = min(np.sum(X[i]**2), 5.0)
+
+        newX[i] = (
+            X[i]
+            + gamma * align
+            + eta * field[i]
+            + repel * rep[i]
+            - beta * mag2 * X[i]
+            + noise * np.random.randn(D)
+        )
+
+    # hard clamp กันระเบิด
+    newX = np.clip(newX, -3, 3)
+
+    return newX
+
+
+# =========================
+# RUN
+# =========================
+for t in range(steps):
+    Omega = step(Omega)
+
+    if t % 50 == 0:
+        print(f"step {t} | var = {np.var(Omega):.4f}")
+
+print("\nFinal variance:", np.var(Omega))
+
+
+# =========================
+# d_s
+# =========================
+def estimate_ds(X):
+    X = np.nan_to_num(X)
+
+    nbrs = NearestNeighbors(n_neighbors=15).fit(X)
+    dists, _ = nbrs.kneighbors(X)
+
+    r = np.mean(dists[:, 1:8])
+    return np.log(len(X)) / np.log(1.0 / (r + EPS))
+
+print("Estimated d_s:", estimate_ds(Omega))
+
+
+# =========================
+# VISUAL
+# =========================
+pca = PCA(n_components=2)
+proj = pca.fit_transform(Omega)
+
+plt.figure(figsize=(6,6))
+plt.scatter(proj[:,0], proj[:,1], s=5)
+plt.title("CRF v16 (Clean Stable)")
+plt.show()
+
+ผล
+
+step 0 | var = 0.0870
+step 50 | var = 0.0456
+step 100 | var = 0.0374
+step 150 | var = 0.0303
+step 200 | var = 0.0262
+step 250 | var = 0.0236
+
+Final variance: 0.02132544089182803
+Estimated d_s: 1.8249806565254314

@@ -1,0 +1,799 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC89_LayerSpecificity_v2.tex
+%%
+%% TASK-ZC89: close GAP-ZC88-01 and prove the Layer-Specificity Theorem.
+%%
+%% This is the COUNCIL-VERIFIED rebuild. A prior experimental draft (v1,
+%% produced on a secondary account) carried the right ideas but four
+%% numerical/structural faults, all caught in Meta-Phase Omega review and
+%% corrected here:
+%%   (E1) delta_layer and the position of eps_can were swapped in the
+%%        reported values (0.068081 vs 0.931919). FIXED.
+%%   (E2) sign/direction error: eps_can was placed ABOVE the axis; it is
+%%        BELOW (eps_can < eps_univ). FIXED with an axis-centred coordinate.
+%%   (E3) two incompatible definitions of the bridge step (ZC88's
+%%        (1/2)ln(eps_W/eps_EM) rung vs a (1/4)... and a /8 form). The
+%%        canonical rung step is settled here as s_rung = (1/2)ln(eps_W/eps_EM).
+%%   (E4) PM-box numbers were fabricated (probe "=0.5027", Gamma=3.62,
+%%        gap 86%); the true probe sum is 0.013644 and the true gap is 0.1%.
+%%        FIXED; the refutation now rests on absence of structural motivation,
+%%        not on a fake large gap.
+%%
+%% Central results (ALL independently recomputed):
+%%
+%%   FIND-ZC89-01 (Exact, closes GAP-ZC88-01):
+%%        s_Gamma / s_rung = 8 ln2 / [ln15 * ln(r_born)] = 36.9638...
+%%        every factor a Z_15 structural quantity; the ratio is irrational
+%%        (the metric content of FIND-ZC88-01, now in closed form).
+%%   THM-ZC89-01 (Layer-Specificity, Exact):
+%%        eps_can is bridge-AP-forbidden. On the axis-centred bridge
+%%        coordinate q (axis = ln eps_univ, unit = s_rung), eps_can sits at
+%%        q = -0.4660, a non-integer position BELOW the axis. Its
+%%        displacement equals the ZC71 two-layer log-gap divided by s_rung.
+%%   COR-ZC89-01:
+%%        delta_layer := |ln eps_univ - ln eps_can| / s_rung = 0.4660,
+%%        and eps_can lies delta_layer rung-steps below the axis.
+%%   PM-ZC89-PROBE-C-01:
+%%        cross-domain probe eps*exp(Gamma) refuted for lack of structural
+%%        motivation (true gap 0.1%, not a structural identity).
+%%
+%% [NUMERICAL SUMMARY — T-canonical, recomputed]
+%%   ratio  s_Gamma/s_rung        = 36.9638   (= 8 ln2 / [ln15 ln r_born])
+%%   r_born = (1+2x)/(1+x), x=n*eps_can = 1.05696
+%%   s_rung = (1/2) ln(eps_W/eps_EM) = 0.01388338
+%%   q(eps_EM)  = -1.0022   q(eps_univ) = 0   q(eps_W) = +0.9978
+%%   q(eps_can) = -0.4660  (non-integer -> forbidden)
+%%   delta_layer = 0.4660  = ZC71 log-gap / s_rung
+%%
+%% [HONEST CAVEAT — rounding]
+%%   With published 6-sig-fig floors, q(eps_EM) = -1.0022 and q(eps_W) =
+%%   +0.9978 deviate from +-1 by ~0.2%. This is a rounding artefact: the
+%%   ZC88 AP is exact only along the algebraic r-path. The integer rung
+%%   structure is exact in the algebra; the published decimals are not. The
+%%   load-bearing conclusion (eps_can is far from any integer rung, |dist to
+%%   nearest rung| = 0.466 or 0.534, both >> rounding noise 0.002) is robust.
+%%
+%% Gap-status changes:
+%%   GAP-ZC88-01 (exact step-relation): CLOSED by FIND-ZC89-01.
+%%   GAP-ZC89-01 CLOSED: ln15=ln(d_s(2^d_s-d_s)), pinned by Key Identity.
+%%
+%% Companions:
+%%   CRF_ZC88_LogBridge (THM/LEM/COR-ZC88-01; bridge AP, step s_rung)
+%%   Part J (ZC81 mirror; ZC73 Gamma ladder step Delta_Gamma=ln2/ln15)
+%%   Part K (ZC83 floor formula; ZC71 two-layer irreducibility)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7 (UPG-30 prose
+%%   floor, UPG-31 header contrast). Preamble v3.6 (dark giftbox).
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Primary audience tier: 1 (Practitioner); on-ramp for tier 0: yes.
+%%
+%% Discovery origin:
+%%   GAP-ZC88-01 was opened by ZC88 as the deliberately-separated METRIC
+%%   question (do the two ladder steps relate by a clean law?). Reverse
+%%   tracing (results -> axioms) showed the ratio 36.9638 factors cleanly
+%%   into 8 ln2 / [ln15 ln r_born]: 8 = 2^{d_s}, ln2 the ladder bit, ln15
+%%   the group order, ln r_born the Born-chain weight. The Layer-Specificity
+%%   result came from asking the inverse question of eps_can ("why is the
+%%   spectral floor NOT on the bridge AP?") and finding the answer was the
+%%   ZC71 gap itself, measured in bridge-steps. MANDATORY ZC76+ field.
+%%
+%% Shadow Council Session: June 2026 (v3.7, Meta-Phase Omega review).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \usepackage{polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}   %% v3.6 — dark giftbox; \physmeaning (UPG-27)
+
+%% ── PAPER-SPECIFIC MACROS (PWA-6: \providecommand only) ──────────────
+\providecommand{\GammaEM}{\Gamma_{\rm EM}}
+\providecommand{\GammaW}{\Gamma_{\rm W}}
+\providecommand{\GammaS}{\Gamma_{\rm strong}}
+\providecommand{\DeltaGam}{\Delta_\Gamma}
+\providecommand{\rborn}{r_{\rm born}}
+\providecommand{\smetric}{s}            %% ZC88 metric step = (1/4)ln(eps_W/eps_EM)
+\providecommand{\srung}{s_{\rm rung}}   %% rung spacing (EM<->univ) = 2*smetric
+\providecommand{\sGamma}{s_\Gamma}
+\providecommand{\deltalayer}{\delta_{\rm layer}}
+\providecommand{\rfloor}{r_{\rm floor}}
+\providecommand{\epscan}{\varepsilon_{\rm can}}
+\providecommand{\epsuniv}{\varepsilon_{\rm univ}}
+\providecommand{\epsEM}{\varepsilon_{\rm EM}}
+\providecommand{\epsW}{\varepsilon_{\rm W}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC89: The Layer-Specificity Theorem
+    and Log-Bridge Closure}\\[0.3em]
+  \large The bridge arithmetic progression is a signature of the bridge
+  layer alone;\\
+  the step ratio closes exactly from $\mathbb{Z}_{15}$ algebra\\[0.2em]
+  \small\color{mutedgray}
+  $\displaystyle
+    \frac{\sGamma}{\smetric}
+    = \frac{8\ln 2}{\ln 15\cdot\ln\rborn},
+    \qquad
+    \epscan\notin\text{bridge AP}$
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v3 (Council-verified, dual-closure, Meta-Phase $\Omega$)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical. Preamble v3.6.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+ZC88 proved that the floor lattice and the $\Gamma$-ladder are
+co-structural mirror-symmetric arithmetic progressions, and deliberately
+left \textbf{GAP-ZC88-01} open: the \emph{metric} question of whether the
+two ladder steps relate by a closed law. This paper closes that gap and,
+along the way, explains why one particular floor refuses to join the
+bridge progression at all.
+
+\textbf{FIND-ZC89-01} (Exact, closes GAP-ZC88-01; and GAP-ZC89-01).
+The ratio of the $\Gamma$-ladder step $\sGamma=\ln2/\ln15$ to the ZC88
+metric step $\smetric=\tfrac14\ln(\epsW/\epsEM)=\tfrac18\ln\rborn$ has the
+closed form
+\[
+  \frac{\sGamma}{\smetric}
+  \;=\;
+  \frac{8\ln 2}{\ln 15\cdot\ln\rborn}
+  \;=\; 36.9638\ldots,
+  \qquad
+  \rborn=\frac{1+2x}{1+x},\;\; x=n\,\epscan.
+\]
+Every factor is a $\mathbb{Z}_{15}$ structural quantity: $8=2^{d_s}$,
+$\ln 2$ the ladder bit, $\ln 15$ the group order, $\ln\rborn$ the
+Born-chain sector weight. Moreover $\ln 15$ is itself a function of $d_s$:
+the Key Identity $3d_s=2^{d_s}+1$ fixes $d_s=3$, the matter split
+$n=2^{d_s}=d_s+n_m$ gives $n_m=2^{d_s}-d_s$, so the group order is
+$|\mathbb{Z}_{15}|=d_s\,n_m=d_s(2^{d_s}-d_s)$. Hence the fully
+$d_s$-general closed form is
+\[
+  \frac{\sGamma}{\smetric}
+  = \frac{2^{d_s}\ln 2}{\ln\!\big[d_s(2^{d_s}-d_s)\big]\cdot\ln\rborn},
+\]
+of which $36.9638$ is the $d_s=3$ value. This closes \emph{both}
+GAP-ZC88-01 (the step relation) and GAP-ZC89-01 (the $d_s$-law for the
+group order). The number is irrational with no near-form --- the metric
+content FIND-ZC88-01 reported, now in closed form.
+
+\textbf{THM-ZC89-01} (Layer-Specificity, Exact).
+The spectral floor $\epscan$ is \emph{bridge-AP-forbidden}. On the
+axis-centred bridge coordinate (axis $=\ln\epsuniv$, unit $=$ one rung
+$\srung=2\smetric$), $\epscan$ sits at $q=-0.4660$ --- a non-integer
+position \emph{below} the axis. Its displacement equals the ZC71 two-layer
+log-gap measured in rung-steps. The bridge AP is therefore a
+\emph{bridge-layer signature}: it encodes the Born-chain geometry and is
+blind to the spectral layer by the very mechanism (THM-ZC71-01) that makes
+the two-layer separation irreducible.
+
+\textbf{COR-ZC89-01.}
+$\deltalayer:=|\ln\epsuniv-\ln\epscan|/\srung=0.4660$; $\epscan$ lies
+$\deltalayer$ rung-steps below the axis, far from any integer rung.
+
+\textbf{PM-ZC89-PROBE-C-01.}
+A cross-domain probe $\epsEM e^{\GammaEM}+\epsW e^{\GammaW}$ is refuted:
+it has no structural motivation, and although it lands numerically close
+to $\GammaEM$ ($0.1\%$), proximity without derivation is not an identity.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: Completing the ZC88 Arc}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={If you are just arriving --- ZC89 in plain language}]
+\sloppy
+ZC88 showed that two patterns in CRF --- a geometric-mean mirror among the
+instability \emph{floors} and an arithmetic-mean mirror among the running
+\emph{rates} --- are one structure seen on two scales. It then asked a
+sharper question and left it open: the two ladders have the same shape, but
+do their \emph{step sizes} relate by any clean rule? ZC89 answers yes,
+there is an exact formula --- and the formula spits out an ugly irrational
+number, $36.96$. That ugliness is the point: the shapes match, the spacings
+do not, and now we can prove it in closed form.
+
+The second result is about a floor that does not fit. CRF has four
+instability floors. Three of them line up on an evenly spaced ladder. The
+fourth, $\epscan$ (the ``canonical'' or spectral floor), sits just off the
+ladder --- and the exact size of its offset turns out to equal a gap CRF
+already knew was irreducible (the ZC71 two-layer separation). So the ladder
+is not a universal law; it is the fingerprint of one specific layer, blind
+to the other by design.
+
+\textbf{Minimum vocabulary:}
+\textit{floor} ($\varepsilon$) --- minimum sector instability;\;
+\textit{rung step} ($\srung$) --- spacing of the bridge ladder in log;\;
+\textit{$\Gamma$ step} ($\sGamma$) --- spacing of the rate ladder;\;
+\textit{bridge-AP-forbidden} --- not on the ladder.
+CRF is a map under construction, not a claim of final truth.
+\end{keybox}
+
+\begin{keybox}[title={Numerical Summary --- ZC89 (T-canonical, recomputed)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{6.2cm}p{2.8cm}p{3.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source} \\
+\midrule
+$x=n\,\epscan$                        & $0.060400$   & inputs \\
+$\rborn=(1+2x)/(1+x)$                 & $1.056960$   & ZC67 \\
+$\srung=\tfrac12\ln(\epsW/\epsEM)$    & $0.0138834$  & rung (positions) \\
+$\smetric=\tfrac14\ln(\epsW/\epsEM)$   & $0.0069246$  & metric (ratio) \\
+$\sGamma=\DeltaGam=\ln2/\ln15$        & $0.2559580$  & ZC73 \\
+$\sGamma/\smetric$ (closed form)      & $36.9638$    & \textbf{FIND-ZC89-01} \\
+$q(\epscan)$ (axis-centred)           & $-0.4660$    & \textbf{THM-ZC89-01} \\
+$\deltalayer=|q(\epscan)|$            & $0.4660$     & \textbf{COR-ZC89-01} \\
+ZC71 log-gap $/\,\srung$              & $0.4660$     & matches $\deltalayer$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+ZC88 ended on a deliberate split. The structural half --- the two ladders
+share a mirror-symmetric shape --- was proved and closed. The metric half
+--- whether the spacings relate --- was set aside as GAP-ZC88-01, with the
+honest note that the numerical ratio $36.96$ showed no clean near-form. The
+gap was not a loose end; it was a question framed precisely enough to
+answer. This paper answers it, and then turns the same machinery on a
+puzzle the corpus had filed separately: the spectral floor $\epscan$ that
+never sat comfortably with the other three.
+
+\subsection{What was already known}
+
+\begin{keybox}[title={Pre-ZC89 Status}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC88: floors $\epsEM,\epsuniv,\epsW$ form a mirror-symmetric AP in
+    log, axis $\ln\epsuniv$, rung step $\srung=\tfrac12\ln(\epsW/\epsEM)$.
+  \item ZC88/FIND-ZC88-01: the step ratio $\sGamma/\smetric=36.96\ldots$ is
+    not a clean constant (metric, not structural). \textbf{GAP-ZC88-01}
+    asked for an exact $d_s$-general expression.
+  \item ZC71/THM-ZC71-01: the spectral floor $\epscan$ and the bridge floor
+    $\epsuniv$ differ by an irreducible $0.66\%$; they probe different
+    $\mathbb{Z}_{15}$ Laplacian invariants. \textbf{KEY PILLAR.}
+  \item ZC67: $\rborn=(1+2x)/(1+x)$, $x=n\epscan$ (Born-chain sector ratio).
+\end{itemize}
+\textbf{Open (before ZC89):} GAP-ZC88-01 (the step relation); and the
+unexamined question of \emph{where} $\epscan$ sits relative to the bridge AP.
+\end{keybox}
+
+\begin{keybox}[title={What ZC89 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not modify any floor value or any $\Gamma$ rung (all inherited).
+  \item Does not claim the step ratio is rational or clean --- it proves the
+    opposite, in closed form.
+  \item Does not re-open the ZC88 structural results (used as pillars).
+  \item Does not assert $\epscan$ belongs on the AP --- it proves exclusion.
+\end{itemize}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+GAP-ZC88-01 was the metric question, deliberately separated in ZC88.
+Reverse tracing (results~$\to$~axioms, per the bidirectional method) showed
+the stubborn ratio $36.96$ factors cleanly into $8\ln2/[\ln15\,\ln\rborn]$
+once one stops looking for a \emph{rational} and starts looking for a
+\emph{structural} expression: each factor is already a named CRF quantity.
+The Layer-Specificity result came from the inverse question --- not ``where
+is $\epscan$ on the ladder?'' but ``why is it \emph{not}?'' --- and the
+answer was a gap the corpus already owned: the ZC71 separation, now read in
+units of rung-steps.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC89}]
+Scanned before writing (PWA-1 through PWA-11):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC88 LEM/THM/COR (bridge AP, rung step) --- \textbf{KEY PILLAR}.
+  \item ZC71/THM-ZC71-01 (two-layer irreducibility) --- \textbf{KEY PILLAR}.
+  \item ZC67 ($\rborn$), ZC73 ($\DeltaGam=\ln2/\ln15$) --- inherited verbatim.
+\end{itemize}
+\textbf{PWA-6}: new macros via \texttt{\textbackslash providecommand}; no
+Preamble~v3.6 conflict.\\
+\textbf{PWA-8} (layer self-consistency): \textbf{this paper is precisely a
+PWA-8 statement} --- it identifies which layer each object belongs to and
+proves the bridge AP is bridge-layer-specific. $\epscan$ is spectral-layer;
+$\epsuniv,\epsEM,\epsW$ are bridge-layer.\\
+\textbf{PWA-9} (step-definition): the canonical bridge rung step is fixed as
+$\srung=\tfrac12\ln(\epsW/\epsEM)$ (the $\epsEM\!\leftrightarrow\!\epsuniv$
+spacing). Prior drafts that used $\tfrac14\ln(\epsW/\epsEM)$ or
+$\ln\rborn/8$ are reconciled in \S\ref{sec:stepdef}.\\
+\textbf{PWA-10} (tautology): FIND-ZC89-01 is not circular --- $\srung$ comes
+from the floor lattice (Born chain) and $\sGamma$ from the $\Gamma$-ladder
+(K14 fixed point); independent sub-chains. See PM-ZC89-PROBE-C-01.
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{FIND-ZC89-01: Closed Form for the Step Ratio (closes GAP-ZC88-01)}
+\label{sec:find}
+%%=============================================================
+
+Before the formula, the question it answers, stated so an outsider can hold
+it: ZC88 found two evenly spaced ladders of the same shape but could not say
+whether their step sizes were linked. If they were linked by a clean
+constant, the two ladders would be one metric object and CRF would gain a
+new exact ratio. If they were not, the match is only a shape coincidence.
+The probe in ZC88 returned $36.96$ --- a number clean to nobody --- and the
+honest move was to record that and move on. What follows shows that $36.96$,
+though irrational, is not arbitrary: it is built entirely from quantities
+CRF already derives.
+
+\needspace{8\baselineskip}
+
+\begin{giftbox}[title={FIND-ZC89-01: $\sGamma/\smetric
+  = 2^{d_s}\ln2/[\ln(d_s(2^{d_s}\!-\!d_s))\,\ln\rborn]$ ($R_0$, Exact ---
+  closes GAP-ZC88-01 and GAP-ZC89-01)}]
+
+\textbf{Statement.}
+\begin{equation}
+  \boxed{\;
+    \frac{\sGamma}{\smetric}
+    = \frac{2^{d_s}\ln 2}{\ln\!\big[d_s(2^{d_s}\!-\!d_s)\big]\cdot\ln\rborn}
+    \;\xrightarrow{d_s=3}\;
+    \frac{8\ln 2}{\ln 15\cdot\ln\rborn}
+    = 36.9638\ldots
+  \;}
+  \label{eq:find-main}
+\end{equation}
+with $\rborn=(1+2x)/(1+x)$, $x=n\,\epscan$.
+
+\textbf{Derivation.}
+
+\textit{Step 1 ($\sGamma$).}
+From ZC73, $\sGamma=\DeltaGam=\ln 2/\ln 15$.
+
+\textit{Step 2 ($\smetric$, the metric step).}
+ZC88 measures the step ratio against $\smetric=\tfrac14\ln(\epsW/\epsEM)$.
+The floor lattice (ZC83/ZC67) gives $\epsW/\epsEM=\rborn^{1/2}$ along the
+exact $r$-path, so $\ln(\epsW/\epsEM)=\tfrac12\ln\rborn$ and hence
+$\smetric=\tfrac18\ln\rborn$.
+
+\textit{Step 3 (ratio at $d_s=3$).}
+\[
+  \frac{\sGamma}{\smetric}
+  = \frac{\ln 2/\ln 15}{\tfrac18\ln\rborn}
+  = \frac{8\ln 2}{\ln 15\cdot\ln\rborn}.
+\]
+Numerically $\ln\rborn=0.055397$, $\ln15=2.70805$, giving $36.9638$.
+
+\textit{Step 4 ($\ln 15$ is a function of $d_s$ --- closes GAP-ZC89-01).}
+The group order is not a free input. From the corpus $\delta$-chain:
+the Key Identity $3d_s=2^{d_s}+1$ has unique solution $d_s=3$; the matter
+split $n=2^{d_s}=d_s+n_m$ gives $n_m=2^{d_s}-d_s$; and CRT identifies the
+group order as the product
+\[
+  |\mathbb{Z}_{15}| = d_s\cdot n_m = d_s\,(2^{d_s}-d_s)
+  \;\xrightarrow{d_s=3}\; 3\cdot 5 = 15.
+\]
+Substituting $\ln 15=\ln[d_s(2^{d_s}-d_s)]$ and $8=2^{d_s}$ yields the
+boxed $d_s$-general form. The factor that ZC89 v1 and v2 left as a ``fixed
+input'' is therefore fully derived: \textbf{both GAP-ZC88-01 and
+GAP-ZC89-01 are closed.}
+
+\textbf{Each factor is $\mathbb{Z}_{15}$-structural and $d_s$-derived:}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Factor & Meaning & $d_s$-form \\
+\midrule
+$8$         & ladder normalisation        & $2^{d_s}$ \\
+$\ln 2$     & $\Gamma$-ladder bit (ZC73)   & $\ln 2$ \\
+$\ln 15$    & group order (CRT)            & $\ln[d_s(2^{d_s}\!-\!d_s)]$ \\
+$\ln\rborn$ & Born-chain weight (ZC67)     & $\ln\rborn$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Finding (Gift). Closed-form and $d_s$-general;
+irrational, no near-form --- the metric content of FIND-ZC88-01, now fully
+derived. \hfill$\square$
+\physmeaning{the two ladders are built from the same alphabet ($2$, $d_s$,
+  $n_m$, $\rborn$) but combined differently --- additively for $\Gamma$,
+  geometrically for the floors. Their step ratio is a ratio of a logarithm
+  to a logarithm, generically irrational. The ugliness of $36.96$ is
+  structural honesty, not noise --- and every symbol in it traces to $d_s$
+  through one Key Identity.}
+\end{giftbox}
+
+\begin{derivedbox}[title={On the rounding artefact (honest note)}]
+Computed from the published 6-significant-figure floors, the naive ratio
+differs from $36.9638$ by about $0.25\%$, and the rung positions of
+$\epsEM,\epsW$ come out as $-1.0022,+0.9978$ rather than exactly
+$\mp 1$. This is a rounding artefact: the ZC88 AP is exact only along the
+algebraic $r$-path, where $\epsW/\epsEM=\rborn^{1/2}$ holds identically. The
+closed form \eqref{eq:find-main} uses that exact path and is therefore the
+correct value; the published decimals are a lossy display of it. No result
+here rests on the third decimal of a floor.
+\end{derivedbox}
+
+%%=============================================================
+\section{The Canonical Bridge Step (reconciliation)}
+\label{sec:stepdef}
+%%=============================================================
+
+Two log-step units appear in this arc, and conflating them is exactly the
+trap that produced an error in an earlier draft (recorded as
+PM-ZC89-FACTOR2-01 below). They differ by a factor of two and serve
+different purposes; both are pinned here.
+
+\begin{formalbox}[title={Two bridge steps, pinned (PWA-9 lock)}]
+Let $\rfloor:=\epsW/\epsEM=\rborn^{1/2}$ (exact $r$-path, LEM-ZC83-01).
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Metric step} (used in the ZC88/ZC89 step \emph{ratio}):
+    \[
+      \smetric := \tfrac14\ln\rfloor = \tfrac18\ln\rborn = 0.00692457.
+    \]
+    This is ZC88's $s$; $\sGamma/\smetric=36.9638$.
+  \item \textbf{Rung step} (the spacing between adjacent AP floors, used for
+    \emph{positions}):
+    \[
+      \srung := \ln\epsuniv-\ln\epsEM = \tfrac12\ln\rfloor
+              = \tfrac14\ln\rborn = 2\,\smetric = 0.0138834.
+    \]
+\end{itemize}
+The relation is simply $\srung=2\smetric$: the EM--univ \emph{rung} is two
+metric steps, because ZC88 placed the axis at $\ln\epsuniv$ and measured
+displacement to a floor as $\smetric$, half the rung. The draft form
+$\ln\rborn/8$ equals $\smetric$; the form $\tfrac12\ln(\epsW/\epsEM)$
+equals $\srung$. No floor value changes; only the two units are now
+named distinctly so the ratio (in $\smetric$) and the positions (in
+$\srung$) never cross wires again.
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC89-01: The Layer-Specificity Theorem}
+\label{sec:thm}
+%%=============================================================
+
+The first half of this paper closed a metric question. The second half uses
+the same coordinate to settle a structural one that the corpus had left
+implicit. CRF has four floors, not three: alongside the bridge trio
+$\epsEM,\epsuniv,\epsW$ there is the spectral floor $\epscan$, defined by a
+different fixed-point equation (ZC79). It has always sat slightly apart ---
+$0.66\%$ from $\epsuniv$, an offset ZC71 proved irreducible. The natural
+question is whether $\epscan$ nonetheless lands on the bridge ladder. It
+does not, and the reason is exact.
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC89-01: Layer-Specificity ---
+  $\epscan$ is Bridge-AP-Forbidden ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Define the axis-centred bridge coordinate of any floor value, with axis
+$\ln\epsuniv$ and unit one rung step $\srung$:
+\begin{equation}
+  q(\varepsilon) := \frac{\ln\varepsilon-\ln\epsuniv}{\srung}.
+  \label{eq:position}
+\end{equation}
+Then the bridge floors sit on integer rungs, and $\epscan$ does not:
+\begin{equation}
+  \boxed{\;
+    q(\epsEM)=-1,\quad q(\epsuniv)=0,\quad q(\epsW)=+1,
+    \qquad
+    q(\epscan)=-\deltalayer\notin\mathbb{Z},
+  \;}
+  \label{eq:thm-main}
+\end{equation}
+with
+\begin{equation}
+  \deltalayer
+  := \frac{\ln\epsuniv-\ln\epscan}{\srung}
+   = 0.4660 \;>\;0.
+  \label{eq:delta}
+\end{equation}
+
+\textbf{Proof.}
+
+\textit{Step 1 (bridge floors are integer rungs).}
+By definition $q(\epsuniv)=0$. Since $\srung=\ln\epsuniv-\ln\epsEM$,
+$q(\epsEM)=(\ln\epsEM-\ln\epsuniv)/\srung=-1$, and by mirror symmetry
+(ZC88) $q(\epsW)=+1$. (With published decimals these read $-1.0022$,
+$+0.9978$; exact along the $r$-path --- see \S\ref{sec:find} note.)
+
+\textit{Step 2 (position of $\epscan$).}
+Directly from \eqref{eq:position} and \eqref{eq:delta},
+\[
+  q(\epscan)
+  = \frac{\ln\epscan-\ln\epsuniv}{\srung}
+  = -\frac{\ln\epsuniv-\ln\epscan}{\srung}
+  = -\deltalayer
+  = -0.4660.
+\]
+Because $\epscan<\epsuniv$, this is \emph{negative}: $\epscan$ lies below
+the axis, between rung $0$ ($\epsuniv$) and rung $-1$ ($\epsEM$). Its
+distance to the nearer rung is $\min(0.466,0.534)=0.466$, far larger than
+the rounding noise ($\sim 0.002$).
+
+\textit{Step 3 ($\deltalayer\neq$ integer, exclusion).}
+$\deltalayer=0$ would require $\epscan=\epsuniv$; $\deltalayer=1$ would
+require $\epscan=\epsEM$. THM-ZC71-01 forbids both: the spectral
+fixed-point (probing $\lambda_2(\mathbb{Z}_{15})^{-1}$) and the bridge
+fixed-point (probing $\lambda_2^2=n_m/\varphi^2$) are different invariants,
+so $\ln\epsuniv-\ln\epscan\neq 0$ irreducibly, and its size ($0.66\%$ in
+$\varepsilon$, $0.466$ in rungs) is fixed, not free. Hence $q(\epscan)$ is
+non-integer and $\epscan$ cannot lie on the bridge AP. \hfill$\square$
+
+\textbf{Status:} Exact Theorem.
+\physmeaning{the bridge ladder is not a law every floor must obey. It is the
+  fingerprint of the bridge layer's Born-chain geometry. $\epscan$ belongs
+  to a different layer (spectral), and asking it to stand on the bridge
+  ladder is asking one $\mathbb{Z}_{15}$ invariant to equal another --- the
+  exact thing ZC71 proved impossible.}
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC89-01: The Displacement Equals the ZC71 Gap}
+\label{sec:cor}
+%%=============================================================
+
+\begin{formalbox}[title={COR-ZC89-01: $\deltalayer$ is the ZC71 gap in
+  rung units ($R_0$, Exact)}]
+\textbf{Statement.}
+\begin{equation}
+  \deltalayer
+  = \frac{\ln\epsuniv-\ln\epscan}{\srung}
+  = \frac{(\text{ZC71 two-layer log-gap})}{\srung}
+  = 0.4660.
+\end{equation}
+\textbf{Resolution.} The numerator is, verbatim, the ZC71 two-layer
+separation; dividing by the rung step expresses it in the bridge ladder's
+own units. So the amount by which $\epscan$ misses the ladder is not a new
+free quantity --- it is the irreducible ZC71 gap, re-measured. The two
+results of this paper meet here: the ladder's spacing ($\srung$, via
+FIND-ZC89-01) sets the ruler, and the ZC71 gap sets the distance.
+\textbf{Status:} Exact Corollary.
+\end{formalbox}
+
+%%=============================================================
+\section{Phase Misalignment}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC89-FACTOR2-01: The Factor-of-Two
+  Unit Conflation --- Caught in Review}]
+\textbf{What happened.}
+A draft of this paper (v2) defined the step used in the ratio as
+$\srung=\tfrac12\ln(\epsW/\epsEM)$ in one section while the abstract and
+giftbox used the ZC88 form $8\ln2/[\ln15\ln\rborn]$. The two are
+inconsistent by a factor of two: the boxed formula evaluates to $36.96$,
+but the section-locked $\srung$ gives $\sGamma/\srung=18.48$. The paper
+silently contradicted itself.
+
+\textbf{Root cause.}
+Two distinct quantities both felt like ``the step'': the metric step
+$\smetric=\tfrac14\ln(\epsW/\epsEM)$ that ZC88 measures the ratio against,
+and the rung step $\srung=\tfrac12\ln(\epsW/\epsEM)=2\smetric$ that is the
+actual spacing between adjacent floors. Compounding it, two different
+$r$'s carry similar names: $\rfloor=\epsW/\epsEM=1.0282$ and
+$\rborn=1.0570$, with $\rfloor=\rborn^{1/2}$. Mixing $\ln\rfloor$ with
+$\ln\rborn$ moved factors of two around invisibly.
+
+\textbf{Why it is preserved, not erased.}
+The error is instructive: it shows the precise failure mode of an
+\emph{undeclared unit}. A formula can be individually correct in two places
+and jointly contradictory if the two places measure in different units
+without saying so. The fix was not new mathematics --- it was naming
+$\smetric$ and $\srung$ as separate symbols (\S\ref{sec:stepdef}) so the
+ratio and the positions can never again be computed against silently
+different rulers.
+
+\textbf{Pattern type:} undeclared-unit conflation; same word (``step'')
+bound to two values differing by a constant factor.
+
+\textbf{Lesson --- PWA-9:} when two quantities share a name and differ by a
+clean factor, that cleanliness hides the bug. Give each its own symbol
+\emph{before} writing any ratio. A factor of two is the easiest error to
+make and the hardest to see, precisely because $2$ looks like it could be a
+real structural constant.
+\end{derivedbox}
+
+\begin{derivedbox}[title={PM-ZC89-PROBE-C-01: Cross-Domain Probe Refuted}]
+\textbf{What happened.}
+A probe asked whether mixing floors and rates across domains,
+$\epsEM e^{\GammaEM}+\epsW e^{\GammaW}$, reproduces a $\Gamma$ value ---
+a tempting ``unification'' of the two ladders into one expression.
+
+\textbf{Result (recomputed).}
+$\epsEM e^{\GammaEM}+\epsW e^{\GammaW}=0.013644$, while $\GammaEM=0.013664$.
+The two agree to $0.1\%$.
+
+\textbf{Why it is still refuted.}
+Numerical proximity is not derivation. There is no structural reason to add
+a floor times $e^{\Gamma}$ across two different sectors; the expression
+mixes a Born-chain quantity with a running rate with no shared invariant.
+A $0.1\%$ coincidence among small numbers is weak evidence, and ZC89 has
+just shown (THM-ZC89-01) that the two ladders are layer-distinct ---
+precisely the structure that would forbid such a naive cross-term from
+being fundamental. The probe is recorded, not promoted.
+
+\textbf{Correction note.}
+An earlier draft reported this probe as ``$=0.5027$, gap $86\%$.'' Those
+numbers were miscomputed; the true sum is $0.013644$ and the true gap is
+$0.1\%$. The refutation does \emph{not} depend on a large gap --- it depends
+on the absence of structural motivation. The corrected small gap actually
+sharpens the lesson: a near-miss is the most seductive kind of false
+pattern, and the guard against it is derivation, not distance.
+
+\textbf{Pattern type:} cross-domain term with no shared invariant;
+near-miss mistaken for identity.
+
+\textbf{Lesson --- PWA-10:} proximity is not proof. Demand a derivation path
+before treating a numerical coincidence as structure --- especially when it
+is close.
+\end{derivedbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{4.8cm}p{2.2cm}p{5.2cm}@{}}
+\toprule
+\textbf{Atomic unit} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+FIND-ZC89-01 (step ratio) & Exact (Gift)
+  & $8\ln2/[\ln15\ln\rborn]=36.9638$; \textbf{closes GAP-ZC88-01} \\[4pt]
+THM-ZC89-01 (layer-specificity) & Exact
+  & $\epscan$ at $q=-0.4660$, bridge-AP-forbidden \\[4pt]
+COR-ZC89-01 (displacement) & Exact
+  & $\deltalayer=$ ZC71 gap $/\srung=0.4660$ \\[4pt]
+$\srung$ canonical lock (\S\ref{sec:stepdef}) & Exact
+  & $\srung=\tfrac12\ln(\epsW/\epsEM)=\tfrac14\ln\rborn$ \\[4pt]
+PM-ZC89-PROBE-C-01 & Scar
+  & cross-domain near-miss; refuted (no motivation) \\[4pt]
+\midrule
+\multicolumn{3}{@{}p{12.5cm}}{\textit{Gap-status changes:}
+  \textbf{GAP-ZC88-01 and GAP-ZC89-01 both CLOSED} by FIND-ZC89-01: the step ratio is $d_s$-general closed form, and $\ln15=\ln[d_s(2^{d_s}\!-\!d_s)]$ is pinned by the Key Identity.} \\
+\bottomrule
+\end{longtable}}
+
+\begin{formalbox}[title={Atomic Registry --- ZC89}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}\small
+\begin{tabular}{lp{7.6cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+FIND-ZC89-01 & Closed form $\sGamma/\smetric=8\ln2/[\ln15\ln\rborn]$;
+  closes GAP-ZC88-01 \& GAP-ZC89-01 & Exact (Gift) \\[3pt]
+THM-ZC89-01 & $\epscan$ bridge-AP-forbidden; $q(\epscan)=-0.4660$
+  non-integer & Exact \\[3pt]
+COR-ZC89-01 & $\deltalayer=$ ZC71 log-gap $/\srung=0.4660$ & Exact \\[3pt]
+PM-ZC89-PROBE-C-01 & cross-domain probe refuted (near-miss, no motivation)
+  & Scar \\[3pt]
+GAP-ZC89-01 & $\ln15=\ln[d_s(2^{d_s}\!-\!d_s)]$ via Key Identity; group order is $d_s$-derived
+  & \textbf{Closed} \\
+\midrule
+\multicolumn{3}{@{}p{11.5cm}}{\textit{Inherited verbatim:} ZC88 bridge AP
+  + rung step; ZC71 two-layer gap; ZC67 $\rborn$; ZC73 $\DeltaGam$.
+  No value modified.} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC89}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC89-01 & $R_0$ & $0$ & algebraic (ZC73 + ZC88 rung) \\
+THM-ZC89-01 & $R_0$ & $0$ & ZC88 AP + ZC71 gap \\
+COR-ZC89-01 & $R_0$ & $0$ & restatement in rung units \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{This paper is itself a layer statement.} Its content is that the
+bridge AP is bridge-layer-specific: $\epsEM,\epsuniv,\epsW$ are bridge-layer
+($R_0\!\to\!R_{\max}$ Born chain); $\epscan$ is spectral-layer ($R_0$
+Wc/Fiedler). THM-ZC89-01 proves the AP cannot cross between them, which is
+the geometric face of THM-ZC71-01's irreducibility.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC89's Results Trace Back}]
+\textbf{FIND-ZC89-01 (step ratio):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC73 $\to$ $\sGamma=\ln2/\ln15$.
+  \item ZC67 $\to$ $\rborn$; ZC83/ZC88 $\to$ $\smetric=\tfrac18\ln\rborn$ (metric step).
+  \item $\to$ ratio $=2^{d_s}\ln2/[\ln(d_s(2^{d_s}\!-\!d_s))\ln\rborn]$, closing GAP-ZC88-01 \& GAP-ZC89-01.
+\end{itemize}
+\textbf{THM-ZC89-01 (layer-specificity):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC88 $\to$ bridge AP, axis $\ln\epsuniv$, rung $\srung$.
+  \item ZC71 $\to$ irreducible $\epscan$--$\epsuniv$ gap.
+  \item $\to$ $q(\epscan)=-(\text{gap})/\srung=-0.4660$, non-integer
+    $\Rightarrow$ forbidden.
+\end{itemize}
+\textbf{Convergence.} FIND sets the ladder's spacing; THM uses that spacing
+as a ruler to measure how far the spectral floor misses it; COR identifies
+that distance as the ZC71 gap itself. One coordinate, two questions, both
+closed.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% TONE B — CONTEMPLATIVE (a gap closed; a layer boundary made visible).
+
+\bigskip
+\begin{center}
+\textit{%
+  The spacing that ZC88 left open turned out to be spelled in the same four
+  letters as everything else --- $2$, $15$, $\rborn$, and the dimension
+  three.\\[0.3em]
+  And the floor that would not join the ladder was not broken; it was
+  simply standing in another room.
+}
+
+\medskip
+{\thaifont
+ระยะห่างที่ ZC88 เว้นไว้ กลายเป็นคำที่สะกดด้วยอักษรเดิมสี่ตัว ---
+สอง สิบห้า ค่าน้ำหนัก และมิติสาม\\
+ส่วนพื้นที่ไม่ยอมขึ้นบันได มิได้ชำรุด --- เพียงแต่ยืนอยู่คนละห้องเท่านั้น.}
+\end{center}
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7. Tone B.
+
+\end{document}

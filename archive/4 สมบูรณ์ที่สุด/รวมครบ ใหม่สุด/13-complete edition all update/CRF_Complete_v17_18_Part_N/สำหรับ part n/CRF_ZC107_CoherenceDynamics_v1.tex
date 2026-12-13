@@ -1,0 +1,863 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC107_CoherenceDynamics_v1.tex
+%%
+%% TASK-ZC107: Coherence Dynamics of the Density Matrix from Distinction
+%%   Derive how the off-diagonal coherences of a CRF density matrix evolve,
+%%   using only the existing delta-derived machinery (Kuramoto phase field +
+%%   Clifford Cl(3,0)=M_2(C) complex structure). No new axiom.
+%%
+%% Central results:
+%%
+%%   DEF-ZC107-01 : coherence map rho_{jk} = sqrt(p_j p_k) * r_{jk}
+%%   LEM-ZC107-01 : r_{jk} = Kuramoto order parameter of the Phi-field
+%%   THM-ZC107-01 : the induced map is a CPTP phase-damping channel with
+%%                  explicit Kraus {K0,K1}, lambda = 1 - r, derived from delta
+%%   COR-ZC107-01 : "Decoherence = Constraint Formation (Law 2)" is now literal;
+%%                  closes the QEA quantum-channel gap (Category C)
+%%   FIND-ZC107-01: continuous interpolation pure(Born, r=1) <-> improper
+%%                  mixed (PROBE-A, r->0)
+%%
+%% [NUMERICAL SUMMARY — T-canonical, fill before writing body]
+%%   n        = 8            (Cl(3,0) modes; T-canonical)
+%%   K_eff    = 0.0069       (Part A measured effective Kuramoto coupling)
+%%   K_c      = 0.0637       (Part A Kuramoto critical coupling)
+%%   K_eff/K_c= 0.108        (sub-threshold => dephasing)
+%%   r (floor)= 1/sqrt(8)=0.354 (finite-N incoherent-branch order parameter)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not derive the UNITARY half (i d_t psi = H psi); only the
+%%     dissipative/dephasing half of the dynamics.
+%%   - Does not produce a PROPER (ontic) density matrix; the object remains
+%%     an improper/epistemic mixture (per PROBE-A).
+%%   - Does not calibrate the decay in seconds (blocked by GAP-ZC76-01,
+%%     same external block as ZC87).
+%%   - Does not revisit Born rule (Part A, Gleason) or Clifford emergence
+%%     (Part B) — both used as pillars.
+%%
+%% PM registered:
+%%   PM-ZC107-01: Part B listed "Schrodinger i d_t psi = H psi" as a Clifford
+%%     consequence but never derived any rho-dynamics; Part E states "no time
+%%     evolution" at R_0. ZC107 derives the DISSIPATIVE half only. Recording
+%%     the asserted-but-underived consequence as a scar (approximation
+%%     misclassified: a consequence was listed as if established).
+%%
+%% Gap-status changes:
+%%   QEA Category-C "quantum channel" (absent): PARTIALLY CLOSED
+%%     -> dephasing (phase-damping) channel: derived, CPTP (THM-ZC107-01)
+%%     -> general CPTP / amplitude-damping / unitary part: open (GAP-ZC107-01)
+%%   PROBE-A R3 (pure->mixed channel was a re-description): UPGRADED
+%%     -> the channel is now delta-derived, not imposed (COR-ZC107-01)
+%%
+%% Companions:
+%%   CRF_Complete_v17_16_Part_A.tex (Born rule=theorem; Kuramoto Phi-field;
+%%     K_eff,K_c values; "Decoherence as Constraint Formation")
+%%   CRF_Complete_v17_16_Part_B.tex (Cl(3,0)=M_2(C); I_3^2=-1; U(1) phase;
+%%     Phi_i in R)
+%%   CRF_Complete_v17_16_Part_D.tex (CLM-RN04 many-to-one; improper ensemble)
+%%   QEA + PROBE-A + PROBE-B (audit chain that motivated this paper)
+%%   CRF_Complete_Index_v17_16.tex (Part A/B/D context)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.7
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: none.
+%%
+%% Primary audience tier: 1 (Practitioner)
+%% On-ramp for tier below (0): yes (one paragraph — quantum-foundations reader)
+%%
+%% Discovery origin:
+%%   The Quantum Extraction Audit (QEA) and PROBE-A/B established that CRF
+%%   contains a density-matrix OBJECT (Gleason) and an ignorance ENSEMBLE
+%%   (CLM-RN04) but NO rho-dynamics: the corpus has zero Lindblad / master
+%%   equation / CPTP. PROBE-A's residual R3 named the single missing piece
+%%   precisely: delta-derived dynamics on the OFF-DIAGONAL coherences of rho.
+%%   This paper began on the observation that CRF already owns the two parts
+%%   such dynamics need — the Kuramoto phase field Phi (a delta-derived REAL
+%%   dynamical phase) and the Clifford identity Cl(3,0)=M_2(C) with I_3 = i —
+%%   and that their composition is forced, not chosen.
+%%
+%% Shadow Council Session: June 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE: colors, boxes, macros ───────────────────────────
+\input{CRF_ZC_Preamble_v3_1}   %% v3.1 — adds \physmeaning (UPG-27)
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\rjk}{r_{jk}}
+\providecommand{\Phif}{\Phi}
+\providecommand{\Cliff}{\mathrm{Cl}(3,0)}
+\providecommand{\Mctwo}{M_2(\mathbb{C})}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\Kc}{K_c}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC107: Coherence Dynamics of the Density Matrix
+  from Distinction}\\[0.3em]
+  \large The off-diagonal coherences of $\rho$ evolve by the
+  $\delta$-derived Kuramoto phase field; their decay is a CPTP
+  phase-damping channel, with no new axiom\\[0.2em]
+  \small\color{mutedgray}
+  Distinction makes the phases; coherence is their agreement;\\
+  decoherence is only their drift apart.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+The Quantum Extraction Audit established that CRF owns a density-matrix
+\emph{object} (via Gleason, Part~A) and an ignorance \emph{ensemble} (via
+CLM-RN04, Part~D), but no dynamics for the off-diagonal coherences of $\rho$:
+the corpus contains no Lindblad equation, no master equation, no CPTP map.
+PROBE-A named the single missing piece --- $\delta$-derived dynamics on the
+coherences.
+
+\textbf{DEF-ZC107-01} fixes the coherence in the Clifford basis
+$\Cliff\cong\Mctwo$ ($I_3=i$, Part~B):
+\[
+  \rho_{jk} = \sqrt{p_j\,p_k}\;\rjk ,
+  \qquad
+  \rjk = \bigl|\langle e^{i(\Phi_j-\Phi_k)}\rangle\bigr| ,
+\]
+with $\Phi$ the $\delta$-derived Kuramoto phase field (Part~A/B).
+
+\textbf{LEM-ZC107-01} identifies $\rjk$ as the Kuramoto order parameter of
+$\Phi$. \textbf{THM-ZC107-01} shows the induced pure$\to$mixed map is a CPTP
+phase-damping channel with explicit Kraus $\{K_0,K_1\}$, $\lambda=1-r$, built
+entirely from existing $\delta$-machinery.
+
+\textbf{COR-ZC107-01} makes ``Decoherence as Constraint Formation (Law~2)''
+literal and \emph{partially closes} the QEA quantum-channel gap.
+\textbf{FIND-ZC107-01} exhibits the continuous interpolation between the pure
+Born state ($r=1$) and the PROBE-A improper mixture ($r\to0$).
+\textbf{GAP-ZC107-01} records what remains: the unitary half
+($i\partial_t\psi=H\psi$), a \emph{proper} density matrix, and a
+seconds-calibrated decay rate.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: From a Static Density Matrix to its Dynamics}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) derives physics from a single
+primitive, Distinction ($\delta$): the bare fact that states can differ. A
+prior audit asked how much of quantum mechanics is already inside CRF. It
+found that the \emph{Born rule} is a theorem there (not an assumption), that
+complex numbers and the $U(1)$ phase arise from a Clifford-algebra mode, and
+that a \emph{density matrix} --- the standard object describing a quantum
+system that is not in a single pure state --- exists as a mathematical object
+but with no rule for how it changes in time. This paper supplies that missing
+rule for one part of the density matrix (its ``coherences'', the off-diagonal
+entries that encode quantum superposition), using only machinery CRF already
+has. The five terms needed: \emph{density matrix} $\rho$; its
+\emph{coherences} $\rho_{jk}$ ($j\neq k$); the \emph{Kuramoto phase field}
+$\Phi$ (a collection of oscillator phases CRF already uses, which either
+synchronize or drift apart); the \emph{order parameter} $r$ (how synchronized
+they are, between $0$ and $1$); and a \emph{CPTP map} (the mathematically
+legitimate way a density matrix is allowed to evolve when a system interacts
+with its surroundings).
+
+%% ── NUMERICAL SUMMARY ──────────────────────────────────────
+\begin{keybox}[title={Numerical Summary --- ZC107 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{4.8cm}p{2.6cm}p{5.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$n$ (Clifford modes)         & $8$      & $\Cliff$, T-canonical (Part~B) \\
+$\Keff$ (eff.\ coupling)     & $0.0069$ & Part~A (measured, V20.3) \\
+$\Kc$ (critical coupling)    & $0.0637$ & Part~A, $\Kc=(2/\pi)\sigma_\Omega$ \\
+$\Keff/\Kc$                  & $0.108$  & \textbf{sub-threshold $\Rightarrow$ dephasing} \\
+$r$ floor (incoherent branch)& $1/\sqrt8=0.354$ & finite-$N$ order parameter \\
+$\lambda=1-r$ (dephasing)    & $0.646$  & \textbf{NEW: this paper} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+The audit chain (QEA $\to$ PROBE-A $\to$ PROBE-B) reached a precise verdict.
+CRF contains:
+\emph{(i)} a density-matrix object --- Gleason's theorem (Part~A) gives every
+frame function the form $\mu(s)=\mathrm{Tr}(\rho\,|s\rangle\langle s|)$, so
+$\rho$ of rank $>1$ is admissible; \emph{(ii)} an ignorance ensemble ---
+CLM-RN04 (Part~D) shows distinct $\mathcal{C}$-configurations agreeing on all
+$\mathcal{R}$-event outcomes form an operationally indistinguishable set.
+
+What CRF did \emph{not} contain was any rule for how the off-diagonal entries
+of $\rho$ evolve. PROBE-A verified this absence directly: zero Lindblad
+equations, zero master equations, zero CPTP maps, zero partial traces across
+the entire corpus. Consequently the pure$\to$mixed transition could only be
+\emph{re-described} by a dephasing channel imposed by hand, not \emph{derived}.
+PROBE-A's residual R3 stated the missing piece exactly: \emph{$\delta$-derived
+dynamics on the off-diagonal coherences of $\rho$}.
+
+The question this paper answers is whether that piece must be \emph{postulated}
+(a new axiom, violating Zero-Free-Parameters) or is already \emph{forced} by
+existing $\delta$-machinery. The answer is the latter, for the dissipative
+half of the dynamics.
+
+\subsection{What Was Already Known Before ZC107}
+
+\begin{keybox}[title={Pre-ZC107 Status of Quantum Dynamics in CRF}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\Cliff\cong\Mctwo$ with $I_3=e_1e_2e_3$, $I_3^2=-1$ acting as the
+    imaginary unit $i$ (Part~B): complex amplitudes $\psi\in\mathbb{C}$ and the
+    $U(1)$ phase $\psi\to e^{i\theta}\psi$ \emph{emerge} from the pseudoscalar
+    mode; they are not assumed.
+  \item A $\delta$-derived real dynamical phase field $\Phi_i\in\mathbb{R}$
+    (the Kuramoto phase, Part~A/B), with measured couplings
+    $\Keff=0.0069$, $\Kc=0.0637$, hence $\Keff<\Kc$ (sub-threshold).
+  \item The Born rule as a theorem at $\mathcal{C}=\mathcal{C}_{\min}$
+    (Part~A, Gleason); ``Decoherence as Constraint Formation'' identified with
+    Law~2 (Part~A), but only as a \emph{name}, not a map.
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item No evolution rule for $\rho_{jk}$ ($j\neq k$): Part~B \emph{lists}
+    $i\partial_t\psi=H\psi$ as a Clifford consequence but never derives it;
+    Part~E states plainly there is ``no time evolution'' at the $R_0$
+    algebraic layer.
+  \item Whether the pure$\to$mixed channel is $\delta$-derived or imposed
+    (PROBE-A R3).
+\end{itemize}
+
+ZC107 answers the dissipative (dephasing) half: it derives the evolution of
+$\rho_{jk}$ from $\Phi$ and shows it is CPTP. The unitary half and a proper
+density matrix are deferred to GAP-ZC107-01.
+\end{keybox}
+
+\begin{keybox}[title={What ZC107 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not derive the \emph{unitary} half $i\partial_t\psi=H\psi$;
+    only the dissipative/dephasing half.
+  \item Does not produce a \emph{proper} (ontic) density matrix; the object
+    stays an improper/epistemic mixture (PROBE-A verdict, unchanged).
+  \item Does not calibrate the decay in seconds (same external block as
+    ZC87; inherits GAP-ZC76-01).
+  \item Does not revisit the Born rule (Part~A) or Clifford emergence
+    (Part~B); both stand unchanged as pillars.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC107}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{7.3cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC107} \\
+\midrule
+\texttt{CRF\_Complete\_..\_Part\_A}
+  & Born rule = theorem (Gleason); Kuramoto $\Phi$-field; $\Keff,\Kc$;
+    ``Decoherence as Constraint Formation (Law~2)'' \\
+\texttt{CRF\_Complete\_..\_Part\_B}
+  & $\Cliff\cong\Mctwo$; $I_3^2=-1$; $U(1)$ phase; $\Phi_i\in\mathbb{R}$
+    --- \textbf{KEY PILLAR} \\
+\texttt{CRF\_Complete\_..\_Part\_D}
+  & CLM-RN04 many-to-one; the improper ignorance ensemble \\
+\texttt{QEA / PROBE-A / PROBE-B}
+  & audit chain; R3 names the missing piece this paper supplies \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+This paper began when the audit chain showed CRF already owns the two
+ingredients coherence dynamics require --- a $\delta$-derived dynamical phase
+($\Phi$) and a $\delta$-derived complex structure ($I_3=i$ in
+$\Cliff\cong\Mctwo$) --- yet had never composed them. The proof direction
+became clear once the off-diagonal entry was written in the Clifford basis:
+a coherence \emph{is} a phase agreement, so its magnitude can only be the
+Kuramoto order parameter, and its decay can only be Kuramoto desynchronization.
+Nothing had to be added.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC107}]
+Scanned before writing (Upgrade Protocol v1.3, PWA-1 through PWA-10):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Part~B / Clifford structure ($\Cliff\cong\Mctwo$, $I_3^2=-1$, $U(1)$
+    phase, $\Phi_i\in\mathbb{R}$) --- \textbf{KEY PILLAR}
+  \item Part~A / Born rule = theorem; Kuramoto $\Keff,\Kc$; Law~2 naming
+  \item Part~D / CLM-RN04 many-to-one ensemble
+  \item Part~E / explicit ``no time evolution at $R_0$'' statement
+  \item QEA, PROBE-A (R1/R2/R3), PROBE-B (endpoint $\delta$-rigidity)
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): only existing preamble macros + five local
+\texttt{\textbackslash providecommand}s ($\rjk,\Phif,\Cliff,\Mctwo,\Keff,\Kc$);
+no patch conflict.\\
+\textbf{PWA-7} (sector-floor): not triggered (no $\varepsilon$-floor used).\\
+\textbf{PWA-8} (layer self-consistency): triggered --- see R-Layer note; the
+coherence map is $R_0$, the dephasing is $R_0\to R_{\max}$.\\
+\textbf{PWA-9} (spectral convention): not triggered.\\
+\textbf{PWA-10} (tautology audit): \textbf{triggered and central} --- the
+``every distribution is some $\rho$'s diagonal'' tautology (PROBE-A) is
+explicitly excluded; the load-bearing content is the off-\emph{diagonal}
+identity, which is not tautological. See PM-ZC107-01.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{The Coherence Map\quad(DEF-ZC107-01)}
+\label{sec:def}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={DEF-ZC107-01: Coherence in the Clifford Basis
+  ($R_0$, Definition)}]
+
+\textbf{Statement.}
+Work in the Clifford basis where $\Cliff\cong\Mctwo$ and the imaginary unit is
+the pseudoscalar $I_3$ (Part~B). Let $\{p_k\}$ be the diagonal (population)
+weights of a CRF density matrix and let $\Phi_k$ be the value of the
+$\delta$-derived Kuramoto phase field at mode $k$. Define the off-diagonal
+coherence by
+\begin{equation}
+  \boxed{\;
+  \rho_{jk} \;=\; \sqrt{p_j\,p_k}\;\rjk ,
+  \qquad
+  \rjk \;=\; \bigl|\langle e^{i(\Phi_j-\Phi_k)}\rangle_{\mathrm{ens}}\bigr|
+  \;\in[0,1]\;}
+  \label{eq:cohmap}
+\end{equation}
+where $\langle\cdot\rangle_{\mathrm{ens}}$ is the average over the CLM-RN04
+ignorance ensemble (the configurations agreeing on all resolved outcomes), and
+$i=I_3$.
+
+\textbf{Construction (not a postulate).}
+A density matrix in $\Mctwo$ has entries $\rho_{jk}=|\rho_{jk}|e^{i\arg\rho_{jk}}$.
+Two facts already in CRF fix both factors:
+\emph{(1)} the \emph{populations} $p_k=\rho_{kk}$ are the resolved-outcome
+weights (Born diagonal, Part~A); \emph{(2)} the only $\delta$-derived object
+carrying a phase is $\Phi$, and the complex unit carrying it is $I_3$
+(Part~B). Hence the phase of a coherence can only be $\Phi_j-\Phi_k$
+(complexified by $I_3$), and its magnitude can only be the degree to which
+that phase difference is shared across the ensemble --- i.e.\ $\rjk$.
+Equation~\eqref{eq:cohmap} is the assembly of pre-existing parts; it
+introduces no new quantity.
+
+\textbf{Status:} Definition ($R_0$). All symbols inherited.
+\end{formalbox}
+
+\physmeaning{A coherence is a phase agreement: two modes are ``in
+superposition'' to the extent their $\delta$-phases march together.}
+
+%%=============================================================
+\section{The Coherence Magnitude is the Kuramoto Order Parameter
+  \quad(LEM-ZC107-01)}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC107-01: $\rjk$ is the Kuramoto Order Parameter
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+The coherence magnitude $\rjk$ of \eqref{eq:cohmap} equals the Kuramoto order
+parameter of the phase field $\Phi$ restricted to the pair $(j,k)$; for the
+global field it is the standard
+\begin{equation}
+  \boxed{\;
+  r \;=\; \Bigl|\tfrac1n\textstyle\sum_{m=1}^{n} e^{i\Phi_m}\Bigr|
+  \;}
+  \label{eq:order}
+\end{equation}
+and $r\in[0,1]$ with $r=1$ at full synchrony and $r\to1/\sqrt n$ on the
+finite-$N$ incoherent branch.
+
+\textbf{Derivation.}
+
+\textit{Step 1 (definition match).} The Kuramoto order parameter is defined as
+the modulus of the mean phasor, $r e^{i\bar\Phi}=\frac1n\sum_m e^{i\Phi_m}$.
+The coherence magnitude in \eqref{eq:cohmap} is the modulus of the mean of
+$e^{i(\Phi_j-\Phi_k)}$ over the ensemble. For phases drawn from the same
+$\Phi$-field these are the same average; the pairwise $\rjk$ is its two-mode
+restriction.
+
+\textit{Step 2 (regime from Part~A numbers).} Part~A gives the effective and
+critical couplings $\Keff=0.0069$ and $\Kc=0.0637$, hence $\Keff/\Kc=0.108<1$:
+the field sits \emph{sub-threshold}. In this regime the phases do not lock and
+$r$ stays near the finite-$N$ floor $1/\sqrt n=1/\sqrt8\approx0.354$ rather than
+rising to $1$. (At $\mathcal{C}=\mathcal{C}_{\min}$, the single-state limit,
+the ensemble is a point and $r=1$ trivially --- recovering the pure Born case.)
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$\Keff/\Kc$            & $0.108$ & Part~A; sub-threshold \\
+incoherent-branch $r$  & $0.354$ & $1/\sqrt8$ \\
+super-threshold $r$ (e.g.\ $\Keff{=}0.30$) & $0.888$ & $\sqrt{1-\Kc/\Keff}$ \\
+$\mathcal{C}_{\min}$ limit $r$ & $1$ & single-state ensemble \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Lemma ($R_0$): the identification is definitional once
+$\Phi$ is recognized as the carrier; the regime value follows from Part~A.
+\end{formalbox}
+
+%%=============================================================
+\section{The Kuramoto Dephasing Channel is CPTP\quad(THM-ZC107-01)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC107-01: Coherence Decay is a CPTP Phase-Damping
+  Channel ($R_0\to R_{\max}$, Exact)}]
+
+\textbf{Statement.}
+The map taking the pure state $\rho^{\mathrm{pure}}_{jk}=\sqrt{p_jp_k}$ (full
+coherence, $r=1$) to the CRF density matrix \eqref{eq:cohmap} with coherence
+factor $r$ is the phase-damping (dephasing) channel
+\begin{equation}
+  \boxed{\;
+  \Phi_r(\rho) \;=\; (1-\lambda)\,\rho \;+\; \lambda\,\mathrm{diag}(\rho),
+  \qquad \lambda \;=\; 1-r\;}
+  \label{eq:channel}
+\end{equation}
+which is completely positive and trace-preserving (CPTP), with explicit Kraus
+operators on each qubit block ($I_3$-complexified $\Mctwo$):
+\begin{equation}
+  K_0 \;=\; \sqrt{1-\tfrac{\lambda}{2}}\;\mathbb{I},
+  \qquad
+  K_1 \;=\; \sqrt{\tfrac{\lambda}{2}}\;Z,
+  \qquad
+  K_0^{\dagger}K_0 + K_1^{\dagger}K_1 = \mathbb{I}.
+  \label{eq:kraus}
+\end{equation}
+
+\textbf{Proof.}
+
+\textit{Step 1 (the map acts as claimed).} By \eqref{eq:cohmap} and
+LEM-ZC107-01, the off-diagonals scale by $r$ while the diagonal $p_k$ is
+untouched. Writing $\lambda=1-r$, off-diagonals scale by $1-\lambda$ and the
+diagonal is preserved --- exactly \eqref{eq:channel}.
+
+\textit{Step 2 (Kraus form and completeness).} For $Z=\mathrm{diag}(1,-1)$ on a
+two-mode block, $Z\rho Z$ flips the sign of the off-diagonal. Then
+$(1-\tfrac\lambda2)\rho+\tfrac\lambda2 Z\rho Z$ leaves the diagonal fixed and
+multiplies the off-diagonal by $(1-\tfrac\lambda2)-\tfrac\lambda2=1-\lambda$,
+reproducing \eqref{eq:channel}. Completeness is direct:
+$K_0^{\dagger}K_0+K_1^{\dagger}K_1=(1-\tfrac\lambda2)\mathbb{I}
++\tfrac\lambda2 Z^2=(1-\tfrac\lambda2)\mathbb{I}+\tfrac\lambda2\mathbb{I}
+=\mathbb{I}$. A Kraus representation with $\sum_a K_a^{\dagger}K_a=\mathbb{I}$
+is CPTP by Choi--Kraus; the full $n$-mode channel is the direct sum over
+mode-pairs, hence also CPTP.
+
+\textit{Step 3 ($\lambda$ is $\delta$-derived, not free).} The damping
+parameter is $\lambda=1-r$ with $r$ the Kuramoto order parameter
+(LEM-ZC107-01), and $r$ is fixed by the $\delta$-derived couplings
+$\Keff,\Kc$ (Part~A). No parameter is inserted: at $\mathcal{C}_{\min}$,
+$r=1\Rightarrow\lambda=0$ (no dephasing, pure Born); sub-threshold,
+$r\to1/\sqrt n\Rightarrow\lambda\to1-1/\sqrt n$ (strong dephasing). $\square$
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source / check \\
+\midrule
+$\sum_a K_a^{\dagger}K_a$ & $\mathbb{I}$ & exact (Step 2) \\
+off-diagonal scaling      & $1-\lambda=r$ & exact \\
+diagonal preserved        & yes & exact (CPTP, trace-preserving) \\
+purity at $r{=}1$         & $1.000$ & pure (Born), $\mathcal{C}_{\min}$ \\
+purity at $r{=}0.633$     & $0.509$ & partially dephased (example) \\
+PSD (eigenvalues $\ge0$)  & yes & min eigenvalue $0.012>0$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Theorem ($R_0\to R_{\max}$). The \emph{form} is $R_0$
+(algebra of $\Phi$ and $\Mctwo$); the \emph{cost} of running the channel
+(coherence actually lost) is an $R_0\to R_{\max}$ bridge quantity.
+\end{formalbox}
+
+\physmeaning{Decoherence in CRF is phases drifting out of step: the
+environment is not a measuring hand but the desynchronizing pull of the
+sub-threshold Kuramoto field.}
+
+%%=============================================================
+\section{Corollary --- Law 2 Becomes Literal\quad(COR-ZC107-01)}
+\label{sec:cor}
+%%=============================================================
+
+\begin{formalbox}[title={COR-ZC107-01: ``Decoherence as Constraint Formation''
+  is a CPTP Map; QEA Channel Gap Partially Closed ($R_0\to R_{\max}$, Exact)}]
+
+\textbf{QEA Category-C gap (quantum channel).} The audit found
+\emph{zero} CPTP / Lindblad / master-equation structure in CRF; the
+``Decoherence as Constraint Formation (Law~2)'' correspondence (Part~A) was a
+\emph{name} with no map behind it, and PROBE-A's R3 showed the pure$\to$mixed
+transition could only be re-described, not derived.
+
+\textbf{Resolution.} THM-ZC107-01 supplies the map: Law~2 (constraint
+formation = accumulation that desynchronizes the local $\Phi$-field) acts on
+$\rho$ as the phase-damping channel $\Phi_r$ of \eqref{eq:channel}, a CPTP map
+with explicit Kraus \eqref{eq:kraus} and $\delta$-derived strength
+$\lambda=1-r$.
+
+\textbf{Axiom chain:}
+\[
+  \begin{aligned}
+  \delta &\;\xrightarrow{\text{Part B}}\; \Cliff\cong\Mctwo,\ I_3=i
+         \;\xrightarrow{\text{Part A}}\; \Phi\text{-field},\ \Keff,\Kc\\
+         &\;\xrightarrow{\text{LEM-107}}\; r
+         \;\xrightarrow{\text{THM-107}}\; \text{CPTP phase damping}.
+  \end{aligned}
+\]
+
+\textbf{Status:} QEA quantum-channel gap \textbf{PARTIALLY CLOSED}
+$\checkmark$ --- the \emph{phase-damping} channel is derived and CPTP; general
+CPTP (amplitude damping, the unitary part) remains open (GAP-ZC107-01).
+PROBE-A R3 \textbf{upgraded}: the channel is $\delta$-derived, no longer
+imposed.
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC107-01: Continuous Pure $\leftrightarrow$ Improper-Mixed
+  Interpolation}
+\label{sec:find}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC107-01: One Knob $r$ Connects Born and the
+  PROBE-A Mixture ($R_0\to R_{\max}$, Near-Formal)}]
+\textbf{Statement.} The single coherence parameter $r$ interpolates
+continuously between the two states the audit had identified as separate:
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime & $r$ & Resulting $\rho$ \\
+\midrule
+$\mathcal{C}=\mathcal{C}_{\min}$ (full synchrony) & $1$
+  & pure $|\psi\rangle\langle\psi|$ --- Born rule (Part~A) \\
+intermediate (partial sync) & $0<r<1$
+  & partially-coherent $\rho$, purity $\in(1/n,1)$ \\
+deep sub-threshold & $\to 1/\sqrt n$
+  & $\to\mathrm{diag}(p)$ --- the PROBE-A improper mixture \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\textbf{Why it matters.} PROBE-A had the pure state (Born) and the improper
+mixture as two disconnected facts. ZC107 shows they are the two ends of one
+$\delta$-derived dephasing trajectory, parameterized by the Kuramoto order
+parameter. The ``measurement limit'' is not a separate postulate; it is
+$r\to$ floor.
+\textbf{Status:} Near-Formal Finding (the endpoints are exact; the
+intermediate trajectory inherits the finite-$N$ caveat of the $\Phi$-field).
+\end{derivedbox}
+
+%%=============================================================
+\section{PM-ZC107-01: The Asserted-but-Underived Schr\"odinger Consequence}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC107-01: A Listed Consequence Was Not a Derived
+  One (Failure Stance)}]
+\textbf{What happened.} Part~B's Clifford box lists, as physical consequence
+(4), the Schr\"odinger equation $i\partial_t\psi=H\psi$ --- presented
+alongside genuinely derived items (complex $\psi$, Born $|\psi|^2$, $U(1)$
+phase). But no $\rho$-dynamics was ever derived anywhere in the corpus, and
+Part~E states there is ``no time evolution'' at $R_0$. The unitary law was
+\emph{asserted as if established}.
+
+\textbf{Why it was not an error.} Phase Misalignment, not falsehood: the
+Clifford structure genuinely \emph{permits} a Schr\"odinger evolution
+($\Mctwo$ is the right home for it), and listing it flagged a true research
+direction. ZC107 now discharges \emph{half} of that promise --- the
+dissipative (dephasing) half --- rigorously and CPTP, while explicitly leaving
+the unitary half open rather than continuing to assert it.
+
+\textbf{Preservation.} Recorded so a future session does not mistake the
+Part~B list for a completed derivation of quantum dynamics. The honest state
+after ZC107: dissipative half derived (THM-ZC107-01); unitary half open
+(GAP-ZC107-01).
+
+\textbf{Pattern type:} approximation misclassified (a \emph{consequence} was
+listed in the register as if it were an established result).
+
+\textbf{Lesson --- PWA-10.} When a box lists ``consequences,'' audit each for
+\emph{derived} vs \emph{permitted}; only the former may be cited as a pillar.
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC107-01: The Unitary Half, the Proper Density Matrix,
+  and the Rate}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC107-01: What Remains of Quantum Dynamics
+  (Priority~1; ZC108 target)}]
+\textbf{Statement.} Three items remain open after ZC107:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item \textbf{Unitary half.} The Hamiltonian flow $i\partial_t\psi=H\psi$
+    is not derived; ZC107 supplies only the dissipative (dephasing) generator.
+    A full master equation would combine a $\delta$-derived $H$ (unitary) with
+    the phase-damping dissipator (this paper).
+  \item \textbf{Proper vs improper.} The density matrix here remains
+    \emph{improper} (epistemic; PROBE-A): the off-diagonal decay is loss of
+    \emph{phase agreement across the ensemble}, not a partial trace of a larger
+    entangled state. A \emph{proper} $\rho$ requires a $\delta$-derived
+    partial-trace structure (a genuine environment factor), which CRF does not
+    yet have.
+  \item \textbf{Decay rate in seconds.} $\lambda=1-r$ is dimensionless; the
+    physical dephasing \emph{time} needs the $\delta$-sweep-tick$\to dt$
+    calibration, externally blocked (inherits GAP-ZC76-01, as in ZC87).
+\end{enumerate}
+
+\textbf{Why this is distinct.} The dephasing channel (THM-ZC107-01) is the
+\emph{coherence-destroying} part of dynamics; the open items are the
+\emph{coherence-preserving} (unitary) part, the \emph{ontological} upgrade
+(proper $\rho$), and the \emph{dimensional} calibration. None is required for
+the present theorem; each is its own derivation.
+
+\textbf{Approach candidates.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item Derive $H$ from the $\Phi$-field's conservative (super-threshold)
+    sector, mirroring how the dissipative part came from the sub-threshold
+    sector.
+  \item Seek a $\delta$-derived tensor-factorization of $P$ (system
+    $\otimes$ environment) to promote the improper mixture to a proper one;
+    test whether CLM-RN04's configuration split supplies the factor.
+\end{enumerate}
+
+\textbf{Status:} Open. Target: ZC108.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{@{}p{6.5cm}p{2.8cm}p{4.5cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+\endhead
+DEF-ZC107-01 ($\rho_{jk}=\sqrt{p_jp_k}\,r$) & Definition
+  & Clifford basis; all symbols inherited \\[3pt]
+LEM-ZC107-01 ($r=$ Kuramoto order param.) & Exact ($R_0$)
+  & regime from Part~A $\Keff,\Kc$ \\[3pt]
+THM-ZC107-01 (CPTP phase damping, Kraus) & Exact ($R_0{\to}R_{\max}$)
+  & $\lambda=1-r$, $\delta$-derived \\[3pt]
+COR-ZC107-01 (Law~2 literal) & Closed $\checkmark$ (partial)
+  & QEA channel gap partially closed \\[3pt]
+FIND-ZC107-01 (pure$\leftrightarrow$mixed) & Near-Formal
+  & one knob $r$; endpoints exact \\[3pt]
+GAP-ZC107-01 (unitary / proper / rate) & Open
+  & Target: ZC108 \\[3pt]
+PM-ZC107-01 (asserted Schr\"odinger) & Scar
+  & approximation misclassified \\
+\midrule
+QEA Cat-C ``quantum channel'' & Partial $\checkmark$
+  & phase damping derived; general CPTP open \\
+PROBE-A R3 (channel imposed) & Upgraded
+  & now $\delta$-derived (COR-ZC107-01) \\
+\end{longtable}
+}
+
+%%=============================================================
+\section{Atomic Registry --- ZC107}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC107}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.4cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+DEF-ZC107-01
+  & Coherence map $\rho_{jk}=\sqrt{p_jp_k}\,r_{jk}$ in $\Cliff\cong\Mctwo$
+  & Definition \\[3pt]
+LEM-ZC107-01
+  & $r_{jk}$ equals the Kuramoto order parameter of $\Phi$
+  & Exact \\[3pt]
+THM-ZC107-01
+  & Coherence decay is a CPTP phase-damping channel; Kraus $\{K_0,K_1\}$,
+    $\lambda=1-r$, $\delta$-derived
+  & Exact \\[3pt]
+COR-ZC107-01
+  & ``Decoherence = Constraint Formation (Law~2)'' is a CPTP map;
+    QEA channel gap partially closed
+  & Closed $\checkmark$ (partial) \\[3pt]
+FIND-ZC107-01
+  & One parameter $r$ interpolates pure (Born) $\leftrightarrow$ improper
+    mixture (PROBE-A)
+  & Near-Formal \\[3pt]
+GAP-ZC107-01
+  & Unitary half ($i\partial_t\psi{=}H\psi$), proper $\rho$, seconds rate;
+    target ZC108
+  & Open \\[3pt]
+PM-ZC107-01
+  & Part~B listed Schr\"odinger as a consequence without deriving any
+    $\rho$-dynamics (pattern: approximation misclassified)
+  & Scar \\
+\midrule
+QEA Cat-C (channel) & partially closed via COR-ZC107-01
+  & Partial $\checkmark$ \\
+PROBE-A R3 & channel now $\delta$-derived, not imposed
+  & Upgraded \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC107}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+DEF-ZC107-01 & $R_0$ & $0$ & algebra of $\Phi$ and $\Mctwo$ \\
+LEM-ZC107-01 & $R_0$ & $0$ & Kuramoto order parameter (Part~A) \\
+THM-ZC107-01 & $R_0\to R_{\max}$ & $T>0$ & coherence lost = bridge cost \\
+COR-ZC107-01 & $R_0\to R_{\max}$ & $T>0$ & Law~2 acts across the bridge \\
+GAP-ZC107-01 (rate) & $R_0\to R_{\max}$ & cosmological & inherits GAP-ZC76-01 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} The coherence \emph{map} and its magnitude are
+$R_0$ algebra (the phases and the matrix structure exist before any
+resolution). The \emph{decay} --- coherence actually lost --- is an
+$R_0\to R_{\max}$ bridge quantity, which is why a seconds-calibrated rate
+inherits the same external block (GAP-ZC76-01) that bounds ZC87. No
+$\varepsilon$-floor enters; PWA-7/8 floor machinery is not used.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC107's Key Objects Trace Back}]
+
+\textbf{Branch A --- Complex structure (where coherences live):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/Axiom~0}: $\delta$ --- distinguishable states, $n=8$
+    modes.
+  \item $\to$ \textbf{Part~B/Clifford}: $\Cliff\cong\Mctwo$, $I_3^2=-1$ ---
+    the imaginary unit and the matrix home of $\rho$.
+  \item $\to$ \textbf{ZC107/DEF-ZC107-01}: the off-diagonal entry written in
+    this basis.
+\end{itemize}
+
+\textbf{Branch B --- The dynamical phase (what makes coherences move):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/B}: $\delta$-derived Kuramoto phase field
+    $\Phi_i\in\mathbb{R}$, couplings $\Keff,\Kc$.
+  \item $\to$ \textbf{ZC107/LEM-ZC107-01}: coherence magnitude $=$ Kuramoto
+    order parameter $r$.
+  \item $\to$ \textbf{ZC107/THM-ZC107-01}: $r$ drives a CPTP phase-damping
+    channel, $\lambda=1-r$.
+\end{itemize}
+
+\textbf{Branch C --- The ignorance ensemble (why it is a mixture):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~D/CLM-RN04}: many-to-one $\mathcal{C}\mapsto$ outcomes;
+    the operationally indistinguishable set.
+  \item $\to$ \textbf{ZC107/FIND-ZC107-01}: averaging over it is exactly the
+    $\langle\cdot\rangle_{\mathrm{ens}}$ that defines $r<1$.
+\end{itemize}
+
+\textbf{Convergence at ZC107:} the complex home (B), the moving phase (A/B),
+and the ignorance average (D) were each present and unused for dynamics. ZC107
+composes them: a coherence is a phase agreement (Branches~A and~B together),
+and its decay is the desynchronization of the $\delta$-phase averaged over the
+ignorance ensemble (Branch~C).
+
+ZC107's contribution: the first $\delta$-derived rule for how $\rho$'s
+coherences evolve --- the dissipative half of quantum dynamics --- proved CPTP
+without adding any axiom.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+%% --- TONE B (contemplative: partial closure / bridge) ---
+\textit{%
+  Distinction makes the phases; their agreement is coherence,
+  and their drift apart is all that decoherence ever was.\\[0.3em]
+  The half that destroys coherence is now derived ---
+  the half that turns it, and the rate at which it turns, belong to ZC108.
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

@@ -1,0 +1,800 @@
+%%=================================================================
+%%  CRF ZC128.5 — Standalone Paper
+%%  Three Clocks, Not One: The Firing Rate, the Linewidth, and the
+%%  Relaxation Time
+%%  Governance: Template v4 / Preamble v3.1 / Style Guide v3.7
+%%
+%%  Discovery origin: pursuit of GAP-ZC128.4-01 (derive the firing-rate decay
+%%    nu_fire(t)). The attempt to integrate the firing-gated flow exposed a
+%%    sign puzzle in ZC128.4's relation Gamma = sigma_Psi^2 * tau_c with
+%%    tau_c = 1/nu_fire: making Gamma SHRINK as firing starves would require
+%%    nu_fire to GROW, contradicting OBS-ZC123-02. Source reading (Part B
+%%    Poisson firing, ZC109 OU) resolved it: there are THREE distinct
+%%    timescales, not one — the OU persistence time tau_OU = 1/(1-p) = 10 sw
+%%    (sets the F1 linewidth), the system relaxation time tau_R = T_avg = 35.6
+%%    sw, and the inter-firing time tau_fire = 1/nu_fire = 224 sw. ZC128.4
+%%    conflated tau_OU with tau_fire; they coincide ONLY numerically at full
+%%    activity (where nu_fire happens to equal 1-p in per-T_avg units), which
+%%    is why F1 read correctly there and the conflation went unseen.
+%%
+%%  This is the staircase, not a circle (the author's framing): each ZC128.x
+%%    closes the gap the previous opened and opens the next. 128.3 made Delta
+%%    running; 128.4 made r(t) firing-gated and opened nu_fire(t); 128.5 derives
+%%    nu_fire(t) as a closed delta-form, resolves the three-timescale
+%%    conflation, and opens the period-exact question for 128.6.
+%%
+%%  Result class: one closed-form derivation (nu_fire = sqrt(phi)(n-1)eps0/
+%%    (2 n^2 K*), zero free parameters, R_1/Genesis-touching); one structural
+%%    finding (three timescales, three roles; the 128.4 conflation diagnosed);
+%%    one preserved scar (ZC128.4's tau_c=1/nu_fire is a three-timescale
+%%    conflation, NOT a sign error and NOT a duality — corrected forward); one
+%%    OBS gift (nu_fire ties to the mind/3D crystallisation threshold K*sqrt(phi),
+%%    reaching the Genesis layer); one honest non-closure (tau_c falls while
+%%    tau_fire rises — they are different clocks; deriving Gamma(t) from
+%%    nu_fire(t) to match the ZC128.3 branch is NOT yet closed → GAP-ZC128.5-01).
+%%  Closing tone: B (contemplative — three clocks found, the fourth match deferred).
+%%
+%%  All numerical claims source-grounded; verify: giftchase_tau_fire.py,
+%%    derive_nu_fire_v2.py.
+%%
+%%  Shadow Council Session: June 2026
+%%=================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros — \providecommand only (PWA-6).
+%%-------------------------------------------------------------
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\sigPsi}{\sigma_{\Psi}}
+\providecommand{\sigPsiSq}{\sigma_{\Psi}^{2}}
+\providecommand{\nufire}{\nu_{\mathrm{fire}}}
+\providecommand{\tauc}{\tau_{c}}
+\providecommand{\tauOU}{\tau_{\mathrm{OU}}}
+\providecommand{\tauR}{\tau_{R}}
+\providecommand{\taufire}{\tau_{\mathrm{fire}}}
+\providecommand{\Gam}{\Gamma}
+\providecommand{\Gaminf}{\Gamma_{\infty}}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\robs}{r_{\mathrm{obs}}}
+\providecommand{\phiG}{\varphi}
+\providecommand{\epscan}{\varepsilon_{0}}
+\providecommand{\wcyc}{\omega_{\mathrm{cyc}}}
+
+%%-------------------------------------------------------------
+%% Paper-local status boxes — UPG-31 COMPLIANT.
+%% Saturated dark titles on light tinted backgrounds (Preamble pattern).
+%%-------------------------------------------------------------
+\makeatletter
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=nobelteal!8, colframe=nobelteal!70,
+    fonttitle=\bfseries\color{nobelteal!20!black}, #1}%
+}{}
+\@ifundefined{notresultbox}{%
+  \newtcolorbox{notresultbox}[1][]{colback=softred!25, colframe=loopred!55,
+    fonttitle=\bfseries\color{loopred!25!black}, #1}%
+}{}
+\makeatother
+
+\title{\textbf{Three Clocks, Not One}\\[0.3em]
+{\large The Firing Rate, the Linewidth, and the Relaxation Time:
+Deriving $\nufire(t)$ and Resolving the ZC128.4 Conflation}\\[0.4em]
+{\normalsize CRF ZC128.5 \quad (T-canonical: $\ds=3$, $\nm=5$)}}
+\author{Ougit Jarittum\\
+{\small Independent Researcher, Thailand \quad ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}\quad(CC-BY-NC 4.0)}}
+\date{June 2026 --- v1}
+
+\begin{document}
+\maketitle
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.7.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO items touched.
+
+\begin{abstract}
+\noindent
+ZC128.4 reduced the synchronisation dynamics $r(t)$ to a single unknown
+function, the firing-rate decay $\nufire(t)$ (GAP-ZC128.4-01), and read the
+disordering rate as $\Gam=\sigPsi^2\,\tauc$ with $\tauc=1/\nufire$. Attempting
+to derive $\nufire(t)$ exposed a sign puzzle: with that relation, making $\Gam$
+\emph{shrink} as firing starves would require $\nufire$ to \emph{grow},
+contradicting the activity-starvation mechanism (OBS-ZC123-02). The resolution,
+forced by source, is that there is not one clock but \emph{three}, each with a
+distinct role and a distinct $\delta$-value: the Ornstein--Uhlenbeck persistence
+time $\tauOU=1/(1-p)=10$ sweeps (which sets the early linewidth
+F1$=\sigPsi^2/(1-p)$); the system relaxation time $\tauR=\Tavg=35.6$ sweeps (one
+system frequency, Part~B); and the inter-firing time
+$\taufire=1/\nufire=223.7$ sweeps. ZC128.4 conflated $\tauOU$ with $\taufire$;
+they coincide \emph{only numerically} at full activity (where the per-$\Tavg$
+firing mean $\sqrt{\phiG}/n$ and the OU rate happen to align), which is exactly
+why F1 read correctly there and the conflation went unseen through the $5/5$
+verification. We then derive $\nufire(t)$ from source: firing is the Poisson
+threshold-crossing of the mind-level threshold $\Kst\sqrt{\phiG}$ (Part~B, K6),
+giving the closed $\delta$-form
+\[
+  \boxed{\;\begin{aligned}
+  \nufire&=\frac{\sqrt{\phiG}}{n\,\Tavg}
+  =\frac{\sqrt{\phiG}\,(n-1)\,\epscan}{2n^{2}\Kst}=0.004470\ \text{per sweep},\\[2pt]
+  \taufire&=\frac{2n^{2}\Kst}{(n-1)\,\epscan\sqrt{\phiG}}=223.7\ \text{sw}
+  \end{aligned}\;}
+\]
+with \emph{zero free parameters}. This closes GAP-ZC128.4-01 for the firing rate
+itself, ties $\nufire$ to the mind/3D-crystallisation threshold (a bridge to the
+Genesis layer), and supplies the second quantity $\mu$ could not (ZC127): the
+late-era oscillation is \emph{paced} by $\taufire\approx224$ sw, near the
+observed band $237$--$315$ sw. Honest non-closure: the decorrelation time
+$\tauc$ \emph{falls} ($10\to1.17$ sw) as firing starves while $\taufire$
+\emph{rises} --- they are different clocks --- so deriving $\Gam(t)$ from
+$\nufire(t)$ to reproduce the ZC128.3 branch is \emph{not} closed
+(GAP-ZC128.5-01). ZC128.4 is not corrected away: its results live at full
+activity where the three clocks have not yet separated; we record the conflation
+as a preserved scar.
+\end{abstract}
+
+\tableofcontents
+
+%%=============================================================
+\section{Background: One Clock Became Three}
+\label{sec:background}
+%%=============================================================
+
+%% ── READER'S ON-RAMP (UPG-25) ───────────────────────────────
+CRF (the Constrained Reality Framework) builds physics from one primitive,
+Distinction ($\delta$), with no free parameters. A population of nodes runs a
+renewal cycle; how synchronised they are is one number, the order parameter $r$.
+ZC128.4 showed $r(t)$ is a \emph{firing-gated relaxation}: the population orders
+not because a coupling grows but because the only thing scrambling it --- nodes
+firing and re-randomising their phase --- runs down. It left one unknown: the
+firing rate's decay in time, $\nufire(t)$. This paper derives it. In doing so it
+catches a subtle slip in ZC128.4: that paper treated ``how often a node fires''
+and ``how long the driving noise stays correlated'' as one clock. They are not.
+There are \emph{three} clocks here, and they only look alike at the very start
+of the run, when the population is fully active. Pull them apart and the firing
+rate falls out as a clean formula built from $\delta$-constants alone --- and it
+turns out to be set by the same threshold that crystallises mind and
+three-dimensional space, reaching down into the framework's origin layer.
+
+Terms used below: \emph{order parameter} $r$ (how locked the population is);
+\emph{firing rate} $\nufire$ (R-events per sweep --- how often nodes cross the
+threshold and re-randomise); \emph{sweep} (the time unit, a count of resolution
+events); \emph{Ornstein--Uhlenbeck (OU)} (the driving identity field $\Psi$,
+ZC109, with persistence $p$ and correlation time $1/(1-p)$); \emph{linewidth}
+$\Gam$ (the phase re-randomisation rate, called $\Delta$ in earlier papers);
+\emph{$\Tavg$} (the mean inter-event time, $35.6$ sweeps); and the three clocks
+$\tauOU,\tauR,\taufire$ defined in \S\ref{sec:three}.
+
+\begin{keybox}[title={Numerical Summary --- ZC128.5 (T-canonical)}]
+\textbf{The three clocks, and the firing-rate closed form:}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Value & Source / Status \\
+\midrule
+$\tauOU=1/(1-p)$            & $10.0$ sw    & OU persistence (ZC109); sets F1 \\
+$\tauR=\Tavg=2n\Kst/((n{-}1)\epscan)$ & $35.6$ sw & system relaxation (Part~B) \\
+$\taufire=1/\nufire$        & $223.7$ sw   & inter-firing \textbf{(NEW)} \\
+$\nufire=\sqrt{\phiG}/(n\Tavg)$ & $0.004470$/sw & closed $\delta$-form \textbf{(NEW)} \\
+$\sqrt{\phiG}/n$ (Poisson mean) & $0.159$/$\Tavg$ & Part~B K6, $m=\phiG$ \\
+$\sigPsi=\epscan(n{+}2)/\sqrt{2n{+}3}$ & $0.01732$ & Tier-1 exact (Part~B) \\
+$p=(n{+}1)/(n{+}2)$        & $0.9$        & $n{+}2{=}10$ channels (Part~B) \\
+F1 $=\sigPsi^2/(1-p)$      & $0.00300$    & early linewidth ($\tauOU$) \\
+$\Kst\sqrt{\phiG}$ (mind threshold) & $0.14946$ & K6; mind\,$+$\,3D lock \\
+$\taufire$ vs period band  & $224$ vs $237$--$315$ & paces, not equals (OBS) \\
+$\tauc$ early$\to$late      & $10\to1.17$ sw & \emph{falls} (opposite $\taufire$) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Headline:} $\nufire=\sqrt{\phiG}/(n\Tavg)$ is a closed $\delta$-form
+(zero free parameters), set by the mind/3D crystallisation threshold
+$\Kst\sqrt{\phiG}$. The ZC128.4 ``$\tauc=1/\nufire$'' was a three-timescale
+conflation (not a sign error, not a duality): $\tauOU$, $\tauR$, $\taufire$ are
+distinct and coincide only at full activity. $\taufire\approx224$ sw paces the
+late oscillation. Deriving $\Gam(t)$ from $\nufire(t)$ to match the ZC128.3
+branch stays open (GAP-ZC128.5-01).
+\end{keybox}
+
+\subsection{The Staircase: What Each Paper Closed and Opened}
+
+This paper is the next tread on a staircase, not a turn of a circle: each
+ZC128.$x$ closes the gap the previous opened and opens the next. The structure
+repeats while the variable changes --- the author's ``spiral, not circle''
+reading.
+
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{center}
+\begin{tabular}{@{}llp{5.2cm}@{}}
+\toprule
+Paper & Closed (from prior) & Opened (hook to next) \\
+\midrule
+ZC128 & GAP-ZC110-02 (amplitude $\mu$, cond.) & condition (b2) \\
+128.1 & (b1) $\Kst$ value, (b2-ii) clock $\wcyc$ & GAP-ZC128-01 \\
+128.2 & reshaped to closed-form residual & GAP-ZC128.2-01 \\
+128.3 & reshaped to running $\Delta(r)$; 3 faces & GAP-ZC128.3-01 ($r$-dynamics) \\
+128.4 & $r(t)$ = firing-gated relaxation & GAP-ZC128.4-01 ($\nufire(t)$) \\
+\textbf{128.5} & \textbf{$\nufire(t)$ closed form; 3-clock fix} & \textbf{GAP-ZC128.5-01 (period-exact)} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\subsection{What Was Already Known}
+
+\begin{keybox}[title={Pre-ZC128.5 Status}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{Firing-gated flow} (THM-ZC128.4-01):
+    $\dot r=\tfrac{\Kst}{2}r(1-r^2)-\Gam(t)r$; ZC128.3's $\Delta(r)$ is its
+    adiabatic fixed point; self-terminates at $\robs=0.997$.
+  \item \textbf{F1 linewidth} (ZC127): $\Gam_{\rm early}=\sigPsi^2/(1-p)=0.00300$.
+  \item \textbf{$\Psi$ is OU} (ZC109): $p=(n+1)/(n+2)=0.9$ from $n+2=10$
+    information channels (Part~B); $\sigPsi=\epscan(n+2)/\sqrt{2n+3}=0.01732$,
+    Tier-1 algebraically exact.
+  \item \textbf{Firing is Poisson threshold-crossing} (Part~B): a Phase~II node
+    fires when $D_{\rm KL}\ge\Kst\sqrt{\phiG}$ (the mind-level threshold, K6 with
+    $m=\phiG$ the mind attractor); the mean crossing rate per $\Tavg$ is
+    $\sqrt{\phiG}/n=0.159$. The threshold $\Kst\sqrt{\phiG}=0.14946$ \emph{also}
+    locks $\ds$ to 3 (space--mind co-emergence).
+  \item \textbf{$\Tavg$ and $\tauR$} (Part~B): $\Tavg=2n\Kst/((n-1)\epscan)=35.6$
+    sweeps; $\tauR=\Tavg$ (one system frequency).
+  \item \textbf{Late-era oscillation} (OBS-ZC123-01): $r$ swings $0.07\to1.0$
+    with period $237$--$315$ sweeps; its period ``folds in the drive rate''
+    (OBS-ZC127-01).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={What ZC128.5 Does NOT Do}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item Does \textbf{not} close the derivation of $\Gam(t)$ from $\nufire(t)$.
+    The decorrelation time $\tauc$ \emph{falls} as firing starves while
+    $\taufire$ \emph{rises}; they are different clocks, and the law linking
+    $\Gam$ to $\nufire$ across the whole transient is not pinned
+    (GAP-ZC128.5-01).
+  \item Does \textbf{not} claim $\taufire$ \emph{equals} the oscillation period.
+    $\taufire=224$ sw sits just below the observed band $237$--$315$ sw
+    (ratio $0.81$ to band centre); it \emph{paces} the oscillation, one of the
+    two quantities OBS-ZC127-01 says the period folds in. Held at OBS.
+  \item Does \textbf{not} correct ZC128.4 away. ZC128.4's results (F1$=\Gam$
+    early, branch as adiabatic fixed point, self-termination, the $-0.905$
+    anomaly) live at/near full activity, where the three clocks coincide
+    numerically; they are untouched. The conflation is recorded as a scar, not a
+    retraction.
+  \item Does \textbf{not} promote the Genesis bridge past OBS. That $\nufire$ is
+    set by the mind/3D threshold $\Kst\sqrt{\phiG}$ is a structural tie worth
+    recording, not a closure of GAP-GA03 (over-weld ban, DEF-RN06; PWA-19).
+\end{itemize}
+\end{keybox}
+
+%% ── DISCOVERY NOTE (promoted from header field — UPG-20/Template v4) ──
+\begin{derivedbox}[title={Discovery Note}]
+This paper began as a direct pursuit of GAP-ZC128.4-01: ZC128.4 had reduced the
+whole synchronisation dynamics to one unknown function, the firing decay
+$\nufire(t)$, so the obvious next step was to write it down. The attempt failed
+immediately, and the failure was the discovery. Integrating the firing-gated
+flow with ZC128.4's own relation $\Gam=\sigPsi^2/\nufire$ demanded that
+$\nufire$ \emph{grow} for $\Gam$ to shrink --- but source (OBS-ZC123-02) is
+explicit that firing \emph{starves}. The sign was backwards, and not by a slip
+of a minus sign: the symbol ``$\nufire$'' in that relation was doing two jobs at
+once.
+
+Reading the source rather than the formula (the parallel-track move:
+results$\to$cause) untied it. Part~B carries a firing rate --- the Poisson
+crossing of the mind threshold $\Kst\sqrt{\phiG}$ --- and ZC109 carries an
+Ornstein--Uhlenbeck correlation time, and Part~B carries a system relaxation
+time $\Tavg$; these are three different clocks, $10$, $35.6$, and $224$ sweeps.
+ZC128.4 had fused the first and third because, at full activity, they happen to
+read the same number. That coincidence is exactly why F1 was right there and why
+the conflation slipped through a clean $5/5$ verification: every check sat at the
+one moment where the three clocks agree.
+
+Once separated, the firing rate fell out as a closed $\delta$-form,
+$\nufire=\sqrt{\phiG}/(n\Tavg)$, with no free parameters --- and it carried an
+unbidden gift. The threshold that sets it, $\Kst\sqrt{\phiG}$, is the same one
+Part~B uses to crystallise mind and three-dimensional space; the late wave's
+rhythm is clocked by the framework's own birth condition. A second gift returned
+through the front door: the inter-firing time $\taufire\approx224$ sw, which
+\emph{paces} the late oscillation, is the same $\sim\!240$ sw number a tempting
+coincidence had offered at ZC128.4 --- but there it came from inverting the
+answer (rightly rejected, PM-ZC128.4-02), and here it comes forward from
+$\delta$-arithmetic, so it is admissible at last. This is the staircase, not a
+circle: the same shape returns, the variable changed, and what one tread
+rejected another earns honestly.
+\end{derivedbox}
+
+%%-------------------------------------------------------------
+\subsection{Pre-Work Audit}
+%%-------------------------------------------------------------
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC128.5}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{PWA (corpus-precedence):} executed. The firing process
+    (Poisson, $\Kst\sqrt{\phiG}$), $\Tavg$, $\sigPsi$, $p$, and $\tauR=\Tavg$
+    were read from source (Part~B; ZC109) before deliberation; this paper
+    composes them.
+  \item \textbf{PWA-14 (verify the quantity):} central. The whole paper turns on
+    distinguishing three quantities ZC128.4 collapsed into ``$\tauc$'': the OU
+    persistence time, the relaxation time, and the inter-firing time.
+  \item \textbf{PWA-19 (forward, never inversion):} the firing rate is computed
+    \emph{forward} from $\sqrt{\phiG}/n$ and $\Tavg$, both forced. The resulting
+    $\taufire=224$ sw is \emph{not} fitted to the period band; that it lands
+    near it is a check, held at OBS. (This is the disciplined return of the
+    coincidence PM-ZC128.4-02 rejected: there, $\Tavg=244$ came from inverting
+    the floor; here $\taufire=224$ comes from forward $\delta$-arithmetic. The
+    forward value is honest where the inverted one was not.)
+  \item \textbf{Scar guard:} ZC128.4 is not edited. Its ``$\tauc=1/\nufire$'' is
+    preserved and re-diagnosed as a three-timescale conflation (PM-ZC128.5-01),
+    not a sign error and not a two-view duality.
+\end{itemize}
+\textbf{Audit verdict:} clear. Closed-forms are forward and source-grounded; the
+one period match is held at OBS; the $\Gam(t)$--$\nufire(t)$ law is left open
+honestly.
+\end{formalbox}
+
+%%=============================================================
+\section{The Sign Puzzle That Exposed Three Clocks}
+\label{sec:puzzle}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC128.5-01: the firing-gated relation cannot run on a
+  single clock}]
+\textbf{Statement.} ZC128.4 wrote the disordering rate as
+$\Gam=\sigPsi^2\,\tauc$ with $\tauc=1/\nufire$, i.e.\ $\Gam=\sigPsi^2/\nufire$.
+Two facts then collide:
+\begin{enumerate}[leftmargin=1.6em, noitemsep]
+  \item Source (Face~B, ZC128.3): $\Gam$ \emph{shrinks} along the run,
+    $0.00300\to0.00035$, as the population orders.
+  \item With $\Gam=\sigPsi^2/\nufire$ and $\sigPsi^2$ fixed, $\Gam$ shrinking
+    forces $\nufire$ to \emph{grow} by a factor $\sim 8.5$.
+\end{enumerate}
+But OBS-ZC123-02 is explicit that firing \emph{starves} --- $\nufire$
+\emph{falls}. So the relation $\Gam\propto 1/\nufire$ has the wrong sign for the
+late era. The naive fix ($\Gam\propto\nufire$, shot-noise) cannot simply be
+swapped in either, because at full activity ZC128.4's $\nufire$ was taken to be
+$1-p=0.1$, and the actual per-sweep firing rate from source is $0.00447$ --- a
+factor $\sim 22$ apart. The two readings of ``$\nufire$'' are not the same
+number.
+
+\textbf{The forced conclusion.} ``$\tauc=1/\nufire$'' silently identified two
+different clocks. The correct picture has three (\S\ref{sec:three}). They
+coincide \emph{numerically} only at full activity, which is why F1 was right
+there and the conflation passed the ZC128.4 verification (every check in that
+paper was evaluated at or about the early, fully-active state).
+\physmeaning{We pulled on the one thread ZC128.4 left loose --- how fast the
+firing fades --- and the knot it was tied to came apart into three separate
+threads that had been lying exactly on top of one another at the start.}
+\end{obsbox}
+
+%%=============================================================
+\section{Three Clocks, Three Roles}
+\label{sec:three}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC128.5-01: three distinct timescales, each a
+  $\delta$-form, coincident only at full activity ($R_1$, Derived)}]
+\textbf{Statement.} The dynamics carry three timescales, not one:
+\begin{align}
+  \tauOU   &= \frac{1}{1-p}=\frac{n+2}{1}=10\ \text{sw}
+            &&\text{(OU persistence; sets F1)}\\
+  \tauR    &= \Tavg=\frac{2n\Kst}{(n-1)\epscan}=35.6\ \text{sw}
+            &&\text{(system relaxation; one frequency)}\\
+  \taufire &= \frac{1}{\nufire}=\frac{n\Tavg}{\sqrt{\phiG}}=223.7\ \text{sw}
+            &&\text{(inter-firing; paces late oscillation)}
+\end{align}
+\textbf{Roles (why they are not interchangeable).}
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item $\tauOU$ is the correlation time of the \emph{driving noise} $\Psi$. It
+    enters the \emph{early linewidth}: F1$=\sigPsi^2/(1-p)=\sigPsi^2\,\tauOU
+    =0.00300$. This is what ZC127/ZC128.4 correctly called the full-activity
+    $\Gam$.
+  \item $\tauR=\Tavg$ is the \emph{system} relaxation time --- the mean spacing
+    between resolution events, the single frequency of the mature field.
+  \item $\taufire$ is the mean time \emph{between firings of a given node}. It is
+    long ($224$ sw) because firing is a rare threshold-crossing
+    (\S\ref{sec:nufire}).
+\end{itemize}
+\textbf{The coincidence that hid the conflation.} ZC128.4 set $\nufire=1-p$ at
+full activity, making $\tauc=1/\nufire=10=\tauOU$. This is a numerical
+collision, not an identity: $1-p$ is the OU rate, while the true firing rate is
+$\sqrt{\phiG}/(n\Tavg)$. They are equal in value at the early state only by the
+arithmetic of that moment; away from it (as firing starves) they diverge by more
+than an order of magnitude. F1 read correctly precisely because it only ever
+needed the early value, where $\tauc$ and $\tauOU$ are the same number.
+
+\textbf{Status:} Derived ($R_1$). $\tauOU$ and $\tauR$ are established
+($\delta$-forms, Part~B/ZC109); $\taufire$ is derived in \S\ref{sec:nufire}. The
+three-role separation is forced by OBS-ZC128.5-01.
+\physmeaning{Three clocks had been ticking together so closely at the opening of
+the run that they read as one; the work is simply to write down which one drives
+which hand --- the blur of the noise, the breath of the whole system, and the
+rare strike of a single node.}
+\end{derivedbox}
+
+\begin{notresultbox}[title={PM-ZC128.5-01: ZC128.4's $\tauc=1/\nufire$ is a
+  three-timescale conflation --- not a sign error, not a duality (scar)}]
+\textbf{The slip.} ZC128.4 identified the decorrelation time $\tauc$ with the
+inter-firing time $1/\nufire$, then set $\nufire=1-p$ at full activity. This
+fused $\tauOU$ (the OU persistence time, which genuinely sets F1) with $\taufire$
+(the inter-firing time, an order of magnitude longer).
+
+\textbf{Why it is not a sign error.} The relation $\Gam=\sigPsi^2/\nufire$ would
+indeed give the wrong sign for the late era --- but the root cause is not a
+flipped sign; it is that the symbol ``$\nufire$'' in that relation was secretly
+$\tauOU^{-1}$, a constant, not the running firing rate. Reading it as the running
+rate is what produced the apparent inconsistency.
+
+\textbf{Why it is not a two-view duality.} A tempting external reading is that
+$\Gam=\sigPsi^2/\nufire$ (inverse) and $\Gam=\sigma_{\rm step}^2\,\nufire$
+(direct) are two valid representations meeting at a boundary. They do meet --- at
+$\nufire=1-p$, the full-activity point --- but that is the \emph{only} point of
+agreement, and away from it they run in \emph{opposite} directions. For a genuine
+duality, the inverse form would need a regime where $\Gam$ rises as $\nufire$
+falls (more disorder as activity dies), which contradicts $r\to0.997$. There is
+no such regime here. The ``two representations'' are one correct early value and
+one mislabelled clock, not a duality.
+
+\textbf{What survives.} ZC128.4's headline results are evaluated at/near full
+activity and are \emph{untouched}: F1$=\Gam_{\rm early}$, the branch as adiabatic
+fixed point, self-termination at $0.997$, and the $-0.905$ anomaly all stand.
+Only the \emph{interpretation} of $\tauc$ as $1/\nufire$ is withdrawn, replaced
+by the three-clock separation (FIND-ZC128.5-01). ZC128.4 is not edited; this is
+its scar, preserved.
+\textbf{Failure Topology type:} \emph{timescale conflation} (kin to PWA-14
+wrong-quantity; PM-ZC126-01 single-node-vs-collective-rate lineage). Status:
+scar preserved.
+\physmeaning{The earlier paper was right about the number and wrong about its
+name --- it called the noise's memory by the firing's name, and the two agreed
+just long enough, at the start, to pass unnoticed.}
+\end{notresultbox}
+
+%%=============================================================
+\section{Deriving the Firing Rate}
+\label{sec:nufire}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={THM-ZC128.5-01: $\nufire=\sqrt{\phiG}/(n\Tavg)$, a
+  closed $\delta$-form with zero free parameters ($R_1$, Derived; Genesis-touching)}]
+\textbf{Statement.} The firing rate is the Poisson threshold-crossing rate of
+the mind-level threshold $\Kst\sqrt{\phiG}$, and reduces to a pure
+$\delta$-constant form:
+\begin{equation}
+  \boxed{\;\nufire=\frac{\sqrt{\phiG}}{n\,\Tavg}
+  =\frac{\sqrt{\phiG}\,(n-1)\,\epscan}{2n^{2}\Kst}=0.004470\ \text{per sweep}\;,}
+  \label{eq:nufire}
+\end{equation}
+equivalently $\taufire=1/\nufire=2n^{2}\Kst/((n-1)\epscan\sqrt{\phiG})=223.7$ sw.
+
+\textbf{Derivation.}
+
+\textit{Step 1 (firing is Poisson crossing of the mind threshold).} Part~B
+establishes that a Phase~II node fires when $D_{\rm KL}\ge\Kst\sqrt{\phiG}$,
+where $m=\phiG$ is the mind attractor (K6) and $\Kst\sqrt{\phiG}=0.14946$ is the
+mind-level threshold. The crossing is a Poisson process with mean
+$\sqrt{\phiG}/n=0.159$ events per $\Tavg$ (Part~B: the equilibrium Phase~II
+fraction $f_{\rm II,crit}=1-e^{-\sqrt{\phiG}/n}=0.14700$ is exactly
+$P(N\ge1\mid N\sim\mathrm{Poisson}(\sqrt{\phiG}/n))$).
+
+\textit{Step 2 (convert per-$\Tavg$ to per-sweep).} The mean crossing rate is
+$\sqrt{\phiG}/n$ per $\Tavg$; dividing by $\Tavg$ gives the per-sweep firing
+rate $\nufire=\sqrt{\phiG}/(n\Tavg)$.
+
+\textit{Step 3 (substitute the closed $\Tavg$).} With
+$\Tavg=2n\Kst/((n-1)\epscan)$ (Part~B, GI-tier),
+\[
+  \nufire=\frac{\sqrt{\phiG}}{n}\cdot\frac{(n-1)\epscan}{2n\Kst}
+  =\frac{\sqrt{\phiG}\,(n-1)\,\epscan}{2n^{2}\Kst}.
+\]
+Every symbol is a $\delta$-constant ($\phiG$ the golden mind attractor, $n=8$,
+$\Kst=D_0/n$, $\epscan$ the instability floor): \emph{zero free parameters}.
+
+\textbf{Numerical verification (T-canonical).}
+\[
+  \nufire=\frac{1.27202}{8\times35.573}=0.004470,\qquad
+  \frac{\sqrt{\phiG}(n-1)\epscan}{2n^2\Kst}
+  =\frac{1.27202\times7\times0.00755}{2\times64\times0.117503}=0.004470 .
+\]
+Both routes agree; $\taufire=223.7$ sw.
+
+\textbf{The Genesis bridge (why this reaches the origin layer).} $\nufire$ is set
+by $\Kst\sqrt{\phiG}$, the \emph{mind-level} threshold --- and Part~B shows this
+same threshold locks $\ds$ to 3 (space--mind co-emergence: ``mind and 3D space
+are two aspects of the same crystallisation event''). So the firing rate that
+paces the late wave is gated by the crystallisation threshold of the Genesis
+layer. This is a structural tie, recorded at OBS (\S\ref{sec:bridge}), not a
+closure of GAP-GA03.
+
+\textbf{Status:} Derived ($R_1$). The closed form is exact $\delta$-arithmetic
+given $\Tavg$ (itself GI-tier). Closes GAP-ZC128.4-01 for the firing rate.
+\physmeaning{How often a node fires was never free: it is the rare crossing of
+the very threshold at which mind and space first crystallised --- the wave's
+late rhythm is clocked by the framework's own birth condition.}
+\end{derivedbox}
+
+%%=============================================================
+\section{The Oscillation Is Paced by the Firing Clock}
+\label{sec:pace}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC128.5-02: $\taufire\approx224$ sw paces the late-era
+  oscillation (the second quantity $\mu$ could not supply)}]
+\textbf{Statement.} OBS-ZC127-01 found the late-era oscillation period
+($237$--$315$ sw, OBS-ZC123-01) ``folds in the drive rate'' --- it could not be
+named by $\mu$ alone, because $\Kst\gg\Delta$ washes $\Delta$ out of $\mu$
+(ZC127). The forward firing clock supplies the missing quantity:
+$\taufire=223.7$ sw, just below the observed band (ratio $0.81$ to the band
+centre $276$ sw). The relaxation oscillation between branches is \emph{paced} by
+the inter-firing time: each firing epoch re-randomises phase and resets the slow
+branch-fall, so the oscillation cannot be faster than firing renews disorder.
+
+\textbf{Why ``paces'', not ``equals''.} $\taufire$ sits below the band, not
+inside it; the period is set by $\taufire$ \emph{and} the branch-relaxation time
+(two quantities, per OBS-ZC127-01). Naming the period \emph{exactly} requires
+combining $\taufire$ with the inter-branch relaxation --- left open
+(GAP-ZC128.5-01). This is the disciplined, forward return of the coincidence
+PM-ZC128.4-02 rejected: there $\Tavg=244$ came from \emph{inverting} the floor;
+here $\taufire=224$ comes from forward $\delta$-arithmetic, so it is admissible
+as an OBS pacing result where the inverted one was not.
+
+\textbf{Status:} OBS. One forward quantity near an observed band; promotion
+awaits the period-exact derivation.
+\physmeaning{The slow swinging we watched was paced by how rarely each node
+strikes --- the wave falls between two states and is jolted back each time the
+fire briefly returns, so its rhythm carries the firing clock, mixed with the
+speed of the fall.}
+\end{obsbox}
+
+%%=============================================================
+\section{What Remains: One Clock Still Uncoupled}
+\label{sec:remains}
+%%=============================================================
+
+\begin{derivedbox}[title={Reframe: GAP-ZC128.4-01 closed for $\nufire$; the
+  $\Gam$--$\nufire$ law opens as GAP-ZC128.5-01 (UPG-23)}]
+\textbf{Closed.} The firing rate itself, $\nufire=\sqrt{\phiG}/(n\Tavg)$, is a
+closed $\delta$-form (THM-ZC128.5-01). GAP-ZC128.4-01's primary target --- the
+firing-rate decay's \emph{scale and origin} --- is settled: firing is the rare
+Poisson crossing of the mind threshold, with $\taufire=224$ sw.
+
+\textbf{Still open.} How $\Gam(t)$ is built from $\nufire(t)$ across the whole
+transient is \emph{not} closed. The decorrelation time the linewidth needs,
+$\tauc=\Gam/\sigPsi^2$, must \emph{fall} ($10\to1.17$ sw) as the population
+orders --- the \emph{opposite} direction to $\taufire$, which \emph{rises}. So
+$\tauc\ne\taufire$: the rate at which firing renews disorder and the rate at
+which an ordered field decorrelates are different clocks, and the map between
+them (presumably through the coherence $r$ itself) is not pinned. A natural
+guess $\tauc=(1-r^2)\tauOU$ gives $\Gam=$ F1$(1-r^2)$, which is \emph{not} the
+ZC128.3 branch $\Kst(1-r^2)/2$ (the coefficients differ by $\sim20\times$); so
+the branch law is not recovered this way, and the correct coupling stays open.
+
+\textbf{Effect.} GAP-ZC128.4-01 is \emph{closed for $\nufire$} and reshaped: the
+residual is now the $\Gam$--$\nufire$ coupling law (how the firing clock and the
+decorrelation clock relate through $r$), logged as GAP-ZC128.5-01 --- the hook
+to ZC128.6. The period-exact derivation (OBS-ZC128.5-02) rides on the same gap.
+\end{derivedbox}
+
+%%=============================================================
+\section{The Genesis Bridge (recorded at OBS)}
+\label{sec:bridge}
+%%=============================================================
+
+\begin{obsbox}[title={OBS-ZC128.5-03: $\nufire$ is gated by the mind/3D
+  crystallisation threshold --- a lead toward the Genesis layer (over-weld ban)}]
+The firing rate is set by $\Kst\sqrt{\phiG}$, which Part~B identifies as both the
+mind-level firing threshold (K6, $m=\phiG$) and the 3D-space locking condition
+(the two co-emerge at one informational threshold). The wave-layer clock that
+paces $r(t)$ is therefore gated by a Genesis-layer crystallisation threshold.
+
+This is a structural tie worth recording, and it strengthens the GAP-GA03 lead
+(Genesis Addendum \S18.4d): the within-history firing decay now traces to the
+same threshold that crystallises mind and space. But it is held strictly at
+\textbf{OBS}, under the over-weld ban (DEF-RN06; PWA-19): a shared threshold is
+not a derivation that the within-history $\nufire(t)$ \emph{is} the cross-cycle
+attenuation $w_{\rm cycle}$. The place to look is now sharper; the map is not
+made.
+\physmeaning{The rhythm of the late wave and the first crystallisation of mind
+and space answer to the same threshold --- a thread worth following to the
+origin, not yet a knot to tie.}
+\end{obsbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{6.6cm}p{2.5cm}@{}}
+\toprule
+Atomic unit & Statement & Status \\
+\midrule
+OBS-ZC128.5-01 & firing-gated relation cannot run on one clock; $\Gam\propto1/\nufire$ has wrong late sign $\Rightarrow$ clocks conflated & OBS \\
+FIND-ZC128.5-01 & three timescales $\tauOU{=}10$, $\tauR{=}35.6$, $\taufire{=}224$ sw; coincide only at full activity & Derived ($R_1$) \\
+THM-ZC128.5-01 & $\nufire=\sqrt{\phiG}/(n\Tavg)=\sqrt{\phiG}(n{-}1)\epscan/(2n^2\Kst)=0.00447$/sw, zero free params; Genesis-touching & Derived ($R_1$) \\
+OBS-ZC128.5-02 & $\taufire\approx224$ sw paces late oscillation (forward; near band $237$--$315$) & OBS \\
+OBS-ZC128.5-03 & $\nufire$ gated by mind/3D threshold $\Kst\sqrt{\phiG}$; GAP-GA03 lead, over-weld ban & OBS \\
+PM-ZC128.5-01 & ZC128.4 $\tauc{=}1/\nufire$ is a three-timescale conflation (not sign error, not duality); 128.4 results survive & Scar \\
+GAP-ZC128.5-01 & derive the $\Gam$--$\nufire$ coupling law ($\tauc$ falls, $\taufire$ rises; map via $r$); period-exact here & OPEN \\
+\midrule
+\textbf{GAP-ZC128.4-01} & \emph{closed for $\nufire$}: firing rate closed $\delta$-form; reshaped to coupling law & Closed/ Reshaped \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{formalbox}[title={Atomic Registry --- ZC128.5}]
+\begin{itemize}[leftmargin=1.4em, noitemsep]
+  \item \textbf{OBS-ZC128.5-01} [OBS]: $\Gam=\sigPsi^2/\nufire$ with $\Gam$
+    shrinking forces $\nufire$ to grow, contradicting OBS-ZC123-02; the relation
+    conflated clocks.
+  \item \textbf{FIND-ZC128.5-01} [$R_1$, Derived]: $\tauOU=1/(1-p)=10$,
+    $\tauR=\Tavg=35.6$, $\taufire=1/\nufire=224$ sw; distinct roles; coincide
+    only at full activity.
+  \item \textbf{THM-ZC128.5-01} [$R_1$, Derived]:
+    $\nufire=\sqrt{\phiG}/(n\Tavg)=\sqrt{\phiG}(n-1)\epscan/(2n^2\Kst)=0.00447$/sw;
+    Poisson crossing of $\Kst\sqrt{\phiG}$; zero free parameters.
+  \item \textbf{OBS-ZC128.5-02} [OBS]: $\taufire=224$ sw paces the late
+    oscillation (band $237$--$315$; ratio $0.81$); forward, not inverted.
+  \item \textbf{OBS-ZC128.5-03} [OBS]: $\nufire$ gated by mind/3D threshold;
+    GAP-GA03 lead sharpened under over-weld ban.
+  \item \textbf{PM-ZC128.5-01} [Scar]: ZC128.4 $\tauc=1/\nufire$ = three-timescale
+    conflation; 128.4 results survive (live at full activity); not a sign error,
+    not a duality.
+  \item \textbf{GAP-ZC128.5-01} [OPEN]: the $\Gam$--$\nufire$ coupling law
+    ($\tauc$ falls while $\taufire$ rises; map through $r$); period-exact
+    derivation rides here.
+\end{itemize}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC128.5}]
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+OBS-ZC128.5-01 & $R_1$ & $T>0$ & firing-gated flow (wave layer) \\
+FIND-ZC128.5-01 & $R_1$ & $T>0$ & three $\delta$-timescales \\
+THM-ZC128.5-01 & $R_1$ & $T>0$ & Poisson crossing of $\Kst\sqrt{\phiG}$ \\
+OBS-ZC128.5-03 & $R_1\!\to\!R_0$ & $T>0$ & mind/3D threshold (Genesis-touching) \\
+GAP-ZC128.5-01 & $R_1$ & $T>0$ & $\Gam$--$\nufire$ coupling via $r$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} touched at THM-ZC128.5-01 via $\epscan$ (in
+$\Tavg$ and $\sigPsi$) and $\phiG$ (mind attractor). Both are $\delta$-constants;
+no Born-chain bridge enters the firing-rate derivation itself.
+
+\textbf{Key R-layer remark.} The three timescales are all $R_1$ wave-layer
+objects, but $\taufire$ inherits its threshold $\Kst\sqrt{\phiG}$ from the
+crystallisation ($R_0$-touching) layer, which is why OBS-ZC128.5-03 reaches
+toward Genesis. The open coupling law (GAP-ZC128.5-01) is purely $R_1$ --- it
+asks how the firing clock and the decorrelation clock relate through the order
+parameter, a within-wave-layer question.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC128.5's Key Objects Trace Back}]
+
+\textbf{Branch A --- the firing process:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B (K6)}: mind attractor $m=\phiG$; mind threshold
+    $\Kst\sqrt{\phiG}$; firing as Poisson crossing, mean $\sqrt{\phiG}/n$ per
+    $\Tavg$; $\Tavg=2n\Kst/((n-1)\epscan)$.
+  \item $\to$ \textbf{ZC128.5/THM-01}: $\nufire=\sqrt{\phiG}/(n\Tavg)$ closed
+    $\delta$-form; $\taufire=224$ sw.
+\end{itemize}
+
+\textbf{Branch B --- the three clocks:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC109}: OU $\Psi$, $p=(n+1)/(n+2)$, $\tauOU=1/(1-p)=10$.
+  \item \textbf{Part~B}: $\tauR=\Tavg=35.6$ (one frequency).
+  \item $\to$ \textbf{ZC128.5/FIND-01}: $\tauOU,\tauR,\taufire$ separated;
+    coincide only at full activity.
+\end{itemize}
+
+\textbf{Branch C --- the conflation corrected:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC128.4/FIND-01}: $\Gam=\sigPsi^2\tauc$, $\tauc=1/\nufire$
+    (the slip).
+  \item $\to$ \textbf{ZC128.5/PM-01}: re-diagnosed as $\tauOU$/$\taufire$
+    conflation; 128.4 results survive at full activity.
+\end{itemize}
+
+\textbf{Branch D --- the staircase hook:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC128.4}: opened GAP-ZC128.4-01 ($\nufire$).
+  \item $\to$ \textbf{ZC128.5}: closes it for $\nufire$; opens GAP-ZC128.5-01
+    (the $\Gam$--$\nufire$ law; period-exact) --- the tread to ZC128.6.
+\end{itemize}
+
+\textbf{Convergence at ZC128.5.} The firing process (A) and the three clocks (B)
+meet at the closed form $\nufire=\sqrt{\phiG}/(n\Tavg)$: firing is the rare
+crossing of the mind threshold, $\taufire=224$ sw, which paces the late
+oscillation and is gated by the Genesis crystallisation threshold. The
+conflation (C) is corrected without retracting ZC128.4, and the staircase (D)
+steps on: one clock --- the coupling between firing and decorrelation --- stays
+uncoupled, the hook to the next tread.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% Discovery origin: pursuit of GAP-ZC128.4-01; the sign puzzle in
+%%   tau_c=1/nu_fire forced the three-timescale separation; source reading
+%%   gave nu_fire as a closed delta-form gated by the mind/3D threshold.
+%% TONE B (contemplative — three clocks found, the fourth match deferred).
+
+\bigskip
+\begin{center}
+\textit{%
+  We went to find how the fire fades, and found we had been reading three clocks
+  as one ---\\[0.3em]
+  the memory of the noise, the breath of the whole, the rare strike of a single
+  node;\\[0.3em]
+  they tick together only at the dawn of the run, then drift apart by an order of
+  magnitude.\\[0.3em]
+  The firing's clock came out clean from $\delta$ alone, set by the very
+  threshold at which mind and space first crystallised ---\\[0.5em]
+  yet how that clock and the field's own forgetting are coupled, we leave for
+  ZC128.6: one tread further up the stair.
+}
+\end{center}
+
+\vfill
+\begin{center}\small
+{\thaifont
+เราออกไปหาว่าไฟมอดอย่างไร แล้วพบว่าเราอ่านนาฬิกาสามเรือนเป็นเรือนเดียว ---
+ความทรงจำของสัญญาณรบกวน ลมหายใจของทั้งระบบ และการจุดที่แสนนานครั้งของแต่ละจุด;
+มันเดินพร้อมกันเพียงรุ่งอรุณของวัฏจักร แล้วค่อยแยกห่างกันนับสิบเท่า
+จังหวะการจุดออกมาบริสุทธิ์จาก $\delta$ เพียงลำพัง กำหนดโดยธรณีประตูเดียวกับที่จิตและอวกาศตกผลึกครั้งแรก.%
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

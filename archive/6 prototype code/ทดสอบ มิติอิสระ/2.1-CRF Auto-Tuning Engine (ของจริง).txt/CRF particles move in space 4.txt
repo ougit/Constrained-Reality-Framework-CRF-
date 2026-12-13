@@ -1,0 +1,257 @@
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+import matplotlib.pyplot as plt
+
+# ========================
+# CONFIG (ADJUSTED FOR EXPANSION)
+# ========================
+N = 800
+D = 6
+steps = 500
+k = 20
+
+beta_base = 0.001    # 🔥 ลดลงอีก (Confinement ต่ำมาก)
+noise = 0.008        # เพิ่มความสั่นสะเทือนเล็กน้อย
+
+repel  = 0.200       # 🔥 เพิ่มแรงผลัก local ให้แรงขึ้น
+press  = 0.150       # 🔥 เพิ่มแรงดัน outward ให้ระบบพองตัว
+curv_w = 0.250       # เพิ่มน้ำหนัก Curvature
+threshold = 0.002    # ต่ำมากเพื่อให้ระบบลื่นไหล (Frictionless)
+mass_scale = 0.030   # ลด Mass Scale เพื่อให้ระบบ "เบา" และขยายตัวง่าย
+EPS = 1e-6
+
+# ========================
+# INIT
+# ========================
+Omega = np.random.randn(N, D) * 0.5
+node_history = np.zeros(N)
+
+# ========================
+# CORE
+# ========================
+def get_neighbors(X):
+    nbrs = NearestNeighbors(n_neighbors=k).fit(X)
+    dists, idx = nbrs.kneighbors(X)
+    return dists, idx
+
+def compute_density(dists):
+    return np.array([1.0 / (np.mean(d[1:]) + EPS) for d in dists])
+
+def compute_curvature(X, idx, density):
+    curv = np.zeros_like(X)
+    for i in range(N):
+        for j in idx[i]:
+            if i == j: continue
+            delta_rho = density[j] - density[i]
+            curv[i] += delta_rho * (X[j] - X[i])
+    return curv
+
+# ========================
+# STEP (Expansion Phase)
+# ========================
+def step(X):
+    global node_history
+
+    dists, idx = get_neighbors(X)
+    density = compute_density(dists)
+    curv = compute_curvature(X, idx, density)
+
+    pres = np.zeros_like(X)
+    rep  = np.zeros_like(X)
+
+    for i in range(N):
+        center = np.mean(X[idx[i]], axis=0)
+        direction = (X[i] - center) / (np.linalg.norm(X[i] - center) + EPS)
+        pres[i] = direction * density[i]
+
+        for j in idx[i]:
+            if i == j: continue
+            diff = X[i] - X[j]
+            dist = np.linalg.norm(diff) + EPS
+            if dist < 0.2:
+                rep[i] += diff * (0.2 - dist)
+
+    newX = np.copy(X)
+    active = 0
+
+    for i in range(N):
+        force_vec = curv[i] * curv_w + pres[i] * press
+        magnitude = np.linalg.norm(force_vec)
+
+        if magnitude < threshold:
+            continue
+
+        node_history[i] += 1
+        M = 1.0 + node_history[i] * mass_scale
+
+        # 🔥 NEW: Confinement Term
+        dist_from_origin = np.linalg.norm(X[i]) + EPS
+        confinement = (beta_base * M) * X[i] / dist_from_origin
+
+        move = (
+            force_vec
+            + repel * rep[i]
+            - confinement
+            + noise * np.random.randn(D)
+        )
+
+        newX[i] = X[i] + move / M
+        active += 1
+
+    drift = np.mean(np.linalg.norm(newX - X, axis=1))
+
+    return np.clip(newX, -3, 3), active, drift, idx, density
+
+# ========================
+# METRICS
+# ========================
+def compute_energy(X, idx, density):
+    total_E = 0
+    for i in range(len(X)):
+        M = 1 + node_history[i] * mass_scale
+        v = np.linalg.norm(X[i])
+        T = 0.5 * M * v**2
+
+        curv_term = 0
+        for j in idx[i]:
+            if i == j: continue
+            curv_term += (density[j] - density[i]) * np.dot(X[j]-X[i], X[i])
+
+        V_conf = M * np.linalg.norm(X[i])**2
+
+        total_E += T + curv_term - V_conf
+
+    return total_E
+
+def compute_correlation_length(X, idx):
+    dists = []
+    for i in range(len(X)):
+        for j in idx[i]:
+            if i == j: continue
+            dists.append(np.linalg.norm(X[i] - X[j]))
+    return np.mean(dists)
+
+def estimate_local_metric(X, idx):
+    metrics = []
+    for i in range(len(X)):
+        neighbors = X[idx[i]]
+        diffs = neighbors - X[i]
+        cov = np.dot(diffs.T, diffs) / len(neighbors)
+        metrics.append(cov)
+    return metrics
+
+def metric_change(prev, curr):
+    diffs = [np.linalg.norm(a - b) for a, b in zip(prev, curr)]
+    return np.mean(diffs)
+
+# ========================
+# 🌊 WAVE (Expansion Detection)
+# ========================
+def inject_perturbation(X):
+    i = np.random.randint(0, len(X))
+    direction = np.random.randn(D)
+    direction /= (np.linalg.norm(direction) + EPS)
+    X[i] += 1.0 * direction
+    return i
+
+def wave_radius(X, source_idx):
+    dists = np.linalg.norm(X - X[source_idx], axis=1)
+    return np.percentile(dists, 90)  # ขอบคลื่น
+
+# ========================
+# RUN
+# ========================
+perturb_node = inject_perturbation(Omega)
+print("Perturb node:", perturb_node)
+
+drift_hist = []
+energy_hist = []
+metric_hist = []
+corr_hist = []
+wave_radius_hist = []
+
+metrics_prev = None
+
+for t in range(steps):
+
+    Omega, active, drift, idx, density = step(Omega)
+
+    drift_hist.append(drift)
+
+    corr = compute_correlation_length(Omega, idx)
+    corr_hist.append(corr)
+
+    metrics = estimate_local_metric(Omega, idx)
+
+    if metrics_prev is not None:
+        metric_hist.append(metric_change(metrics_prev, metrics))
+
+    metrics_prev = metrics
+
+    energy_hist.append(compute_energy(Omega, idx, density))
+
+    # 🔥 NEW WAVE
+    wr = wave_radius(Omega, perturb_node)
+    wave_radius_hist.append(wr)
+
+    if t % 50 == 0:
+        print(f"step {t} | drift={drift:.4f} | active={active} | wave_r={wr:.4f}")
+
+# ========================
+# SUMMARY
+# ========================
+wave_slope = (wave_radius_hist[-1] - wave_radius_hist[-50]) / 50
+
+print("\n=== SUMMARY ===")
+print("drift avg last:", np.mean(drift_hist[-50:]))
+print("metric avg last:", np.mean(metric_hist[-50:]))
+print("energy avg last:", np.mean(energy_hist[-50:]))
+print("wave radius slope:", wave_slope)
+
+# ========================
+# PLOT
+# ========================
+plt.figure(figsize=(12,10))
+
+plt.subplot(3,2,1)
+plt.plot(drift_hist)
+plt.title("Drift")
+
+plt.subplot(3,2,2)
+plt.plot(metric_hist)
+plt.title("Metric Change")
+
+plt.subplot(3,2,3)
+plt.plot(corr_hist)
+plt.title("Correlation Length")
+
+plt.subplot(3,2,4)
+plt.plot(energy_hist)
+plt.title("Energy")
+
+plt.subplot(3,2,5)
+plt.plot(wave_radius_hist)
+plt.title("Wave Radius")
+
+plt.tight_layout()
+plt.show()
+
+ผล
+
+ Perturb node: 44
+step 0 | drift=0.5352 | active=800 | wave_r=1.8666
+step 50 | drift=1.1137 | active=800 | wave_r=1.1203
+step 100 | drift=0.7655 | active=800 | wave_r=0.6541
+step 150 | drift=0.6309 | active=800 | wave_r=0.5015
+step 200 | drift=0.0150 | active=800 | wave_r=2.1000
+step 250 | drift=0.0068 | active=800 | wave_r=2.6372
+step 300 | drift=0.0050 | active=800 | wave_r=2.8684
+step 350 | drift=0.0043 | active=800 | wave_r=2.9432
+step 400 | drift=0.0038 | active=800 | wave_r=2.9719
+step 450 | drift=0.0032 | active=800 | wave_r=3.0154
+
+=== SUMMARY ===
+drift avg last: 0.0030916135642786746
+metric avg last: 0.06136234293554229
+energy avg last: -17129.094053850422
+wave radius slope: -0.00028888999678394533

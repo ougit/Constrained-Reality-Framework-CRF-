@@ -1,0 +1,744 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC135_PartitionAsZ15Pairing_v1.tex
+%%
+%% TASK-ZC135: The Partition 72 Is One Z_15-Pairing Object — and the
+%%   Number 21 Was Never Clifford-Bound. Reading T_5, T_6, T_8 consistently
+%%   as pairings of the unit / non-unit structure of Z_15, retiring the
+%%   self-framing that fixed 21 to a single (Clifford) reading, and showing
+%%   that the Lorentz dimension count of ZC134 traces to Z_15 at the level
+%%   of counting.
+%%
+%% Central results:
+%%
+%%   THM-ZC135-01 (Exact, machine-verified): The triangular partition
+%%     S(3) = T_5 + T_6 + T_8 = 15 + 21 + 36 = 72 is, term by term, a
+%%     pairing count of the unit / non-unit structure of Z_15:
+%%       T_8 = 36 = C(8,2)+8   inclusive pairs of the 8 units (= phi(15));
+%%       T_6 = 21 = C(6,2)+6   inclusive pairs of the 6 non-units;
+%%       T_5 = 15 = C(6,2)     exclusive pairs of the 6 non-units (= |Z_15|).
+%%     All three live in ONE domain — Z_15 pairing — with no Clifford grade
+%%     invoked.
+%%   COR-ZC135-01 (Exact): T_6 = T_5 + 6 (the 6 self-pairs) and
+%%     T_8 = T_5 + T_6 (the doubled triangle: 72 = 2 T_8). The three terms
+%%     are not independent; they are one pairing structure read three ways.
+%%   FIND-ZC135-01 (Gift / bridge): the count 6 (Z_15 non-units) equals the
+%%     dimension of the Lorentz algebra so(3,1) found in ZC134. So T_6 = 21
+%%     is simultaneously the inclusive-pair count of the 6 non-units and the
+%%     count of independent Killing-form entries of so(3,1). Lorentz traces
+%%     to Z_15 AT THE LEVEL OF COUNTING (dimension and pairs).
+%%   NOT-ZC135-01 (mapped boundary): the element-by-element identification of
+%%     Z_15 non-units with Lorentz generators is NOT established — the
+%%     internal splits differ (Z_15: 2 order-3 + 4 order-5; Lorentz: 3 rot +
+%%     3 boost). The bridge is a counting bridge, not yet a structural map.
+%%   BUG-OVERREAD (NEW, registered): NOT-GIFT03-01's "21 re-imports the
+%%     Clifford factor (n-1)=7" is an artifact of choosing the factorisation
+%%     21 = 3x7. Read consistently with T_5 and T_8 as 21 = C(6,2)+6, no 7
+%%     is imported. The failure was in the reading frame, not the route.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s=3, n_m=5, D=15, n=8 ; phi(15)=8 (units), 6 non-units, 1 identity
+%%   T_5=15=C(6,2)  T_6=21=C(6,2)+6  T_8=36=C(8,2)+8  sum=72=n(n+1)=2 T_8
+%%   6 non-units = {3,5,6,9,10,12} ; 3 conjugate pairs {(3,12),(5,10),(6,9)}
+%%   so(3,1) dim = 6 (ZC134) ; Killing-form independent entries = 21 = T_6
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT claim element-by-element Z_15<->Lorentz identification
+%%     (splits differ 2+4 vs 3+3; NOT-ZC135-01).
+%%   - Does NOT promote GIFT-03 to DER. It removes ONE objection (the
+%%     re-import-7 reading) and re-states the open status with a sharper
+%%     reason (element-identification), not the old one (no second domain).
+%%   - Does NOT overwrite NOT-GIFT03-01 or PM-GIFT03-01 (scar discipline);
+%%     it adds BUG-OVERREAD as the diagnosis of how the framing arose.
+%%   - Does NOT assume Lorentz; ZC134 is used verbatim as the source of
+%%     "so(3,1) has dimension 6."
+%%
+%% PM / governance:
+%%   BUG-OVERREAD (NEW): the self-framing reading defect (choose one
+%%     factorisation, conclude a property as if forced, close other readings).
+%%   GAP-ZC135-01 (NEW, OPEN): does the Z_15 conjugate-pair structure (3
+%%     pairs) map to the complex structure of so(3,1)=sl(2,C) (3 complex
+%%     generators)? A shadow/spiral lead, OBS, held under over-weld ban.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-30 Bridge Prose, UPG-33 Direct Derivation Chain chainbox).
+%%   Gauge: T-canonical. CRF-specific lock: zero items touched.
+%%   Routing: ZC135 standalone, deferred to Part P. Pillar: ZC134.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=deepblue,
+  citecolor=deepblue}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\so}{\mathfrak{so}}
+\providecommand{\seither}{\mathfrak{sl}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!6, colframe=black!55,
+    fonttitle=\bfseries\color{black!75}, title={Chain}, breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}%
+}{}
+\@ifundefined{bugbox}{%
+  \newtcolorbox{bugbox}[1][]{colback=red!4, colframe=red!55!black,
+    coltitle=white, fonttitle=\bfseries, title={Bug}, breakable, #1}%
+}{}
+\makeatother
+
+\title{%
+  \textbf{\color{deepblue}ZC135: The Partition 72 Is One $\Zfifteen$-Pairing
+  Object}\\[0.3em]
+  \large $T_5,T_6,T_8$ read consistently as pairings of the unit /
+  non-unit structure of $\Zfifteen$ --- and why $21$ was never
+  Clifford-bound\\[0.2em]
+  \small\color{mutedgray}
+  ``The number had a home all along.\\
+  We had only been reading it through one door.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1.1 (v1 + governance v2.17 annotation: Clifford-not-outsider)}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5, n=8 fixed).
+% CRF-Specific Lock: zero items touched. Pillar: ZC134 (so(3,1) dim=6).
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+The triangular partition $S(3) = T_5 + T_6 + T_8 = 15 + 21 + 36 = 72$ has
+sat in the corpus with one term, $T_6 = 21$, marked ``Clifford-native'' and
+held responsible for keeping a long-standing convergence (GIFT-03) at HYP:
+every attempt to close the partition was said to ``re-import the Clifford
+factor $(n-1)=7$.'' This paper shows that the re-import is an artifact of how
+$21$ was factored, not a property of the number.
+
+\textbf{THM-ZC135-01.} All three terms are pairing counts of the unit /
+non-unit structure of $\Zfifteen$:
+\[
+  T_8 = C(8,2){+}8 = 36,\qquad
+  T_6 = C(6,2){+}6 = 21,\qquad
+  T_5 = C(6,2) = 15,
+\]
+the $8$ being the units ($=\varphi(15)$) and the $6$ the non-units. No
+Clifford grade is invoked. Read this way, $21 = C(6,2)+6$ imports a $6$, not
+a $7$: the objection dissolves.
+
+\textbf{FIND-ZC135-01} bridges to ZC134: the count $6$ is the dimension of
+the Lorentz algebra $\so(3,1)$, so $T_6 = 21$ is at once the inclusive-pair
+count of the $6$ non-units and the count of independent Killing-form entries
+of $\so(3,1)$ --- Lorentz traces to $\Zfifteen$ at the level of counting.
+\textbf{NOT-ZC135-01} marks the boundary: the element-by-element map is not
+established (the splits differ, $2{+}4$ vs $3{+}3$). \textbf{BUG-OVERREAD}
+records the reading defect; \textbf{GAP-ZC135-01} opens the shadow lead
+(three $\Zfifteen$ conjugate pairs vs.\ three complex $\so(3,1)$ generators).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: a number with two doors}
+\label{sec:background}
+
+\noindent\emph{Reader's on-ramp.} CRF (the Constrained Reality Framework)
+builds physics downward from one primitive, Distinction ($\delta$), and
+fixes a small set of integers: the spatial dimension $d_s=3$, a matter
+count $n_m=5$, their product $|\Zfifteen|=15$, and $n=8$. A recurring object
+is the partition $72 = 15+21+36$, written as a sum of three triangular
+numbers $T_5,T_6,T_8$. One of them, $21$, had been labelled as belonging to
+the Clifford algebra and blamed for an unclosed result. The terms a newcomer
+needs: $\Zfifteen$ is the cyclic group of $15$ elements; its \emph{units}
+are the $8$ elements with a multiplicative inverse, and the remaining $7$
+elements are non-units. Of those $7$, one is the identity $0$, leaving
+\emph{six nonzero non-units} --- and it is this count, six, that the paper
+uses throughout; a \emph{pairing count} is just the number of ways to pick
+two things, possibly the same one twice.
+
+\begin{keybox}[title={Numerical Summary --- ZC135 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{3.2cm}p{4.2cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$d_s,\ n_m,\ D,\ n$ & $3,\,5,\,15,\,8$ & T-canonical \\
+units of $\Zfifteen$ & $8 = \varphi(15)$ & COR-ZC114-01 \\
+nonzero non-units & $6 = 15{-}8{-}1$ & $\Zfifteen$ structure \\
+$T_8$ & $36 = C(8,2){+}8$ & \textbf{NEW: pairs of units} \\
+$T_6$ & $21 = C(6,2){+}6$ & \textbf{NEW: pairs of non-units} \\
+$T_5$ & $15 = C(6,2)$ & \textbf{NEW: $=|\Zfifteen|$} \\
+partition & $72 = 2\,T_8$ & $= n(n+1)$ \\
+$\so(3,1)$ dimension & $6$ & ZC134 (pillar) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the open status required}
+
+GIFT-03 is the observation that three independent walls of the corpus
+(grade entropy, an elimination lemma, a symmetry carrier) all arrive at the
+same partition $72 = T_5+T_6+T_8$. A June~2026 session tried to promote this
+from HYP to DER and did not succeed; the registered reason was that every
+route to close the partition ``re-imports the Clifford factor $(n-1)=7$,''
+so $T_6 = 21$ kept being read as $3\times 7$, a Clifford-grade object, and
+the convergence was judged single-domain.
+
+That reason rests on a choice. The number $21$ has several factorisations:
+$3\times 7$, $C(7,2)$, $T_6$, and $C(6,2)+6$. The route declared a failure
+when read as $3\times 7$ --- but $T_5$ and $T_8$ were never read that way.
+This paper reads all three the same way and finds the $7$ never appears.
+
+\begin{keybox}[title={Pre-ZC135 Status of the partition}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $S(3)=T_5+T_6+T_8=15+21+36=72=n(n+1)$ (FIND-HG03, Part~C;
+    values machine-verified in BUG-PARTC-HG03 repair).
+  \item $T_6=21$ admits the reading $3\times 7$ with $7=(n-1)$
+    (Clifford face).
+  \item GIFT-03 held at HYP; NOT-GIFT03-01 records ``$21$ remains
+    Clifford-native''; PM-GIFT03-01 a scar against over-claiming exclusivity.
+  \item ZC134: $\so(3,1)$ (dimension $6$) is the grade-1 $\oplus$ grade-2
+    closure of $\Cl(3,0)$.
+\end{itemize}
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Is $21$ forced to be Clifford, or is that one reading among several?
+  \item Can all three terms be read in one domain?
+\end{itemize}
+ZC135 answers both: one domain ($\Zfifteen$ pairing); the Clifford reading
+is a second face, not a constraint.
+\end{keybox}
+
+\begin{keybox}[title={What ZC135 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \textbf{not} claim an element-by-element map between $\Zfifteen$
+    non-units and Lorentz generators (the splits differ; NOT-ZC135-01).
+  \item Does \textbf{not} promote GIFT-03 to DER. It removes one objection
+    and sharpens the open reason, no more.
+  \item Does \textbf{not} overwrite NOT-GIFT03-01 or PM-GIFT03-01 (scar
+    discipline); it adds BUG-OVERREAD as the diagnosis.
+  \item Does \textbf{not} assume Lorentz; ZC134 is used verbatim for
+    ``$\so(3,1)$ has dimension $6$.''
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC135}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC134} (pillar): the $\so(3,1)$ closure of grade-1 $\oplus$
+    grade-2; supplies ``Lorentz dimension $=6$.''
+  \item \textbf{ZC114 / THM-ZC114-01}: $\Zfifteen\cong\mathbb{Z}_3\otimes
+    \mathbb{Z}_5$; the source of the unit / non-unit structure used here.
+  \item \textbf{Part~C / FIND-HG03}: the partition $72=T_5+T_6+T_8$, whose
+    terms are re-read here.
+\end{itemize}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+\textbf{Discovery origin:} pattern-recognition track, on noticing an
+inconsistency. The corpus reads $T_8=36$ and $T_5=15$ as pairing counts but
+$T_6=21$ as $3\times 7$ --- two of the three terms in one language, the
+third in another. Applying the same language to all three is what produced
+this paper. The temptation resisted was symmetric to the one PM-GIFT03-01
+already records: that scar caught ``$21$ belongs exclusively to Clifford'';
+the equal and opposite error here would be ``$21$ belongs exclusively to
+$\Zfifteen$.'' Neither is claimed. The honest statement is that $21$ has two
+faces, and the corpus had been reading only one.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-22)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC135}]
+Scanned before writing (source \texttt{.tex} read directly --- PWA
+source-first):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Bug Register v2.16: GIFT-03 status (HYP), NOT-GIFT03-01,
+    PM-GIFT03-01, BUG-PARTC-HG03 (partition values machine-verified) ---
+    \textbf{read verbatim}.
+  \item Part~N: THM-ZC114-01 ($\Zfifteen\cong\mathbb{Z}_3\otimes\mathbb{Z}_5$),
+    COR-ZC114-01 ($\varphi(15)=8=n$).
+  \item ZC134: the $\so(3,1)$ dimension-6 closure --- \textbf{pillar}.
+\end{itemize}
+
+\textbf{PWA-6} (macros): local \texttt{\textbackslash providecommand} and
+\texttt{\textbackslash @ifundefined}-guarded boxes only; no conflict.\\
+\textbf{PWA-14} (verify the quantity): \textbf{triggered} --- the three
+pairing counts $C(8,2){+}8$, $C(6,2){+}6$, $C(6,2)$ were machine-computed
+against $36,21,15$; the $6$ non-units were enumerated
+($\{3,5,6,9,10,12\}$), not assumed.\\
+\textbf{PWA-19} (pre-commit kill conditions): \textbf{triggered} ---
+(K1) if $21$ could \emph{only} be read as $3\times 7$, the paper fails;
+(K2) the $\Zfifteen$ reading must use the SAME pairing language as $T_5,T_8$,
+not a bespoke one for $21$;
+(K3) the Lorentz bridge must be stated at the level it holds (counting), and
+the element map must be marked open if the internal splits differ;
+(K4) no claim of GIFT-03 DER. All four held.\\
+\textbf{PWA-22} (spiral not circle; over-weld ban): \textbf{triggered} ---
+the conjugate-pair / complex-structure lead (GAP-ZC135-01) is held at OBS;
+DUAL-CLOSE / DUAL-SPIRAL pre-committed for a future second instance.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{THM-ZC135-01: the partition is one $\Zfifteen$-pairing object}
+\label{sec:thm}
+
+\begin{formalbox}[title={THM-ZC135-01: $T_5,T_6,T_8$ are pairings of the
+  $\Zfifteen$ unit / non-unit structure (Exact, machine-verified)}]
+Let $\Zfifteen$ have its $8$ units (the elements coprime to $15$,
+$\varphi(15)=8$) and its $6$ nonzero non-units. Then
+\[
+  T_8 = C(8,2)+8 = 36,\qquad
+  T_6 = C(6,2)+6 = 21,\qquad
+  T_5 = C(6,2)   = 15,
+\]
+and $T_5+T_6+T_8 = 72 = n(n+1)$. In words: $T_8$ is the inclusive pair count
+of the units, $T_6$ the inclusive pair count of the non-units, and $T_5$
+their exclusive pair count (equivalently $|\Zfifteen|$). No Clifford grade
+is used.
+\end{formalbox}
+
+\textit{Proof.} The units of $\Zfifteen$ are $\{1,2,4,7,8,11,13,14\}$, eight
+of them, $\varphi(15)=\varphi(3)\varphi(5)=2\cdot4=8$ (COR-ZC114-01). The
+nonzero non-units are $\{3,5,6,9,10,12\}$, six of them
+($15-8-1=6$, removing the units and the identity). The inclusive pair count
+of a $k$-element set (unordered pairs including each element with itself) is
+$C(k,2)+k = k(k+1)/2 = T_k$; the exclusive count is $C(k,2)$. Substituting
+$k=8$ and $k=6$:
+\[
+  C(8,2)+8 = 28+8 = 36 = T_8,\quad
+  C(6,2)+6 = 15+6 = 21 = T_6,\quad
+  C(6,2) = 15 = T_5.
+\]
+The sum is $36+21+15 = 72 = 8\cdot 9 = n(n+1)$. \hfill$\square$
+
+\physmeaning{The partition is not three unrelated numbers that happen to add
+to $72$; it is one act of counting pairs over the two natural populations of
+$\Zfifteen$ --- the units and the non-units. The same ruler measures all
+three.}
+
+\textbf{Why ``Exact.''} Every step is a finite count: enumerate the units
+and non-units of a $15$-element group, apply the pairing formula. There is
+no fit, no resolution scale, no simulator. The tier is Exact.
+
+\begin{bugbox}[title={BUG-OVERREAD: the self-framing reading defect}]
+NOT-GIFT03-01 records that closing the partition ``re-imports the Clifford
+factor $(n-1)=7$,'' on the strength of reading $T_6 = 21 = 3\times 7$. But
+$T_5$ and $T_8$ were read as pairing counts, not as products containing
+$7$. Reading $T_6$ the same way gives $21 = C(6,2)+6$, which imports a $6$
+(the non-unit count), not a $7$. The ``re-import of $7$'' is therefore a
+consequence of choosing one factorisation for one term, while the other two
+terms used a different language --- a reading that frames its own
+conclusion. We name this defect \textbf{BUG-OVERREAD}: selecting one
+factorisation of a value, drawing a structural property from it as if
+forced, and thereby closing off readings that are equally valid and, here,
+more consistent. NOT-GIFT03-01 and PM-GIFT03-01 are preserved unchanged
+(scar discipline); BUG-OVERREAD is the diagnosis of how the framing arose,
+not a deletion of the record.
+
+\smallskip
+\textbf{A second layer (annotation, governance v2.17).} Even granting the
+$3\times 7$ reading for the sake of argument, the verb ``\emph{re-import} the
+Clifford factor'' carries a hidden ontology --- that Clifford is an
+\emph{external} domain $\mathbb{Z}_{15}$ must draw on. It is not. The line
+$\delta \to n = 2^{d_s} \to \mathrm{Cl}(3,0)$ is foundational, present since
+CRF~v1 (Part~B: the $n=8$ modes \emph{are} the basis of $\mathrm{Cl}(3,0)$,
+following from $n=2^{d_s}=8$); $\mathbb{Z}_{15}$ is the later Phase-2
+arithmetic sector. Clifford is not a creditor to $\mathbb{Z}_{15}$; both are
+emergent sectors of the same $\delta$, and (as ZC136 and the Genesis
+genealogy record) they co-emerge from one crystallisation-voting root. So
+``Clifford-native'' is never ``borrowed from outside'' --- a framing scarred
+as PM-CLIFFORD-OUTSIDER-01 in the Bug \& Hazard Register v2.17. This
+annotation does not edit the bugbox above; it records the deeper correction
+downstream, per v1-preservation.
+\end{bugbox}
+
+%%=============================================================
+\section{COR-ZC135-01: the three terms are one structure}
+\label{sec:cor}
+
+\begin{formalbox}[title={COR-ZC135-01: the partition is a doubled triangle
+  (Exact)}]
+$T_6 = T_5 + 6$ (inclusive $=$ exclusive $+$ the six self-pairs), and
+$T_8 = T_5 + T_6$, so
+\[
+  72 = T_5 + T_6 + T_8 = T_8 + T_8 = 2\,T_8 = 2\cdot 36.
+\]
+The three terms are not independent contributions; they are one pairing
+structure read three ways.
+\end{formalbox}
+
+\textit{Proof.} $T_6 - T_5 = (C(6,2)+6) - C(6,2) = 6$. And
+$T_5 + T_6 = 15 + 21 = 36 = T_8$. Hence $T_5+T_6+T_8 = T_8 + T_8 = 2T_8$.
+\hfill$\square$
+
+\physmeaning{$72$ is twice the eighth triangular number. One full triangle
+is $T_8$; the other splits as $T_5+T_6$ --- the non-unit exclusive pairs
+plus their inclusive pairs. The partition's apparent three-part structure is
+a single object folded.}
+
+%%=============================================================
+\section{FIND-ZC135-01: Lorentz traces to $\Zfifteen$ by counting}
+\label{sec:find}
+
+\begin{formalbox}[title={FIND-ZC135-01: $T_6=21$ counts both the non-unit
+  pairs and the Killing entries of $\so(3,1)$ (Gift / bridge)}]
+The non-unit count $6$ equals the dimension of the Lorentz algebra
+$\so(3,1)$ established in ZC134. Consequently $T_6 = 21$ is at once:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item the inclusive pair count of the $6$ non-units of $\Zfifteen$,
+    $C(6,2)+6$; and
+  \item the number of independent entries of the $6\times 6$ Killing form of
+    $\so(3,1)$, also $C(6,2)+6$.
+\end{itemize}
+The Lorentz structure of ZC134 therefore traces to $\Zfifteen$ \emph{at the
+level of counting} (dimension and pairs).
+\end{formalbox}
+
+\textit{Proof.} ZC134 (THM-ZC134-01) gives $\dim\so(3,1)=6$. A symmetric
+$6\times 6$ form has $C(6,2)+6 = 21$ independent entries. The non-units of
+$\Zfifteen$ number $6$, with $C(6,2)+6 = 21$ inclusive pairs. Both equal
+$T_6 = 21$. \hfill$\square$
+
+\physmeaning{The number that the corpus had filed under ``Clifford'' is the
+same count on two structures CRF already owns: the non-units of its matter
+group, and the Lorentz algebra of its space. That is why $21$ ``belongs''
+with $15$ and $36$ --- all three are pairings, and the dimension being
+paired, $6$, is the Lorentz dimension.}
+
+\textbf{Why ``Gift'' and not higher.} The match is at the level of counting:
+both structures have the integer $6$ and therefore the integer $21$. It is a
+genuine structural coincidence of dimension --- not a fitted number --- but
+it is not yet a map between elements. That boundary is the next section.
+
+\textbf{Scar-9 test (does the match survive a different cut?).} The most
+recurring failure species in this corpus is the \emph{value-match weld}:
+fusing two structures because they share a number, with no derivational link.
+The standard discriminator is to ask whether the coincidence persists at a
+counterfactual cut $d_s=4$; if it survives unchanged it is suspect
+(numerological, floating free of the cut), and if it \emph{diverges} the
+shared value is anchored to the $d_s=3$ attractor rather than to the bare
+integer. Run the test here. The Lorentz dimension is $\dim\so(d_s,1) =
+C(d_s{+}1,2)$, which is $C(4,2)=6$ at $d_s=3$ but $C(5,2)=10$ at $d_s=4$. The
+matter group is $\Zfifteen$ only at the T-canonical cut --- the Key Identity
+$3d_s = 2^{d_s}{+}1$ holds uniquely at $d_s=3$ (at $d_s=4$, $12\ne 17$), so
+off that cut the gauge that fixes $\Zfifteen$ does not even close: there is no
+$\Zfifteen$, no $\varphi(15)=8$, and no ``$6$ non-units'' to count. Both
+counts therefore move off $6$ under the counterfactual, and they move
+\emph{independently} (the Lorentz dimension to $10$ by a fixed formula, the
+non-unit count out of existence with the group itself). The shared $6$ is thus a consequence of the single $d_s=3$
+selection, not a free numerical collision --- which is the outcome that keeps
+this at Gift rather than disqualifying it, and is also precisely why the
+element-map (next section) cannot be read off the count alone.
+
+\begin{keybox}[title={NOT-ZC135-01: the counting bridge is not yet a
+  structural map}]
+The element-by-element identification of $\Zfifteen$ non-units with Lorentz
+generators is \emph{not} established. The internal splits differ:
+\[
+  \text{$\Zfifteen$ non-units: } 2\ (\text{order }3) + 4\ (\text{order }5),
+  \qquad
+  \so(3,1):\ 3\ (\text{rotations}) + 3\ (\text{boosts}).
+\]
+$2{+}4 \ne 3{+}3$. The bridge holds at the level of \emph{counting}
+(dimension $6$, pairs $21$, $15$), not as a generator-by-element map. To read
+the mismatch as a defect would be to expect a mirror; the next section notes
+why it may instead be a shadow.
+\end{keybox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+The reading descends with no free parameters. Lines (0)--(2) are forced by
+$\delta$; lines (3)--(5) are the consistent pairing reading; line (6) is the
+counting bridge to ZC134; line (7) is the open shadow lead, fenced.
+
+\begin{chainbox}[title={From $\delta$ to the $\Zfifteen$-pairing partition
+  --- the logical flow of ZC135}]
+{\footnotesize
+\setlength{\arraycolsep}{2pt}
+\[
+\begin{array}{@{}r@{\;}c@{\;}l@{\quad}l@{}}
+\textbf{(0)} & \delta \to \{d_s{=}3,\,n_m{=}5\}
+  & \text{T-canonical gauge}
+  & \text{Axiom 1} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the matter group}} \\[3pt]
+\textbf{(1)} & \Zfifteen\cong\mathbb{Z}_3\otimes\mathbb{Z}_5
+  & \text{cut (Exact)}
+  & \text{THM-ZC114-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{two natural populations}} \\[3pt]
+\textbf{(2)} & 8\ \text{units},\ 6\ \text{non-units}
+  & \varphi(15){=}8\ \text{(Exact)}
+  & \text{COR-ZC114-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{count their pairs}} \\[3pt]
+\textbf{(3)} & T_8{=}C(8,2){+}8,\ T_6{=}C(6,2){+}6
+  & \text{pairing counts (Exact)}
+  & \text{THM-ZC135-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{one folded triangle}} \\[3pt]
+\textbf{(4)} & 72 = 2\,T_8 = T_5{+}T_6{+}T_8
+  & \text{doubled triangle (Exact)}
+  & \text{COR-ZC135-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{the }7\text{ never appears}} \\[3pt]
+\textbf{(5)} & 21 = C(6,2){+}6,\ \text{not }3{\times}7
+  & \text{frame corrected}
+  & \text{BUG-OVERREAD} \\[3pt]
+\downarrow && \multicolumn{2}{l}{6={\dim}\,\so(3,1)\ \text{(ZC134)}} \\[3pt]
+\textbf{(6)} & T_6 = \text{Killing entries of }\so(3,1)
+  & \text{counting bridge (Gift)}
+  & \text{FIND-ZC135-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{2{+}4\ \text{vs}\ 3{+}3:\ \text{shadow?}} \\[3pt]
+\textbf{(7)} & \Zfifteen\ \text{conj.\ pairs}\,\leftrightarrow\,\seither(2,\mathbb{C})\,?
+  & \text{open lead}
+  & \text{GAP-ZC135-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Lines (0)--(2) are forced by $\delta$ and already
+Formal. Lines (3)--(4) are the consistent pairing reading and are Exact.
+Line (5) corrects the reading frame: with the same language used for all
+three terms, the Clifford factor $7$ never enters. Line (6) is the counting
+bridge to the Lorentz algebra of ZC134 --- a gift at the level of dimension.
+Line (7) is the only open step, fenced off: whether the three $\Zfifteen$
+conjugate pairs map to the three complex generators of
+$\so(3,1)\cong\seither(2,\mathbb{C})$.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{4.6cm}p{2.6cm}p{6.0cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+THM-ZC135-01 (partition $=\Zfifteen$ pairing)
+  & Exact ($R_0$)
+  & $T_8,T_6,T_5$ as unit / non-unit pair counts; machine-verified \\
+COR-ZC135-01 (doubled triangle)
+  & Exact ($R_0$)
+  & $T_8=T_5+T_6$; $72=2\,T_8$ \\
+FIND-ZC135-01 ($21$ counts $\so(3,1)$ Killing entries)
+  & Gift
+  & counting bridge to ZC134; $6=\dim\so(3,1)$ \\
+NOT-ZC135-01 (no element map)
+  & Mapped boundary
+  & $2{+}4\ne 3{+}3$; bridge is counting, not generator map \\
+BUG-OVERREAD (self-framing reading)
+  & Registered
+  & $21=3\times7$ chosen, not forced; diagnoses NOT-GIFT03-01 framing \\
+GAP-ZC135-01 (conjugate pairs $\leftrightarrow$ complex generators)
+  & Open (OBS)
+  & shadow / spiral lead; over-weld ban (DEF-RN06) \\
+\midrule
+GIFT-03 (three-wall convergence)
+  & HYP (unchanged)
+  & one objection removed (re-import-7); open reason sharpened to
+    element-identification, not no-second-domain \\
+NOT-GIFT03-01 / PM-GIFT03-01
+  & Preserved
+  & not overwritten; BUG-OVERREAD added as diagnosis \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\physmeaning{The partition gains a consistent reading, one prior objection is
+withdrawn, and GIFT-03's open status is kept --- but now for a sharper
+reason. Nothing is promoted past what the counting supports.}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC135}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{8.0cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC135-01 & $T_5,T_6,T_8$ are pairing counts of the unit / non-unit
+  structure of $\Zfifteen$; sum $=72=n(n+1)$; machine-verified
+  & Exact \\
+COR-ZC135-01 & $T_6=T_5+6$ and $T_8=T_5+T_6$; $72=2\,T_8$ (doubled triangle)
+  & Exact \\
+FIND-ZC135-01 & $T_6=21$ is both the inclusive-pair count of the $6$
+  non-units and the independent-Killing-entry count of $\so(3,1)$ (ZC134)
+  & Gift \\
+NOT-ZC135-01 & no element-by-element $\Zfifteen\leftrightarrow\so(3,1)$ map;
+  splits differ ($2{+}4$ vs $3{+}3$); bridge is counting only
+  & Mapped boundary \\
+BUG-OVERREAD & reading defect: one factorisation chosen ($21{=}3{\times}7$),
+  a property concluded as if forced, consistent readings closed off
+  & Registered \\
+GAP-ZC135-01 & do the $3$ $\Zfifteen$ conjugate pairs map to the $3$ complex
+  generators of $\so(3,1)\cong\seither(2,\mathbb{C})$? (shadow lead)
+  & Open \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} $\Zfifteen\cong
+\mathbb{Z}_3\otimes\mathbb{Z}_5$ and $\varphi(15)=8$ (ZC114); the partition
+values $15,21,36$ (BUG-PARTC-HG03 repair); $\dim\so(3,1)=6$ (ZC134).
+\textbf{Preserved unchanged:} NOT-GIFT03-01, PM-GIFT03-01. \textbf{No
+duplicate atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC135}]
+\textbf{Layer assignments:}
+\smallskip
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC135-01 & $R_0$ & $0$ & pairing counts (combinatorial) \\
+COR-ZC135-01 & $R_0$ & $0$ & triangular identity \\
+FIND-ZC135-01 & $R_0$ & $0$ & dimension match with ZC134 \\
+GAP-ZC135-01 & unassigned & --- & shadow lead (open) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor
+touched.
+
+\smallskip
+\textbf{Key R-layer remark.} The whole paper is $R_0$: it concerns how a
+fixed integer partition is counted, before any dynamics. The notable point
+is that the partition was \emph{already} an $R_0$ object on the $\Zfifteen$
+side; the Clifford reading was a second $R_0$ description of the same count.
+The reframing does not move the result between layers --- it removes a
+spurious dependence ($21$ on the factor $7$) that lived only in the reading.
+The shadow lead (GAP-ZC135-01) --- three $\Zfifteen$ conjugate pairs against
+the three complex generators of $\so(3,1)$ --- is registered as an
+\textbf{OBS-level} cross-structure echo, held under the over-weld ban
+(DEF-RN06): it is a dimension/pairing coincidence ($3=3$), \emph{not} an
+established map between the conjugation $x\mapsto -x$ and the complex
+structure $J_k+iK_k$. That identification is noted and \emph{not} entered.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC135's Key Objects Trace Back}]
+\textbf{Branch A --- the partition line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~C / FIND-HG03}: the partition $72=T_5+T_6+T_8$.
+  \item $\to$ \textbf{BUG-PARTC-HG03 repair}: values $15,21,36$
+    machine-verified.
+  \item $\to$ \textbf{THM-ZC135-01}: all three read as $\Zfifteen$ pairing
+    counts --- one domain.
+\end{itemize}
+\textbf{Branch B --- the group line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC114 / THM-ZC114-01}: $\Zfifteen\cong\mathbb{Z}_3\otimes
+    \mathbb{Z}_5$; $\varphi(15)=8$.
+  \item $\to$ the unit ($8$) / non-unit ($6$) populations that THM-ZC135-01
+    pairs.
+\end{itemize}
+\textbf{Branch C --- the Lorentz line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC134 / THM-ZC134-01}: $\so(3,1)$, dimension $6$.
+  \item $\to$ \textbf{FIND-ZC135-01}: the non-unit count $6$ is the Lorentz
+    dimension; $21$ counts the Killing entries.
+\end{itemize}
+\textbf{Convergence at ZC135:} Branch~A gives the partition one consistent
+reading; Branch~B supplies the populations doing the pairing; Branch~C ties
+the paired dimension $6$ to the Lorentz algebra. They meet at a single
+statement: the partition is a $\Zfifteen$-pairing object whose paired
+dimension is the Lorentz dimension --- and the ``Clifford-native'' label on
+$21$ was a reading, not a constraint.
+
+\smallskip
+\textbf{ZC135's contribution:} it removes one objection that had kept
+GIFT-03 single-domain (the re-import of $7$), names the reading defect that
+produced it (BUG-OVERREAD), and traces the Lorentz dimension to $\Zfifteen$
+at the level of counting --- while marking honestly the element-map and the
+shadow lead as open.
+\end{genealogybox}
+
+\noindent\emph{Gauge:} T-canonical ($d_s=3$, $n_m=5$, $n=8$, all exact).
+\emph{CRF-specific lock:} zero items touched. \emph{Routing:} standalone,
+deferred to Part~P; pillar ZC134.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+The number $21$ was never homeless. It sits with $15$ and $36$ as the
+pairing of the two natural populations of $\Zfifteen$ --- and the dimension
+it pairs, six, is the dimension of the Lorentz algebra CRF already carries.
+What had looked like a stubborn Clifford remainder was a habit of reading one
+term through a different door than its neighbours. Change the door, and the
+seven disappears.
+
+\begin{center}
+\itshape
+We had read one number through a door of its own,\\
+and called the room it opened onto its only home.
+
+\smallskip
+Read through the same door as its neighbours, it was never apart from them ---\\
+and the dimension they share is the shape of spacetime.
+\end{center}
+
+\end{document}

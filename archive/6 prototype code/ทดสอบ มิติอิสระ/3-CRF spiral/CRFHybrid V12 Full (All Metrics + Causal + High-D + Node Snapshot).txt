@@ -1,0 +1,543 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# =========================================================
+# CRFHybrid V12 Full (All Metrics + Causal + High-D + Node Snapshot)
+# =========================================================
+
+class CRFHybridV12Full:
+
+    def __init__(self, N=300, dim=8, k=15, buffer_len=10):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+        self.buffer_len = buffer_len
+
+        # ---- States
+        self.P = self.init_P()
+        self.X = self.init_X()
+        self.metric = [np.eye(dim) for _ in range(N)]
+        self.observer = np.ones(N) * 0.9
+
+        # ---- Thresholds
+        self.KL_MIN = 0.05
+        self.NOISE_MIN = 0.005
+
+        # ---- Storage
+        self.history = []
+        self.buffer = []
+        self.snapshots = []
+        self.events_3D = []
+        self.events_highD = []
+
+    # =====================================================
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p+self.EPS)/(q+self.EPS)))
+
+    # =====================================================
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    def measure_alignment(self, idx):
+        dots = []
+        for i in range(self.N):
+            xi = self.X[i][:3] / (np.linalg.norm(self.X[i][:3]) + self.EPS)
+            for j in idx[i]:
+                xj = self.X[j][:3] / (np.linalg.norm(self.X[j][:3]) + self.EPS)
+                dots.append(np.dot(xi, xj))
+        return np.mean(dots)
+
+    def measure_kl(self, idx):
+        vals = []
+        for i in range(self.N):
+            for j in idx[i]:
+                vals.append(self.KL(self.P[i], self.P[j]))
+        return np.mean(vals)
+
+    def estimate_ds(self, idx):
+        returns = []
+        for t in range(2, 20, 2):
+            hits = 0
+            for start in range(0, self.N, 10):
+                curr = start
+                for _ in range(t):
+                    curr = np.random.choice(idx[curr])
+                if curr == start:
+                    hits += 1
+            p = hits / (self.N/10 + self.EPS)
+            returns.append(max(p, 1e-4))
+        log_t = np.log(np.arange(2, 20, 2))
+        log_p = np.log(returns)
+        if np.std(log_p) < 0.25:
+            return np.nan
+        slope, _ = np.polyfit(log_t, log_p, 1)
+        return -2 * slope
+
+    def local_dimension(self, idx):
+        dims = []
+        for i in range(self.N):
+            pts = self.X[idx[i]]
+            cov = np.cov(pts.T)
+            eig = np.linalg.eigvalsh(cov)
+            dims.append(np.sum(eig > 0.01))
+        return np.mean(dims)
+
+    # =====================================================
+    def step(self, t):
+        idx = self.get_neighbors()
+        newP = np.copy(self.P)
+        newX = np.copy(self.X)
+
+        curv_field = np.zeros_like(self.X)
+        velocity = np.zeros_like(self.X)
+
+        for i in range(self.N):
+            local_kl = max(np.mean([self.KL(self.P[i], self.P[j]) for j in idx[i]]), self.KL_MIN)
+            grad = np.mean([self.P[j] - self.P[i] for j in idx[i]], axis=0)
+            noise_amp = local_kl * (1 - self.observer[i])
+            noise = noise_amp * np.random.randn(self.dim)
+            alpha = 0.05 * self.observer[i]
+            newP[i] += alpha * grad + noise
+            newP[i] = np.maximum(newP[i], self.EPS)
+            newP[i] /= newP[i].sum()
+
+            curv = np.zeros(self.dim)
+            for j in idx[i]:
+                dkl = self.KL(self.P[j], self.P[i])
+                curv += dkl * (self.X[j] - self.X[i])
+            curv /= self.k
+            curv_field[i] = curv
+
+            align_vec = np.mean([self.X[j] for j in idx[i]], axis=0) - self.X[i]
+            move = 0.03*curv + 0.02*align_vec + self.NOISE_MIN*np.random.randn(self.dim)
+            newX[i] += move
+            velocity[i] = move
+
+            # metric update
+            G_new = self.metric[i] + 0.002*np.outer(curv, curv)
+            G_new = 0.5*(G_new + G_new.T)
+            eigvals, eigvecs = np.linalg.eigh(G_new)
+            eigvals = np.clip(eigvals, 0.05, 2.0)
+            G_new = eigvecs @ np.diag(eigvals) @ eigvecs.T
+            det = np.linalg.det(G_new)
+            if det > 1e-8:
+                G_new /= det**(1/self.dim)
+            self.metric[i] = G_new
+
+        self.P = newP
+        self.X = newX
+
+        align_val = self.measure_alignment(idx)
+        kl_val = self.measure_kl(idx)
+        ds = self.estimate_ds(idx)
+        dim_val = self.local_dimension(idx)
+
+        self.history.append((t, ds, align_val, kl_val, dim_val))
+        self.buffer.append((t, ds, align_val, kl_val))
+        if len(self.buffer) > self.buffer_len:
+            self.buffer.pop(0)
+
+        # ===== 3D Causal Trigger
+        causal_trigger = False
+        if len(self.buffer) >= 2 and not np.isnan(ds):
+            dkl = self.buffer[-1][3] - self.buffer[-2][3]
+            dalign = self.buffer[-1][2] - self.buffer[-2][2]
+            ratio = dalign / (abs(dkl)+self.EPS)
+            if 2.8 <= ds <= 3.2 and ratio > 1.0:
+                causal_trigger = True
+                self.events_3D.append({
+                    "t": t,
+                    "ds": ds,
+                    "align": align_val,
+                    "KL": kl_val,
+                    "dim": dim_val,
+                    "d_align_d_KL": ratio,
+                    "buffer": list(self.buffer)
+                })
+                snapshot = self.build_snapshot(t, idx, curv_field, velocity)
+                self.snapshots.append(snapshot)
+
+        # ===== High Dim Detection (4D–6D)
+        for check_d in [4,5,6]:
+            top_eigs = np.array([np.sort(np.linalg.eigvalsh(self.metric[i]))[::-1] for i in range(self.N)])
+            mean_top = np.mean(top_eigs[:,:check_d], axis=0)
+            if np.all(mean_top > 0.05):
+                self.events_highD.append({
+                    "t": t,
+                    "dim_detected": check_d,
+                    "mean_eigs": mean_top
+                })
+
+        return ds, align_val, kl_val, dim_val, causal_trigger
+
+    # =====================================================
+    def build_snapshot(self, t, idx, curv_field, velocity):
+        snapshot = {
+            "step": t,
+            "nodes": []
+        }
+        for i in range(self.N):
+            eigvals = np.linalg.eigvalsh(self.metric[i])
+            snapshot["nodes"].append({
+                "node": i,
+                "X": self.X[i].copy(),
+                "P": self.P[i].copy(),
+                "metric_eigs": eigvals,
+                "curv": curv_field[i].copy(),
+                "velocity": velocity[i].copy()
+            })
+        return snapshot
+
+    # =====================================================
+    def run(self, steps=300):
+        for t in range(steps):
+            ds, align_val, kl_val, dim_val, trigger = self.step(t)
+            if t % 50 == 0:
+                print(f"Step {t}: d_s={ds:.3f} align={align_val:.3f} KL={kl_val:.3f} dim={dim_val:.2f}")
+            if trigger:
+                print(f"\n🔥 3D CAUSAL TRIGGER at step {t}")
+                print(f"   d_s={ds:.3f} align={align_val:.3f} KL={kl_val:.3f} dim={dim_val:.2f}")
+
+    # =====================================================
+    def extract_table_nodes(self):
+        rows = []
+        for snap in self.snapshots:
+            step = snap["step"]
+            for node in snap["nodes"]:
+                row = {
+                    "step": step,
+                    "node": node["node"],
+                    "d_s": np.nan,
+                    "align": np.nan,
+                    "KL": np.nan,
+                    "dim": np.nan,
+                    "trigger_3D": True
+                }
+                for j, val in enumerate(node["metric_eigs"]):
+                    row[f"eig_{j}"] = float(val)
+                for j, val in enumerate(node["P"]):
+                    row[f"P_{j}"] = float(node["P"][j])
+                for j, val in enumerate(node["X"]):
+                    row[f"X_{j}"] = float(val)
+                for j, val in enumerate(node["curv"]):
+                    row[f"curv_{j}"] = float(val)
+                for j, val in enumerate(node["velocity"]):
+                    row[f"vel_{j}"] = float(val)
+                rows.append(row)
+        df = pd.DataFrame(rows)
+        return df
+
+    # =====================================================
+    def save_table_nodes_csv(self, filename="CRF_3D_nodes_metrics.csv"):
+        df = self.extract_table_nodes()
+        df.to_csv(filename, index=False)
+        print(f"Extended all-nodes metrics table saved to {filename}")
+
+# =========================================================
+# Example Run
+# =========================================================
+if __name__ == "__main__":
+    sim = CRFHybridV12Full()
+    sim.run(300)
+
+    if len(sim.snapshots) > 0:
+        df_nodes = sim.extract_table_nodes()
+        print(df_nodes.head())
+        sim.save_table_nodes_csv("CRF_3D_nodes_metrics.csv")
+
+    if len(sim.events_highD) > 0:
+        print("\nDetected transient high-D events:")
+        for ev in sim.events_highD:
+            print(f"Step {ev['t']}: dim={ev['dim_detected']} mean_eigs={ev['mean_eigs']}")
+
+ผล
+
+Step 0: d_s=6.142 align=0.066 KL=0.119 dim=4.32
+Step 50: d_s=5.617 align=0.130 KL=0.027 dim=3.00
+
+🔥 3D CAUSAL TRIGGER at step 79
+   d_s=2.956 align=0.200 KL=0.020 dim=2.12
+
+🔥 3D CAUSAL TRIGGER at step 87
+   d_s=2.956 align=0.230 KL=0.019 dim=1.57
+
+🔥 3D CAUSAL TRIGGER at step 95
+   d_s=2.956 align=0.265 KL=0.018 dim=1.03
+Step 100: d_s=-1.138 align=0.275 KL=0.017 dim=0.71
+
+🔥 3D CAUSAL TRIGGER at step 106
+   d_s=2.930 align=0.313 KL=0.017 dim=0.39
+
+🔥 3D CAUSAL TRIGGER at step 114
+   d_s=3.174 align=0.349 KL=0.016 dim=0.18
+Step 150: d_s=3.468 align=0.378 KL=0.014 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 161
+   d_s=2.908 align=0.367 KL=0.014 dim=0.00
+Step 200: d_s=nan align=0.308 KL=0.015 dim=0.00
+Step 250: d_s=nan align=0.223 KL=0.013 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 263
+   d_s=2.956 align=0.210 KL=0.013 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 299
+   d_s=3.159 align=0.235 KL=0.014 dim=0.00
+   step  node  d_s  align  KL  dim  trigger_3D     eig_0     eig_1     eig_2  \
+0    79     0  NaN    NaN NaN  NaN        True  0.999981  0.999981  0.999981   
+1    79     1  NaN    NaN NaN  NaN        True  0.999983  0.999983  0.999983   
+2    79     2  NaN    NaN NaN  NaN        True  0.999980  0.999980  0.999980   
+3    79     3  NaN    NaN NaN  NaN        True  0.999827  0.999827  0.999827   
+4    79     4  NaN    NaN NaN  NaN        True  0.999988  0.999988  0.999988   
+
+   ...    curv_6    curv_7     vel_0     vel_1     vel_2     vel_3     vel_4  \
+0  ... -0.000357  0.000717 -0.000605  0.006111 -0.003117  0.006964  0.009011   
+1  ... -0.000489 -0.000424  0.000391 -0.001906 -0.000149  0.005966  0.008707   
+2  ... -0.000438 -0.000186  0.001244  0.008470 -0.002826 -0.003061 -0.002317   
+3  ...  0.000052 -0.000046  0.001582 -0.001251 -0.004423  0.001940  0.008710   
+4  ... -0.000344  0.000661  0.009166 -0.010950 -0.002169 -0.000292 -0.001445   
+
+      vel_5     vel_6     vel_7  
+0 -0.008270 -0.003191 -0.003092  
+1  0.003014  0.002654 -0.007088  
+2  0.003145 -0.001943 -0.005352  
+3 -0.002646  0.001383  0.004238  
+4 -0.001965  0.002262 -0.010565  
+
+[5 rows x 47 columns]
+Extended all-nodes metrics table saved to CRF_3D_nodes_metrics.csv
+
+Detected transient high-D events:
+Step 0: dim=4 mean_eigs=[1.00004599 0.99999343 0.99999343 0.99999343]
+Step 0: dim=5 mean_eigs=[1.00004599 0.99999343 0.99999343 0.99999343 0.99999343]
+Step 0: dim=6 mean_eigs=[1.00004599 0.99999343 0.99999343 0.99999343 0.99999343 0.99999343]
+Step 1: dim=4 mean_eigs=[1.00028577 0.99996023 0.99995916 0.99995916]
+Step 1: dim=5 mean_eigs=[1.00028577 0.99996023 0.99995916 0.99995916 0.99995916]
+Step 1: dim=6 mean_eigs=[1.00028577 0.99996023 0.99995916 0.99995916 0.99995916 0.99995916]
+Step 2: dim=4 mean_eigs=[1.00047102 0.99993551 0.99993278 0.99993246]
+Step 2: dim=5 mean_eigs=[1.00047102 0.99993551 0.99993278 0.99993246 0.99993246]
+Step 2: dim=6 mean_eigs=[1.00047102 0.99993551 0.99993278 0.99993246 0.99993246 0.99993246]
+Step 3: dim=4 mean_eigs=[1.00068737 0.99990719 0.99990198 0.9999013 ]
+Step 3: dim=5 mean_eigs=[1.00068737 0.99990719 0.99990198 0.9999013  0.9999012 ]
+Step 3: dim=6 mean_eigs=[1.00068737 0.99990719 0.99990198 0.9999013  0.9999012  0.9999012 ]
+Step 4: dim=4 mean_eigs=[1.00088173 0.99988271 0.99987448 0.99987312]
+Step 4: dim=5 mean_eigs=[1.00088173 0.99988271 0.99987448 0.99987312 0.99987297]
+Step 4: dim=6 mean_eigs=[1.00088173 0.99988271 0.99987448 0.99987312 0.99987297 0.99987292]
+Step 5: dim=4 mean_eigs=[1.00105341 0.999861   0.99985058 0.99984822]
+Step 5: dim=5 mean_eigs=[1.00105341 0.999861   0.99985058 0.99984822 0.99984796]
+Step 5: dim=6 mean_eigs=[1.00105341 0.999861   0.99985058 0.99984822 0.99984796 0.99984788]
+Step 6: dim=4 mean_eigs=[1.0011721  0.99984745 0.99983383 0.99983081]
+Step 6: dim=5 mean_eigs=[1.0011721  0.99984745 0.99983383 0.99983081 0.99983043]
+Step 6: dim=6 mean_eigs=[1.0011721  0.99984745 0.99983383 0.99983081 0.99983043 0.99983033]
+Step 7: dim=4 mean_eigs=[1.00130122 0.99983177 0.99981596 0.99981197]
+Step 7: dim=5 mean_eigs=[1.00130122 0.99983177 0.99981596 0.99981197 0.99981149]
+Step 7: dim=6 mean_eigs=[1.00130122 0.99983177 0.99981596 0.99981197 0.99981149 0.99981136]
+Step 8: dim=4 mean_eigs=[1.00140448 0.99981899 0.99980152 0.99979698]
+Step 8: dim=5 mean_eigs=[1.00140448 0.99981899 0.99980152 0.99979698 0.99979644]
+Step 8: dim=6 mean_eigs=[1.00140448 0.99981899 0.99980152 0.99979698 0.99979644 0.99979628]
+Step 9: dim=4 mean_eigs=[1.00147435 0.9998102  0.99979213 0.99978684]
+Step 9: dim=5 mean_eigs=[1.00147435 0.9998102  0.99979213 0.99978684 0.99978624]
+Step 9: dim=6 mean_eigs=[1.00147435 0.9998102  0.99979213 0.99978684 0.99978624 0.99978606]
+Step 10: dim=4 mean_eigs=[1.00153365 0.99980342 0.99978376 0.99977817]
+Step 10: dim=5 mean_eigs=[1.00153365 0.99980342 0.99978376 0.99977817 0.99977751]
+Step 10: dim=6 mean_eigs=[1.00153365 0.99980342 0.99978376 0.99977817 0.99977751 0.99977732]
+Step 11: dim=4 mean_eigs=[1.00158    0.99979751 0.99977754 0.99977146]
+Step 11: dim=5 mean_eigs=[1.00158    0.99979751 0.99977754 0.99977146 0.99977073]
+Step 11: dim=6 mean_eigs=[1.00158    0.99979751 0.99977754 0.99977146 0.99977073 0.99977051]
+Step 12: dim=4 mean_eigs=[1.00162428 0.99979223 0.99977161 0.99976496]
+Step 12: dim=5 mean_eigs=[1.00162428 0.99979223 0.99977161 0.99976496 0.9997642 ]
+Step 12: dim=6 mean_eigs=[1.00162428 0.99979223 0.99977161 0.99976496 0.9997642  0.99976396]
+Step 13: dim=4 mean_eigs=[1.00167637 0.99978548 0.99976437 0.99975754]
+Step 13: dim=5 mean_eigs=[1.00167637 0.99978548 0.99976437 0.99975754 0.99975669]
+Step 13: dim=6 mean_eigs=[1.00167637 0.99978548 0.99976437 0.99975754 0.99975669 0.99975643]
+Step 14: dim=4 mean_eigs=[1.00171069 0.99978139 0.99975966 0.99975258]
+Step 14: dim=5 mean_eigs=[1.00171069 0.99978139 0.99975966 0.99975258 0.99975165]
+Step 14: dim=6 mean_eigs=[1.00171069 0.99978139 0.99975966 0.99975258 0.99975165 0.99975137]
+Step 15: dim=4 mean_eigs=[1.00174224 0.99977743 0.99975552 0.99974798]
+Step 15: dim=5 mean_eigs=[1.00174224 0.99977743 0.99975552 0.99974798 0.99974706]
+Step 15: dim=6 mean_eigs=[1.00174224 0.99977743 0.99975552 0.99974798 0.99974706 0.99974673]
+Step 16: dim=4 mean_eigs=[1.00176527 0.99977446 0.99975245 0.99974464]
+Step 16: dim=5 mean_eigs=[1.00176527 0.99977446 0.99975245 0.99974464 0.99974369]
+Step 16: dim=6 mean_eigs=[1.00176527 0.99977446 0.99975245 0.99974464 0.99974369 0.99974336]
+Step 17: dim=4 mean_eigs=[1.00177483 0.99977329 0.99975119 0.99974324]
+Step 17: dim=5 mean_eigs=[1.00177483 0.99977329 0.99975119 0.99974324 0.99974232]
+Step 17: dim=6 mean_eigs=[1.00177483 0.99977329 0.99975119 0.99974324 0.99974232 0.99974196]
+Step 18: dim=4 mean_eigs=[1.00178609 0.99977205 0.99974971 0.9997416 ]
+Step 18: dim=5 mean_eigs=[1.00178609 0.99977205 0.99974971 0.9997416  0.99974063]
+Step 18: dim=6 mean_eigs=[1.00178609 0.99977205 0.99974971 0.9997416  0.99974063 0.99974026]
+Step 19: dim=4 mean_eigs=[1.0017968  0.99977059 0.9997483  0.99974007]
+Step 19: dim=5 mean_eigs=[1.0017968  0.99977059 0.9997483  0.99974007 0.99973907]
+Step 19: dim=6 mean_eigs=[1.0017968  0.99977059 0.9997483  0.99974007 0.99973907 0.99973869]
+Step 20: dim=4 mean_eigs=[1.00180772 0.99976925 0.99974687 0.99973849]
+Step 20: dim=5 mean_eigs=[1.00180772 0.99976925 0.99974687 0.99973849 0.99973746]
+Step 20: dim=6 mean_eigs=[1.00180772 0.99976925 0.99974687 0.99973849 0.99973746 0.99973707]
+Step 21: dim=4 mean_eigs=[1.00181493 0.9997685  0.99974587 0.99973741]
+Step 21: dim=5 mean_eigs=[1.00181493 0.9997685  0.99974587 0.99973741 0.99973638]
+Step 21: dim=6 mean_eigs=[1.00181493 0.9997685  0.99974587 0.99973741 0.99973638 0.99973599]
+Step 22: dim=4 mean_eigs=[1.00182433 0.99976733 0.99974455 0.99973609]
+Step 22: dim=5 mean_eigs=[1.00182433 0.99976733 0.99974455 0.99973609 0.99973501]
+Step 22: dim=6 mean_eigs=[1.00182433 0.99976733 0.99974455 0.99973609 0.99973501 0.99973461]
+Step 23: dim=4 mean_eigs=[1.0018305  0.99976683 0.99974378 0.99973514]
+Step 23: dim=5 mean_eigs=[1.0018305  0.99976683 0.99974378 0.99973514 0.99973404]
+Step 23: dim=6 mean_eigs=[1.0018305  0.99976683 0.99974378 0.99973514 0.99973404 0.99973364]
+Step 24: dim=4 mean_eigs=[1.00183519 0.99976684 0.99974312 0.99973434]
+Step 24: dim=5 mean_eigs=[1.00183519 0.99976684 0.99974312 0.99973434 0.99973323]
+Step 24: dim=6 mean_eigs=[1.00183519 0.99976684 0.99974312 0.99973434 0.99973323 0.99973284]
+Step 25: dim=4 mean_eigs=[1.00184011 0.99976624 0.99974248 0.99973362]
+Step 25: dim=5 mean_eigs=[1.00184011 0.99976624 0.99974248 0.99973362 0.99973251]
+Step 25: dim=6 mean_eigs=[1.00184011 0.99976624 0.99974248 0.99973362 0.99973251 0.99973211]
+Step 26: dim=4 mean_eigs=[1.00184264 0.99976594 0.99974215 0.99973325]
+Step 26: dim=5 mean_eigs=[1.00184264 0.99976594 0.99974215 0.99973325 0.99973213]
+Step 26: dim=6 mean_eigs=[1.00184264 0.99976594 0.99974215 0.99973325 0.99973213 0.99973173]
+Step 27: dim=4 mean_eigs=[1.00184762 0.99976535 0.9997415  0.99973253]
+Step 27: dim=5 mean_eigs=[1.00184762 0.99976535 0.9997415  0.99973253 0.99973139]
+Step 27: dim=6 mean_eigs=[1.00184762 0.99976535 0.9997415  0.99973253 0.99973139 0.99973098]
+Step 28: dim=4 mean_eigs=[1.00185303 0.99976477 0.99974086 0.99973171]
+Step 28: dim=5 mean_eigs=[1.00185303 0.99976477 0.99974086 0.99973171 0.99973056]
+Step 28: dim=6 mean_eigs=[1.00185303 0.99976477 0.99974086 0.99973171 0.99973056 0.99973015]
+Step 29: dim=4 mean_eigs=[1.00185558 0.99976443 0.99974074 0.99973131]
+Step 29: dim=5 mean_eigs=[1.00185558 0.99976443 0.99974074 0.99973131 0.99973015]
+Step 29: dim=6 mean_eigs=[1.00185558 0.99976443 0.99974074 0.99973131 0.99973015 0.99972974]
+Step 30: dim=4 mean_eigs=[1.00185975 0.99976397 0.99974019 0.99973069]
+Step 30: dim=5 mean_eigs=[1.00185975 0.99976397 0.99974019 0.99973069 0.99972952]
+Step 30: dim=6 mean_eigs=[1.00185975 0.99976397 0.99974019 0.99973069 0.99972952 0.99972911]
+Step 31: dim=4 mean_eigs=[1.00186265 0.9997637  0.99973981 0.99973026]
+Step 31: dim=5 mean_eigs=[1.00186265 0.9997637  0.99973981 0.99973026 0.99972908]
+Step 31: dim=6 mean_eigs=[1.00186265 0.9997637  0.99973981 0.99973026 0.99972908 0.99972866]
+Step 32: dim=4 mean_eigs=[1.00186472 0.99976352 0.99973954 0.99972994]
+Step 32: dim=5 mean_eigs=[1.00186472 0.99976352 0.99973954 0.99972994 0.99972876]
+Step 32: dim=6 mean_eigs=[1.00186472 0.99976352 0.99973954 0.99972994 0.99972876 0.99972834]
+Step 33: dim=4 mean_eigs=[1.00186736 0.99976337 0.9997392  0.99972951]
+Step 33: dim=5 mean_eigs=[1.00186736 0.99976337 0.9997392  0.99972951 0.99972834]
+Step 33: dim=6 mean_eigs=[1.00186736 0.99976337 0.9997392  0.99972951 0.99972834 0.99972791]
+Step 34: dim=4 mean_eigs=[1.00186899 0.99976317 0.99973898 0.99972928]
+Step 34: dim=5 mean_eigs=[1.00186899 0.99976317 0.99973898 0.99972928 0.9997281 ]
+Step 34: dim=6 mean_eigs=[1.00186899 0.99976317 0.99973898 0.99972928 0.9997281  0.99972767]
+Step 35: dim=4 mean_eigs=[1.00186997 0.99976305 0.99973889 0.99972913]
+Step 35: dim=5 mean_eigs=[1.00186997 0.99976305 0.99973889 0.99972913 0.99972795]
+Step 35: dim=6 mean_eigs=[1.00186997 0.99976305 0.99973889 0.99972913 0.99972795 0.99972752]
+Step 36: dim=4 mean_eigs=[1.00187333 0.99976267 0.99973843 0.99972864]
+Step 36: dim=5 mean_eigs=[1.00187333 0.99976267 0.99973843 0.99972864 0.99972746]
+Step 36: dim=6 mean_eigs=[1.00187333 0.99976267 0.99973843 0.99972864 0.99972746 0.99972703]
+Step 37: dim=4 mean_eigs=[1.00187506 0.99976261 0.99973822 0.99972837]
+Step 37: dim=5 mean_eigs=[1.00187506 0.99976261 0.99973822 0.99972837 0.99972718]
+Step 37: dim=6 mean_eigs=[1.00187506 0.99976261 0.99973822 0.99972837 0.99972718 0.99972675]
+Step 38: dim=4 mean_eigs=[1.00187642 0.99976253 0.99973822 0.99972811]
+Step 38: dim=5 mean_eigs=[1.00187642 0.99976253 0.99973822 0.99972811 0.99972692]
+Step 38: dim=6 mean_eigs=[1.00187642 0.99976253 0.99973822 0.99972811 0.99972692 0.99972649]
+Step 39: dim=4 mean_eigs=[1.00187727 0.99976245 0.99973811 0.99972799]
+Step 39: dim=5 mean_eigs=[1.00187727 0.99976245 0.99973811 0.99972799 0.99972679]
+Step 39: dim=6 mean_eigs=[1.00187727 0.99976245 0.99973811 0.99972799 0.99972679 0.99972637]
+Step 40: dim=4 mean_eigs=[1.00187844 0.99976238 0.99973796 0.99972781]
+Step 40: dim=5 mean_eigs=[1.00187844 0.99976238 0.99973796 0.99972781 0.99972661]
+Step 40: dim=6 mean_eigs=[1.00187844 0.99976238 0.99973796 0.99972781 0.99972661 0.99972617]
+Step 41: dim=4 mean_eigs=[1.00187947 0.99976242 0.99973785 0.99972762]
+Step 41: dim=5 mean_eigs=[1.00187947 0.99976242 0.99973785 0.99972762 0.99972642]
+Step 41: dim=6 mean_eigs=[1.00187947 0.99976242 0.99973785 0.99972762 0.99972642 0.99972599]
+Step 42: dim=4 mean_eigs=[1.00188024 0.99976244 0.99973773 0.99972749]
+Step 42: dim=5 mean_eigs=[1.00188024 0.99976244 0.99973773 0.99972749 0.99972629]
+Step 42: dim=6 mean_eigs=[1.00188024 0.99976244 0.99973773 0.99972749 0.99972629 0.99972585]
+Step 43: dim=4 mean_eigs=[1.00188111 0.9997625  0.99973762 0.99972733]
+Step 43: dim=5 mean_eigs=[1.00188111 0.9997625  0.99973762 0.99972733 0.99972612]
+Step 43: dim=6 mean_eigs=[1.00188111 0.9997625  0.99973762 0.99972733 0.99972612 0.99972569]
+Step 44: dim=4 mean_eigs=[1.00188206 0.99976244 0.99973752 0.99972718]
+Step 44: dim=5 mean_eigs=[1.00188206 0.99976244 0.99973752 0.99972718 0.99972596]
+Step 44: dim=6 mean_eigs=[1.00188206 0.99976244 0.99973752 0.99972718 0.99972596 0.99972553]
+Step 45: dim=4 mean_eigs=[1.00188272 0.99976238 0.99973744 0.99972708]
+Step 45: dim=5 mean_eigs=[1.00188272 0.99976238 0.99973744 0.99972708 0.99972586]
+Step 45: dim=6 mean_eigs=[1.00188272 0.99976238 0.99973744 0.99972708 0.99972586 0.99972543]
+Step 46: dim=4 mean_eigs=[1.00188308 0.99976235 0.9997374  0.99972703]
+Step 46: dim=5 mean_eigs=[1.00188308 0.99976235 0.9997374  0.99972703 0.9997258 ]
+Step 46: dim=6 mean_eigs=[1.00188308 0.99976235 0.9997374  0.99972703 0.9997258  0.99972537]
+Step 47: dim=4 mean_eigs=[1.00188332 0.99976233 0.99973737 0.99972699]
+Step 47: dim=5 mean_eigs=[1.00188332 0.99976233 0.99973737 0.99972699 0.99972577]
+Step 47: dim=6 mean_eigs=[1.00188332 0.99976233 0.99973737 0.99972699 0.99972577 0.99972533]
+Step 48: dim=4 mean_eigs=[1.00188427 0.99976226 0.99973724 0.99972684]
+Step 48: dim=5 mean_eigs=[1.00188427 0.99976226 0.99973724 0.99972684 0.99972562]
+Step 48: dim=6 mean_eigs=[1.00188427 0.99976226 0.99973724 0.99972684 0.99972562 0.99972518]
+Step 49: dim=4 mean_eigs=[1.00188453 0.99976224 0.99973721 0.9997268 ]
+Step 49: dim=5 mean_eigs=[1.00188453 0.99976224 0.99973721 0.9997268  0.99972558]
+Step 49: dim=6 mean_eigs=[1.00188453 0.99976224 0.99973721 0.9997268  0.99972558 0.99972514]
+Step 50: dim=4 mean_eigs=[1.00188502 0.99976218 0.99973715 0.99972673]
+Step 50: dim=5 mean_eigs=[1.00188502 0.99976218 0.99973715 0.99972673 0.9997255 ]
+Step 50: dim=6 mean_eigs=[1.00188502 0.99976218 0.99973715 0.99972673 0.9997255  0.99972506]
+Step 51: dim=4 mean_eigs=[1.00188576 0.99976211 0.99973706 0.99972662]
+Step 51: dim=5 mean_eigs=[1.00188576 0.99976211 0.99973706 0.99972662 0.99972539]
+Step 51: dim=6 mean_eigs=[1.00188576 0.99976211 0.99973706 0.99972662 0.99972539 0.99972495]
+Step 52: dim=4 mean_eigs=[1.00188615 0.99976206 0.999737   0.99972656]
+Step 52: dim=5 mean_eigs=[1.00188615 0.99976206 0.999737   0.99972656 0.99972533]
+Step 52: dim=6 mean_eigs=[1.00188615 0.99976206 0.999737   0.99972656 0.99972533 0.99972489]
+Step 53: dim=4 mean_eigs=[1.00188661 0.999762   0.99973695 0.99972649]
+Step 53: dim=5 mean_eigs=[1.00188661 0.999762   0.99973695 0.99972649 0.99972526]
+Step 53: dim=6 mean_eigs=[1.00188661 0.999762   0.99973695 0.99972649 0.99972526 0.99972482]
+Step 54: dim=4 mean_eigs=[1.00188685 0.99976198 0.99973692 0.99972646]
+Step 54: dim=5 mean_eigs=[1.00188685 0.99976198 0.99973692 0.99972646 0.99972523]
+Step 54: dim=6 mean_eigs=[1.00188685 0.99976198 0.99973692 0.99972646 0.99972523 0.99972479]
+Step 55: dim=4 mean_eigs=[1.00188698 0.99976196 0.9997369  0.99972644]
+Step 55: dim=5 mean_eigs=[1.00188698 0.99976196 0.9997369  0.99972644 0.99972521]
+Step 55: dim=6 mean_eigs=[1.00188698 0.99976196 0.9997369  0.99972644 0.99972521 0.99972477]
+Step 56: dim=4 mean_eigs=[1.00188709 0.99976195 0.99973689 0.99972642]
+Step 56: dim=5 mean_eigs=[1.00188709 0.99976195 0.99973689 0.99972642 0.99972519]
+Step 56: dim=6 mean_eigs=[1.00188709 0.99976195 0.99973689 0.99972642 0.99972519 0.99972475]
+Step 57: dim=4 mean_eigs=[1.0018872  0.99976194 0.99973688 0.9997264 ]
+Step 57: dim=5 mean_eigs=[1.0018872  0.99976194 0.99973688 0.9997264  0.99972517]
+Step 57: dim=6 mean_eigs=[1.0018872  0.99976194 0.99973688 0.9997264  0.99972517 0.99972473]
+Step 58: dim=4 mean_eigs=[1.0018873  0.99976193 0.99973687 0.99972639]
+Step 58: dim=5 mean_eigs=[1.0018873  0.99976193 0.99973687 0.99972639 0.99972516]
+Step 58: dim=6 mean_eigs=[1.0018873  0.99976193 0.99973687 0.99972639 0.99972516 0.99972472]
+Step 59: dim=4 mean_eigs=[1.00188738 0.99976192 0.99973686 0.99972638]
+Step 59: dim=5 mean_eigs=[1.00188738 0.99976192 0.99973686 0.99972638 0.99972514]
+Step 59: dim=6 mean_eigs=[1.00188738 0.99976192 0.99973686 0.99972638 0.99972514 0.9997247 ]
+Step 60: dim=4 mean_eigs=[1.00188748 0.99976191 0.99973685 0.99972636]
+Step 60: dim=5 mean_eigs=[1.00188748 0.99976191 0.99973685 0.99972636 0.99972513]
+Step 60: dim=6 mean_eigs=[1.00188748 0.99976191 0.99973685 0.99972636 0.99972513 0.99972469]
+Step 61: dim=4 mean_eigs=[1.00188756 0.99976191 0.99973684 0.99972635]
+Step 61: dim=5 mean_eigs=[1.00188756 0.99976191 0.99973684 0.99972635 0.99972512]
+Step 61: dim=6 mean_eigs=[1.00188756 0.99976191 0.99973684 0.99972635 0.99972512 0.99972467]
+Step 62: dim=4 mean_eigs=[1.00188764 0.9997619  0.99973683 0.99972634]
+Step 62: dim=5 mean_eigs=[1.00188764 0.9997619  0.99973683 0.99972634 0.9997251 ]
+Step 62: dim=6 mean_eigs=[1.00188764 0.9997619  0.99973683 0.99972634 0.9997251  0.99972466]
+Step 63: dim=4 mean_eigs=[1.00188776 0.99976189 0.99973682 0.99972632]
+Step 63: dim=5 mean_eigs=[1.00188776 0.99976189 0.99973682 0.99972632 0.99972508]
+Step 63: dim=6 mean_eigs=[1.00188776 0.99976189 0.99973682 0.99972632 0.99972508 0.99972464]
+Step 64: dim=4 mean_eigs=[1.00188792 0.99976188 0.9997368  0.9997263 ]
+Step 64: dim=5 mean_eigs=[1.00188792 0.99976188 0.9997368  0.9997263  0.99972506]
+Step 64: dim=6 mean_eigs=[1.00188792 0.99976188 0.9997368  0.9997263  0.99972506 0.99972461]
+Step 65: dim=4 mean_eigs=[1.00188798 0.99976187 0.99973679 0.99972629]
+Step 65: dim=5 mean_eigs=[1.00188798 0.99976187 0.99973679 0.99972629 0.99972505]
+Step 65: dim=6 mean_eigs=[1.00188798 0.99976187 0.99973679 0.99972629 0.99972505 0.9997246 ]
+Step 66: dim=4 mean_eigs=[1.00188804 0.99976187 0.99973679 0.99972628]
+Step 66: dim=5 mean_eigs=[1.00188804 0.99976187 0.99973679 0.99972628 0.99972504]
+Step 66: dim=6 mean_eigs=[1.00188804 0.99976187 0.99973679 0.99972628 0.99972504 0.9997246 ]
+Step 67: dim=4 mean_eigs=[1.00188809 0.99976186 0.99973678 0.99972627]
+Step 67: dim=5 mean_eigs=[1.00188809 0.99976186 0.99973678 0.99972627 0.99972503]
+Step 67: dim=6 mean_eigs=[1.00188809 0.99976186 0.99973678 0.99972627 0.99972503 0.99972459]
+Step 68: dim=4 mean_eigs=[1.00188815 0.99976186 0.99973678 0.99972626]
+Step 68: dim=5 mean_eigs=[1.00188815 0.99976186 0.99973678 0.99972626 0.99972502]
+Step 68: dim=6 mean_eigs=[1.00188815 0.99976186 0.99973678 0.99972626 0.99972502 0.99972458]
+Step 69: dim=4 mean_eigs=[1.00188824 0.99976185 0.99973676 0.99972625]
+Step 69: dim=5 mean_eigs=[1.00188824 0.99976185 0.99973676 0.99972625 0.99972501]
+Step 69: dim=6 mean_eigs=[1.00188824 0.99976185 0.99973676 0.99972625 0.99972501 0.99972456]
+Step 70: dim=4 mean_eigs=[1.00188829 0.99976184 0.99973676 0.99972624]
+Step 70: dim=5 mean_eigs=[1.00188829 0.99976184 0.99973676 0.99972624 0.999725  ]
+Step 70: dim=6 mean_eigs=[1.00188829 0.99976184 0.99973676 0.99972624 0.999725   0.99972455]
+Step 71: dim=4 mean_eigs=[1.00188834 0.99976184 0.99973675 0.99972623]
+Step 71: dim=5 mean_eigs=[1.00188834 0.99976184 0.99973675 0.99972623 0.99972499]
+Step 71: dim=6 mean_eigs=[1.00188834 0.99976184 0.99973675 0.99972623 0.99972499 0.99972455]
+Step 72: dim=4 mean_eigs=[1.00188838 0.99976183 0.99973675 0.99972623]
+Step 72: dim=5 mean_eigs=[1.00188838 0.99976183 0

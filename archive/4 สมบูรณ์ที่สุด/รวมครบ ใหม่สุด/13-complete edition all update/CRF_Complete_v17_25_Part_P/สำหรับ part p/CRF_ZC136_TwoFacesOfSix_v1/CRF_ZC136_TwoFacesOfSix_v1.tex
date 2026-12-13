@@ -1,0 +1,736 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC136_TwoFacesOfSix_v1.tex
+%%
+%% TASK-ZC136: The Two Faces of Six — Why the Z_15 Non-Units Split 2+4 and
+%%   the Lorentz Algebra Splits 3+3. A structural law for the non-unit count
+%%   of any Z_p x Z_q, applied at the T-canonical cut, that explains the
+%%   mismatch ZC135 left open (NOT-ZC135-01 / GAP-ZC135-01) without forcing
+%%   an element map: the same six objects carry two non-commuting partitions,
+%%   one native to Z_15 (space/matter) and one native to the Lorentz face.
+%%
+%% Central results:
+%%
+%%   THM-ZC136-01 (Exact, machine-verified): For Z_N = Z_p x Z_q with p,q
+%%     distinct primes, the nonzero non-units split by prime-face into
+%%     exactly (p-1) elements of order dividing p and (q-1) of order
+%%     dividing q; total (p-1)+(q-1). This is a structural law (verified
+%%     across Z_6, Z_10, Z_15, Z_21, Z_35, Z_33, Z_55, Z_77, Z_39), not a
+%%     single-value coincidence.
+%%   COR-ZC136-01 (Exact): At the T-canonical cut Z_15 = Z_3 x Z_5, the law
+%%     gives (3-1)+(5-1) = 2+4 = 6. The two parts are (d_s-1) and (n_m-1):
+%%     the non-unit split is the space/matter split of CRF, read on the
+%%     Z_15 face.
+%%   FIND-ZC136-01 (Gift, structural): the six non-units carry TWO
+%%     partitions of 6 that do not coincide: the Z_15-native 2+4 (space /
+%%     matter, by prime-face) and the Lorentz-native 3+3 (rotation / boost,
+%%     ZC134, after complexification). They are two projections of one
+%%     six-element object; 2+4 != 3+3 is therefore expected, not a defect.
+%%     This converts GAP-ZC135-01 from "shadow lead" to "two-projection
+%%     structure": the splits SHOULD differ.
+%%   NOT-ZC136-01 (mapped boundary): no single object is yet written that
+%%     carries BOTH partitions explicitly (the projector that takes the
+%%     2+4 face to the 3+3 face is not constructed). The element map of
+%%     NOT-ZC135-01 stays open; ZC136 explains the mismatch, it does not
+%%     close the map.
+%%   GAP-ZC136-01 (Open, OBS): the coset-of-Z_3 spread of the six non-units
+%%     across Z_15 is 2+1+1+1+1 (one special coset + four singletons), a
+%%     1+4 pattern not previously recorded. Registered as a strange gift,
+%%     OBS, under the over-weld ban.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s=3, n_m=5, D=15, n=8 ; phi(15)=8 units ; 6 nonzero non-units
+%%   non-units = {3,5,6,9,10,12}
+%%   Z_3-face (order|3): {5,10}   count 2 = d_s-1
+%%   Z_5-face (order|5): {3,6,9,12} count 4 = n_m-1
+%%   (p-1) law: nonzero non-units of Z_p x Z_q = (p-1)+(q-1); machine-verified
+%%   Lorentz face (ZC134): 3 rot + 3 boost ; 2+4 != 3+3
+%%   coset-of-Z_3 spread: 2+1+1+1+1 (GAP-ZC136-01)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT construct the projector linking the 2+4 face to the 3+3 face;
+%%     no element-by-element Z_15<->Lorentz map (NOT-ZC136-01; NOT-ZC135-01
+%%     stays open).
+%%   - Does NOT claim force unification or dark energy. (Those were author
+%%     side-observations on how CRF differs from standard physics; they are
+%%     NOT part of this result and are deliberately excluded.)
+%%   - Does NOT promote GIFT-03 to DER. It sharpens why the splits differ;
+%%     it adds a second structural reading, not a second independent domain.
+%%   - Does NOT assume Lorentz; ZC134 is used verbatim for the 3+3 split.
+%%
+%% PM / governance:
+%%   GAP-ZC135-01: ADVANCED — recast from "is the mismatch a shadow?" to
+%%     "the mismatch is two non-commuting projections of one object"
+%%     (FIND-ZC136-01). Kept OPEN at the element-map level (NOT-ZC136-01).
+%%   GAP-ZC136-01 (NEW, OPEN): the 1+4 coset spread, OBS, over-weld ban.
+%%   scar-9 (value-match weld) test applied: the (p-1) LAW is cut-general;
+%%     the VALUES 2,4 are anchored to d_s=3, n_m=5. Anomaly-safe.
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-30 Bridge Prose, UPG-33 Direct Derivation Chain chainbox,
+%%    UPG-32 dark-title-bar contrast — eyeball-verified).
+%%   Gauge: T-canonical. CRF-specific lock: zero items touched.
+%%   Routing: ZC136 standalone, deferred to Part P. Pillars: ZC134, ZC135.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=deepblue,
+  citecolor=deepblue}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\so}{\mathfrak{so}}
+\providecommand{\seither}{\mathfrak{sl}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\Zthree}{\mathbb{Z}_{3}}
+\providecommand{\Zfive}{\mathbb{Z}_{5}}
+
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!6, colframe=black!55,
+    fonttitle=\bfseries\color{black!75}, title={Chain}, breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!40!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}%
+}{}
+\makeatother
+
+\title{%
+  \textbf{\color{deepblue}ZC136: The Two Faces of Six}\\[0.3em]
+  \large Why the $\Zfifteen$ non-units split $2{+}4$ and the Lorentz algebra
+  splits $3{+}3$ --- a non-unit counting law, and two non-commuting
+  partitions of one six-element object\\[0.2em]
+  \small\color{mutedgray}
+  ``The same six things, counted two ways,\\
+  do not have to agree --- and the disagreement is the structure.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5, n=8 fixed).
+% CRF-Specific Lock: zero items touched. Pillars: ZC134, ZC135.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+ZC135 read the partition $72=15+21+36$ as a single $\Zfifteen$-pairing
+object and tied its paired dimension, six, to the dimension of the Lorentz
+algebra $\so(3,1)$ of ZC134. It left one thing open and honest: the six
+$\Zfifteen$ non-units split $2{+}4$ by their internal structure, while the
+six Lorentz generators split $3{+}3$ (rotations and boosts), so no
+element-by-element map could be claimed. This paper explains the mismatch.
+
+\textbf{THM-ZC136-01.} For $\mathbb{Z}_N = \mathbb{Z}_p\times\mathbb{Z}_q$
+with $p,q$ distinct primes, the nonzero non-units split by prime-face into
+exactly $(p-1)$ and $(q-1)$ elements --- a structural law, machine-verified
+across nine groups, not a single coincidence. \textbf{COR-ZC136-01.} At the
+T-canonical cut $\Zfifteen=\Zthree\times\Zfive$ this is $(3{-}1)+(5{-}1) =
+2{+}4$, and the two parts are $(d_s{-}1)$ and $(n_m{-}1)$: the non-unit split
+\emph{is} the space/matter split of CRF.
+
+\textbf{FIND-ZC136-01.} The six non-units therefore carry two partitions of
+$6$ that need not coincide: the $\Zfifteen$-native $2{+}4$ (space/matter) and
+the Lorentz-native $3{+}3$ (rotation/boost). They are two projections of one
+six-element object; $2{+}4\ne 3{+}3$ is \emph{expected}, not a defect. This
+recasts GAP-ZC135-01: the splits \emph{should} differ. \textbf{NOT-ZC136-01}
+keeps the boundary: the projector relating the two faces is not constructed,
+so the element map of NOT-ZC135-01 stays open. \textbf{GAP-ZC136-01} records
+a strange gift --- the coset spread $2{+}1{+}1{+}1{+}1$ --- at OBS.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: one number, two honest splits}
+\label{sec:background}
+
+\noindent\emph{Reader's on-ramp.} CRF (the Constrained Reality Framework)
+builds physics downward from one primitive, Distinction ($\delta$), and at
+its central ``T-canonical'' setting fixes a few integers: the number of space
+dimensions $d_s=3$, a matter count $n_m=5$, and the cyclic group of
+$15 = 3\times 5$ elements, $\Zfifteen$. Inside $\Zfifteen$, eight elements
+have a multiplicative inverse (the \emph{units}); after setting aside the
+identity, six are left over (the \emph{non-units}). A companion paper
+(ZC134) found that the Lorentz algebra --- the six-parameter symmetry of
+special relativity, three rotations and three boosts --- already sits inside
+CRF's Clifford structure. ZC135 noticed that the same number, six, counts the
+$\Zfifteen$ non-units, and asked whether the two sixes are the same six. They
+match in number but not in how they break apart: the non-units divide
+$2{+}4$, the Lorentz generators divide $3{+}3$. This paper shows that the
+disagreement is not a problem to be explained away --- it is the signature of
+one object seen through two different windows.
+
+\begin{keybox}[title={Numerical Summary --- ZC136 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.4cm}p{3.4cm}p{4.0cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$d_s,\ n_m,\ D,\ n$ & $3,\,5,\,15,\,8$ & T-canonical \\
+units of $\Zfifteen$ & $8 = \varphi(15)$ & COR-ZC114-01 \\
+nonzero non-units & $6$ & $\{3,5,6,9,10,12\}$ \\
+$\Zthree$-face (order $\mid 3$) & $2 = d_s{-}1$ & $\{5,10\}$ \textbf{(NEW)} \\
+$\Zfive$-face (order $\mid 5$) & $4 = n_m{-}1$ & $\{3,6,9,12\}$ \textbf{(NEW)} \\
+non-unit law & $(p{-}1)+(q{-}1)$ & \textbf{NEW: THM, machine-verified} \\
+Lorentz split (ZC134) & $3{+}3$ & rot / boost \\
+two partitions of $6$ & $2{+}4$ vs $3{+}3$ & \textbf{NEW: FIND (two faces)} \\
+coset-of-$\Zthree$ spread & $2{+}1{+}1{+}1{+}1$ & \textbf{NEW: GAP (OBS)} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What ZC135 left open}
+
+ZC135 closed with NOT-ZC135-01 (no element map: the splits differ $2{+}4$ vs
+$3{+}3$) and GAP-ZC135-01 (a ``shadow / spiral lead'': do the three
+$\Zfifteen$ conjugate pairs map to the three complex generators of
+$\so(3,1)\cong\seither(2,\mathbb{C})$?). Both rest on the same fact --- the
+mismatch between $2{+}4$ and $3{+}3$ --- which ZC135 left unexplained,
+correctly fenced at OBS rather than welded shut.
+
+The natural next question is not ``how do we force $2{+}4$ to become
+$3{+}3$?'' That would be the value-match weld this corpus most often falls
+into: two structures share the number six, so press them together until the
+internal parts line up. The honest question runs the other way. \emph{Why} is
+the $\Zfifteen$ split $2{+}4$ in the first place --- is that an accident of
+$\Zfifteen$, or is it forced? If it is forced, and forced by $d_s$ and $n_m$,
+then $2{+}4$ is not a number waiting to be reshaped into $3{+}3$; it is
+CRF's own space/matter division wearing the clothes of the non-units, and the
+Lorentz $3{+}3$ is simply a different cut of the same six.
+
+\begin{keybox}[title={What ZC136 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does \textbf{not} construct the projector linking the $2{+}4$ face to
+    the $3{+}3$ face; no element-by-element $\Zfifteen\leftrightarrow\so(3,1)$
+    map. NOT-ZC135-01 stays open (NOT-ZC136-01).
+  \item Does \textbf{not} claim force unification or dark energy. Those were
+    author side-remarks on how CRF differs from standard physics; they are
+    \textbf{excluded} from this result by design.
+  \item Does \textbf{not} promote GIFT-03 to DER. It adds a second structural
+    \emph{reading} of the same count, not a second independent domain.
+  \item Does \textbf{not} assume Lorentz; ZC134 supplies the $3{+}3$ split
+    verbatim.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC136}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC135} (pillar): the six non-units, the $2{+}4$ vs $3{+}3$
+    mismatch (NOT-ZC135-01), and the open shadow lead (GAP-ZC135-01) that
+    this paper advances.
+  \item \textbf{ZC134} (pillar): $\so(3,1)$, dimension $6$, split $3{+}3$
+    into rotations and boosts; supplies the Lorentz face.
+  \item \textbf{ZC114 / THM-ZC114-01}: $\Zfifteen\cong\Zthree\otimes\Zfive$;
+    the prime-face structure the counting law runs on.
+  \item \textbf{Part~C}: the binding $d_s=3\to\Zthree$, $n_m=5\to\Zfive$,
+    CRT $\to\Zfifteen$ exactly --- the source of ``$2{+}4 = (d_s{-}1)+
+    (n_m{-}1)$.''
+\end{itemize}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+\textbf{Discovery origin:} pattern-recognition track, by refusing to anchor
+on Lorentz. Asked the other direction --- what do the six non-units look like
+on their own, before any comparison? --- the split $2{+}4$ turned out to be
+$(d_s{-}1)+(n_m{-}1)$, and a quick generalisation showed the same shape,
+$(p{-}1)+(q{-}1)$, holds for every $\mathbb{Z}_p\times\mathbb{Z}_q$. The
+mismatch with Lorentz's $3{+}3$ then stopped looking like a failure of the
+ZC135 bridge and started looking like exactly what two different projections
+of one object should do. The temptation resisted (PWA-19, over-weld ban) was
+to read ``six $=$ six, $2{+}4$ vs $3{+}3$'' as either a coincidence to
+dismiss or a map to force; it is neither. It is one six-element set with two
+honest, non-commuting partitions.
+\end{derivedbox}
+
+%% ── PRE-WORK AUDIT ──────────────────────────────────────────
+\subsection{Pre-Work Audit (PWA-1 through PWA-22)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC136}]
+Scanned before writing (source \texttt{.tex} read directly --- PWA
+source-first):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC135: NOT-ZC135-01 ($2{+}4$ vs $3{+}3$), GAP-ZC135-01 (shadow
+    lead), the six non-units $\{3,5,6,9,10,12\}$ --- \textbf{read verbatim}.
+  \item ZC134: $\so(3,1)$ split $3{+}3$ (rot/boost) --- \textbf{pillar}.
+  \item Part~C: $d_s=3\to\Zthree$, $n_m=5\to\Zfive$, CRT $\to\Zfifteen$
+    exact --- the space/matter binding.
+  \item Bug Register v2.16: scar \#9 (value-match weld) as the species to
+    avoid; the Key Identity $3d_s=2^{d_s}{+}1$ (ZC72) read verbatim, NOT
+    confused with the retired $2d_s{+}1$ (BUG-PARTC-HG03).
+\end{itemize}
+
+\textbf{PWA-4} (source-first): the Key Identity was read from source as
+$3d_s=2^{d_s}{+}1$ (unique at $d_s=3$); it is used only to state that off the
+T-canonical cut $\Zfifteen$ does not arise, never to assign a counterfactual
+$n_m$.\\
+\textbf{PWA-14} (verify the quantity): \textbf{triggered} --- the $(p{-}1)$
+law was machine-verified across $\mathbb{Z}_6,\mathbb{Z}_{10},\Zfifteen,
+\mathbb{Z}_{21},\mathbb{Z}_{35},\mathbb{Z}_{33},\mathbb{Z}_{55},
+\mathbb{Z}_{77},\mathbb{Z}_{39}$; the $\Zfifteen$ faces $\{5,10\}$ and
+$\{3,6,9,12\}$ were enumerated, not assumed.\\
+\textbf{PWA-19} (pre-commit kill conditions): \textbf{triggered} ---
+(K1) if the $2{+}4$ split were \emph{not} $(d_s{-}1)+(n_m{-}1)$ the
+space/matter reading fails;
+(K2) the $(p{-}1)$ law must hold for groups other than $\Zfifteen$ or it is a
+single-value coincidence (scar \#9);
+(K3) the two-projection claim must NOT smuggle in an element map --- the
+projector stays unbuilt and NOT-ZC136-01 stands;
+(K4) force-unification / dark-energy framings are excluded.
+All four held.\\
+\textbf{PWA-21 / scar \#9} (value-match weld test): \textbf{triggered} --- at
+a counterfactual $d_s=4$ the Key Identity fails ($12\ne 17$) and $\Zfifteen$
+does not arise, so the LAW $(p{-}1)$ survives (it is group-general) while the
+VALUES $2,4$ do not (they are anchored to $d_s=3,n_m=5$). The match is
+cut-anchored, not numerological.\\
+\textbf{PWA-22} (spiral not circle; over-weld ban): \textbf{triggered} ---
+GAP-ZC136-01 (the $1{+}4$ coset spread) is held at OBS; this paper is a
+\emph{spiral} return to the six non-units of ZC135 from the counting-law
+wall, producing a new result (the $2{+}4$ is forced), not a repetition.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{THM-ZC136-01: the non-unit counting law}
+\label{sec:thm}
+
+% [BRIDGE-PROSE: standalone-origin]
+Before any comparison with Lorentz, ask what the non-units of a group
+$\mathbb{Z}_p\times\mathbb{Z}_q$ look like by themselves. An element is a
+non-unit exactly when it shares a factor with $N=pq$ --- that is, when it is a
+multiple of $p$ or a multiple of $q$. The nonzero multiples of $q$ inside
+$\mathbb{Z}_N$ are $q, 2q, \dots, (p-1)q$: there are $(p-1)$ of them, and
+each has additive order dividing $p$. Symmetrically there are $(q-1)$
+nonzero multiples of $p$, of order dividing $q$. No nonzero non-unit is both
+(that would need a multiple of $pq=N$, i.e.\ zero). So the count splits
+cleanly, and it splits the same way for every such group --- which is what
+makes the $\Zfifteen$ value $2{+}4$ a consequence of a law rather than a fact
+about one group.
+
+\begin{formalbox}[title={THM-ZC136-01: nonzero non-units of $\mathbb{Z}_p
+  \times\mathbb{Z}_q$ split $(p{-}1)+(q{-}1)$ (Exact, machine-verified)}]
+Let $N=pq$ with $p,q$ distinct primes, and view $\mathbb{Z}_N\cong
+\mathbb{Z}_p\times\mathbb{Z}_q$. The nonzero non-units of $\mathbb{Z}_N$ are
+exactly the nonzero elements not coprime to $N$. They partition by prime
+face:
+\[
+  \underbrace{\{\,kq : 1\le k\le p-1\,\}}_{\text{order}\,\mid\,p,\ \ (p-1)\ \text{elements}}
+  \ \ \sqcup\ \
+  \underbrace{\{\,kp : 1\le k\le q-1\,\}}_{\text{order}\,\mid\,q,\ \ (q-1)\ \text{elements}},
+\]
+a disjoint union, giving $(p-1)+(q-1) = N-1-\varphi(N)$ nonzero non-units in
+total. The two faces are the nonzero parts of the $\mathbb{Z}_p$ and
+$\mathbb{Z}_q$ subgroups.
+
+\smallskip
+\textbf{Machine verification.} Computed for
+$(p,q) = (2,3),(2,5),(3,5),(3,7),(5,7),(3,11),(5,11),(7,11),(3,13)$; every
+case returned face counts $(p{-}1)$ and $(q{-}1)$ and total
+$(p{-}1)+(q{-}1)$, with no exceptions.
+\end{formalbox}
+
+\physmeaning{``Non-unit'' means ``a direction in which the multiplicative
+structure degenerates.'' The law says those degenerate directions come in two
+families, one per prime, with $(p-1)$ and $(q-1)$ members --- the count is
+fixed by the primes alone.}
+
+%%=============================================================
+\section{COR-ZC136-01: the split is space and matter}
+\label{sec:cor}
+
+% [BRIDGE-PROSE: standalone-origin]
+The law becomes a CRF statement the moment the two primes are named. CRF does
+not pick $3$ and $5$ by hand: the crystallisation that selects the dimension
+fixes $d_s=3$, the matter count fixes $n_m=5$, and the Chinese Remainder
+Theorem assembles $\Zthree\times\Zfive\cong\Zfifteen$ exactly (Part~C). So
+the two prime faces of $\Zfifteen$ are not arbitrary --- one is the space
+face, the other is the matter face --- and the counting law reads their sizes
+straight off.
+
+\begin{derivedbox}[title={COR-ZC136-01: $2{+}4 = (d_s{-}1)+(n_m{-}1)$
+  (Exact)}]
+At the T-canonical cut $p=d_s=3$, $q=n_m=5$, so $\Zfifteen=\Zthree\times
+\Zfive$ and THM-ZC136-01 gives
+\[
+  (p-1)+(q-1) \;=\; (d_s-1)+(n_m-1) \;=\; 2 + 4 \;=\; 6 .
+\]
+Explicitly the $\Zthree$-face is $\{5,10\}$ (order $3$) and the $\Zfive$-face
+is $\{3,6,9,12\}$ (order $5$). The non-unit split of $\Zfifteen$ is the
+space/matter split of CRF: $2 = d_s-1$ degenerate space-directions and
+$4 = n_m-1$ degenerate matter-directions.
+\end{derivedbox}
+
+\physmeaning{The six ``leftover'' elements of $\Zfifteen$ are not a
+featureless six. Two of them belong to space, four to matter --- the same
+$3$ and $5$ that set the dimension and the matter count, minus one apiece for
+the identity each subgroup carries.}
+
+% [BRIDGE-PROSE: standalone-origin]
+This is exactly the information a $3{+}3$ reading cannot see. The Lorentz
+split into rotations and boosts is a split of the \emph{complexified} algebra
+$\so(3,1)\cong\seither(2,\mathbb{C})$; complexification mixes the space and
+matter faces together before cutting, so by the time one reads ``three
+rotations, three boosts'' the $\Zthree$/$\Zfive$ distinction has been
+averaged away. The two splits are not rival answers to one question. They are
+answers to two questions asked of the same six objects --- and that is the
+content of the next section.
+
+%%=============================================================
+\section{FIND-ZC136-01: two faces of six}
+\label{sec:find}
+
+\begin{giftbox}[title={FIND-ZC136-01: the six carry two non-commuting
+  partitions (Gift, structural)}]
+The six-element set of $\Zfifteen$ non-units admits two partitions of $6$
+that do not coincide:
+\[
+  \text{$\Zfifteen$ face:}\ \ 2+4\ \ (\text{space}/\text{matter, by prime-face});
+  \qquad
+  \text{Lorentz face:}\ \ 3+3\ \ (\text{rot}/\text{boost, ZC134}).
+\]
+As integer partitions $2{+}4 \ne 3{+}3$. Both are honest readings of the same
+six objects: the first is forced by THM/COR-ZC136-01 from $d_s,n_m$; the
+second is forced by ZC134 from the Clifford grades after complexification.
+They are \textbf{two projections of one six-element object}, and projections
+onto different bases need not share a block structure. The inequality
+$2{+}4\ne 3{+}3$ is therefore the \emph{expected} signature of two genuine
+faces --- not a defect in the ZC135 bridge.
+
+\smallskip
+\textbf{Effect on GAP-ZC135-01.} The ``shadow / spiral lead'' is advanced:
+the mismatch it flagged is now read as two-projection structure. What stays
+open is narrower and sharper (NOT-ZC136-01).
+\end{giftbox}
+
+\physmeaning{Hold up one six-sided object to two different lights and the
+shadows fall in different groupings --- $2$-and-$4$ in one light, $3$-and-$3$
+in the other. Neither shadow is wrong; neither is the object. The fact that
+they disagree is how you know there is a single solid thing casting both.}
+
+% [BRIDGE-PROSE: standalone-origin]
+It is worth being precise about what this does and does not settle. It
+settles \emph{why} ZC135 could not produce an element map: a map would have
+to respect both block structures at once, and no relabelling of six things
+turns a $2{+}4$ partition into a $3{+}3$ partition. So the absence of a map is
+not a gap in effort --- it is forced by the two partitions being genuinely
+different. What it does \emph{not} settle is whether a single object can be
+written down that carries both partitions explicitly, with a definite
+operation (a ``projector'') taking one face to the other. That object is not
+constructed here, and until it is, the element-level relationship between
+$\Zfifteen$ and Lorentz stays open.
+
+\begin{keybox}[title={NOT-ZC136-01: the mapped boundary}]
+No single object carrying \emph{both} partitions is constructed; the
+operation relating the $2{+}4$ face to the $3{+}3$ face (a projector or
+change of basis) is not built. Consequently the element-by-element
+$\Zfifteen\leftrightarrow\so(3,1)$ map of NOT-ZC135-01 \textbf{stays open}.
+ZC136 explains the mismatch; it does not close the map.
+\end{keybox}
+
+%%=============================================================
+\section{GAP-ZC136-01: a strange gift in the coset spread}
+\label{sec:gap}
+
+% [BRIDGE-PROSE: standalone-origin]
+One more pattern surfaced while looking at the six non-units without a target
+in mind, and it is recorded here precisely because it is not yet understood.
+Group the fifteen elements of $\Zfifteen$ into the five cosets of the
+order-three subgroup $\Zthree=\{0,5,10\}$, and count how many non-units land
+in each coset. The answer is lopsided.
+
+\begin{openqbox}[title={GAP-ZC136-01: the $1{+}4$ coset spread (Open, OBS)}]
+The cosets of $\Zthree=\{0,5,10\}$ in $\Zfifteen$ receive the six non-units
+as
+\[
+  \{0,5,10\}\!:\,2,\quad \{1,6,11\}\!:\,1,\quad \{2,7,12\}\!:\,1,\quad
+  \{3,8,13\}\!:\,1,\quad \{4,9,14\}\!:\,1,
+\]
+i.e.\ the spread $2{+}1{+}1{+}1{+}1$: the subgroup coset itself holds both
+$\Zthree$-face non-units, and each of the other four cosets holds exactly one
+$\Zfive$-face non-unit. This is a $1$-special-plus-$4$-spread pattern (a
+``$1{+}4$'') not previously recorded in the corpus.
+
+\smallskip
+\textbf{Status: OBS, held under the over-weld ban (DEF-RN06).} It is noted as
+a strange gift --- a candidate echo of an $n_m=5$ representation structure
+($1$ trivial $+\,4$ spread) --- and is \emph{not} interpreted further. Kill
+conditions for any future promotion: it must (i) reproduce from $d_s,n_m$
+without choosing the $\Zthree$ subgroup by hand, and (ii) survive the scar-9
+test at a different cut. Neither is attempted here.
+\end{openqbox}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+\begin{chainbox}[title={From $\delta$ to the two faces of six}]
+{\small
+\[
+\renewcommand{\arraystretch}{1.45}
+\begin{array}{r l l l}
+\textbf{(0)} & \delta \Rightarrow \{d_s{=}3,\ n_m{=}5\}
+  & \text{Axiom 1 (T-canonical)} & \text{Genesis} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{crystallisation} + \text{CRT}} \\[3pt]
+\textbf{(1)} & \Zfifteen \cong \Zthree\times\Zfive
+  & \text{forced} & \text{THM-ZC114-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{units}=\varphi(15)=8;\ \text{nonzero non-units}=6} \\[3pt]
+\textbf{(2)} & 6 = (p{-}1)+(q{-}1)
+  & \text{counting law} & \text{THM-ZC136-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{p=d_s,\ q=n_m} \\[3pt]
+\textbf{(3)} & 6 = (d_s{-}1)+(n_m{-}1) = 2{+}4
+  & \text{space}/\text{matter} & \text{COR-ZC136-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{6 = \dim\so(3,1),\ \text{split }3{+}3\ \text{(ZC134)}} \\[3pt]
+\textbf{(4)} & 2{+}4\ \text{and}\ 3{+}3:\ \text{two partitions of one }6
+  & \text{Gift (structural)} & \text{FIND-ZC136-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{projector }2{+}4 \to 3{+}3\ \text{not built}} \\[3pt]
+\textbf{(5)} & \text{element map } \Zfifteen\leftrightarrow\so(3,1)
+  & \text{stays open} & \text{NOT-ZC136-01} \\[3pt]
+\downarrow && \multicolumn{2}{l}{\text{coset-of-}\Zthree\ \text{spread } 2{+}1{+}1{+}1{+}1} \\[3pt]
+\textbf{(6)} & 1{+}4\ \text{pattern}
+  & \text{open lead (OBS)} & \text{GAP-ZC136-01}
+\end{array}
+\]
+}
+\smallskip
+\noindent\textbf{Reading.} Lines (0)--(1) are $\delta$-forced and already
+Formal. Line (2) is the new counting law, Exact and group-general. Line (3)
+names its two primes as $d_s,n_m$ and is Exact at the T-canonical cut. Line
+(4) is the structural gift: two honest partitions of the same six, so the
+$2{+}4\ne 3{+}3$ inequality is expected. Line (5) is the boundary that stays
+open --- the projector between the faces is not constructed. Line (6) is a
+fenced OBS lead. Nothing is fitted; every line above (4) descends from
+$\delta$, and the two steps that are not forced (5,6) are labelled as such.
+\end{chainbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{4.8cm}p{2.6cm}p{5.8cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+THM-ZC136-01 (non-unit law $(p{-}1){+}(q{-}1)$)
+  & Exact ($R_0$)
+  & machine-verified across nine $\mathbb{Z}_p\times\mathbb{Z}_q$ \\
+COR-ZC136-01 ($2{+}4=(d_s{-}1){+}(n_m{-}1)$)
+  & Exact ($R_0$)
+  & $\Zthree$-face $\{5,10\}$, $\Zfive$-face $\{3,6,9,12\}$ \\
+FIND-ZC136-01 (two faces of six)
+  & Gift (structural)
+  & $2{+}4$ vs $3{+}3$ are two projections; mismatch expected \\
+NOT-ZC136-01 (no projector / no element map)
+  & Mapped boundary
+  & NOT-ZC135-01 stays open \\
+GAP-ZC136-01 ($1{+}4$ coset spread)
+  & Open (OBS)
+  & strange gift; over-weld ban (DEF-RN06) \\
+\midrule
+GAP-ZC135-01 (shadow / spiral lead)
+  & Advanced
+  & recast as two-projection structure (FIND-ZC136-01); element map
+    still open \\
+GIFT-03 (three-wall convergence)
+  & HYP (unchanged)
+  & second structural reading added, not a second independent domain \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\physmeaning{The split $2{+}4$ is now a derived consequence of $d_s$ and
+$n_m$, not a brute fact; the disagreement with Lorentz's $3{+}3$ is explained
+as two faces of one object; and what remains open is stated precisely --- the
+object that carries both faces at once.}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC136}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.7cm}p{8.0cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC136-01 & nonzero non-units of $\mathbb{Z}_p\times\mathbb{Z}_q$ split
+  $(p{-}1)+(q{-}1)$ by prime face; machine-verified across nine groups
+  & Exact \\
+COR-ZC136-01 & at $\Zfifteen=\Zthree\times\Zfive$ the split is
+  $2{+}4=(d_s{-}1)+(n_m{-}1)$; $\Zthree$-face $\{5,10\}$, $\Zfive$-face
+  $\{3,6,9,12\}$
+  & Exact \\
+FIND-ZC136-01 & the six non-units carry two non-commuting partitions, $2{+}4$
+  ($\Zfifteen$, space/matter) and $3{+}3$ ($\so(3,1)$, rot/boost); two
+  projections of one object, so $2{+}4\ne 3{+}3$ is expected
+  & Gift \\
+NOT-ZC136-01 & no object carrying both partitions is constructed; projector
+  $2{+}4\to3{+}3$ not built; element map (NOT-ZC135-01) stays open
+  & Mapped boundary \\
+GAP-ZC136-01 & coset-of-$\Zthree$ spread of the six is $2{+}1{+}1{+}1{+}1$
+  (a $1{+}4$ pattern); candidate $n_m{=}5$ rep echo
+  & Open \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} $\Zfifteen\cong\Zthree
+\otimes\Zfive$ and $\varphi(15)=8$ (ZC114); $\dim\so(3,1)=6$ with split
+$3{+}3$ (ZC134); the six non-units $\{3,5,6,9,10,12\}$ (ZC135); the binding
+$d_s{=}3\to\Zthree$, $n_m{=}5\to\Zfive$ (Part~C). \textbf{Advanced (not
+overwritten):} GAP-ZC135-01. \textbf{No duplicate atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC136}]
+\textbf{Layer assignments:}
+\smallskip
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC136-01 & $R_0$ & $0$ & counting law (number-theoretic) \\
+COR-ZC136-01 & $R_0$ & $0$ & naming the primes $d_s,n_m$ \\
+FIND-ZC136-01 & $R_0$ & $0$ & two partitions of a fixed set \\
+GAP-ZC136-01 & unassigned & --- & coset spread (open) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered; no $\varepsilon$ floor
+touched.
+
+\smallskip
+\textbf{Key R-layer remark.} The paper is entirely $R_0$: it concerns how a
+fixed finite set is partitioned, before any dynamics. The advance over ZC135
+is also $R_0$ --- it does not move the bridge between layers; it shows that
+the $\Zfifteen$ side of the bridge ($2{+}4$) was a forced consequence of
+$d_s,n_m$, not an accident, and that the residual disagreement with the
+Lorentz side ($3{+}3$) is the generic behaviour of two projections rather
+than a fault to repair. The new open object, GAP-ZC136-01, is held at
+\textbf{OBS} under the over-weld ban (DEF-RN06): the $1{+}4$ coset spread is a
+candidate echo of an $n_m{=}5$ representation, \emph{not} an established
+structure, and is registered rather than interpreted.
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC136's Key Objects Trace Back}]
+\textbf{Branch A --- the counting line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC114 / THM-ZC114-01}: $\Zfifteen\cong\Zthree\otimes\Zfive$,
+    $\varphi(15)=8$.
+  \item $\to$ \textbf{THM-ZC136-01}: nonzero non-units split
+    $(p{-}1)+(q{-}1)$ by prime face --- a group-general law.
+\end{itemize}
+\textbf{Branch B --- the CRF binding:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~C}: $d_s{=}3\to\Zthree$, $n_m{=}5\to\Zfive$, CRT
+    $\to\Zfifteen$ exact.
+  \item $\to$ \textbf{COR-ZC136-01}: the split is $2{+}4 = (d_s{-}1)+
+    (n_m{-}1)$ --- space and matter.
+\end{itemize}
+\textbf{Branch C --- the Lorentz face:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC134 / THM-ZC134-01}: $\so(3,1)$, dimension $6$, split
+    $3{+}3$ (rot/boost).
+  \item $\to$ \textbf{FIND-ZC136-01}: $2{+}4$ and $3{+}3$ are two
+    projections of one six-element object.
+\end{itemize}
+\textbf{Convergence at ZC136:} Branch~A makes the $\Zfifteen$ split a law;
+Branch~B names its primes as $d_s,n_m$ so the split reads as space/matter;
+Branch~C supplies the second, Lorentz partition. They meet at one statement:
+the six non-units are a single object with two honest, non-commuting
+partitions, and the mismatch ZC135 left open is the expected fingerprint of
+exactly that.
+
+\smallskip
+\textbf{ZC136's contribution:} it turns the $2{+}4$ split from a brute fact
+into a forced consequence of $d_s,n_m$ (THM/COR), recasts the ZC135 shadow
+lead as two-projection structure (FIND, advancing GAP-ZC135-01), states
+precisely what remains open --- the object carrying both faces (NOT) --- and
+registers a new strange gift, the $1{+}4$ coset spread (GAP), at OBS.
+\end{genealogybox}
+
+\noindent\emph{Gauge:} T-canonical ($d_s=3$, $n_m=5$, $n=8$, all exact).
+\emph{CRF-specific lock:} zero items touched. \emph{Routing:} standalone,
+deferred to Part~P; pillars ZC134, ZC135.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+The six was never asking to be split one way. Two of its members belong to
+space and four to matter --- the $3$ and the $5$ that set the world's
+dimension and its matter count, each less the one it gives to its own
+identity. Looked at through the Lorentz window the same six fall into three
+and three. Both readings are true, and they are true of one thing; the
+disagreement between them is not noise to be cleaned but the shadow-evidence
+that a single object stands behind both. CRF did not have to choose between
+its space/matter face and its Lorentz face. It has both, and they are six.
+
+\begin{center}
+\itshape
+Two of them are space, and four of them are matter;\\
+three of them turn, and three of them carry motion.
+
+\smallskip
+The same six, and they do not agree ---\\
+which is how we know there is only one of them.
+\end{center}
+
+\end{document}

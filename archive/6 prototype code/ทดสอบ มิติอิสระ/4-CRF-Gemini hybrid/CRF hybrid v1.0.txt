@@ -1,0 +1,334 @@
+import numpy as np
+import pandas as pd
+
+# =========================================================
+# CRFHybrid V12 + EIC SINDy (The Gardener) & Epsilon_0 Constraint
+# =========================================================
+
+class CRFHybridV12_EIC:
+
+    def __init__(self, N=300, dim=8, k=15, buffer_len=10):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+        self.buffer_len = buffer_len
+
+        # ---- Physical Anchors (EIC & Track A) ----
+        self.ln2 = np.log(2)          # ~ 0.693147
+        self.I_eff = 0.7007           # Empirical Anchor from EIC
+        self.epsilon_0 = abs(self.I_eff - self.ln2) # ~ 0.00755 (Minimal Irreducible Fluctuation)
+        
+        # ---- Thresholds ----
+        self.KL_MIN = self.epsilon_0  # แทนที่ 0.05 ด้วยระดับความผันผวนพื้นฐาน
+        self.SINDY_THRESHOLD = 0.02   # เกณฑ์สำหรับ SINDy Pruning
+
+        # ---- States ----
+        self.P = self.init_P()
+        self.X = self.init_X()
+        self.metric = [np.eye(dim) for _ in range(N)]
+        self.observer = np.ones(N) * 0.9
+
+        # ---- Storage ----
+        self.history = []
+        self.buffer = []
+        self.snapshots = []
+        self.events_3D = []
+        self.events_highD = []
+
+    # =====================================================
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p + self.EPS) / (q + self.EPS)))
+
+    # =====================================================
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    def measure_alignment(self, idx):
+        dots = []
+        for i in range(self.N):
+            xi = self.X[i][:3] / (np.linalg.norm(self.X[i][:3]) + self.EPS)
+            for j in idx[i]:
+                xj = self.X[j][:3] / (np.linalg.norm(self.X[j][:3]) + self.EPS)
+                dots.append(np.dot(xi, xj))
+        return np.mean(dots)
+
+    def measure_kl(self, idx):
+        vals = []
+        for i in range(self.N):
+            for j in idx[i]:
+                vals.append(self.KL(self.P[i], self.P[j]))
+        return np.mean(vals)
+
+    def estimate_ds(self, idx):
+        returns = []
+        for t in range(2, 20, 2):
+            hits = 0
+            for start in range(0, self.N, 10):
+                curr = start
+                for _ in range(t):
+                    curr = np.random.choice(idx[curr])
+                if curr == start:
+                    hits += 1
+            p = hits / (self.N/10 + self.EPS)
+            returns.append(max(p, 1e-4))
+        log_t = np.log(np.arange(2, 20, 2))
+        log_p = np.log(returns)
+        if np.std(log_p) < 0.25:
+            return np.nan
+        slope, _ = np.polyfit(log_t, log_p, 1)
+        return -2 * slope
+
+    def local_dimension(self, idx):
+        dims = []
+        for i in range(self.N):
+            pts = self.X[idx[i]]
+            cov = np.cov(pts.T)
+            eig = np.linalg.eigvalsh(cov)
+            dims.append(np.sum(eig > self.epsilon_0)) # วัดมิติโดยใช้ epsilon_0 เป็นฐาน
+        return np.mean(dims)
+
+    # =====================================================
+    # NEW: SINDy Pruning (The Gardener)
+    # =====================================================
+    def apply_eic_sindy(self, step_num):
+        """
+        ทำงานเปรียบเสมือนคนทำสวน (Gardener) ทำการ Sparse Regression
+        โดยอนุรักษ์ epsilon_0 ไว้เป็น Minimum Irreducible Fluctuation
+        """
+        pruned_nodes = 0
+        for i in range(self.N):
+            # 1. Pruning บน Metric Space
+            eigvals, eigvecs = np.linalg.eigh(self.metric[i])
+            pruned = False
+            for j in range(self.dim):
+                # หากโครงสร้างอ่อนแอกว่าเกณฑ์ แต่สูงกว่าระดับ Noise พื้นฐาน
+                if self.epsilon_0 < eigvals[j] < self.SINDY_THRESHOLD:
+                    # Soft Pruning: บีบให้เหลือเพียง epsilon_0 (รากแก้วที่ห้ามตัด)
+                    eigvals[j] = self.epsilon_0 + (np.random.rand() * self.epsilon_0 * 0.1)
+                    pruned = True
+            
+            if pruned:
+                G_new = eigvecs @ np.diag(eigvals) @ eigvecs.T
+                self.metric[i] = G_new
+                pruned_nodes += 1
+
+            # 2. Pruning บน Physical Coordinate (High-D components)
+            for d in range(3, self.dim):
+                if abs(self.X[i, d]) < self.SINDY_THRESHOLD:
+                    # คงเหลือความผันผวนระดับควอนตัม (Quantum Fluctuation)
+                    self.X[i, d] = np.sign(self.X[i, d]) * self.epsilon_0
+
+    # =====================================================
+    def step(self, t):
+        idx = self.get_neighbors()
+        newP = np.copy(self.P)
+        newX = np.copy(self.X)
+
+        curv_field = np.zeros_like(self.X)
+        velocity = np.zeros_like(self.X)
+
+        for i in range(self.N):
+            # Target KL ถูกควบคุมโดย Empirical Anchor
+            local_kl = max(np.mean([self.KL(self.P[i], self.P[j]) for j in idx[i]]), self.KL_MIN)
+            grad = np.mean([self.P[j] - self.P[i] for j in idx[i]], axis=0)
+            
+            # สัญญาณรบกวนถูกจำกัดด้วย epsilon_0 แทนที่ NOISE_MIN เดิม
+            noise_amp = local_kl * (1 - self.observer[i])
+            noise = noise_amp * np.random.randn(self.dim)
+            alpha = 0.05 * self.observer[i]
+            
+            newP[i] += alpha * grad + noise
+            newP[i] = np.maximum(newP[i], self.EPS)
+            newP[i] /= newP[i].sum()
+
+            curv = np.zeros(self.dim)
+            for j in idx[i]:
+                dkl = self.KL(self.P[j], self.P[i])
+                curv += dkl * (self.X[j] - self.X[i])
+            curv /= self.k
+            curv_field[i] = curv
+
+            align_vec = np.mean([self.X[j] for j in idx[i]], axis=0) - self.X[i]
+            
+            # เคลื่อนไหวโดยมี epsilon_0 หล่อเลี้ยงระบบไม่ให้แข็งทื่อ
+            move = 0.03*curv + 0.02*align_vec + self.epsilon_0 * np.random.randn(self.dim)
+            newX[i] += move
+            velocity[i] = move
+
+            # Metric Update
+            G_new = self.metric[i] + 0.002*np.outer(curv, curv)
+            G_new = 0.5*(G_new + G_new.T)
+            eigvals, eigvecs = np.linalg.eigh(G_new)
+            eigvals = np.clip(eigvals, self.epsilon_0, 2.0) # Lower bound is now epsilon_0
+            G_new = eigvecs @ np.diag(eigvals) @ eigvecs.T
+            det = np.linalg.det(G_new)
+            if det > 1e-8:
+                G_new /= det**(1/self.dim)
+            self.metric[i] = G_new
+
+        self.P = newP
+        self.X = newX
+
+        # เรียกใช้งาน SINDy Gardener ทุกๆ 10 steps เพื่อรักษาโครงสร้างสมการ
+        if t > 0 and t % 10 == 0:
+            self.apply_eic_sindy(t)
+
+        align_val = self.measure_alignment(idx)
+        kl_val = self.measure_kl(idx)
+        ds = self.estimate_ds(idx)
+        dim_val = self.local_dimension(idx)
+
+        self.history.append((t, ds, align_val, kl_val, dim_val))
+        self.buffer.append((t, ds, align_val, kl_val))
+        if len(self.buffer) > self.buffer_len:
+            self.buffer.pop(0)
+
+        # ===== 3D Causal Trigger
+        causal_trigger = False
+        if len(self.buffer) >= 2 and not np.isnan(ds):
+            dkl = self.buffer[-1][3] - self.buffer[-2][3]
+            dalign = self.buffer[-1][2] - self.buffer[-2][2]
+            ratio = dalign / (abs(dkl)+self.EPS)
+            # เงื่อนไขการเกิด 3D ถูกปรับให้สอดคล้องกับ KL ที่เข้าใกล้ I_eff stability
+            if 2.8 <= ds <= 3.2 and ratio > 1.0 and kl_val < 0.02:
+                causal_trigger = True
+                self.events_3D.append({
+                    "t": t, "ds": ds, "align": align_val,
+                    "KL": kl_val, "dim": dim_val,
+                    "d_align_d_KL": ratio
+                })
+
+        return ds, align_val, kl_val, dim_val, causal_trigger
+
+    # =====================================================
+    def run(self, steps=300):
+        print(f"Starting CRF Simulator with EIC SINDy (epsilon_0 = {self.epsilon_0:.5f})")
+        for t in range(steps):
+            ds, align_val, kl_val, dim_val, trigger = self.step(t)
+            if t % 50 == 0:
+                print(f"Step {t}: d_s={ds:.3f} align={align_val:.3f} KL={kl_val:.3f} dim={dim_val:.2f}")
+            if trigger:
+                print(f"\n🔥 3D CAUSAL TRIGGER at step {t} (Stabilized by EIC)")
+                print(f"   d_s={ds:.3f} align={align_val:.3f} KL={kl_val:.3f} dim={dim_val:.2f}\n")
+
+# =========================================================
+if __name__ == "__main__":
+    sim = CRFHybridV12_EIC()
+    sim.run(300)
+
+ผล
+
+Starting CRF Simulator with EIC SINDy (epsilon_0 = 0.00755)
+Step 0: d_s=2.047 align=0.077 KL=0.124 dim=4.96
+
+🔥 3D CAUSAL TRIGGER at step 46 (Stabilized by EIC)
+   d_s=3.070 align=0.146 KL=0.020 dim=3.01
+
+Step 50: d_s=4.462 align=0.161 KL=0.016 dim=3.00
+
+🔥 3D CAUSAL TRIGGER at step 93 (Stabilized by EIC)
+   d_s=2.942 align=0.445 KL=0.002 dim=2.00
+
+Step 100: d_s=5.420 align=0.510 KL=0.002 dim=1.45
+
+🔥 3D CAUSAL TRIGGER at step 105 (Stabilized by EIC)
+   d_s=3.058 align=0.544 KL=0.001 dim=1.16
+
+
+🔥 3D CAUSAL TRIGGER at step 108 (Stabilized by EIC)
+   d_s=3.108 align=0.563 KL=0.001 dim=1.02
+
+Step 150: d_s=0.683 align=0.729 KL=0.001 dim=0.07
+
+🔥 3D CAUSAL TRIGGER at step 162 (Stabilized by EIC)
+   d_s=3.117 align=0.748 KL=0.001 dim=0.14
+
+
+🔥 3D CAUSAL TRIGGER at step 172 (Stabilized by EIC)
+   d_s=2.836 align=0.766 KL=0.001 dim=0.07
+
+
+🔥 3D CAUSAL TRIGGER at step 176 (Stabilized by EIC)
+   d_s=3.016 align=0.791 KL=0.000 dim=0.09
+
+Step 200: d_s=-0.042 align=0.796 KL=0.000 dim=0.04
+
+🔥 3D CAUSAL TRIGGER at step 239 (Stabilized by EIC)
+   d_s=3.033 align=0.833 KL=0.000 dim=0.05
+
+Step 250: d_s=0.762 align=0.838 KL=0.000 dim=0.02
+
+🔥 3D CAUSAL TRIGGER at step 261 (Stabilized by EIC)
+   d_s=2.836 align=0.823 KL=0.000 dim=0.01
+
+
+🔥 3D CAUSAL TRIGGER at step 290 (Stabilized by EIC)
+   d_s=3.095 align=0.818 KL=0.000 dim=0.00
+
+
+Starting CRF Simulator with EIC SINDy (epsilon_0 = 0.00755)
+Step 0: d_s=-0.128 align=0.085 KL=0.125 dim=4.98
+Step 50: d_s=5.826 align=0.197 KL=0.017 dim=3.00
+
+🔥 3D CAUSAL TRIGGER at step 60 (Stabilized by EIC)
+   d_s=2.922 align=0.237 KL=0.011 dim=2.99
+
+
+🔥 3D CAUSAL TRIGGER at step 66 (Stabilized by EIC)
+   d_s=2.875 align=0.268 KL=0.008 dim=2.97
+
+
+🔥 3D CAUSAL TRIGGER at step 70 (Stabilized by EIC)
+   d_s=2.969 align=0.292 KL=0.007 dim=2.96
+
+
+🔥 3D CAUSAL TRIGGER at step 92 (Stabilized by EIC)
+   d_s=3.039 align=0.449 KL=0.003 dim=1.97
+
+
+🔥 3D CAUSAL TRIGGER at step 94 (Stabilized by EIC)
+   d_s=2.828 align=0.456 KL=0.003 dim=1.85
+
+Step 100: d_s=-4.276 align=0.487 KL=0.002 dim=1.47
+
+🔥 3D CAUSAL TRIGGER at step 110 (Stabilized by EIC)
+   d_s=2.825 align=0.544 KL=0.001 dim=1.01
+
+
+🔥 3D CAUSAL TRIGGER at step 135 (Stabilized by EIC)
+   d_s=2.819 align=0.707 KL=0.001 dim=0.12
+
+
+🔥 3D CAUSAL TRIGGER at step 146 (Stabilized by EIC)
+   d_s=2.894 align=0.744 KL=0.001 dim=0.03
+
+Step 150: d_s=-4.359 align=0.781 KL=0.001 dim=0.05
+
+🔥 3D CAUSAL TRIGGER at step 160 (Stabilized by EIC)
+   d_s=2.995 align=0.803 KL=0.001 dim=0.02
+
+Step 200: d_s=0.302 align=0.841 KL=0.001 dim=0.05
+
+🔥 3D CAUSAL TRIGGER at step 215 (Stabilized by EIC)
+   d_s=3.160 align=0.850 KL=0.000 dim=0.00
+
+
+🔥 3D CAUSAL TRIGGER at step 224 (Stabilized by EIC)
+   d_s=2.981 align=0.862 KL=0.000 dim=0.00
+
+Step 250: d_s=1.728 align=0.849 KL=0.000 dim=0.01

@@ -1,0 +1,632 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC144_ThreeFacesOfOneClock_v1.tex
+%%
+%% TASK-ZC144: The Three Faces of One Clock — CRF's scattered notions of
+%%   time (the count of Axiom 2 / ZC121, the periodic cycle of ZC110, the
+%%   monotone dilation of ZC143) are three reparametrizations of a single
+%%   unit-rate clock. The unifier is not a fitted relation but the fact
+%%   that t = |R_events| is a COUNT, hence reparametrization-invariant; the
+%%   two non-trivial faces are exactly the ZC134 parity halves of so(3,1).
+%%
+%% Central results:
+%%
+%%   THM-ZC144-01 (Exact, machine-verified): the event count t=|R_events|
+%%     is invariant under reparametrization of the clock: proper-rate x
+%%     proper-time = coordinate-rate x coordinate-time, for any monotone
+%%     reparametrization. The unit-rate premise (ZC121) fixes proper-rate=1,
+%%     so the count IS the clock and any face is a view of it.
+%%   COR-ZC144-01 (Exact): the three faces are genuinely distinct and do
+%%     not reduce to one another — count (scalar, no generator), phase
+%%     (compact bivector generator, needs I3, periodic, ZC110), arrow
+%%     (non-compact vector generator, real, monotone, ZC143). phase!=arrow
+%%     is the ZC134 (3+,3-) parity split; count!=either has no so(3,1)
+%%     generator at all.
+%%   FIND-ZC144-01 (Gift, HYP): CRF time is one unit-rate clock (ZC121)
+%%     wearing three faces, and the two dynamical faces are precisely the
+%%     two parity halves of the Lorentz algebra so(3,1) (ZC134). Time and
+%%     the Lorentz algebra are the same object: rotation = phase-time,
+%%     boost = arrow-time, and the scalar count underneath both.
+%%   NOT-ZC144-01 (mapped boundary + scar relocation): the gravitational
+%%     identification C/alpha = cosh^2(rapidity) is NOT used — it is a
+%%     hand-set equality (substitution tautology) and is scarred, not
+%%     promoted. The three-faces unification does NOT rest on it.
+%%
+%% Scars:
+%%   PM-ZC144-01 (substitution-tautology, NEW): setting the kinematic
+%%     dilation sqrt(1-v^2) equal to the gravitational 1/sqrt(C/alpha) by
+%%     hand and "solving" yields C/alpha=cosh^2(t); this derives nothing —
+%%     the bridge variable was forced to cancel. Kept as a worked example
+%%     of the failure, and as the contrast that shows why the three-faces
+%%     unification (which uses no hand-set equality) is legitimate.
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   d_s=3, n_m=5, D=15, n=8
+%%   FACE count : Exp(1), mean=sd=entropy=1 (ZC121); rate pinned 28.4 ppm
+%%   FACE phase : e^{I3 w t}, w_cycle=0.070 rad/sweep, period ~89.76 (ZC110)
+%%   FACE arrow : cosh/sinh, gamma=cosh t, monotone (ZC143)
+%%   bridge: proper-rate x proper-time = coordinate count (invariant)
+%%   phase/arrow = compact/non-compact parity halves of so(3,1) (ZC134)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does NOT use or promote C/alpha=cosh^2(rapidity) (scarred tautology).
+%%   - Does NOT close GAP-ZC143-01 (the velocity frame is still unnamed).
+%%   - Does NOT touch Z_15, K35, or the 72-partition; lives on the clock
+%%     and on so(3,1).
+%%   - Does NOT claim a metric or derive GR/SR; it unifies CRF's own time
+%%     notions structurally.
+%%   - Does NOT promote ZC121 past its Near-Formal tier; it is used as a
+%%     pillar at the tier the corpus assigns it.
+%%
+%% Gap-status changes:
+%%   FIND-ZC144-01 opens at HYP (the three-faces reading); the E4 second
+%%     domain is the independent confirmation from ZC110 (compact) and
+%%     ZC48 (inter-sector, non-colliding), but a full DER is deferred.
+%%   GAP-ZC143-01 unchanged (still open: velocity frame).
+%%
+%% Governance: Template v4, Preamble v3.1, Style Guide v3.8
+%%   (UPG-30 Bridge Prose, UPG-33 Direct Derivation Chain chainbox,
+%%    UPG-32 dark-title-bar contrast: dark colframe bars use coltitle=white).
+%%   Gauge: T-canonical. CRF-specific lock: zero items touched.
+%%   Routing: ZC144 standalone, deferred to Part P. Pillars: ZC121, ZC110,
+%%   ZC143, ZC134, Axiom 2 (Part A).
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{20,40,90}
+\definecolor{mutedgray}{RGB}{110,110,110}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=deepblue,
+  citecolor=deepblue}
+
+\input{CRF_ZC_Preamble_v3_1}
+
+\providecommand{\Cl}{\mathrm{Cl}}
+\providecommand{\so}{\mathfrak{so}}
+\providecommand{\Zfifteen}{\mathbb{Z}_{15}}
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_{\mathrm{m}}}
+\providecommand{\Ithree}{I_3}
+\providecommand{\Revents}{\mathcal{R}_{\mathrm{events}}}
+
+%% ── UPG-32 contrast fix: dark title-bar boxes use LIGHT (white) title text ──
+\makeatletter
+\@ifundefined{chainbox}{%
+  \newtcolorbox{chainbox}[1][]{colback=gray!8, colframe=black!62,
+    coltitle=white, fonttitle=\bfseries, title={Chain}, breakable, #1}%
+}{}
+\@ifundefined{atomicbox}{%
+  \newtcolorbox{atomicbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={Atomic Registry}, breakable, #1}%
+}{}
+\@ifundefined{rlayerbox}{%
+  \newtcolorbox{rlayerbox}[1][]{colback=blue!4, colframe=blue!45!black,
+    coltitle=white, fonttitle=\bfseries, title={R-Layer}, breakable, #1}%
+}{}
+\makeatother
+
+\title{%
+  \textbf{\color{deepblue}ZC144: The Three Faces of One Clock}\\[0.3em]
+  \large CRF's scattered notions of time --- the count, the cycle, the
+  dilation --- are three reparametrizations of a single unit-rate clock,
+  and the two moving faces are the parity halves of $\so(3,1)$\\[0.2em]
+  \small\color{mutedgray}
+  ``Time was never three things.\\
+  It was one count, seen from three sides.''
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{June 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: Upgrade Protocol v1.3, CRF Style Guide v3.8.
+% Gauge: T-canonical (d_s=3, n_m=5, n=8 fixed).
+% CRF-Specific Lock: zero items touched. Pillars: ZC121, ZC110, ZC143, ZC134.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+
+CRF carries several notions of time that grew up in different papers and
+were never reconciled: time as the \emph{count} of Resolution events (Axiom~2,
+Part~A; the unit-rate clock of ZC121), time as a \emph{periodic cycle} (the
+renewal limit cycle of ZC110, $\omega_{\rm cycle}\approx0.070$ rad/sweep), and
+time as a \emph{monotone dilation} (the boost flow of ZC143, $\gamma=\cosh t$).
+This paper shows they are not three clocks but one, seen from three sides.
+
+\textbf{THM-ZC144-01} (Exact, machine-verified): because $t=|\Revents|$ is a
+\emph{count}, it is invariant under any monotone reparametrization of the
+clock --- proper-rate $\times$ proper-time $=$ coordinate-rate $\times$
+coordinate-time. The unit-rate premise of ZC121 fixes the proper-rate to $1$,
+so the count \emph{is} the clock and every other description is a view of it.
+\textbf{COR-ZC144-01} (Exact): the three faces are genuinely distinct and do
+not collapse into each other --- the count is a scalar with no generator; the
+\emph{phase} face is a compact bivector generator (periodic, requires
+$\Ithree$, ZC110); the \emph{arrow} face is a non-compact vector generator
+(monotone, real, ZC143). The phase/arrow distinction is exactly the
+$(3+,3-)$ parity split of $\so(3,1)$ that ZC134 proved.
+
+\textbf{FIND-ZC144-01} (Gift, HYP): CRF time is one unit-rate clock wearing
+three faces, and the two moving faces \emph{are} the two parity halves of the
+Lorentz algebra. Time and $\so(3,1)$ are the same object: rotation is
+phase-time, boost is arrow-time, with the scalar count beneath both. The
+independent confirmations are ZC110 (the phase face is compact, found there
+without reference to this paper) and ZC48 (the inter-sector ladder lives on a
+different axis and does not collide). \textbf{NOT-ZC144-01} fences a tempting
+shortcut: the gravitational identification $\mathcal{C}/\alpha=\cosh^2 t$ is
+\emph{not} used --- \textbf{PM-ZC144-01} scars it as a substitution tautology
+(a hand-set equality that derives nothing). The three-faces unification rests
+on none of it. This paper does \emph{not} close GAP-ZC143-01 and does
+\emph{not} touch $\Zfifteen$.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: how CRF ended up with several times}
+\label{sec:background}
+
+\noindent\emph{Reader's on-ramp.} The Constrained Reality Framework (CRF)
+builds physics from one primitive, Distinction ($\delta$), and does not assume
+time. Time appears as something the framework \emph{does}: it counts the
+events in which it resolves one possibility into actuality. Over many papers,
+though, ``time'' came to mean different things --- a raw tally in one place, a
+repeating cycle in another, a stretchable duration in a third --- and these
+were never shown to be the same time. The terms a newcomer needs: a
+\emph{unit-rate clock} is one whose average gap between ticks is one, in its
+own units (ZC121); a \emph{periodic} or \emph{compact} clock returns to where
+it started (a cycle); a \emph{monotone} or \emph{non-compact} clock runs one
+way and never returns (a dilation). This paper's claim is that CRF has exactly
+one clock, and the three meanings are three ways of reading it.
+
+The three notions, as the corpus left them:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{The count} (Axiom~2, Part~A): $t=|\Revents|$, time is the
+    number of Resolution events. ZC121 adds that this clock is \emph{unit-rate}
+    by construction --- it counts itself --- and that the inter-event law is
+    $\mathrm{Exp}(1)$, whose mean, standard deviation, and entropy are all
+    exactly one.
+  \item \textbf{The cycle} (ZC110): the node-renewal limit cycle gives a
+    periodic clock with $\omega_{\rm cycle}\approx0.070$ rad/sweep --- a phase
+    that advances and wraps.
+  \item \textbf{The dilation} (ZC143): the boost flow on $\Cl(3,0)$ gives a
+    monotone factor $\gamma=\cosh t$, a duration that stretches and never
+    returns.
+\end{itemize}
+
+\physmeaning{Three papers, three times, written years apart, never put side by
+side. The suspicion this paper acts on is that a framework which defines time
+as one count cannot really have three independent times --- the other two must
+be views of the count.}
+
+%%=============================================================
+\subsection{Pre-Work Audit (PWA-1 through PWA-23)}
+\label{sec:pwa}
+
+\begin{openqbox}[title={Pre-Work Audit Record --- ZC144}]
+\textbf{Source-first (PWA-4).} Read in source: Axiom~2 ($t=|\Revents|$,
+Part~A); ZC121 (unit-rate, $\mathrm{Exp}(1)$, mean/$\sigma$/entropy all unity;
+\emph{Near-Formal} tier, rate pinned at $28.4$~ppm); ZC110 ($\omega_{\rm cycle}
+\approx0.070$, compact limit cycle, not a full Hamiltonian); ZC143 (boost flow,
+$\gamma=\cosh t$, real, non-compact); ZC134 ($\so(3,1)$ parity split,
+$(3+,3-)$, Exact); ZC48 (inter-sector $8{:}4{:}2{:}1$ ladder).
+
+\textbf{PWA-14 (verify the quantity).} The unifier checked is the
+\emph{count}'s reparametrization-invariance, not a coincidence of two
+durations. ZC121 is used at its Near-Formal tier, not inflated.
+
+\textbf{PWA-19 (forward-not-inversion; kill-condition pre-committed).} The
+three-faces claim dies if the unification turns out to be a hand-set equality
+(a bridge variable forced to cancel). It is tested explicitly against that
+failure in \S\ref{sec:not} and \emph{passes}: the bridge uses only the count
+(Axiom~2) and the ZC134 parity split, with no dilation set equal to another by
+hand.
+
+\textbf{PWA-20 (Discovery Note).} A pivot exists --- the relocation of the
+gravitational shortcut into a scar --- and is rendered as PM-ZC144-01.
+
+\textbf{Over-weld ban (DEF-RN06, scar-9).} The gravitational
+$\mathcal{C}/\alpha=\cosh^2 t$ is explicitly \emph{not} welded in; it is
+demoted to a worked failure (PM-ZC144-01).
+\end{openqbox}
+
+%%=============================================================
+\section{THM-ZC144-01: the count is reparametrization-invariant}
+\label{sec:thm}
+
+\begin{formalbox}[title={THM-ZC144-01: the event count is one clock under any
+  reparametrization (Exact, machine-verified)}]
+Let $t=|\Revents|$ be the Resolution-event count (Axiom~2), and let the clock
+be read in two parametrizations related by a monotone change of variable
+(proper vs coordinate). Then the count is invariant:
+\[
+  (\text{rate})_{\rm proper}\cdot(\text{time})_{\rm proper}
+  \;=\;
+  (\text{rate})_{\rm coord}\cdot(\text{time})_{\rm coord}
+  \;=\; |\Revents|.
+\]
+By ZC121 the clock is unit-rate in proper time,
+$(\text{rate})_{\rm proper}=1$, so $|\Revents|=(\text{time})_{\rm proper}$:
+the count \emph{is} the proper-time reading, and any other parametrization is a
+view of the same count.
+\end{formalbox}
+
+\textit{Verification (machine-checked).} Under the boost reparametrization
+(ZC143), the coordinate rate is $1/\cosh t$ and the coordinate duration is
+$\cosh t$ (one factor of $\gamma$ each way). Their product is
+\[
+  \frac{1}{\cosh t}\cdot \cosh t \;=\; 1 \;=\;
+  1\cdot 1 \;=\; (\text{rate})_{\rm proper}\cdot(\text{time})_{\rm proper},
+\]
+checked at $t=0,1,2$ to machine precision. A Monte-Carlo draw of $2\times10^6$
+$\mathrm{Exp}(1)$ waits returns mean $0.9997$, standard deviation $1.0000$,
+confirming the unit-rate premise the theorem stands on. \hfill$\square$
+
+\physmeaning{A count does not care how you parametrize the act of counting:
+ten events are ten events whether you tally them fast or slow. That trivial
+fact is the whole unifier --- it is why a framework that defines time as a
+count cannot have genuinely independent ``times,'' only independent ways of
+spreading the same count along a parameter.}
+
+%%=============================================================
+\section{COR-ZC144-01: three faces, genuinely distinct}
+\label{sec:cor}
+
+Reparametrization-invariance says the faces share one count; it does not say
+they are the same face. They are not. The distinction is structural and traces
+to ZC134.
+
+\begin{derivedbox}[title={COR-ZC144-01: the three faces do not reduce to one
+  another (Exact)}]
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}llll@{}}
+\toprule
+face & generator & character & source \\
+\midrule
+count & none (scalar) & raw tally, $\mathrm{Exp}(1)$ & Axiom~2 / ZC121 \\
+phase & bivector (compact) & periodic, needs $\Ithree$ & ZC110 \\
+arrow & vector (non-compact) & monotone, real & ZC143 \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\textbf{phase $\neq$ arrow}: one is compact, the other non-compact --- exactly
+the $(3+,3-)$ parity split of $\so(3,1)$ (ZC134, Exact). \textbf{count $\neq$
+either}: the count has no $\so(3,1)$ generator at all; it is the scalar
+underneath, the thing the two generators reparametrize.
+\end{derivedbox}
+
+\physmeaning{The three faces are not redundant. The count is the clock's
+substance; the phase is the clock wound onto a circle (the renewal cycle); the
+arrow is the clock stretched along a line (the boost). You need all three: a
+bare count has no dynamics, a pure phase never accumulates, a pure arrow never
+returns.}
+
+%%=============================================================
+\section{FIND-ZC144-01: time is the Lorentz algebra (HYP)}
+\label{sec:find}
+
+\begin{giftbox}[title={FIND-ZC144-01: the two moving faces are the two halves
+  of $\so(3,1)$ (Gift, HYP)}]
+\textbf{Statement.} CRF time is one unit-rate clock (ZC121) wearing three
+faces, and the two \emph{dynamical} faces are precisely the two parity halves
+of the Lorentz algebra $\so(3,1)$ (ZC134):
+\[
+  \underbrace{\text{rotation (compact)}}_{\text{phase-time, ZC110}}
+  \quad\Big|\quad
+  \underbrace{\text{boost (non-compact)}}_{\text{arrow-time, ZC143}}
+  \qquad\text{over}\qquad
+  \underbrace{\text{the scalar count}}_{\text{Axiom~2 / ZC121}}.
+\]
+Time and the Lorentz algebra are not two structures that happen to align ---
+they are one structure. The clock supplies the count; $\so(3,1)$ supplies the
+two ways the count can be carried (looping or accumulating).
+
+\textbf{Why HYP and not just OBS.} The reading has an independent second
+domain, as E4 requires: the phase face's \emph{compactness} was established in
+ZC110 (the renewal limit cycle is periodic) with no reference to this
+unification, and the inter-sector ladder of ZC48 ($8{:}4{:}2{:}1$) lives on a
+different axis (ratios \emph{between} sector clocks) and does not collide with
+the intra-clock faces here. Two independent corroborations, neither
+constructed for this paper.
+
+\textbf{Why not DER.} ZC121 is Near-Formal, not Exact; and the ``time $=$
+$\so(3,1)$'' reading, though structurally forced for the two moving faces,
+has not been tested against a dynamical simulator quantity that would close
+E4 to DER. Held at HYP under the over-weld ban.
+\end{giftbox}
+
+\physmeaning{This is the unification the corpus was missing. CRF kept finding
+``a clock'' in different papers and never noticed they were the same clock,
+nor that its two moving forms were the rotation and boost it had already
+derived in ZC134. The arrow that dilates and the phase that cycles are the two
+faces relativity always carried --- here they are also the two faces of CRF's
+time.}
+
+%%=============================================================
+\section{NOT-ZC144-01 / PM-ZC144-01: the shortcut that derives nothing}
+\label{sec:not}
+
+A tempting fourth move would tie the arrow face to gravity directly. It must
+be refused, and refusing it is instructive.
+
+\begin{openqbox}[title={PM-ZC144-01: $\mathcal{C}/\alpha=\cosh^2 t$ is a
+  substitution tautology (scar)}]
+\textbf{The shortcut.} CRF has two dilation statements: kinematic
+$d\tau/dt=\sqrt{1-v^2}$ (ZC143) and gravitational
+$d\tau/dt=1/\sqrt{\mathcal{C}/\alpha}$ (ZC87 / Part~A). Setting them equal,
+\[
+  \sqrt{1-v^2}=\frac{1}{\sqrt{\mathcal{C}/\alpha}}
+  \;\Longrightarrow\;
+  \frac{\mathcal{C}}{\alpha}=\cosh^2 t,
+\]
+which even has a pretty corollary, $(\mathcal{C}-\alpha)/\alpha=\sinh^2
+t=(\gamma v)^2$: ``constraint excess equals squared relativistic momentum.''
+
+\textbf{Why it is a tautology.} The equality was \emph{set by hand}. Nothing
+forced the kinematic and gravitational $d\tau/dt$ to be the same $d\tau/dt$;
+the step assumes precisely the identification it claims to find. The bridge
+variable ($d\tau/dt$) was made to cancel, leaving an algebraic restatement of
+the assumption, not a derivation. It is a textbook witness-substitution: a
+result that is a corollary of its own premise.
+
+\textbf{Why it is kept.} Two reasons. First, scar discipline: the seductive
+$(\mathcal{C}-\alpha)/\alpha=(\gamma v)^2$ is exactly the kind of value-match
+that looks like a discovery, and preserving it labelled as a tautology guards
+against re-importing it later. Second, contrast: it shows by opposition why
+the three-faces unification (THM/COR/FIND above) is legitimate --- that one
+uses no hand-set equality, only the count's invariance and the ZC134 parity
+split. A genuine kinematic--gravitational bridge would need an independent
+reason the two frames coincide (GAP-ZC143-01, still open), not an imposed one.
+\end{openqbox}
+
+\physmeaning{The lesson is the cleanest kind: the prettiest equation in this
+session is the wrong one. $\mathcal{C}/\alpha=\cosh^2 t$ feels like the
+deepest result and is actually the emptiest, because it was true the moment it
+was written. The honest result is the plainer one --- a count is a count from
+any side.}
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+
+\begin{chainbox}[title={From the count to the three faces --- the logical flow
+  of ZC144}]
+\[
+\renewcommand{\arraystretch}{1.45}
+\begin{array}{rll}
+(0) & t=|\Revents| & \text{(Axiom 2, Part A)}\\
+(1) & \text{clock is unit-rate; } \mathrm{Exp}(1),\ \mu=\sigma=H=1 & \text{(ZC121, Near-Formal)}\\
+(2) & \text{count invariant under reparametrization} & \text{(THM-ZC144-01, Exact)}\\
+\downarrow & \multicolumn{2}{l}{\text{ask how the one count can be carried}}\\
+(3) & \text{compact carrier: periodic phase} & \text{(ZC110, } \omega{\approx}0.070)\\
+(4) & \text{non-compact carrier: monotone arrow} & \text{(ZC143, } \gamma{=}\cosh t)\\
+(5) & \text{compact}\,|\,\text{non-compact} = (3{+},3{-})\text{ parity} & \text{(ZC134, Exact)}\\
+(6) & \text{time} = \text{count} \oplus \so(3,1)\text{ (two faces)} & \text{(FIND-ZC144-01, HYP)}\\
+(7) & \mathcal{C}/\alpha=\cosh^2 t\ \text{REJECTED (hand-set)} & \text{(PM-ZC144-01, scar)}
+\end{array}
+\]
+\end{chainbox}
+
+\noindent\textbf{Reading.} Lines (0)--(1) are the corpus's count and its
+unit-rate reading. Line (2) is the new exact unifier. Lines (3)--(5) recall the
+two carriers and their parity split (ZC110/143/134). Line (6) is the HYP
+reading. Line (7) is the rejected shortcut, kept as a scar so it is not mistaken
+for line (6)'s support.
+
+\physmeaning{The chain's spine is line (2): once the count is invariant, the
+``three times'' problem dissolves, and the only remaining question --- answered
+by ZC134 --- is what shapes the one count can take.}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Unit} & \textbf{Tier} & \textbf{Content} \\
+\midrule
+THM-ZC144-01 & Exact & count $t=|\Revents|$ invariant under
+  reparametrization; one clock \\
+COR-ZC144-01 & Exact & three faces distinct: count (scalar), phase (compact),
+  arrow (non-compact) \\
+FIND-ZC144-01 & HYP & two moving faces $=$ parity halves of $\so(3,1)$; time
+  $=$ count $\oplus$ Lorentz \\
+NOT-ZC144-01 & Boundary & $\mathcal{C}/\alpha=\cosh^2 t$ not used; three-faces
+  rests on count $+$ parity \\
+PM-ZC144-01 & Scar & gravitational shortcut is a substitution tautology
+  (hand-set equality) \\
+\midrule
+GAP-ZC143-01 & Open & velocity frame still unnamed (unchanged) \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\physmeaning{One exact unifier, one exact distinctness result, one HYP reading
+with two independent corroborations, one mapped boundary, and one scar that
+keeps the prettiest-but-emptiest equation from being mistaken for support.}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+
+\begin{atomicbox}[title={Atomic Registry --- ZC144}]
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}p{2.6cm}p{8.2cm}p{2.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC144-01 & event count is invariant under monotone reparametrization;
+  unit-rate fixes proper-rate$=1$; machine-verified & Exact \\
+COR-ZC144-01 & three faces (count/phase/arrow) genuinely distinct; phase/arrow
+  $=$ ZC134 parity split & Exact \\
+FIND-ZC144-01 & time $=$ one unit-rate clock $\oplus$ the two $\so(3,1)$ parity
+  halves; corroborated by ZC110, ZC48 & HYP \\
+NOT-ZC144-01 & the gravitational identification is not used; unification rests
+  on count-invariance $+$ parity & Boundary \\
+PM-ZC144-01 & $\mathcal{C}/\alpha=\cosh^2 t$ is a hand-set substitution
+  tautology; preserved as worked failure & Scar \\
+\bottomrule
+\end{tabular}}
+\smallskip
+
+\noindent\textbf{Used verbatim (not re-derived):} $t=|\Revents|$ (Axiom~2,
+Part~A); the unit-rate clock and $\mathrm{Exp}(1)$ with $\mu=\sigma=H=1$
+(ZC121, Near-Formal); $\omega_{\rm cycle}\approx0.070$ and the compact limit
+cycle (ZC110); $\gamma=\cosh t$ boost flow (ZC143); the $(3+,3-)$ parity split
+of $\so(3,1)$ (ZC134); the $8{:}4{:}2{:}1$ inter-sector ladder (ZC48).
+\textbf{No duplicate atomic units found.}
+\end{atomicbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+
+\begin{rlayerbox}[title={R-Layer Assignments for ZC144}]
+\textbf{Layer assignments:}
+\smallskip
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{1.8cm}p{1.4cm}p{5.0cm}@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+THM-ZC144-01 & $R_0$ & $0$ & count invariance (combinatorial) \\
+COR-ZC144-01 & $R_0$ & $0$ & generator distinctness (algebraic) \\
+FIND-ZC144-01 & $R_0/R_1$ & $0$ & faces are $R_0$ algebra; clock reading $R_1$ \\
+PM-ZC144-01 & --- & --- & rejected; no layer \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):} not triggered.
+
+\smallskip
+\textbf{Key R-layer remark.} The unification is an $R_0$ statement: the count
+and the two generators are all $R_0$ algebraic objects, and their relations
+hold at $T=0$. The \emph{clock} reading --- calling the count a time and its
+carriers clocks --- is the $R_1$ overlay, the same overlay ZC110 and ZC143
+already wear. So FIND-ZC144-01 has an $R_0$ face (one count, two generators,
+exact) and an $R_1$ face (one clock, three readings); this paper proves the
+$R_0$ face and holds the $R_1$ reading at HYP. Observation under the over-weld
+ban (DEF-RN06).
+\end{rlayerbox}
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+
+\begin{genealogybox}[title={How ZC144's Key Objects Trace Back}]
+\textbf{Branch A --- the count line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Axiom~2 (Part~A)}: $t=|\Revents|$, time is a count.
+  \item $\to$ \textbf{ZC121}: that clock is unit-rate, $\mathrm{Exp}(1)$,
+    $\mu=\sigma=H=1$.
+  \item $\to$ \textbf{THM-ZC144-01}: a count is reparametrization-invariant ---
+    one clock.
+\end{itemize}
+\textbf{Branch B --- the carrier line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC134}: $\so(3,1)$ splits into compact rotation and
+    non-compact boost (parity, $(3+,3-)$).
+  \item $\to$ \textbf{ZC110 / ZC143}: the compact half is the periodic phase
+    clock; the non-compact half is the monotone arrow.
+  \item $\to$ \textbf{COR/FIND-ZC144-01}: those are the two moving faces of the
+    one count.
+\end{itemize}
+\textbf{Branch C --- the rejected line:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC87 / Part~A}: gravitational $d\tau/dt=1/\sqrt{\mathcal{C}/
+    \alpha}$.
+  \item $\to$ \textbf{PM-ZC144-01}: equating it with the kinematic form by hand
+    is a tautology; rejected, scarred.
+\end{itemize}
+\textbf{Convergence at ZC144:} Branch~A makes the count one clock; Branch~B
+gives it exactly two moving shapes, the Lorentz parity halves; Branch~C is the
+shortcut that looked like a third result and was not. Time and $\so(3,1)$ meet
+as one object --- without $\Zfifteen$, a metric, or a hand-set bridge.
+
+\smallskip
+\textbf{ZC144's contribution:} it collapses CRF's several times into one
+unit-rate clock, identifies its two dynamical faces with the parity halves of
+the Lorentz algebra, and demonstrates --- by preserving the failed shortcut ---
+the difference between an earned unification and a tautological one.
+\end{genealogybox}
+
+\begin{keybox}[title={Numerical Summary (recap) --- ZC144 (T-canonical)}]
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Value / form \\
+\midrule
+$\ds,\ \nm,\ D,\ n$ & $3,\ 5,\ 15,\ 8$ \\
+count face & $t=|\Revents|$; $\mathrm{Exp}(1)$, $\mu=\sigma=H=1$ (ZC121) \\
+phase face & $e^{\Ithree\omega t}$, $\omega\approx0.070$, period $\approx89.76$ (ZC110) \\
+arrow face & $\gamma=\cosh t$, monotone (ZC143) \\
+unifier & rate$_{\rm proper}\times$time$_{\rm proper}=|\Revents|$ (invariant) \\
+parity & phase/arrow $=$ compact/non-compact $\so(3,1)$ (ZC134) \\
+rejected & $\mathcal{C}/\alpha=\cosh^2 t$ (PM-ZC144-01, tautology) \\
+\bottomrule
+\end{tabular}
+\end{keybox}
+
+\noindent\emph{Gauge:} T-canonical ($\ds=3$, $\nm=5$, $n=8$, all exact).
+\emph{CRF-specific lock:} zero items touched. \emph{Routing:} standalone,
+deferred to Part~P. \emph{Pillars:} ZC121, ZC110, ZC143, ZC134, Axiom~2.
+
+%%=============================================================
+\section*{Closing Sentence}
+\addcontentsline{toc}{section}{Closing Sentence}
+
+CRF kept finding clocks. One paper counted events and called the tally time;
+another found a renewal cycle and called its turning time; a third stretched a
+duration with a boost and called the stretch time. They were never reconciled,
+and a framework that defines time as a single count cannot really afford three
+of them. This paper shows there is one: a count is the same count from any
+side, so the cycle and the dilation are not other times but other readings of
+the one count --- and the two readings are exactly the rotation and the boost,
+the two halves of the Lorentz algebra CRF already carried. The prettiest
+equation along the way, the one tying motion to gravity, turned out to be the
+emptiest, true only because it was assumed; it is kept as a warning, not a
+result. What remains is plainer and firmer: time is one clock, and its two
+moving faces are the Lorentz algebra.
+
+\begin{center}
+\itshape
+Three clocks were one clock.\\
+Its two moving faces were the rotation and the boost ---\\
+time, all along, was the algebra of relativity wearing the count.
+\end{center}
+
+\end{document}

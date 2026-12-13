@@ -1,0 +1,134 @@
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# =========================
+# CONFIG
+# =========================
+N = 1500
+D = 3
+steps = 300
+k = 20
+
+gamma = 0.08   # resonance (μ)
+beta  = 0.02   # saturation (δ stabilization)
+noise = 0.01
+
+# =========================
+# INIT
+# =========================
+Omega = np.random.randn(N, D) * 0.5
+
+
+# =========================
+# LOCAL GRAPH
+# =========================
+def get_neighbors(Omega):
+    nbrs = NearestNeighbors(n_neighbors=k).fit(Omega)
+    dists, idx = nbrs.kneighbors(Omega)
+    return idx
+
+
+# =========================
+# CRF UPDATE (แก่นจริง)
+# =========================
+def step(Omega):
+    idx = get_neighbors(Omega)
+
+    new_Omega = np.zeros_like(Omega)
+
+    for i in range(N):
+        neighbors = idx[i]
+
+        # =========================
+        # δ (difference pressure)
+        # =========================
+        diff = Omega[neighbors] - Omega[i]
+
+        # =========================
+        # μ (resonance via similarity)
+        # =========================
+        sims = []
+
+        for j in neighbors:
+            sim = np.dot(Omega[i], Omega[j]) / (
+                np.linalg.norm(Omega[i]) * np.linalg.norm(Omega[j]) + 1e-8
+            )
+            sims.append(max(sim, 0))  # เฉพาะ similarity บวก
+
+        sims = np.array(sims)
+        sims = sims / (np.sum(sims) + 1e-8)
+
+        # =========================
+        # combine δ + μ
+        # =========================
+        update = np.sum(sims[:, None] * diff, axis=0)
+
+        # =========================
+        # saturation (กัน explode)
+        # =========================
+        mag2 = np.sum(Omega[i]**2)
+
+        new_Omega[i] = (
+            Omega[i]
+            + gamma * update
+            - beta * mag2 * Omega[i]
+            + noise * np.random.randn(D)
+        )
+
+    # soft normalize
+    mean_norm = np.mean(np.linalg.norm(new_Omega, axis=1))
+    new_Omega = new_Omega / (mean_norm + 1e-8)
+
+    return new_Omega
+
+
+# =========================
+# RUN
+# =========================
+for t in range(steps):
+    Omega = step(Omega)
+
+    if t % 50 == 0:
+        print(f"step {t} | var = {np.var(Omega):.4f}")
+
+print("\nFinal variance:", np.var(Omega))
+
+
+# =========================
+# d_s
+# =========================
+def estimate_ds(Omega):
+    nbrs = NearestNeighbors(n_neighbors=20).fit(Omega)
+    dists, _ = nbrs.kneighbors(Omega)
+
+    r = np.mean(dists[:, 1:10])
+    return np.log(len(Omega)) / np.log(1.0 / (r + 1e-8))
+
+print("Estimated d_s:", estimate_ds(Omega))
+
+
+# =========================
+# VISUAL
+# =========================
+pca = PCA(n_components=2)
+proj = pca.fit_transform(Omega)
+
+plt.figure(figsize=(6,6))
+plt.scatter(proj[:,0], proj[:,1], s=5)
+plt.title("CRF v14 (PURE CORE)")
+plt.show()
+
+
+ผล
+
+ step 0 | var = 0.3875
+step 50 | var = 0.3344
+step 100 | var = 0.3335
+step 150 | var = 0.3335
+step 200 | var = 0.3335
+step 250 | var = 0.3335
+
+Final variance: 0.33350150973409387
+Estimated d_s: 2.2192917939127046

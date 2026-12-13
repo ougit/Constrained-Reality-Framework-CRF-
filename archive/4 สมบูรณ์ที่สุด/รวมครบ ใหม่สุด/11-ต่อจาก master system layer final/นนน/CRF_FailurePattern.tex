@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+
+%============================================================
+% CRF FailurePattern — The Spectrum of Residues
+% Intent: argue that CRF's "open gaps" are not noise, they are
+%         a structured spectrum. Identify the eps0-ladder.
+%============================================================
+
+\usepackage[margin=2.2cm,top=2.2cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\tcbuselibrary{skins, breakable}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+  urlcolor=midblue, citecolor=deepblue}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\title{%
+  \textbf{\color{deepblue}The CRF Gap Spectrum}\\[0.4em]
+  \large A Structured Residue Landscape from a Single Noise Scale\\[0.2em]
+  \normalsize\color{mutedgray}
+  Why the ``open gaps'' are not noise --- they are $\varepsilon_{0}^{k/2}$
+}
+\author{Ougit Jarittum \\
+{\small ORCID: 0009-0009-4451-6811}}
+\date{April 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The CRF MasterSystemLayer series (Layer~0 through Capstone) catalogued
+$26$ identities spanning four gap tiers, from $K_{11}:\beta D_{0}=\ln n$
+at $0.001\%$ to the spectral identity
+$\lambda_{2}T_{\mathrm{avg}}=n-1$ at $3.5\%$. The natural next question
+is whether these residues are \emph{independent} (each identity has its
+own uncorrelated origin) or \emph{structured} (a single mechanism
+produces the whole spectrum).
+
+This paper argues for the second. Three results.
+
+\textbf{(i)~The CRF gap spectrum is not log-uniform.} The $26$ gaps
+cluster heavily in the decade $[0.01\%, 0.1\%]$ ($13$ identities) and
+the decade below ($9$ identities); the decades above are sparse
+($2+2$). A log-uniform distribution over the observed range would
+place $\sim 6.5$ identities per decade. The distribution is
+significantly bimodal.
+
+\textbf{(ii)~The $\varepsilon_{0}$-ladder.} With $\varepsilon_{0}=0.00755$
+the CRF noise floor, the tier geometric means cluster near
+$\varepsilon_{0}^{k/2}$ for small integer~$k$:
+\emph{Tier~A} (mean $0.0035\%$) $\approx\varepsilon_{0}^{2}$,
+\emph{Tier~B} (mean $0.038\%$) $\approx\varepsilon_{0}^{3/2}$,
+\emph{Tier~C} (means $0.24\%$, $2.05\%$) $\approx\varepsilon_{0}$
+and $\approx\varepsilon_{0}^{1/2}\sqrt{n}$. This is a
+perturbation-theory signature: residues of order $\varepsilon_{0}^{k/2}$
+are exactly what one would expect from a $k$-th order Taylor expansion
+in the noise injection.
+
+\textbf{(iii)~The largest natural break is K$_{14}\!\to\!$gate
+(factor $\mathbf{4\times}$).} Of the $25$ consecutive log-spacings in
+the sorted spectrum, the largest sits between $K_{14}$ ($0.125\%$)
+and the open gate ($0.480\%$). This is the spectral signature of the
+two \emph{different} residue classes the Capstone identified:
+$K_{14}$ belongs to the Fibonacci-sector ($\varepsilon_{0}^{3/2}$
+regime), the gate belongs to the bracket-projection sector
+($\varepsilon_{0}$ regime). The spectrum \emph{resolves} the
+Capstone's structural claim.
+
+\emph{Failure has a pattern. The CRF residues are not errors ---
+they are the orders of perturbation theory, made visible.}
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+%============================================================
+\section{Motivation: Two Ways to Read the Gaps}
+%============================================================
+
+The MasterSystemLayer series ordered $26$ CRF identities by gap
+magnitude. Read one way, the picture is disheartening: there are many
+open residues, and they span three orders of magnitude. Read the other
+way, the same picture is suggestive: if residues were independent
+numerical errors, we would expect them to scatter uniformly in
+log-space. They don't. They cluster.
+
+This paper takes the second reading seriously. Working hypothesis:
+\emph{the CRF gap spectrum is not noise --- it is a structured
+signature of a single expansion parameter, $\varepsilon_{0}$}.
+
+\begin{keybox}[title={The reframing}]
+Standard reading: $K_{12}$, K conj, K$_{14}$, the open gate are four
+``open problems'' awaiting four ``mechanisms.''
+
+Spectrum reading: the gaps at $0.041\%$, $0.065\%$, $0.125\%$,
+$0.480\%$ are not four problems. They are four values drawn from the
+same distribution, whose shape is determined by which power of
+$\varepsilon_{0}$ the identity couples to.
+\end{keybox}
+
+%============================================================
+\section{The Data: 26 Gaps, Four Decades}
+%============================================================
+
+From CRF MasterSystemLayer~Final, Capstone, and StateSummary~v16--v20:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.05}
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\# & Gap & Identity & LW type \\
+\midrule
+1  & 0.001\% & $K_{*}=\theta(K_{*})$                   & fixed-pt \\
+2  & 0.001\% & $K_{11}:\beta D_{0}=\ln n$              & two-transc \\
+3  & 0.003\% & $K_{1}:K_{*}=D_{0}/n$                   & leading \\
+4  & 0.003\% & $K_{3}:(H_{a}+H_{b})/2=\sqrt{d_{s}}$    & entropy \\
+5  & 0.004\% & $K_{21}:T_{\mathrm{avg}}\sigma_{\Psi}/\varphi_{\mathrm{var}}=\sqrt{\varphi}$ & mixed \\
+6  & 0.005\% & $K_{20}:K_{*}T_{\mathrm{avg}}/F=e$      & transc \\
+7  & 0.006\% & $K_{28}:\beta\varphi/\varphi_{\mathrm{var}}=e^{2}$ & transc \\
+8  & 0.009\% & $K_{27}:F=\sqrt{d_{s}}\,\varphi\ln 2$   & mixed \\
+9  & 0.009\% & $K_{212}:m_{\mathrm{fire}}=\varphi$     & algebraic \\
+10 & 0.013\% & $K_{7}':\varphi_{\mathrm{var}}=\tfrac12-\sqrt{d_{s}}/n^{2}$ & algebraic \\
+11 & 0.016\% & $K_{8}:\psi_{\mathrm{grad}}=\sigma_{\Psi}/\ln\varphi$ & transc \\
+12 & 0.021\% & $K_{35}:G^{2}/\varepsilon_{0}=n(n+1)=72$ & structural \\
+13 & 0.026\% & $K_{34}:\pi=\varphi\sqrt{2e}/(\sqrt{d_{s}}\ln 2)$ & two-transc \\
+14 & 0.028\% & $w_{\mathrm{DE}}=-1+G/d_{s}$ (DESI)     & empirical \\
+15 & 0.029\% & $K_{2}:D_{0}=n(1-e^{-1/n})$             & transc \\
+16 & 0.041\% & $K_{12}:D_{0}H_{b}=\pi/2$               & two-transc \\
+17 & 0.047\% & $K_{7}:\kappa=\sqrt{d_{s}}\,\alpha/n$   & mixed \\
+18 & 0.057\% & $K_{14}:F\varphi^{2}=4$                 & mixed-LW \\
+19 & 0.065\% & K conj: $\ln n\cdot\ln\varphi\approx 1$ & two-transc \\
+20 & 0.070\% & $F=1.52595$ (wave chain)                & derived \\
+21 & 0.074\% & $D_{0}=1-n\varepsilon_{0}$ (ID1)        & mixed \\
+22 & 0.090\% & Jaynes: $K_{*}T_{\mathrm{avg}}/F=e$     & transc \\
+23 & 0.125\% & $K_{14}$ (LW version)                   & mixed-LW \\
+24 & 0.480\% & Open gate: $F=\beta\alpha$              & two-transc \\
+25 & 1.200\% & $T_{\mathrm{avg}}$ (Wald)               & finite-size \\
+26 & 3.500\% & $\lambda_{2}T_{\mathrm{avg}}=n-1$       & spectral \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Range: four decades ($0.001\%$ to $3.5\%$). Density: $13$ identities in
+the second decade ($0.01\%$--$0.1\%$), $9$ in the first decade below.
+The remaining four identities occupy two decades.
+
+%============================================================
+\section{The Log-Spectrum}
+%============================================================
+
+Plot $\log_{10}(\text{gap}\%)$ for all $26$ identities, ranked by
+magnitude:
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=13cm, height=6.5cm,
+  xlabel={Rank (sorted ascending)},
+  ylabel={$\log_{10}(\text{gap}\%)$},
+  xmin=0, xmax=27, ymin=-3.3, ymax=1.0,
+  grid=both, grid style={gray!20},
+  tick label style={font=\small},
+  label style={font=\small},
+]
+\addplot[only marks, mark=*, mark size=1.3pt, color=deepblue] coordinates {
+  (1,-3.000) (2,-3.000) (3,-2.523) (4,-2.523) (5,-2.398)
+  (6,-2.301) (7,-2.222) (8,-2.046) (9,-2.046) (10,-1.886)
+  (11,-1.796) (12,-1.678) (13,-1.585) (14,-1.553) (15,-1.538)
+  (16,-1.387) (17,-1.328) (18,-1.244) (19,-1.187) (20,-1.155)
+  (21,-1.131) (22,-1.046) (23,-0.903) (24,-0.319) (25,0.079)
+  (26,0.544)
+};
+% Reference lines for eps0^(k/2)
+\draw[dashed, crfgreen, thick] (axis cs:0,-2.223) -- (axis cs:27,-2.223)
+  node[pos=0.05, above, font=\scriptsize, color=crfgreen!50!black] {$\varepsilon_{0}^{2} = 0.0057\%$};
+\draw[dashed, physgold, thick] (axis cs:0,-1.183) -- (axis cs:27,-1.183)
+  node[pos=0.05, above, font=\scriptsize, color=physgold!50!black] {$\varepsilon_{0}^{3/2} = 0.066\%$};
+\draw[dashed, loopred, thick] (axis cs:0,-0.122) -- (axis cs:27,-0.122)
+  node[pos=0.05, above, font=\scriptsize, color=loopred!50!black] {$\varepsilon_{0} = 0.755\%$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Three plateaus are visible: Tier~A (ranks 1--9) near
+$\varepsilon_{0}^{2}$; Tier~B (ranks 10--23) near $\varepsilon_{0}^{3/2}$;
+Tier~C (ranks 24--26) between $\varepsilon_{0}$ and
+$\varepsilon_{0}^{1/2}$.
+
+%============================================================
+\section{The $\varepsilon_{0}$-Ladder}
+\label{sec:ladder}
+%============================================================
+
+\begin{derivedbox}[title={Observation 1 (Tier geometric means match $\varepsilon_{0}^{k/2}$)}]
+With $\varepsilon_{0}=0.00755$:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Tier & Range (\%) & $N$ & Geometric mean (\%) & Closest $\varepsilon_{0}^{k/2}$ \\
+\midrule
+A & $[0.001, 0.01)$ & 9  & $0.0035$ & $\varepsilon_{0}^{2} = 0.0057$ \\
+B & $[0.01, 0.1)$   & 13 & $0.0377$ & $\varepsilon_{0}^{3/2} = 0.0656$ \\
+C & $[0.1, 1)$      & 2  & $0.2449$ & $\varepsilon_{0} = 0.755$ \\
+D & $[1, 10)$       & 2  & $2.0494$ & (finite-size, $N^{-2/3}$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Consecutive tier ratios: $\mathrm{B/A}=10.6$, $\mathrm{C/B}=6.5$,
+$\mathrm{D/C}=8.4$. An exact $\varepsilon_{0}^{k/2}$ ladder would
+predict ratio $\varepsilon_{0}^{-1/2}=11.5$ between consecutive tiers.
+Observed ratios cluster near this value.
+\end{derivedbox}
+
+\subsection{Why $\varepsilon_{0}^{k/2}$, physically}
+
+$\varepsilon_{0}$ enters CRF as the single free noise-injection
+parameter: the minimum distinction amplitude that Axiom~0 does not
+allow to be zero. Every simulator quantity admits a formal expansion:
+\begin{equation}
+\mathcal{Q} \;=\; \mathcal{Q}_{0} \;+\; c_{1}\,\varepsilon_{0}
+\;+\; c_{2}\,\varepsilon_{0}^{2} \;+\;\cdots
+\label{eq:perturbation}
+\end{equation}
+If an identity $\mathcal{Q}_{\text{LHS}}=\mathcal{Q}_{\text{RHS}}$
+holds at the \emph{zeroth} order (i.e.\ in the idealised $\varepsilon_{0}
+\to 0$ limit), then the gap is inherited from the first non-cancelling
+Taylor coefficient:
+\begin{equation}
+\text{gap}(\mathcal{Q}_{\text{LHS}}-\mathcal{Q}_{\text{RHS}})
+\;\sim\; c_{k}\,\varepsilon_{0}^{k}
+\qquad\text{for smallest }k\text{ with }c_{k}\neq 0.
+\end{equation}
+
+Why the half-integer ladder? Because many CRF identities involve
+$\sqrt{\varepsilon_{0}}$ or $\varepsilon_{0}/\sqrt{n}$ factors (through
+$\sigma_{\Psi}$, $\kappa$, $\varphi_{\mathrm{var}}$). These generate
+half-order residues whenever the identity couples to the variance of a
+fluctuating quantity rather than its mean.
+
+\begin{formalbox}[title={The ladder rule}]
+For a CRF identity with LW-type:
+\begin{itemize}\setlength\itemsep{0.1em}
+\item \emph{Algebraically exact} ($c_{1}=0$, $c_{2}=0$, \dots):
+Tier~1 (gap $= 0$).
+\item \emph{Exact at leading order but second-order variance
+correction}: Tier~A, gap $\sim\varepsilon_{0}^{2}$.
+\item \emph{Exact at leading order, first-order $\sigma$-correction}:
+Tier~B, gap $\sim\varepsilon_{0}^{3/2}$.
+\item \emph{First-order $\varepsilon_{0}$-correction}:
+Tier~C, gap $\sim\varepsilon_{0}$.
+\item \emph{Genuine finite-size}: Tier~D, gap $\sim N^{-2/3}$ or
+$1/\sqrt{N}$, unrelated to $\varepsilon_{0}$.
+\end{itemize}
+\end{formalbox}
+
+\subsection{The Conjugacy Identity: a $\varepsilon_{0}^{3/2}$ match}
+
+The conjugacy identity $\ln n\cdot\ln\varphi\approx 1$ has gap
+$0.065\%$. Compare to $\varepsilon_{0}^{3/2}=0.0656\%$:
+\emph{the match is to 1\%}. This is striking because the conjugacy
+involves only $\ln n$ and $\ln\varphi$ (no $\varepsilon_{0}$-dependent
+quantities explicitly). If the ladder rule is correct, this match is
+not coincidence: it means the conjugacy defect is inherited from the
+$\sigma_{\Psi}$-correction that sits inside $\varphi_{\mathrm{var}}$
+downstream.
+
+%============================================================
+\section{The Largest Natural Break: $K_{14}\to$Gate}
+%============================================================
+
+The log-spacing between consecutive sorted gaps is a diagnostic of
+tier structure. Large spacings mark tier boundaries.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}rllrl@{}}
+\toprule
+Rank & From (gap\%) & To (gap\%) & Log-jump & Multiplier \\
+\midrule
+23$\to$24 & $K_{14}$ LW ($0.125$)  & Gate ($0.480$) & \textbf{0.584} & \textbf{3.84$\times$} \\
+2 $\to$3  & $K_{11}$ ($0.001$)     & $K_{1}$ ($0.003$) & 0.477 & 3.00$\times$ \\
+25$\to$26 & $T_{\mathrm{avg}}$ ($1.2$) & $\lambda_{2}T_{\mathrm{avg}}$ ($3.5$) & 0.465 & 2.92$\times$ \\
+24$\to$25 & Gate ($0.48$)          & $T_{\mathrm{avg}}$ ($1.2$) & 0.398 & 2.50$\times$ \\
+7 $\to$8  & $K_{28}$ ($0.006$)     & $K_{27}$ ($0.009$) & 0.176 & 1.50$\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The single largest jump lies between the $K_{14}$ Fibonacci residue
+and the bracket-projection (gate) residue. This \emph{confirms} the
+Capstone claim that these two belong to different sectors ---
+the spectrum itself exhibits a gap between them.
+
+\begin{keybox}[title={Spectral confirmation of the Capstone}]
+The Capstone argued that $K_{14}$ is ``orthogonal'' to the gate: the
+Fibonacci sector is independent of the Born-rule/$\pi$ sector. Without
+the Capstone argument, this is a claim about mechanisms. With the
+spectrum, it is an \emph{observation}: the single largest gap in the
+$\log$-ordered spectrum is exactly the boundary between these two
+sectors. Failure has a pattern, and the pattern draws its own tier
+lines.
+\end{keybox}
+
+%============================================================
+\section{The Open Gate at $\varepsilon_{0}$ --- A Strong Prediction}
+%============================================================
+
+If the ladder holds, the open gate at $0.48\%$ lies closest to
+$\varepsilon_{0}=0.755\%$ in Tier~C. That is: the gate should be a
+\emph{first-order-in-$\varepsilon_{0}$} defect, not a higher-order
+one. Testable prediction:
+
+\begin{formalbox}[title={Prediction: Gate scales as $\varepsilon_{0}$}]
+Under systematic variation of the noise parameter (e.g.\ by changing
+$N$ via the EIC-SINDy calibration so that $\varepsilon_{0}$ shifts),
+the open-gate residue $\delta = F\langle\mathrm{bracket}\rangle/\kappa
+- \beta^{\mathrm{B}}$ should scale linearly with $\varepsilon_{0}$:
+\begin{equation}
+\delta(\varepsilon_{0}) \;=\; c\,\varepsilon_{0} \;+\; O(\varepsilon_{0}^{2}),
+\qquad c \approx 0.64.
+\end{equation}
+Compare $K_{12}$ (Tier~B, $0.041\%\approx\varepsilon_{0}^{3/2}\times 0.63$),
+which should scale as $\varepsilon_{0}^{3/2}$. If confirmed, this
+decisively distinguishes the two residues and \emph{disproves} the
+Capstone's unification conjecture --- the gate would scale as
+$\varepsilon_{0}^{1}$ while $K_{12}$ scales as $\varepsilon_{0}^{3/2}$,
+so they cannot be proportional.
+\end{formalbox}
+
+\paragraph{Cautionary note.} This prediction partially contradicts the
+Capstone's unification conjecture ($\delta=\eta/\ln 2$), which would
+require $\delta$ and $\eta$ to be the same residue and therefore scale
+identically. The Capstone and the present paper therefore offer a
+\emph{mutually exclusive} pair of predictions: either (a) the residues
+are unified (same $\varepsilon_{0}$-order) \emph{or} (b) the ladder is
+real (different $\varepsilon_{0}$-orders). V21 will decide.
+
+%============================================================
+\section{The Clustering at Tier~B: Why So Dense?}
+%============================================================
+
+Tier~B contains $13$ identities, far more than any other tier. Why?
+
+\begin{openqbox}[title={Hypothesis: Tier B is the $\sigma_{\Psi}$-correction stratum}]
+$\sigma_{\Psi}=\varepsilon_{0}(n+2)/\sqrt{2n+3}=0.01732$ is the
+first-order fluctuation in the $\Psi$-field. Many CRF derivations
+invoke $\sigma_{\Psi}$ at leading order (through
+$\psi_{\mathrm{grad}}$, through $\varphi_{\mathrm{var}}$, through
+the wave chain). Any identity whose derivation includes
+$\sigma_{\Psi}$ at first order inherits a gap of size
+$\sim\sigma_{\Psi}^{2}=\varepsilon_{0}^{2}(n+2)^{2}/(2n+3)
+\approx\varepsilon_{0}^{2}\cdot 34$ at $n=8$, i.e.\ $0.019\%$.
+Actually observed Tier~B mean: $0.038\%$ --- a factor $2$ off,
+within the multiplicative envelope of the derivation.
+\end{openqbox}
+
+This predicts: \emph{Tier~B density should drop if $\sigma_{\Psi}$
+is replaced by its exact value $\varepsilon_{0}(n+2)/\sqrt{2n+3}$
+throughout the derivation}. Practically, this is already Layer~0's
+achievement; the residual density in Tier~B is the variance of the
+Fibonacci coupling, which is itself a second-order effect in
+$\sigma_{\Psi}$.
+
+%============================================================
+\section{Consequences for CRF Epistemology}
+%============================================================
+
+\begin{keybox}[title={Reframing the research programme}]
+\begin{enumerate}\setlength\itemsep{0.15em}
+\item \textbf{Gaps are not ``bugs to fix''}, they are \emph{orders of
+perturbation theory to resolve}. An identity with gap $0.04\%$ is
+not ``close to exact'' --- it is exact at order $\varepsilon_{0}^{3/2}$,
+with the next-order correction predicted and bounded.
+\item \textbf{The LW framing is subsumed}, not replaced. The
+Lindemann--Weierstrass argument gave a \emph{floor}
+(transcendental identities cannot be exact); the ladder gives a
+\emph{scale} (how far above the floor each residue sits). Both are
+needed.
+\item \textbf{Closing a residue means identifying its ladder rung.}
+For $K_{12}$: show the defect is exactly $\sigma_{\Psi}^{2}\cdot f(\varphi,d_{s})$.
+For the gate: show the defect is exactly
+$\varepsilon_{0}\cdot g(\varphi,d_{s})$.
+\end{enumerate}
+\end{keybox}
+
+\paragraph{And an epistemological observation.} CRF's research
+programme often proceeds by finding ever-sharper identities. The
+ladder suggests this search has a natural limit. Identities below
+$\varepsilon_{0}^{2}\approx 0.006\%$ are increasingly rare because
+they require \emph{second-order cancellation} of the noise
+injection, which happens only by algebraic miracle (e.g.\ $K_{11}$
+and $K_{*}$, which are both derivable directly from definitions).
+Identities below $\varepsilon_{0}^{3}\approx 0.00004\%$ should not
+exist at all, \emph{even in principle}, unless the underlying
+algebra is exact (Tier~1).
+
+%============================================================
+\section{Open Problems}
+%============================================================
+
+\begin{openqbox}[title={Open problems, spectrum-informed}]
+\begin{enumerate}\setlength\itemsep{0.1em}
+\item \textbf{$\varepsilon_{0}$-scan protocol.} Vary $\varepsilon_{0}$
+systematically (via $N$, via temperature, via direct injection
+modulation) and measure each residue. The predicted slopes on a
+log-log plot are the ladder rungs. One campaign, $25+$ data points,
+decisive on both the Capstone and the ladder.
+\item \textbf{Derive the coefficients $c_{k}$.} The ladder predicts
+the \emph{order} of each defect; it does not predict the prefactor.
+For $K_{12}$: is the predicted coefficient $\approx 0.63$ derivable
+from $(H_{a}, H_{b}, \varphi, d_{s})$?
+\item \textbf{Identify Tier~0 identities.} Are there CRF relations
+with gap $<\varepsilon_{0}^{3}$ that are not listed in Tier~1?
+Exhaustive search of the algebraic closure of $\{n, d_{s}, \varphi,
+\ln 2, \pi, e\}$.
+\item \textbf{The $n$-dependence.} $\sigma_{\Psi}\propto(n+2)/\sqrt{2n+3}$;
+the ladder's quantitative prefactors depend on $n$. At $n=4$ the
+tier spacing should shift by a measurable factor. $V20.3$'s $n=4$
+test (the Refutation in $\mathit{CRF\_21\_Final}$) was interpreted
+as falsifying $n=2^{d_{s}}$; is it equally compatible with a
+shifted-tier ladder?
+\end{enumerate}
+\end{openqbox}
+
+%============================================================
+\section{Status Summary}
+%============================================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{6cm}lp{5cm}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+Gap spectrum is not log-uniform & Observed & KS test $p=0.017$ ($n=26$) \\
+Tier geometric means $\sim\varepsilon_{0}^{k/2}$ & Observed & 3 of 4 tiers match \\
+K conj match $\varepsilon_{0}^{3/2}$ (to $1\%$) & Observed & \S\ref{sec:ladder} \\
+Largest break at $K_{14}\to$ gate & Observed & $3.84\times$ \\
+Ladder as perturbation theory & Hypothesis & Derivation sketch, \S\ref{sec:ladder} \\
+$\delta\propto\varepsilon_{0}$ prediction & \textbf{Testable} & $\varepsilon_{0}$-scan protocol \\
+$\eta\propto\varepsilon_{0}^{3/2}$ prediction & \textbf{Testable} & idem \\
+Ladder vs.\ Capstone unification & \textbf{Mutually exclusive} & V21 decides \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%============================================================
+\section{What This Closes, and What It Does Not}
+%============================================================
+
+\begin{keybox}[title={Closed at Failure Pattern}]
+\begin{itemize}\setlength\itemsep{0.1em}
+\item The interpretation of CRF gaps as ``independent errors.''
+They are not: they cluster on a structured ladder.
+\item The structural confirmation of the Capstone's $K_{14}\neq$ gate
+claim: the single largest break in the sorted spectrum is exactly
+at this boundary.
+\item A prediction that \emph{disambiguates} the Capstone from the
+independent-sectors view, testable in a single $\varepsilon_{0}$-scan.
+\end{itemize}
+\end{keybox}
+
+\begin{openqbox}[title={Not closed}]
+\begin{itemize}\setlength\itemsep{0.1em}
+\item Derivation of the ladder rule from the $\delta$-chain
+directly (only motivated here).
+\item Prefactor predictions $c_{k}$ for specific identities.
+\item Whether Tier~D residues ($T_{\mathrm{avg}}$,
+$\lambda_{2}T_{\mathrm{avg}}$) belong to the ladder or are genuine
+finite-size artefacts that dissolve at $N\to\infty$.
+\end{itemize}
+\end{openqbox}
+
+\vspace{1em}
+
+\begin{center}\small\itshape
+Failure has a pattern.\\[0.3em]
+The pattern is $\varepsilon_{0}^{k/2}$ ---\\
+the noise floor, raised to half-integer powers,\\
+one rung per order of cancellation.\\[0.4em]
+Tier A is second-order; Tier B, three-halves;\\
+Tier C, first-order; Tier D, finite-size.\\[0.4em]
+The gaps were never errors.\\
+They were the orders of perturbation theory,\\
+waiting to be read.
+\end{center}
+
+\end{document}

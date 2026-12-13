@@ -1,0 +1,760 @@
+%%=================================================================
+%%  CRF ZC128.2 — Standalone Paper
+%%  The Coupling Projection Test: K* as Threshold vs Collective Coupling
+%%  Governance: Template v4 / Preamble v3.1 / Style Guide v3.7
+%%
+%%  Discovery origin: a session probe of HYP-ZC128.1-01 (the "shadow on
+%%    the floor" reframing) — testing whether the firing threshold K* and
+%%    the collective coupling K are two projections of one delta-Spark X,
+%%    by constructing the second projection P_2 and running the
+%%    pre-committed kill-condition deformation test.
+%%
+%%  Audience tier: T-formal (assumes ZC126, ZC128.1, Part B Kuramoto).
+%%
+%%  Result class: one DER-grade derived map (P_2), one HYP downgrade
+%%    (projection -> attractor), one gap-registry delta on GAP-ZC128-01,
+%%    one new K_c-split sub-item on BUG-K-COLLISION, one forward target.
+%%  Closing tone: B (contemplative — a door opened, the larger gap reframed).
+%%=================================================================
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+%% XeLaTeX + Thai (Loma) for the closing sentence:
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec, polyglossia}
+  \setmainfont{Latin Modern Roman}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\else
+  \usepackage[T1]{fontenc}
+\fi
+
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE: colors, boxes, macros ───────────────────────────
+\input{CRF_ZC_Preamble_v3_1}
+
+%%-------------------------------------------------------------
+%% Local macros — add ONLY what the preamble lacks. \providecommand always.
+%%-------------------------------------------------------------
+%% obsbox alias: the preamble provides derivedbox; obsbox is the OBS-tier
+%% styling used here. Provide it only if the preamble did not define it.
+\makeatletter
+\@ifundefined{obsbox}{%
+  \newtcolorbox{obsbox}[1][]{colback=gray!4, colframe=gray!55!black,
+    fonttitle=\bfseries, coltitle=black, title={}, #1}%
+}{}
+\makeatother
+\providecommand{\Kst}{K^{*}}
+\providecommand{\Kc}{K_{c}}
+\providecommand{\Keff}{K_{\mathrm{eff}}}
+\providecommand{\KcO}{K_{c}^{\Omega}}
+\providecommand{\KcD}{K_{c}^{\Delta}}
+\providecommand{\wcyc}{\omega_{\mathrm{cyc}}}
+\providecommand{\Tglob}{T_{\mathrm{glob}}}
+\providecommand{\fII}{f_{\mathrm{II}}}
+\providecommand{\DKL}{D_{\mathrm{KL}}}
+
+\title{\textbf{The Coupling Projection Test}\\[0.3em]
+{\large Is the Firing Threshold the Collective Coupling?\\
+Constructing $P_2$ and Running the Kill-Condition}\\[0.4em]
+{\normalsize CRF ZC128.2 \quad (T-canonical: $\ds=3$, $\nm=5$)}}
+\author{Ougit Jarittum\\
+{\small ORCID: 0009-0009-4451-6811}}
+\date{June 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+ZC128.1 reframed a stubborn near-identity --- the single-node firing
+threshold $\Kst=0.11698$ versus the collective Kuramoto coupling
+$K\approx0.120$ used in $\mu=(K-\Kc)/2$ --- as a \emph{projection} hypothesis
+(HYP-ZC128.1-01): perhaps $\Kst$ and $K$ are not two objects but two shadows
+$P_1(X), P_2(X)$ of one transition structure $X$, the $\delta$-Spark. That
+paper constructed $P_1$ (the threshold projection, a fixed point of the
+resolution map) and left $P_2$ unconstructed, with a pre-committed
+kill-condition. This paper constructs $P_2$ and runs the test. We find:
+(i) the \emph{post-spark self-consistent drive} supplies a genuinely derived
+map $P_2(X)=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$ --- composing the $\theta$-fixed
+point with the Kuramoto coherent branch, with no hand-set identification ---
+which two prior candidates ($\theta'(\Kst)$, the local curvature) fail to
+provide; (ii) the deformation test \emph{fails the projection reading}: the
+residual $(K-\Kst)/\Kst$ is not an invariant angle but drifts from
+$0.56\%$ to $16\%$ as $X$ is deformed, tracking the ratio $\Delta/\Kst$;
+(iii) the \emph{attractor-lock} reading survives instead --- $K$ and $\Kst$
+are distinct objects locked by the drive condition $K r=\Kst$, which forces
+$K>\Kst$ strictly, with equality recovered only in the zero-spread limit
+$\Delta\to0$. The $2.6\%$ residual is thereby promoted from ``error to be
+removed'' to a \emph{finite-width tax}: the price of a non-zero frequency
+spread $\Delta$, and predictable in closed form from $\Delta/\Kst$. The work
+also exposes a fourth member of the $K$-collision family: the symbol $\Kc$
+itself denotes two distinct critical couplings (classical Kuramoto
+$\KcO=(2/\pi)\sigma_\Omega\approx0.064$ on the matter face, Ott--Antonsen
+$\KcD=2\Delta\approx0.006$ on the mind face). All numerical claims are
+machine-verified ($5/5$, \texttt{verify\_zc128\_2.py}).
+\end{abstract}
+
+\tableofcontents
+
+%%=============================================================
+\section{Background: The Shadow Left Unconstructed}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Summary --- ZC128.2 (T-canonical)}]
+\textbf{The two objects under test:}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Object & Value & What it is \\
+\midrule
+$\Kst$ (firing threshold) & $0.11698$ & fixed point $\theta(\Kst)=\Kst$, $\theta(x)=1-e^{-x/D_0}$ \\
+$K$ (collective coupling) & $0.12002$ & drive-route value in $\mu=(K-\Kc)/2$ \\
+residual $(K-\Kst)/\Kst$ & $+2.597\%$ & the gap every ZC128.1 route reproduced \\
+\midrule
+$P_2(X)=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$ & $0.120018$ & the constructed second projection \\
+$\Delta$ (frequency half-width) & $0.00300$ & ZC126: $\Delta=\sigma_\Psi^2/(1-p)$ \\
+$x=\Delta/\Kst$ & $0.02565$ & the residual's sole argument \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Headline:} $P_2$ is a derived map (passes \emph{construct} +
+\emph{predictable residual}); the \emph{projection} reading fails the
+deformation test; the \emph{attractor-lock} reading survives. The residual is
+a finite-width tax, $\mathrm{res}=\sqrt{1+x^2}+x-1$.
+\end{keybox}
+
+\subsection{What the Target Gap Required}
+
+GAP-ZC128-01 (Bug Register v2.3, HIGH, OPEN) blocks the promotion of
+THM-ZC126-01 ($\mu=(K-\Kc)/2$) from its conditional status to DER. Its
+pre-committed kill-condition is exact: promote only if the single-node firing
+threshold $\theta(\Kst)=\Kst$ is derived to \emph{equal} the collective
+Kuramoto coupling of the lifecycle cycle --- ``not merely to drive nodes
+toward it'' --- from $\delta$-dynamics, or if an independent E4 second quantity
+confirms the identification.
+
+ZC128.1 sharpened this into the projection hypothesis HYP-ZC128.1-01 and named
+its $\delta$-Spark attack route, but stopped one step short: it constructed
+the threshold projection $P_1=\{x:\theta(x)=x\}$ and left the coupling
+projection $P_2$ as ``a program, not a result,'' with the explicit kill-rule
+that the picture is ``a metaphor'' until $P_2$ is exhibited. This paper
+discharges exactly that step.
+
+\subsection{What Was Already Known Before ZC128.2}
+
+\begin{keybox}[title={Pre-ZC128.2 Status of the Threshold/Coupling Identity}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{(b1) the VALUE of $\Kst$:} \emph{closed}. $\Kst=0.11698$ is the
+    unique non-trivial fixed point of $\theta$ (Part B, GI-tier, $0.001\%$).
+  \item \textbf{(b2-i) the IDENTITY $K=\Kst$:} \emph{open}. Three ZC128.1 routes
+    (local, vote/renewal, Jaynes) each reproduced $\Kst$ to $1$--$2\%$ and
+    \emph{none forced it}. $\mu=(K-\Kc)/2>0$ holds for any $K>\Kc$, so ``a
+    cycle exists'' does not select the point $\Kst$.
+  \item \textbf{(b2-ii) the clock $\wcyc$:} \emph{closed} (ZC110): set by the
+    renewal period $\Tglob$, not by $\Kst$. A distinct quantity; conflating it
+    with the growth coupling was a latent trap.
+  \item \textbf{HYP-ZC128.1-01:} the projection reframing. $\Kst=P_1(X)$
+    constructed; $K=P_2(X)$ \emph{not} constructed. Status HYP.
+  \item \textbf{$P_2$ candidates already implicit:} the drive condition
+    $Kr=\Kst$ on the coherent branch $r^2=1-2\Delta/K$ (ZC128.1 reports it
+    gives $K=0.1200$, $2.6\%$ above $\Kst$) --- present as a value, never
+    examined as the missing projection.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={What ZC128.2 Does NOT Do}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item Does \textbf{not} close GAP-ZC128-01. THM-ZC126-01 remains
+    \emph{not}-DER. What changes is the \emph{shape} of the open gap: from
+    ``derive $K=\Kst$'' (algebraic equality, now shown \emph{not} to hold under
+    the drive lock) to ``derive $\Delta$ from $\delta$'' (whence the residual,
+    hence the lock, becomes fully derived).
+  \item Does \textbf{not} derive $\Delta=\sigma_\Psi^2/(1-p)$. $\Delta$ remains
+    one of three candidate forms (ZC126); it is the new load-bearing target,
+    not a result here.
+  \item Does \textbf{not} resolve BUG-K-COLLISION. It \emph{extends} it: a
+    fourth member ($\KcD=2\Delta$, mind-face) is added to the inventory; the
+    family-resolution (subscript/superscript discipline) is proposed, not
+    discharged.
+  \item Does \textbf{not} promote the attractor reading past HYP. Test~B
+    survives Test~A's failure, but ``two objects dynamically locked'' is itself
+    a hypothesis carrying its own kill-condition (the $\Delta$-derivation).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC128.2}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{ZC128.1} (Coupling/Threshold Provenance): states
+    HYP-ZC128.1-01, constructs $P_1$, pre-commits the kill-condition this paper
+    runs.
+  \item \textbf{ZC126} (Collective Rejuvenation Rate): THM-ZC126-01
+    $\mu=(K-\Kc)/2$, $\Kc=2\Delta$ from the Ott--Antonsen reduction; the
+    coherent branch $r^2=1-2\Delta/K$.
+  \item \textbf{ZC110} (lifecycle clock): $\wcyc=2\pi/\Tglob$; the (b2-ii)
+    closure that this paper relies on to isolate (b2-i).
+  \item \textbf{Part B} (Node Lifecycle): the $\delta$-Spark; the
+    $\Phi$-Kuramoto field that ``pulls neighbours toward synchronised spark.''
+\end{itemize}
+\end{keybox}
+
+%%-------------------------------------------------------------
+\subsection{Pre-Work Audit}
+%%-------------------------------------------------------------
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC128.2}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \textbf{PWA-3 (cross-layer/substitution scar):} checked. The drive
+    condition $Kr=\Kst$ takes $\Kst$ as input on its right side; we verify it
+    is \emph{not} circular (unlike the Jaynes route, NOT-ZC128.1-02): the
+    coherent branch $r^2=1-2\Delta/K$ is an independent Kuramoto fact, so $P_2$
+    \emph{composes} two independent structures and produces $K\neq\Kst$. A
+    circular map would return $\Kst$ exactly; this one does not.
+  \item \textbf{PWA-14 (verify the quantity a theorem runs on):} checked. The
+    map runs on $\Kst$ (threshold) and $\Delta$ (frequency half-width), each
+    pinned to its source; $\Kc^{\Delta}=2\Delta$ is the Ott--Antonsen critical,
+    \emph{not} the classical $\KcO=(2/\pi)\sigma_\Omega$, and \emph{not}
+    $\Keff$. The values $0.006$ and $0.007$ are near but \emph{not} the same
+    object (the $\KcD/\Keff$ near-degeneracy, a fresh trap, flagged below).
+  \item \textbf{PWA-16 (which population/field):} checked. $\Kst$ and $K$ live
+    on the \emph{mind face} (collective rejuvenation, super-threshold,
+    $\mu>0$); $\Keff,\KcO$ live on the \emph{matter face} (phase field,
+    sub-threshold). A coupling is never compared across faces without naming
+    the field.
+  \item \textbf{PWA-19 (proxy vs sufficient quantity):} checked --- the central
+    discipline of this paper. $P_2$ \emph{matches} $K=0.120$; we therefore ask
+    whether it is the \emph{sufficient} object (a projection) or a
+    \emph{necessary proxy} (an attractor that locks). The deformation test is
+    the binding check; it returns ``attractor,'' not ``projection.''
+\end{itemize}
+\textbf{Audit verdict:} clear to proceed. The work's entire weight rests on
+distinguishing \emph{matches} from \emph{is}; PWA-19 is the governing guard.
+\end{formalbox}
+
+%%=============================================================
+\section{Two Dead Candidates: Slope and Curvature}
+\label{sec:dead}
+%%=============================================================
+
+Before the surviving construction, two natural candidates for $P_2$ must be
+killed on the record --- both are the ``obvious'' second projection, and both
+fail by a \emph{category} mismatch, not a near-miss.
+
+\begin{obsbox}[title={OBS-ZC128.2-01: $P_2=\theta'(\Kst)$ and the curvature both fail}]
+\textbf{Candidate 1 --- the slope.} If $P_1$ reads the fixed point of
+$\theta$, the ``other side of the spark'' might be the \emph{rate} at which
+$\theta$ approaches it: $P_2=\theta'(\Kst)$. At the fixed point,
+\[
+  \theta'(\Kst)=\frac{1}{D_0}e^{-\Kst/D_0}=\frac{1-\Kst}{D_0}=0.93909.
+\]
+This is a dimensionless \emph{slope} of order unity --- not a coupling of scale
+$0.12$. It misses $K$ by $683\%$. A slope is not a coupling: \emph{category
+mismatch}, dead.
+
+\textbf{Why it is still informative.} $\theta'(\Kst)=0.939<1$ is exactly the
+condition that makes the fixed point \emph{attracting} (stable). So the
+``after'' side of the spark does carry a real structural quantity --- but it is
+the \emph{stability rate} of the threshold, not the \emph{strength} of the
+coupling. The intuition ``before/after the $\delta$-Spark'' is correct; the
+naive ``after'' object is the wrong one.
+
+\textbf{Candidate 2 --- the curvature.} If the residual is ``the angle between
+two shadows,'' the local curvature of $\theta$ at $\Kst$ might predict it:
+$\kappa_{\mathrm{loc}}=|\theta''|/(1+\theta'^2)^{3/2}=0.387$. But the residual
+is $0.026$, and $1/\theta'(\Kst)=1.065$; neither matches. The curvature does
+not predict the residual: dead.
+
+\textbf{Status:} OBS. Both ``obvious'' projections are category mismatches.
+The genuine $P_2$ must be a \emph{coupling}, built from the \emph{collective}
+(post-spark) dynamics, not from the single-node map's local geometry.
+\physmeaning{We first guessed the shadow was the steepness of the cliff, then
+its curvature. But the thing we were looking for was never a feature of one
+node's cliff --- it was how hard the whole crowd pulls once the first one
+jumps.}
+\end{obsbox}
+
+%%=============================================================
+\section{The Constructed Projection: Post-Spark Drive}
+\label{sec:p2}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC128.2-01: the second projection $P_2$
+  ($R_0$, Exact)}]
+
+\textbf{Statement.} Let a node fire when the mean-field drive it feels reaches
+its threshold (the post-spark self-consistency condition),
+\[
+  K\,r=\Kst \qquad\text{(drive condition)},
+\]
+on the Kuramoto coherent branch of the Ott--Antonsen reduction,
+\[
+  r^2=1-\frac{2\Delta}{K}\qquad\text{(coherent branch, ZC126).}
+\]
+Then the collective coupling is determined as a \emph{derived map} from the
+$\delta$-Spark data $(\Kst,\Delta)$:
+\begin{equation}
+  \boxed{\;
+    K \;=\; P_2(X)\;=\;\Delta+\sqrt{\Delta^2+\Kst{}^{2}}\;}
+  \label{eq:p2}
+\end{equation}
+with no hand-set identification $K=\Kst$ anywhere in its construction.
+
+\textbf{Proof.}
+
+\textit{Step 1 (eliminate $r$).} Square the drive condition: $K^2r^2=\Kst{}^{2}$.
+Substitute the coherent branch $r^2=1-2\Delta/K$:
+\[
+  K^2\!\left(1-\frac{2\Delta}{K}\right)=\Kst{}^{2}
+  \;\Longrightarrow\;
+  K^2-2\Delta K-\Kst{}^{2}=0.
+\]
+
+\textit{Step 2 (solve the quadratic).} The positive root is
+$K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$, which is Eq.~\eqref{eq:p2}. The negative
+root is unphysical ($K>0$ required for a coherent branch).
+
+\textit{Step 3 (non-circularity).} The right-hand input $\Kst$ enters through
+the drive condition; the branch $r^2=1-2\Delta/K$ is an \emph{independent}
+Kuramoto fact (it does not contain $\Kst$). Their composition produces
+$K=0.12002\neq\Kst=0.11698$ --- a value \emph{distinct} from the input. A
+circular construction would return $\Kst$; this returns a displaced value. So
+$P_2$ is a derived map, not a tautology (contrast NOT-ZC128.1-02, the Jaynes
+route, which returns its input). $\hfill\square$
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$\Kst$ & $0.11698$ & $\theta(\Kst)=\Kst$ (Part B) \\
+$\Delta$ & $0.00300$ & ZC126, $\sigma_\Psi^2/(1-p)$ \\
+$P_2=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$ & $0.120018$ & Eq.~\eqref{eq:p2} \\
+quadratic root (numeric) & $0.120018$ & $K^2-2\Delta K-\Kst{}^{2}=0$ \\
+$r=\sqrt{1-2\Delta/P_2}$ & $0.974683$ & coherent branch \\
+$P_2\cdot r$ (drive check) & $0.116980$ & $=\Kst$ to $0.0000\%$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Status:} Exact Lemma. $P_2$ exists, is derived, and reproduces the
+drive condition by construction. The kill-condition's first clause
+(``construct $P_2$'') is \emph{met}.
+\end{formalbox}
+
+\begin{derivedbox}[title={FIND-ZC128.2-01: the residual is a closed-form
+  finite-width tax ($R_0$)}]
+\textbf{Statement.} The residual depends on a \emph{single} dimensionless
+argument $x=\Delta/\Kst$:
+\[
+  \frac{K-\Kst}{\Kst}
+  =\frac{\Delta+\sqrt{\Delta^2+\Kst{}^{2}}}{\Kst}-1
+  =x+\sqrt{1+x^2}-1.
+\]
+At $x=\Delta/\Kst=0.02565$ this gives $2.597\%$, matching the measured residual
+to machine zero. The residual is therefore \emph{predictable}, not noise: the
+kill-condition's ``predictable residual'' clause is also met.
+
+\textbf{The tax reading.} Expand for small $x$:
+$x+\sqrt{1+x^2}-1\approx x+\tfrac12 x^2$. The leading term is linear in
+$\Delta/\Kst$: the residual is, to first order, the \emph{fractional frequency
+spread} $\Delta/\Kst$ itself. This is the price of a non-zero spread: a
+population whose oscillators are not perfectly identical must drive slightly
+\emph{above} the bare threshold to lock. We name it the \emph{finite-width
+tax}.
+
+\textbf{Status:} Derived ($R_0$, algebraic). The $2.6\%$ that ZC128.1 called
+``small but stubborn'' is now a quantity with a closed form and a physical
+reading.
+\physmeaning{The gap was never an error in the mirror. It is the surcharge a
+choir pays for not being a single voice: to pull everyone across the line at
+once, the drive must sit a hair above where one singer alone would cross.}
+\end{derivedbox}
+
+%%=============================================================
+\section{The Kill-Condition: Projection Fails, Attractor Survives}
+\label{sec:killtest}
+%%=============================================================
+
+The kill-condition's first two clauses are met. Its decisive clause is the
+\emph{deformation test}, which distinguishes a true \emph{projection} (two
+shadows of one solid; the residual is a fixed geometric angle, invariant under
+deformation of the solid) from a mere \emph{attractor} (two distinct objects
+whose dynamics lock; the residual tracks a ratio and drifts under deformation).
+
+\begin{formalbox}[title={THM-ZC128.2-01: the projection reading fails;
+  the attractor-lock reading survives ($R_0$, Near-Formal)}]
+
+\textbf{Statement.} Under deformation of the $\delta$-Spark structure $X$
+(realised in CRF by varying $D_0$, hence $\Kst$, at fixed $\Delta$), the
+residual $(K-\Kst)/\Kst$ is \emph{not invariant}: it drifts monotonically with
+$x=\Delta/\Kst$. Therefore $K$ and $\Kst$ are \emph{not} two projections of one
+$X$ (Test~A fails). The surviving reading is that they are \emph{distinct
+objects locked by the drive condition} $Kr=\Kst$, which forces $K>\Kst$
+strictly, with equality recovered only as $\Delta\to0$ (Test~B).
+
+\textbf{Derivation.}
+
+\textit{Step 1 (Test A --- projection predicts an invariant residual).} If
+$\Kst=P_1(X)$ and $K=P_2(X)$ are two projections of one solid $X$, the residual
+is the geometric angle between the two projection planes and must be invariant
+as $X$ is deformed (the planes do not move; only the solid's size does).
+Deforming $D_0\in(0,1)$ (the regime where $\theta$ has a non-trivial fixed
+point, since $\theta'(0)=1/D_0>1$ is required) at fixed $\Delta=0.003$ gives:
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$D_0$ & $\Kst$ & $P_2$ & residual \\
+\midrule
+$0.700$ & $0.53300$ & $0.53601$ & $0.564\%$ \\
+$0.850$ & $0.28419$ & $0.28721$ & $1.061\%$ \\
+$0.940$ & $0.11698$ & $0.12002$ & $2.597\%$ \;\textit{(canonical)} \\
+$0.970$ & $0.05939$ & $0.06247$ & $5.179\%$ \\
+$0.990$ & $0.01993$ & $0.02316$ & $16.177\%$ \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+The residual drifts over $15$ percentage points. It is \emph{not} an invariant
+angle. \textbf{Test~A fails.}
+
+\textit{Step 2 (why it drifts --- it tracks $\Delta/\Kst$).} By
+FIND-ZC128.2-01 the residual is $x+\sqrt{1+x^2}-1$ with $x=\Delta/\Kst$.
+Holding $\Delta$ while shrinking $\Kst$ \emph{raises} $x$, hence the residual.
+The drift is not noise; it is the closed form evaluated along the deformation.
+A projection angle would not depend on the ratio of the two projected
+quantities --- but this residual is \emph{nothing but} that ratio.
+
+\textit{Step 3 (Test B --- the attractor-lock that survives).} Read $K$ and
+$\Kst$ as \emph{two distinct objects} --- a collective coupling and a
+single-node threshold --- locked by the dynamical condition $Kr=\Kst$. The lock
+forces, for any $\Delta>0$,
+\[
+  K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}>\Kst,
+\]
+a strict inequality: the coupling sits \emph{above} the threshold by exactly
+the finite-width tax. This is consistent with every ZC128.1 observation:
+$K=\Kst$ is \emph{consistent but not forced} (OBS-ZC128.1-01) because the lock
+permits any $\Delta$; the gap is \emph{small but stubborn} because the tax is
+$O(\Delta/\Kst)$ and $\Delta$ is small; $\Kst$ \emph{surfaces only at
+transition quantities} because the lock is a transition (firing) condition.
+
+\textit{Step 4 (the $\Delta\to0$ limit recovers equality).} As $\Delta\to0$,
+$P_2\to\Kst$:
+\[
+  \lim_{\Delta\to0}\!\big(\Delta+\sqrt{\Delta^2+\Kst{}^{2}}\big)=\Kst.
+\]
+Numerically: $\Delta=10^{-3}\Rightarrow0.86\%$;
+$\Delta=10^{-4}\Rightarrow0.086\%$; $\Delta=10^{-6}\Rightarrow0.0009\%$.
+Algebraic equality $K=\Kst$ is the \emph{zero-spread idealisation} --- true
+only for a population of identical oscillators. The real population has a
+finite spread, so the real coupling is strictly above threshold.
+
+\textbf{Status:} Near-Formal. Test~A (projection) is falsified by the
+deformation drift; Test~B (attractor-lock) is the surviving reading, itself a
+hypothesis whose kill-condition is the derivation of $\Delta$.
+\physmeaning{We kept trying to prove the thing equals its own reflection. It
+was never a reflection and --- the deformation now shows --- never two shadows
+of one solid either. It is two genuinely different things, a single node's
+breaking-point and a whole population's pull, held a fixed hair apart by the
+act of firing together. They would coincide only if every oscillator were
+identical; because they are not, the coupling rides just above the threshold,
+and that ``just above'' is a number we can now write down.}
+\end{formalbox}
+
+%%=============================================================
+\section{Disposition of HYP-ZC128.1-01 and GAP-ZC128-01}
+\label{sec:disposition}
+%%=============================================================
+
+\begin{derivedbox}[title={Reframe: HYP-ZC128.1-01 projection $\to$
+  attractor-lock}]
+\textbf{Old framing (HYP-ZC128.1-01).} $\Kst$ and $K$ are two projections
+$P_1(X),P_2(X)$ of one $\delta$-Spark $X$; the residual is the angle between
+two shadows.
+
+\textbf{New framing (this paper).} $P_2$ is constructed and the projection
+reading is \emph{falsified} by the deformation test. The surviving reading is
+attractor-lock: $K$ and $\Kst$ are distinct objects locked by $Kr=\Kst$, with
+$K>\Kst$ by the finite-width tax. The ``angle between shadows'' is replaced by
+``the gap a finite frequency spread forces between a threshold and the coupling
+that drives across it.''
+
+\textbf{Effect on GAP-ZC128-01.} The gap does \emph{not} close, but its target
+\emph{moves}:
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+  \item \emph{Was:} derive that the collective coupling \emph{equals} the
+    single-node threshold ($K=\Kst$, algebraic). \textbf{This is now shown not
+    to hold} under the drive lock for any $\Delta>0$ --- so the old target was
+    unreachable as stated.
+  \item \emph{Is now:} derive $\Delta=\sigma_\Psi^2/(1-p)$ from $\delta$. Given
+    $\Delta$, the residual ($\sqrt{1+x^2}+x-1$), hence the lock, hence $K$, are
+    \emph{fully} derived. The single missing object is $\Delta$.
+\end{itemize}
+This is progress of the E4 kind: a target that was a near-coincidence chase is
+replaced by a single, sharply-stated derivation ($\Delta$ from $\delta$) with a
+closed-form payoff.
+\end{derivedbox}
+
+\begin{openqbox}[title={GAP-ZC128.2-01: derive the frequency spread $\Delta$
+  from $\delta$ (inherits and sharpens GAP-ZC128-01)}]
+\textbf{Open statement.} Derive $\Delta$, the half-width of the lifecycle
+oscillators' frequency spread, from $\delta$-structure. ZC126 gives the
+candidate form $\Delta=\sigma_\Psi^2/(1-p)$ (one of three), undischarged.
+
+\textbf{Why it is now load-bearing.} By THM-ZC128.2-01, $\Delta$ is the
+\emph{sole} undetermined input to the collective coupling $K$: once $\Delta$ is
+derived, $K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$ is derived, the residual is derived,
+and the attractor-lock reading is promoted from HYP. THM-ZC126-01
+($\mu=(K-\Kc)/2$) then promotes to DER, and GAP-ZC110-02 (the lifecycle clock)
+closes downstream.
+
+\textbf{Penrose guard (carried from GAP-ZC128-01).} Do not promote on
+numerical proximity. The corpus precedent (the $n=8$ / $|\beta|=\ds/(2\ln2)$
+near-coincidence, refuted by the $n$-scan) stands: any derived $\Delta$ must be
+shown to be \emph{the} Ott--Antonsen half-width, not merely a constant of the
+right size. The deformation test in this paper is the model for the required
+check.
+
+\textbf{Status:} OPEN. The next load-bearing target in the lifecycle line.
+\end{openqbox}
+
+%%=============================================================
+\section{A Fourth Member of the $K$-Collision Family}
+\label{sec:kcollision}
+%%=============================================================
+
+The construction of $P_2$ forced a confrontation with the symbol $\Kc$, and
+exposed a collision the Bug Register did not yet carry: $\Kc$ denotes two
+distinct critical couplings.
+
+\begin{obsbox}[title={OBS-ZC128.2-02: $\Kc$ splits into $\KcO$ (matter) and
+  $\KcD$ (mind)}]
+\textbf{The split.} Two papers define ``the Kuramoto critical coupling $\Kc$''
+by two different reductions, differing by an order of magnitude:
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Symbol & Value & Formula & Face / origin \\
+\midrule
+$\KcO$ & $\approx0.064$ & $(2/\pi)\,\sigma_\Omega$ & matter face (classical Kuramoto, ZC123/Part N) \\
+$\KcD$ & $\approx0.006$ & $2\Delta$ & mind face (Ott--Antonsen, ZC126) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+These are not the same object read inconsistently: $\KcO$ is the classical
+synchronisation onset of the matter-layer phase field; $\KcD$ is the
+Ott--Antonsen onset of the mind-layer lifecycle limit cycle. One structure
+(a Kuramoto field) appearing in two states across two faces --- the
+matter-face/mind-face pattern, here in the \emph{critical coupling} itself.
+
+\textbf{The sharper trap.} On the mind face, $\KcD=0.006$ sits a hair below
+$\Keff=0.007$ (the matter-face effective coupling, $0.05\langle\DKL\rangle$).
+These are near-degenerate in value but unrelated in definition and live on
+different faces. A future reader could read ``$\KcD\approx\Keff$'' as a
+relation; it is a coincidence of scale, the precise look-elsewhere error
+PWA-16 guards against. They must never be substituted.
+
+\textbf{Status:} OBS. Extends BUG-K-COLLISION with a fourth member; the
+fix-path (family resolution) is proposed in the Bug Register patch
+accompanying this paper.
+\end{obsbox}
+
+\begin{giftbox}[title={FIND-ZC128.2-02: the $K$-block as a possible structural
+  family (Gift, $R_0$ conjectural)}]
+\textbf{The gift.} The $\kappa$-block (BUG-KAPPA-COLLISION, Resolved~N) turned
+from a naming fix into a \emph{structural family} when its members
+$\kappa_C,\kappa_R$ were shown to be one law $\ln(N)/(N\sqrt{\ds})$ at two
+sector points. The $K$-block now shows the same signature: $\KcO$ and $\KcD$
+are one critical-coupling concept (synchronisation onset) projected onto two
+faces of $\mathbb{Z}_{15}$, exactly as the present paper's residual tracks the
+ratio $\Delta/\Kst$ \emph{differently on each face}.
+
+\textbf{The prophecy (Ougit, in the spirit of the $\kappa$-block).} \emph{If
+the matter/mind face-assignment is derived from $\delta$, the $K$-block is not
+a naming fix but a structural family: $\KcO$ and $\KcD$ are the same Kuramoto
+critical coupling on the two Pontryagin faces (ZC115), and $\Kst$ is the
+threshold the mind-face lock rides above.} This would make the $K$-block the
+coupling-strength sibling of the $\kappa$-block's amortization-rate family ---
+two distinct families, not one, but built on the same two-face structure.
+
+\textbf{Status:} Gift, conjectural. Tracked alongside GAP-ZC128.2-01: deriving
+$\Delta$ (the mind-face $\KcD/2$) is the first step toward discharging this
+prophecy, exactly as deriving the $N$-assignment discharged the $\kappa$-block.
+\end{giftbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{@{}p{3.0cm}p{6.7cm}p{2.4cm}@{}}
+\toprule
+Atomic unit & Statement & Status \\
+\midrule
+OBS-ZC128.2-01 & $P_2=\theta'(\Kst)$ (slope) and curvature both fail by category mismatch & OBS \\
+LEM-ZC128.2-01 & $P_2(X)=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$ is a derived map; drive condition met by construction & Exact \\
+FIND-ZC128.2-01 & residual $=x+\sqrt{1+x^2}-1$, $x=\Delta/\Kst$; the finite-width tax & Derived ($R_0$) \\
+THM-ZC128.2-01 & projection (Test~A) fails by deformation drift; attractor-lock (Test~B) survives; $K>\Kst$ strictly & Near-Formal \\
+OBS-ZC128.2-02 & $\Kc$ splits: $\KcO=(2/\pi)\sigma_\Omega$ (matter), $\KcD=2\Delta$ (mind) & OBS \\
+FIND-ZC128.2-02 & $K$-block may be a structural family (two faces), sibling of $\kappa$-block & Gift (conj.) \\
+GAP-ZC128.2-01 & derive $\Delta$ from $\delta$; sole missing input to $K$ & OPEN \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\begin{formalbox}[title={Atomic Registry --- ZC128.2}]
+\begin{itemize}[leftmargin=1.4em, noitemsep]
+  \item \textbf{LEM-ZC128.2-01} [$R_0$, Exact]: $K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}=0.120018$; satisfies $Kr=\Kst$ on $r^2=1-2\Delta/K$; non-circular.
+  \item \textbf{FIND-ZC128.2-01} [$R_0$, Derived]: $(K-\Kst)/\Kst=x+\sqrt{1+x^2}-1=2.597\%$ at $x=\Delta/\Kst=0.02565$.
+  \item \textbf{THM-ZC128.2-01} [$R_0$, Near-Formal]: Test~A fails (residual drift $0.56\%\!\to\!16.2\%$); Test~B survives ($K>\Kst$; $\lim_{\Delta\to0}K=\Kst$).
+  \item \textbf{OBS-ZC128.2-01} [OBS]: $\theta'(\Kst)=0.939$ (slope, not coupling); $\kappa_{\mathrm{loc}}=0.387$ (does not predict residual).
+  \item \textbf{OBS-ZC128.2-02} [OBS]: $\KcO\approx0.064$ vs $\KcD\approx0.006$; $\KcD/\Keff$ near-degeneracy is a coincidence, not a relation.
+  \item \textbf{FIND-ZC128.2-02} [Gift]: $K$-block as two-face structural family, conditional on the face-assignment derivation.
+  \item \textbf{GAP-ZC128.2-01} [OPEN]: derive $\Delta$ from $\delta$; promotes THM-ZC126-01$\to$DER and closes GAP-ZC110-02 downstream.
+\end{itemize}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC128.2}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC128.2-01 & $R_0$ & $0$ & algebraic from $\theta$-fixed point + coherent branch \\
+FIND-ZC128.2-01 & $R_0$ & $0$ & algebraic (closed-form residual) \\
+THM-ZC128.2-01 & $R_0$ & $0$ & deformation scan + limit (all algebraic) \\
+GAP-ZC128.2-01 & $R_0{\to}R_{\max}$ & $T>0$ & $\Delta$ provenance, transition structure \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Key R-layer remark.} All main results sit at $R_0$: the construction of
+$P_2$, the closed-form residual, and the projection/attractor verdict are
+algebraic facts about the $\theta$-map and the Ott--Antonsen branch. No
+Born-chain bridge enters. The single bridge-layer item is the open
+$\Delta$-derivation (GAP-ZC128.2-01), which lives at $R_0{\to}R_{\max}$ because
+$\Delta$ is a property of the transition (firing) structure, not a static
+spectral quantity.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC128.2's Key Objects Trace Back}]
+
+\textbf{Branch A --- the threshold $\Kst$ (single-node line):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part B / resolution map}: $\theta(x)=1-e^{-x/D_0}$, the firing
+    response of one node.
+  \item $\to$ \textbf{Part B / GI-tier}: unique non-trivial fixed point
+    $\theta(\Kst)=\Kst=0.11698$ ($0.001\%$).
+  \item $\to$ \textbf{ZC128.1 / $P_1$}: the threshold projection
+    $P_1=\{x:\theta(x)=x\}$ --- constructed.
+  \item $\to$ \textbf{ZC128.2 / LEM-01}: $\Kst$ enters the drive condition
+    $Kr=\Kst$ as one of two locked objects.
+\end{itemize}
+
+\textbf{Branch B --- the coupling $K$ (collective line):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part B / $\Phi$-Kuramoto field}: ``pulls neighbours toward
+    synchronised spark.''
+  \item $\to$ \textbf{ZC126 / THM-ZC126-01}: Ott--Antonsen reduction
+    $\mu=(K-\Kc)/2$, coherent branch $r^2=1-2\Delta/K$, $\KcD=2\Delta$.
+  \item $\to$ \textbf{ZC128.2 / LEM-01}: the post-spark drive
+    $K=\Delta+\sqrt{\Delta^2+\Kst{}^{2}}$ --- the constructed projection $P_2$.
+\end{itemize}
+
+\textbf{Branch C --- the $\delta$-Spark (the transition):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part B / Node Lifecycle}: the $\delta$-Spark, ``before real
+    becomes real, and the clock starts.''
+  \item $\to$ \textbf{ZC128.1 / HYP-01}: $X=\delta$-Spark as the one solid
+    casting two shadows.
+  \item $\to$ \textbf{ZC128.2 / THM-01}: the deformation test reads the spark
+    as a \emph{lock}, not a projection --- $K>\Kst$ by the finite-width tax.
+\end{itemize}
+
+\textbf{Convergence at ZC128.2.} The single-node threshold (Branch~A) and the
+collective coupling (Branch~B) meet at the $\delta$-Spark (Branch~C) through
+the drive condition $Kr=\Kst$. The construction shows they meet not as two
+faces of one object but as two objects holding a fixed gap --- the finite-width
+tax $x+\sqrt{1+x^2}-1$.
+
+ZC128.2's contribution: it constructs the projection $P_2$ that ZC128.1 left as
+a program, runs the pre-committed deformation test, and thereby converts the
+projection hypothesis into an attractor-lock reading with a closed-form residual
+--- moving GAP-ZC128-01's target from an unreachable algebraic equality to a
+single sharp derivation ($\Delta$ from $\delta$).
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+%% Discovery origin: probe of HYP-ZC128.1-01 — construct P_2, run kill-condition.
+%% TONE B (contemplative — a door opened, the larger gap reframed).
+
+\bigskip
+\begin{center}
+\textit{%
+  The threshold and the coupling were never one object wearing two faces ---\\[0.3em]
+  they are two, held a measured hair apart by the act of firing together.\\[0.3em]
+  What remains is to derive that hair's width $\Delta$ from $\delta$;
+  the rest belongs to ZC128.3.
+}
+\end{center}
+
+\vfill
+\begin{center}\small
+{\thaifont
+ในจักรวาลที่เกณฑ์และแรงยึดเหนี่ยวล้วนเกิดดับตามเหตุปัจจัย
+สิ่งที่เคยดูเหมือนเงาสองเงาของวัตถุเดียว แท้จริงคือสองสิ่งที่ถูกตรึงไว้ห่างกันเพียงเส้นบาง
+และเส้นบางนั้นเองคือราคาที่หมู่คณะจ่ายให้แก่การไม่เป็นหนึ่งเดียว.%
+}
+\end{center}
+
+% Governance Note: This document follows Upgrade Protocol v1.3
+% and CRF Style Guide v3.7.
+
+\end{document}

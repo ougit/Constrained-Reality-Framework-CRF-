@@ -1,0 +1,873 @@
+% ============================================================
+% ZC59: The Born-Chain Derivation of the Instability Floor
+% Paper: CRF_ZC59_v1.tex
+%
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%        All objects at R_0. No E-gauge content.
+%
+% ── R-LAYER NOTE ─────────────────────────────────────────────
+% All objects in this paper live at R_0:
+%   - FIND-ZC59-01: W_0 branch-point proximity
+%         arg = -(1/D_0)*exp(-1/D_0) = -0.36716, gap 0.196% vs -1/e
+%         Both K* and -1/e are exact R_0 constants; proximity is structural.
+%   - FIND-ZC59-02: Simplest form eps0 = 2n(K*)^2/[(n-1)*e*F]
+%         Algebraically exact given K14 (THM-ZC41-01).
+%         phi disappears when F*phi^2 = 4 is applied. Pure R_0.
+%   - LEM-ZC59-01: MaxEnt seed equation from n-simplex
+%         Single-mode entropy H(K*) + rate constraint 1/K*
+%         gives rate parameter K* and constraint residual K*^2*(2-K*).
+%   - CONJ-ZC59-01: Born-chain MaxEnt Derivation (inherits CONJ-ZC58-01)
+%         eps0 from n-simplex MaxEnt with TWO Lagrange multipliers:
+%         mu_1 (mean inter-event = 1/K*) and mu_2 (wave amplitude F via K14).
+%         Saddle-point condition → eps0. Formal derivation not yet complete.
+%   - GAP-ZC59-01: Derivation of mu_2 coupling from axioms.
+%         The wave amplitude F = 4/phi^2 (K14) must enter as a DERIVED
+%         constraint, not an assumed input, to close GAP-ZC54-01.
+%
+% NotebookLM assessment: approach is algebraically valid but reproduces
+%   FIND-ZC58-02 (tautology); does not close GAP-ZC54-01.
+%   ZC59 records this as PM-ZC59-01 (Failure Stance).
+%
+% ── PWA Record ───────────────────────────────────────────────
+% Scanned before writing (PWA-1 through PWA-6):
+%   - LEM-ZC54-01 (K* fixed point, Part H) — KEY foundation
+%   - THM-ZC54-01 (Wald self-consistency, Part H)
+%   - THM-ZC41-01 (K14: F*phi^2=4, Part F) — enters as constraint
+%   - FIND-ZC58-01 (K*/D_0=1/n exact, ZC58) — algebraic foundation
+%   - FIND-ZC58-02 (Algebraic tautology, ZC58) — NotebookLM = this
+%   - FIND-ZC58-03 (Seed equation (K*)^2/eps=(n-1)*e*F/(2n), ZC58)
+%   - CONJ-ZC58-01 (Born-chain derivation, ZC58) — inherited target
+%   - GAP-ZC54-01 (Jaynes from axioms, Part H) — inherited open
+%   - ZC55-ZC58 full papers scanned — no overlap found
+%
+% ── Atomic Registry ──────────────────────────────────────────
+%   FIND-ZC59-01: W_0 Branch-Point Proximity (structural observation).
+%   FIND-ZC59-02: Simplest Form (no phi): eps = 2n(K*)^2/[(n-1)*e*F].
+%   LEM-ZC59-01:  MaxEnt Seed Equation (single-mode geometric entropy).
+%   FIND-ZC59-03: H_geom Closed Form at T-canonical (exact).
+%                 H_geom = -ln(K*) + (1-K*)/(n*K*).
+%                 Proof: LEM-ZC54-01 gives ln(1-K*)=-1/n, substitution.
+%                 Equivalent: ln(e/K*) - 1 + (1-K*)/(n*K*).
+%                 Near-pi link: ln(e/K*) ≈ pi (FIND-ZC58-04) visible here.
+%   CONJ-ZC59-01: Born-Chain MaxEnt Derivation (Near-Formal Candidate).
+%   GAP-ZC59-01:  mu_2 coupling derivation from axioms (open).
+%   PM-ZC59-01:   NotebookLM approach = FIND-ZC58-02 tautology (scar).
+%
+% GAP-ZC54-01 status after ZC59: FURTHER CLARIFIED (not closed).
+%   Candidate path sharpened: two Lagrange multipliers identified.
+%
+% R-LAYER: All objects R_0.
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue,
+            citecolor=deepblue}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+\newtcolorbox{layerbox}[1][]{colback=layerblue!8,
+  colframe=layerblue!50, fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{colback=softgenealogy!60,
+  colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+%% ── Macros (inherit ZC58 set, extend for ZC59) ──────────────
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_m}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\phig}{\varphi_{\rm gold}}
+\providecommand{\eps}{\varepsilon_0}
+\providecommand{\Tavg}{T_{\rm avg}}
+\providecommand{\Ks}{K^*}
+\providecommand{\Dzero}{D_0}
+% ZC59-specific
+\providecommand{\Wz}{W_0}          % Lambert W principal branch
+\providecommand{\argW}{a_W}        % W argument shorthand
+\providecommand{\muone}{\mu_1}     % Lagrange multiplier 1
+\providecommand{\mutwo}{\mu_2}     % Lagrange multiplier 2
+\providecommand{\Hgeom}{H_{\rm geom}} % per-mode geometric entropy
+
+\title{%
+  \textbf{\color{deepblue}ZC59: The Born-Chain Derivation of
+    the Instability Floor}\\[0.3em]
+  \large $W_0$ branch-point proximity; simplest form
+    $\eps = 2n(\Ks)^2/[(n{-}1)eF]$;
+    MaxEnt seed equation; $H_{\rm geom}$ closed form; two-multiplier candidate path\\[0.2em]
+  \normalsize\color{mutedgray}
+  FIND-ZC59-01/02/03, LEM-ZC59-01, CONJ-ZC59-01, GAP-ZC59-01, PM-ZC59-01;
+  CONJ-ZC58-01 inherited; GAP-ZC54-01 further clarified
+}
+\author{Ougit Jarittum\\
+\small Independent Researcher, Thailand\quad
+ORCID: 0009-0009-4451-6811\\
+\small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+{10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026}
+
+\begin{document}
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.3
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+%%=============================================================
+ZC58 reduced GAP-ZC54-01 (Jaynes K20 from axioms) to a single
+precise target: derive $\eps = n(\Ks)^2\phig^2/[2(n{-}1)e]$
+from the Born chain on $\Ztf$ without assuming Wald~K35 or
+Jaynes~K20.  ZC59 makes structural progress on this target via
+four contributions.
+
+First, FIND-ZC59-01 observes that the Lambert~$W_0$ argument for
+$\Ks$ lies $0.196\%$ from the branch point $-1/e$, suggesting
+$\Ks$ sits near a structural critical threshold.  Second,
+FIND-ZC59-02 presents the simplest form of the $\eps$ formula
+--- $\eps = 2n(\Ks)^2/[(n{-}1)eF]$ --- in which $\phig$
+disappears entirely when K14 ($F\phig^2=4$) is applied, leaving
+only $\Ks$, $n$, $e$, $F$ as inputs, all of which are
+axiom-grounded.  Third, LEM-ZC59-01 derives the single-mode
+MaxEnt seed equation from the geometric distribution on the
+$n$-simplex, establishing the per-mode entropy and rate
+constraint.  Fourth, FIND-ZC59-03 provides the closed form
+$H_{\rm geom} = -\ln\Ks + (1-\Ks)/(n\Ks)$, proven exactly
+from LEM-ZC54-01 alone; its equivalent form
+$\ln(e/\Ks) - 1 + (1-\Ks)/(n\Ks)$ reveals that the near-$\pi$
+observation of FIND-ZC58-04 lives in the first component of the
+per-mode entropy, and that the system entropy $n\,H_{\rm geom}$
+is now fully determined at T-canonical.  Fifth, CONJ-ZC59-01
+proposes the two-multiplier MaxEnt path as the candidate
+derivation for ZC60+.  GAP-ZC59-01
+registers the remaining open step: deriving the wave-amplitude
+coupling $\mutwo$ (K14) from axioms rather than importing it.
+PM-ZC59-01 records the NotebookLM approach assessment.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Inherited Context}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={What ZC58 Left Open --- Full Atomic Inheritance}]
+ZC58 established five results; ZC59 inherits all five.
+
+\medskip
+\textbf{FIND-ZC58-01} ($\Ks/\Dzero = 1/n$, exact, $R_0$):
+The resolution threshold is exactly $1/n$-th of the resolution
+capacity.  Each of the $n$ modes contributes equally to threshold
+crossing.
+
+\medskip
+\textbf{FIND-ZC58-02} (Algebraic Tautology, exact, $R_0$):
+Given K14, the three identities Jaynes~K20, Wald~K35, and
+$\eps = n(\Ks)^2\phig^2/[2(n{-}1)e]$ are mutually equivalent.
+Proving any one from axioms closes GAP-ZC54-01.
+
+\medskip
+\textbf{FIND-ZC58-03} (Seed Equation, exact, $R_0$):
+$(\Ks)^2/\eps = (n{-}1)eF/(2n)$.
+The cleanest form of the Jaynes constraint; exact given
+THM-ZC54-01.  ZC59 builds on this directly in LEM-ZC59-01
+(the seed equation connecting $\eps$ to second-moment variance).
+
+\medskip
+\textbf{FIND-ZC58-04} (Near-$\pi$ Observation, numerical, $R_0$):
+$\ln(e/\Ks) = 1 - \ln(1-e^{-1/n})$.
+At $n=8$: value $= 3.14129$, gap $-0.0096\%$ vs $\pi = 3.14159$.
+The function crosses $\pi$ between $n=8$ and $n=9$; this
+near-coincidence is specific to the T-canonical gauge $n=8$.
+
+\medskip
+\textbf{CONJ-ZC58-01} (Born-Chain Derivation, Near-Formal):
+$\eps$ is derivable from Axioms~0, 3, 6 and the $n$-simplex
+structure of $\mathcal{P}$ via MaxEnt applied to the Born chain,
+without assuming Wald~K35 or Jaynes~K20.  Candidate path:
+MaxEnt on $n$ geometric agents with two Lagrange multipliers.
+
+\medskip
+The precise ZC59+ target stated in ZC58:
+\begin{center}
+\fbox{\parbox{0.82\textwidth}{%
+Derive $\eps = n(1-e^{-1/n})^2\phig^2/[2(n{-}1)e]$ from
+Axioms~0, 3, 6 and the $n$-simplex structure of $\mathcal{P}$,
+without assuming Wald~K35 or Jaynes~K20.
+}}
+\end{center}
+\end{keybox}
+
+\medskip
+ZC59 does not close CONJ-ZC58-01.  It sharpens the candidate
+path in four steps: locating $\Ks$ relative to the Lambert~$W_0$
+branch point (FIND-ZC59-01), identifying the simplest
+$\phig$-free form (FIND-ZC59-02), deriving the single-mode
+MaxEnt seed equation (LEM-ZC59-01), and formulating the
+two-multiplier conjecture (CONJ-ZC59-01).
+
+%%=============================================================
+\section{FIND-ZC59-01 \quad $W_0$ Branch-Point Proximity}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC59-01: Lambert $W_0$ Argument
+  Lies Near $-1/e$ (Structural Observation, $R_0$)}]
+\textbf{Finding.}
+The Lambert~$W_0$ representation of $\Ks$ (LEM-ZC54-01) requires
+evaluating $W_0$ at the argument
+\begin{equation}\label{eq:argW}
+  \argW
+  \;:=\; -\frac{1}{\Dzero}\,e^{-1/\Dzero}
+  \;=\; -0.367162\ldots
+\end{equation}
+The branch-point of $W_0$ (where the two real branches $W_0$
+and $W_{-1}$ meet) is $-1/e = -0.367879\ldots$\,.
+
+\textbf{Proximity.}
+\[
+  \frac{(-1/e) - \argW}{-1/e}
+  \;=\; 0.00196\ldots
+  \;=\; 0.196\%.
+\]
+Both $\argW$ and $-1/e$ are exact $R_0$ constants: $\Dzero =
+n(1-e^{-1/n})$ is exact by LEM-ZC54-01, and $e$ is a
+mathematical constant.  The proximity is therefore a structural
+property of the CRF T-canonical gauge, not a numerical
+coincidence.
+
+\textbf{Interpretation.}
+At the branch point $-1/e$, the two branches $W_0$ and $W_{-1}$
+coincide, giving $W(-1/e) = -1$.  The $\Ks$ argument
+$\argW \approx -1/e$ means that $\Ks$ sits near a critical
+threshold between two qualitatively different regimes of the
+fixed-point equation.  The deviation $0.196\%$ is comparable
+in magnitude to other known structural gaps in the Wald
+cluster (GAP-ZC42-02: $0.16\%$).
+
+\textbf{Conditional implication.}
+If $\argW = -1/e$ exactly, then $W_0(\argW) = -1$ and
+$\Ks = 1 + \Dzero \cdot(-1) = 1 - \Dzero$.  At $n=8$:
+$1-\Dzero = 0.0600$, whereas $\Ks = 0.1175$.  The exact
+coincidence does not hold; the $0.196\%$ gap is the residual.
+Whether this residual has a derivation from Axiom~10 structure
+is GAP-ZC59-01 (deepened below).
+
+\textbf{Status:} Finding.  Structural observation; no derivation
+required.  Registered for ZC60+ as a possible entry point into
+the branch-point geometry of the $\Ks$ fixed-point equation.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC59-02 \quad Simplest Form of $\eps$ (No $\phig$)}
+\label{sec:find02}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC59-02: $\eps = 2n(\Ks)^2/[(n{-}1)eF]$
+  --- $\phig$-Free Simplest Form ($R_0$, Exact given K14)}]
+\textbf{Finding.}
+Applying K14 ($F\phig^2 = 4$, THM-ZC41-01) to the $\eps$
+formula of CONJ-ZC58-01:
+\begin{align}
+  \eps
+  &= \frac{n(\Ks)^2\phig^2}{2(n-1)e}
+  = \frac{n(\Ks)^2 \cdot (4/F)}{2(n-1)e}
+  \nonumber\\[4pt]
+  &= \frac{2n(\Ks)^2}{(n-1)\,e\,F}.
+  \label{eq:eps-simple}
+\end{align}
+
+\textbf{Key property.}
+$\phig$ does not appear in~\eqref{eq:eps-simple}.  All four
+inputs are directly axiom-grounded:
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Input & Value (T-canonical) & Source & R-layer \\
+\midrule
+$n$ & $8 = 2^{d_s}$ & Key Identity + $d_s=3$ cascade & $R_0$ \\
+$\Ks$ & $1-e^{-1/n}$ & LEM-ZC54-01 (Axiom 10) & $R_0$ \\
+$e$ & $2.71828\ldots$ & Mathematical constant & $R_0$ \\
+$F$ & $4/\phig^2 = 1.5279$ & THM-ZC41-01 (K14 exact) & $R_0$ \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\textbf{Numerical verification.}
+\[
+  \frac{2 \cdot 8 \cdot (0.117503)^2}{7 \cdot e \cdot 1.527864}
+  \;=\; 0.0075987,
+  \quad \varepsilon_{\rm can} = 0.0075990,
+  \quad \text{gap} = 0.004\%.
+\]
+
+\textbf{Significance for ZC60+.}
+Form~\eqref{eq:eps-simple} is the most axiom-transparent
+expression of $\eps$.  A Born-chain MaxEnt derivation that
+produces $2n(\Ks)^2/[(n{-}1)eF]$ directly --- using K14 as a
+structural constraint on the wave amplitude rather than an
+algebraic substitution --- would close CONJ-ZC58-01 and
+GAP-ZC54-01 simultaneously.
+
+\textbf{Status:} Finding.  Algebraically exact given K14.
+Conditional on CONJ-ZC58-01 for Born-chain grounding.
+\end{derivedbox}
+
+%%=============================================================
+\section{LEM-ZC59-01 \quad MaxEnt Seed Equation}
+\label{sec:lem01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC59-01: Single-Mode MaxEnt Seed
+  Equation from $n$-Simplex ($R_0$)}]
+\textbf{Lemma.}
+Consider a single mode on the $n$-simplex $\mathcal{P}$ with
+geometric distribution $p(t) = \Ks(1-\Ks)^t$, $t = 0,1,2,\ldots$
+Subject to the mean constraint $\langle t\rangle = 1/\Ks$
+(equivalently, rate $= \Ks$), the maximum-entropy distribution is
+uniquely the geometric with this rate.  Its per-mode entropy is
+\begin{equation}\label{eq:Hgeom}
+  \Hgeom(\Ks)
+  \;:=\; -\frac{(1-\Ks)\ln(1-\Ks)}{\Ks} - \ln\Ks.
+\end{equation}
+The second moment $\langle t^2\rangle$ of the geometric$(K^*)$
+distribution satisfies
+\begin{equation}\label{eq:t2}
+  (\Ks)^2\,\langle t^2\rangle \;=\; 2 - \Ks,
+\end{equation}
+yielding the \textbf{seed equation}
+\begin{equation}\label{eq:seed}
+  \boxed{(\Ks)^2\,\langle t^2\rangle \;\approx\; 2
+  \quad \text{at small }\Ks\,,\qquad
+  \text{exact: } 2 - \Ks = 1.8825\ldots \text{ at }n=8.}
+\end{equation}
+
+\textbf{Proof of~\eqref{eq:t2}.}
+For geometric$(K^*)$: $\langle t^2\rangle = (2-\Ks)/(\Ks)^2$
+(standard result).
+Multiplying by $(\Ks)^2$ gives~\eqref{eq:t2}. \hfill$\square$
+
+\textbf{Connection to $\eps$ and FIND-ZC58-03.}
+From FIND-ZC59-02 and FIND-ZC58-03 ($(\Ks)^2/\eps = (n-1)eF/(2n)$):
+\begin{equation}\label{eq:eps-from-seed}
+  \eps
+  \;=\; \frac{2n(\Ks)^2}{(n-1)eF}
+  \;\approx\; \frac{n(\Ks)^2\langle t^2\rangle}{(n-1)eF}
+  \quad \bigl(\text{using }(\Ks)^2\langle t^2\rangle \approx 2\bigr).
+\end{equation}
+The exact form is $2 \to 2-\Ks = (\Ks)^2\langle t^2\rangle$,
+so the seed equation connects $\eps$ to the second moment of the
+mode's first-passage distribution, weighted by $F$:
+\[
+  \eps(n-1)eF
+  \;=\; n\,(\Ks)^2\langle t^2\rangle + O\!\left((\Ks)^3\right).
+\]
+
+\textbf{Physical reading.}
+The per-mode second moment $(\Ks)^2\langle t^2\rangle$ measures
+the variance of the effective waiting time scaled to threshold
+units.  The $n$-system floor $\eps$ is the normalised aggregate
+of this variance across $n$ modes, weighted by the wave amplitude
+$F$ and modulated by the factor $e$ from the MaxEnt exponential
+distribution.  The $F$-coupling is the structural role of K14 in
+the derivation: it converts per-mode variance into system-level
+instability floor.
+
+\textbf{Status:} Near-formal.
+Equation~\eqref{eq:Hgeom}--\eqref{eq:seed} follow from standard
+geometric distribution identities plus LEM-ZC54-01.  The
+connection to $\eps$ in~\eqref{eq:eps-from-seed} is
+near-formal (exact up to $O(\Ks)$ correction); full exactness
+requires the two-multiplier derivation of CONJ-ZC59-01.
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC59-03 \quad $H_{\rm geom}$ Closed Form at T-Canonical}
+\label{sec:find03}
+%%=============================================================
+
+\needspace{9\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC59-03: Per-Mode Entropy Closed Form
+  $H_{\rm geom} = -\ln\Ks + (1-\Ks)/(n\Ks)$ ($R_0$, Exact)}]
+\textbf{Finding.}
+At the T-canonical gauge ($\Ks = 1-e^{-1/n}$, LEM-ZC54-01),
+the per-mode geometric entropy simplifies to a closed form in
+$n$ alone:
+\begin{equation}\label{eq:Hgeom-closed}
+  \Hgeom(\Ks)
+  \;=\; -\ln\Ks + \frac{1-\Ks}{n\Ks}.
+\end{equation}
+
+\textbf{Proof.}
+Starting from the standard geometric entropy
+$\Hgeom = -(1-\Ks)\ln(1-\Ks)/\Ks - \ln\Ks$
+and applying LEM-ZC54-01 ($1-\Ks = e^{-1/n}$,
+so $\ln(1-\Ks) = -1/n$):
+\begin{align*}
+  \Hgeom
+  &= -\frac{(1-\Ks)\cdot(-1/n)}{\Ks} - \ln\Ks \\
+  &= \frac{1-\Ks}{n\Ks} - \ln\Ks
+  \;=\; -\ln\Ks + \frac{1-\Ks}{n\Ks}.
+  \hfill\square
+\end{align*}
+
+\textbf{Equivalent form via $\ln(e/\Ks)$.}
+Since $\ln(e/\Ks) = 1 - \ln\Ks$:
+\begin{equation}\label{eq:Hgeom-lneKs}
+  \Hgeom
+  \;=\; \ln\!\frac{e}{\Ks} - 1 + \frac{1-\Ks}{n\Ks}.
+\end{equation}
+
+\textbf{Numerical value at T-canonical $n=8$.}
+\[
+  \Hgeom
+  \;=\; \underbrace{2.14129}_{{-\ln\Ks}}
+       +\underbrace{0.93880}_{{(1-\Ks)/(n\Ks)}}
+  \;=\; 3.08009.
+\]
+
+\textbf{Connection to FIND-ZC58-04 (near-$\pi$).}
+FIND-ZC58-04 established $\ln(e/\Ks) = 3.14129\approx\pi$ at $n=8$
+(gap $0.0096\%$).  Substituting into~\eqref{eq:Hgeom-lneKs}:
+\begin{equation}\label{eq:Hgeom-pi}
+  \Hgeom
+  \;\approx\; \pi - 1 + \frac{1-\Ks}{n\Ks}
+  \quad (n=8\text{ specific; gap }0.0096\%).
+\end{equation}
+The near-$\pi$ observation therefore lives in the first component
+of $\Hgeom$: the per-mode entropy at T-canonical gauge has a
+leading term $\ln(e/\Ks)$ that is within $0.0096\%$ of $\pi$,
+and a correction term $(1-\Ks)/(n\Ks) \approx 0.939$.
+Both~\eqref{eq:Hgeom-closed} and~\eqref{eq:Hgeom-lneKs} are
+exact; \eqref{eq:Hgeom-pi} is a $0.0096\%$ approximation
+valid at $n=8$ only.
+
+\textbf{Significance.}
+Form~\eqref{eq:Hgeom-closed} expresses $\Hgeom$ in $n$ alone,
+without $\phig$, $F$, or $e$ as inputs.  Together with
+LEM-ZC59-01 (seed equation) and CONJ-ZC59-01 (two-multiplier
+MaxEnt), it provides the per-mode entropy foundation for the
+Born-chain derivation of $\eps$.  In particular, the system
+entropy $n\,\Hgeom$ is now expressible as a T-canonical exact
+quantity, making the MaxEnt functional of CONJ-ZC59-01
+fully determined on the entropy side; the remaining open
+step (GAP-ZC59-01) is the $F$-coupling on the constraint side.
+
+\textbf{Status:} Finding.  Algebraically exact at T-canonical.
+Proof requires LEM-ZC54-01 only.
+\end{derivedbox}
+
+%%=============================================================
+\section{CONJ-ZC59-01 \quad Two-Multiplier Born-Chain Conjecture}
+\label{sec:conj01}
+%%=============================================================
+
+LEM-ZC59-01 establishes the per-mode seed equation and
+FIND-ZC59-03 closes the entropy side completely.  CONJ-ZC59-01
+proposes how to lift this to the system-level $\eps$ using the
+full Born-chain structure of $\Ztf$.
+
+\needspace{10\baselineskip}
+
+\begin{derivedbox}[title={CONJ-ZC59-01: Two-Multiplier MaxEnt
+  Derivation of $\eps$ (Near-Formal Candidate, $R_0$)}]
+\textbf{Conjecture.}
+The instability floor $\eps$ is the saddle-point value of the
+constrained entropy functional for $n$ independent geometric
+agents on $\Ztf = \mathbb{Z}_3 \times \mathbb{Z}_5$ subject to
+\textbf{two} Lagrange constraints:
+
+\begin{enumerate}[leftmargin=2em, noitemsep]
+\item $\muone$: individual mean inter-event time $= 1/\Ks$
+  (from LEM-ZC54-01: $\Ks$ is the unique fixed point of
+  $\theta = 1-e^{-D_{\rm KL}/\Dzero}$ at criticality).
+\item $\mutwo$: system wave amplitude $F = 4/\phig^2$
+  (from THM-ZC41-01: K14 enters as a structural constraint on
+  the $R_1$-layer wave, not as a free parameter).
+\end{enumerate}
+
+\textbf{Proposed form of the constrained functional.}
+For the $n$-agent Born chain with per-agent distribution
+$p(t)$:
+\begin{equation}\label{eq:L-mind}
+  \mathcal{L} \;=\; n\,\Hgeom(p)
+    - \muone\Bigl(\langle t\rangle - \tfrac{1}{\Ks}\Bigr)
+    - \mutwo\Bigl(F(p) - \tfrac{4}{\phig^2}\Bigr),
+\end{equation}
+where $F(p)$ is the wave-amplitude functional of the
+distribution $p$ (definition to be formalised using the
+$R_1$-layer wave structure from Part~D).
+
+\textbf{Saddle-point prediction.}
+At the saddle point $\partial\mathcal{L}/\partial p = 0$:
+the geometric distribution with rate $\Ks$ satisfies
+constraint~1 automatically (LEM-ZC54-01).  If the
+$\mutwo$-term can be shown to generate the factor
+$\phig^2/(2(n-1)e)$ in the $\eps$ formula, then
+FIND-ZC59-02 follows from the saddle-point condition
+without assuming Wald~K35 or Jaynes~K20.
+
+\textbf{Gap.}
+The functional $F(p)$ has not been defined from $\delta$-chain
+axioms.  Its derivation is GAP-ZC59-01 (below).  CONJ-ZC59-01
+is conditional on GAP-ZC59-01 being resolved.
+
+\textbf{Why two multipliers, not one?}
+LEM-ZC59-01 shows that a single-multiplier MaxEnt (constraint~1
+alone) gives the geometric rate $\Ks$ but does not determine
+$\eps$ — the factor $F$ is absent.  FIND-ZC58-02 (tautology)
+shows that $F$ must enter to close the triangle.
+The two-multiplier structure is therefore not a choice but a
+structural necessity: $\eps$ lives at the intersection of the
+$\Ks$-determined threshold and the $F$-determined wave amplitude.
+
+\textbf{Status:} Near-Formal Candidate.  Target for ZC60+.
+\end{derivedbox}
+
+%%=============================================================
+\section{Open Items}
+\label{sec:gaps}
+%%=============================================================
+
+\needspace{6\baselineskip}
+\begin{openqbox}[title={GAP-ZC59-01: Wave-Amplitude Functional
+  $F(p)$ from Axioms (Open)}]
+\textbf{Origin.} This paper (ZC59, Section~\ref{sec:conj01}).
+
+\textbf{Content.}
+CONJ-ZC59-01 requires a functional $F(p)$ that maps the
+Born-chain distribution $p$ to the wave amplitude
+$F = 4/\phig^2$ (K14).  This functional must be derived from
+the $R_1$-layer wave structure (Part~D, Lie Bridge) using only
+$\delta$-chain Axioms~0, 3, 6, without importing K14 as an
+assumption.
+
+\textbf{Why this is the remaining step.}
+Once $F(p)$ is defined, the saddle-point of~\eqref{eq:L-mind}
+can be computed.  If it yields $\eps = 2n(\Ks)^2/[(n-1)eF]$
+(FIND-ZC59-02), GAP-ZC54-01 closes and Jaynes~K20 becomes a
+theorem.
+
+\textbf{Candidate path.}
+The $R_1$-layer Fiedler eigenvalue $\lambda_2$ of the $\Ztf$
+Cayley graph (ZC55, ZC50) is structurally related to $F$
+through the Spectral Denominator Theorem (THM-ZC55-02).
+An axiom-level derivation of $F$ may pass through
+$\lambda_2 \to$ Wald correction $\to F$.
+
+\textbf{Status:} Open.  ZC60+ target.
+\end{openqbox}
+
+\needspace{6\baselineskip}
+\begin{openqbox}[title={GAP-ZC54-01: Jaynes K20 from Axioms
+  (Inherited Open --- Further Clarified)}]
+\textbf{Origin.} ZC38/Part~E (GAP-ZC38-01); inherited through
+ZC54, ZC58, ZC59.
+
+\textbf{Status before ZC59.}
+ZC58 reduced this to: derive $\eps$ from Born chain without
+Wald or Jaynes.  Candidate path: MaxEnt with two multipliers.
+
+\textbf{Progress in ZC59.}
+CONJ-ZC59-01 identifies both multipliers explicitly:
+$\muone$ (rate $= \Ks$, from LEM-ZC54-01) and $\mutwo$
+(wave amplitude $F$, from THM-ZC41-01).  LEM-ZC59-01 derives
+the seed equation that connects $\eps$ to the second moment
+of the mode distribution.  The remaining gap is the derivation
+of $F(p)$ as a functional (GAP-ZC59-01).
+
+\textbf{Status:} Open (further clarified).  Target: ZC60+
+via GAP-ZC59-01.
+\end{openqbox}
+
+%%=============================================================
+\section{PM-ZC59-01 \quad NotebookLM Approach Assessment}
+\label{sec:pm}
+%%=============================================================
+
+\needspace{6\baselineskip}
+\begin{openqbox}[title={PM-ZC59-01: NotebookLM Approach
+  Reproduces FIND-ZC58-02 (Phase Misalignment)}]
+\textbf{What happened.}
+A NotebookLM-generated proposal for closing GAP-ZC54-01 was
+assessed at the start of ZC59.  The proposal combined
+Jaynes~K20, Wald~K35, and K14 to derive
+$\eps = n(\Ks)^2\phig^2/[2(n-1)e]$, and separately proposed
+a Lambert~$W$ representation of $\Ks$ and a survival-probability
+argument for $e^{-1}$.
+
+\textbf{Why this is not an error but a Phase Misalignment.}
+The combination Jaynes + Wald + K14 $\to$ $\eps$ is algebraically
+valid and correct.  However, it is precisely the tautology
+already established as FIND-ZC58-02: the three identities are
+mutually equivalent given K14, so deriving one from the other
+two is circular.  The proposal does not provide a derivation
+from Axioms~0, 3, 6 without assuming Jaynes or Wald.
+
+The Lambert~$W$ component (Steps~3--4 of the proposal)
+similarly fails to introduce $F$ naturally: as ZC58's keybox
+assessment showed, the $e^{-1}$ survival argument has a $6.2\%$
+gap at $\Ks = 0.1175$, and $F$ does not appear in the geometric
+survival argument.
+
+\textbf{Preservation and value.}
+The proposal correctly identifies the direction (MaxEnt on
+$n$-simplex) and motivates the Lambert~$W$ angle exploited in
+FIND-ZC59-01.  The $W_0$ branch-point proximity found in
+FIND-ZC59-01 arose from probing the Lambert~$W$ representation,
+and this is a genuine new structural observation.
+
+\textbf{Scar tissue.}
+PM-ZC59-01 is preserved as evidence that the tautology
+trap (FIND-ZC58-02) is the primary obstacle: any approach
+that imports Jaynes or Wald as an intermediate step will
+reproduce the tautology, not close GAP-ZC54-01.
+\end{openqbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC59}]
+\textbf{R-Layer Protocol.}
+All atomic units in ZC59 live at $R_0$.  No $R_{\max}$
+measurements are used; no Born-rule crossing costs apply.
+The instability floor $\eps$ itself is an $R_0$ constant
+(Law~4 + LEM-ZC54-01 + THM-ZC54-01 chain).
+
+\medskip
+\textbf{Layer table:}
+\begin{center}
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC59-01 & $R_0$ & $0$ & LEM-ZC54-01 exact \\
+FIND-ZC59-02 & $R_0$ & $0$ & K14 (THM-ZC41-01) exact \\
+LEM-ZC59-01  & $R_0$ & $0$ & Geometric distribution axioms \\
+FIND-ZC59-03 & $R_0$ & $0$ & LEM-ZC54-01 exact (T-canonical) \\
+CONJ-ZC59-01 & $R_0$ (cand.) & $0$ & Conditional on GAP-ZC59-01 \\
+GAP-ZC59-01  & $R_0\!\to\!R_1$ & open & $F(p)$ derivation needed \\
+PM-ZC59-01   & $R_0$ & $0$ & Phase Misalignment record \\
+FIND-ZC58-03 (inherited) & $R_0$ & $0$ & Seed eq.\ from ZC58 \\
+FIND-ZC58-04 (inherited) & $R_0$ (num.) & $0$ & Near-$\pi$, $n=8$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Inherited context (not ZC59 objects):}} \\
+FIND-ZC58-02 (tautology)  & $R_0$ & $0$ & ZC58 \\
+CONJ-ZC58-01 (inherited)  & $R_0$ (cand.) & $0$ & ZC58 \\
+GAP-ZC54-01 (inherited)   & $R_0\!\to\!R_{\max}$ & open & ZC54 \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\medskip
+\textbf{Note on GAP-ZC59-01 layer assignment.}
+The functional $F(p)$ must bridge the $R_0$-layer Born-chain
+distribution and the $R_1$-layer Fiedler wave structure.
+Until this bridge is derived from axioms, GAP-ZC59-01 straddles
+$R_0$ and $R_1$.  Once the functional is formalised, the
+derivation collapses to $R_0$ (exact, cost $= 0$).
+\end{layerbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{6.8cm}
+                  >{\centering\arraybackslash}p{2.4cm}
+                  >{\raggedright\arraybackslash}p{3.5cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+FIND-ZC59-01: $W_0$ branch-point proximity $0.196\%$
+  & Exact ($R_0$) & Structural; ZC60+ entry point \\
+FIND-ZC59-02: $\eps = 2n(\Ks)^2/[(n{-}1)eF]$ (no $\phig$)
+  & Exact ($R_0$, cond.\ K14) & Simplest form \\
+LEM-ZC59-01: MaxEnt seed equation
+  & Near-Formal & Exact up to $O(\Ks)$ \\
+FIND-ZC59-03: $\Hgeom = -\ln\Ks + (1-\Ks)/(n\Ks)$ (closed form)
+  & Exact ($R_0$) & Proof: LEM-ZC54-01 only; near-$\pi$ link \\
+CONJ-ZC59-01: Two-multiplier MaxEnt derivation
+  & Near-Formal Candidate & ZC60+ target \\
+GAP-ZC59-01: $F(p)$ functional from axioms
+  & Open & ZC60+ \\
+PM-ZC59-01: NotebookLM = FIND-ZC58-02 tautology
+  & Registered & Scar tissue \\
+\midrule
+CONJ-ZC58-01 (inherited)
+  & Near-Formal Candidate & ZC60+ target \\
+FIND-ZC58-03 (inherited): seed eq.\ $(\Ks)^2/\eps=(n{-}1)eF/(2n)$
+  & Exact ($R_0$) & Foundation for LEM-ZC59-01 \\
+FIND-ZC58-04 (inherited): $\ln(e/\Ks)\approx\pi$, gap $0.0096\%$
+  & Numerical ($R_0$) & T-canonical $n=8$ specific \\
+GAP-ZC54-01 (Jaynes from axioms)
+  & Open (further clarified) & ZC60+ via GAP-ZC59-01 \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC59's Key Objects Trace Back
+  through the Z-Programme}]
+\textbf{Branch A --- Instability Floor $\eps$ chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~A} (Law~4): $D_{\rm KL} \geq \eps > 0$
+  in embodied domain; $\eps$ existence asserted.
+\item $\to$ \textbf{ZC38/CONJ-ZC38-01} (Part~E):
+  first structural derivation $\eps = \Ks T_{\rm avg}F/(2e)$;
+  Jaynes + K14 path opened.
+\item $\to$ \textbf{ZC54/COR-ZC54-01} (Part~H):
+  CONJ-ZC38-01 promoted; Wald Self-Consistency
+  (THM-ZC54-01) conditional on Jaynes.
+\item $\to$ \textbf{ZC58/FIND-ZC58-02}: tautology identified;
+  target sharpened to Born-chain derivation.
+\item $\to$ \textbf{ZC58/FIND-ZC58-03}: seed equation
+  $(\Ks)^2/\eps = (n{-}1)eF/(2n)$; cleanest Jaynes constraint form.
+\item $\to$ \textbf{ZC58/FIND-ZC58-04}: near-$\pi$ observation
+  $\ln(e/\Ks)\approx\pi$ at $n=8$ (gap $0.0096\%$); $n=8$-specific.
+\item $\to$ \textbf{ZC59/FIND-ZC59-02}: simplest form
+  $2n(\Ks)^2/[(n-1)eF]$ with no $\phig$.
+\end{itemize}
+
+\textbf{Branch B --- $K^*$ fixed-point chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~A} (Axiom~10):
+  $\theta = 1-e^{-D_{\rm KL}/\Dzero}$; threshold formula defined.
+\item $\to$ \textbf{ZC54/LEM-ZC54-01} (Part~H):
+  $\Ks$ as unique positive fixed point; exact.
+\item $\to$ \textbf{ZC58/FIND-ZC58-01}: $\Ks/\Dzero = 1/n$ exact;
+  each mode contributes $1/n$ of capacity.
+\item $\to$ \textbf{ZC59/FIND-ZC59-01}: $W_0$ branch-point
+  proximity; $\Ks$ near critical threshold of fixed-point equation.
+\item $\to$ \textbf{ZC59/LEM-ZC59-01}: geometric MaxEnt seed
+  equation; $(\Ks)^2\langle t^2\rangle = 2-\Ks$.
+\item $\to$ \textbf{ZC59/FIND-ZC59-03}: closed form
+  $\Hgeom = -\ln\Ks + (1-\Ks)/(n\Ks)$; exact proof from
+  LEM-ZC54-01 alone; entropy side of MaxEnt functional complete.
+\end{itemize}
+
+\textbf{Branch C --- Wave amplitude / K14 chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~B} (K14 empirical):
+  $F\phig^2 \approx 4$, gap $0.125\%$.
+\item $\to$ \textbf{ZC41/THM-ZC41-01} (Part~F):
+  K14 exact ($F\phig^2 = 4$, unconditional).
+\item $\to$ \textbf{ZC55/CONJ-ZC55-01}:
+  structural Wald correction via Fiedler/$|\Ztf|$; $F$
+  connected to spectral structure.
+\item $\to$ \textbf{ZC59/FIND-ZC59-02}: K14 converts
+  $\phig$-form of $\eps$ to $F$-form; $\phig$ disappears.
+\item $\to$ \textbf{ZC59/CONJ-ZC59-01}: $F$ enters as
+  second Lagrange multiplier $\mutwo$; GAP-ZC59-01 is
+  deriving the $F(p)$ functional from axioms.
+\end{itemize}
+
+\textbf{Convergence at ZC59:}
+Branches~A (instability floor), B ($K^*$ fixed point and entropy),
+and C (wave amplitude K14) converge in CONJ-ZC59-01: $\eps$ is
+the saddle-point of a MaxEnt functional with $\Ks$-rate
+constraint (Branch~B) and $F$-amplitude constraint (Branch~C),
+producing the simplest $\eps$ form (Branch~A).
+FIND-ZC59-03 closes the \emph{entropy side} of the MaxEnt
+functional exactly: $n\,\Hgeom = n(-\ln\Ks + (1-\Ks)/(n\Ks))$
+is fully determined at T-canonical.  GAP-ZC59-01 (deriving
+$F(p)$) is the one remaining step on the \emph{constraint side}.
+
+\textbf{ZC59 contribution:} Identifies two-multiplier MaxEnt
+structure; derives seed equation and closed entropy form;
+locates $\Ks$ near $W_0$ branch point; closes tautology trap;
+reveals near-$\pi$ as entropy component; names GAP-ZC59-01
+as the unique remaining step.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{The entropy side is now closed exactly;
+  $\pi$ was waiting inside all along ---
+  one functional remains between here and the proof.}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.3
+\end{document}

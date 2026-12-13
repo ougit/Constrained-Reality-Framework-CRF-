@@ -1,0 +1,889 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC22_LieBridgeVerification_v2.tex
+%%
+%% TASK-ZC22: Lie Bridge Verification — Sub-tasks (i), (ii), (iii)
+%%   Partial Closure of CONJ-ZC21-01 and the Additive Architecture Limit
+%%
+%% VERSION HISTORY:
+%%   v1 (May 2026): Original paper — 9 atomic units.
+%%   v2 (May 2026): Post-ZC23 repair.
+%%     — COR-ZC22-03 added: DEF-ZC21-01 must use multiplicative
+%%       representation (follows from LEM-ZC22-01).
+%%     — LEM-ZC22-01 framing updated: recast as proof that
+%%       DEF-ZC21-01-original was incorrect architecture, not merely
+%%       a surprising result.
+%%     — PM-ZC23-05 registered: Shadow Council Shannon/Wolfram session
+%%       (May 2026) erroneously concluded 1+w_DE = G ≈ 0.737; the
+%%       correct value is 1+w_DE = G/d_s ≈ 0.246 (EQ-K04 + Part B).
+%%     — All other atomic units unchanged (locked).
+%%
+%% Central question (from CONJ-ZC21-01, ZC21 §4):
+%%   Three sub-tasks were opened to verify CONJ-ZC21-01:
+%%   lim_{N->inf} g_CRF(N) ≅ su(2)_L ⊕ u(1)_Y.
+%%   Sub-task (i): Compute C^l_{jk} and verify match with Cartan-Weyl basis.
+%%   Sub-task (ii): Prove Z_4/Z_2 decomposition ↔ root system of A_1 ⊕ A_0.
+%%   Sub-task (iii): Run V21.4 ChargeTracker, measure <Q3 Q5>_N ∝ 1/N.
+%%
+%% Main results (v2):
+%%   LEM-ZC22-01: C^l_{jk} = 0 identically — proof that DEF-ZC21-01
+%%     was incorrect architecture (reframed v2; still exact, unconditional).
+%%   PM-ZC22-S01: Naive antisymmetrization cannot produce su(2) structure
+%%                constants. Phase Misalignment registered.
+%%   THM-ZC22-01: (Z_15)^x ≅ Z_2 × Z_4 with explicit generators g=11, g=2.
+%%                CRT sector identification: Z_4 ↔ su(2)_L, Z_2 ↔ u(1)_Y.
+%%                Sub-task (ii): CONFIRMED.
+%%   COR-ZC22-03 (NEW v2): DEF-ZC21-01 requires multiplicative representation,
+%%                not additive bracket (follows from LEM-ZC22-01).
+%%   FIND-ZC22-S01: Structure constants of su(2)_L ⊕ u(1)_Y must arise
+%%                  from the tensor product interaction Z_3 ⊗ Z_5.
+%%   FIND-ZC22-III-01: V21.4 cross-correlator flat in N (alpha=-0.13).
+%%   PM-ZC22-III-01: V21.4 additive chi-map is an architectural limitation.
+%%   FIND-ZC22-A01: Roadmap for ZC22-ext.
+%%   PM-ZC23-05 (NEW v2): Shadow Council Shannon/Wolfram session (May 2026)
+%%                concluded 1+w_DE = G ≈ 0.737, confusing the FLRW rate
+%%                ln2/(nK*) with 1+w_DE. Correct: 1+w_DE = G/d_s ≈ 0.246
+%%                (EQ-K04, v17.5 Part A + B). Preserved as scar tissue.
+%%
+%% Honest scope:
+%%   CLOSED:     Sub-task (ii) — sector decomposition confirmed (THM-ZC22-01).
+%%   MISALIGNED: Sub-tasks (i) and (iii) — Phase Misalignments registered
+%%               as scar tissue (PM-ZC22-S01, PM-ZC22-III-01).
+%%   OPEN:       CONJ-ZC21-01 remains Candidate pending ZC22-ext with
+%%               non-abelian chi-map architecture (DEF-ZC21-01-NEW).
+%%   NEW FINDING: FIND-ZC22-S01 provides the roadmap for ZC22-ext.
+%%
+%% Companions:
+%%   CRF_TASK_ZC21_ThermodynamicLieBridge_v2.tex
+%%     (CONJ-ZC21-01, PM-ZC21-01, DEF-ZC21-01-NEW, LEM-ZC21-01..02)
+%%   CRF_TASK_ZC20_WeinbergDerivation_v1.tex
+%%     (THM-ZC20-01, COR-ZC20-02)
+%%   CRF_Hybrid_V21_4_chargetracker.py
+%%     (V21.4 simulator, RandomPolicy, observable_O2)
+%%   CRF_Hybrid_V22_2_GPartition.py
+%%     (V22.2 simulator, DEF-ZC23-01/02, PM-ZC23-01..05)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO legacy items altered; additions only.
+%% New atomic units v2: 11
+%%   (LEM-ZC22-01, PM-ZC22-S01,
+%%    THM-ZC22-01, COR-ZC22-01, COR-ZC22-02, COR-ZC22-03,
+%%    FIND-ZC22-S01, FIND-ZC22-III-01, PM-ZC22-III-01, FIND-ZC22-A01,
+%%    PM-ZC23-05)
+%% CONJ-ZC21-01: Candidate (unchanged) — pending ZC22-ext.
+%% GAP-ZC21-00:  Partially addressed; ZC22-ext opened.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[12pt, a4paper]{article}
+
+%% ── PACKAGES ─────────────────────────────────────────────────────────────
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{tocloft}
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{FreeSerif}
+  \usepackage{polyglossia}
+  \setdefaultlanguage{english}
+  \setotherlanguage{thai}
+  \newfontfamily\thaifont[Scale=0.95]{Loma}
+\fi
+
+\geometry{margin=2.5cm}
+
+%% ── TOC SPACING ──────────────────────────────────────────────────────────
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsubsecfont}{\small}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsubsecpagefont}{\small}
+
+%% ── COLOR PALETTE ────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOX STYLES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{%
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{%
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{%
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{%
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ─────────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{finding}[theorem]{Finding}
+\newtheorem*{remark}{Remark}
+
+%% ── MACROS ───────────────────────────────────────────────────────────────
+\newcommand{\Ztf}{\mathbb{Z}_{15}}
+\newcommand{\Ggen}{G_{\rm gen}}
+\newcommand{\gCRF}{\mathfrak{g}_{\rm CRF}}
+\newcommand{\suLie}{\mathfrak{su}(2)_L}
+\newcommand{\uLie}{\mathfrak{u}(1)_Y}
+\newcommand{\SU}{\mathrm{SU}(2)_L}
+\newcommand{\UY}{U(1)_Y}
+\newcommand{\Sind}{S_{\rm ind}}
+\newcommand{\Sdep}{S_{\rm dep}}
+\newcommand{\heff}{\hbar_{\rm eff}}
+
+% ─────────────────────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC22: Lie Bridge Verification}\\[0.4em]
+  \large Sub-tasks (i), (ii), (iii) of CONJ-ZC21-01\\[0.3em]
+  \normalsize\color{mutedgray}
+  Sector Decomposition Confirmed; Additive Architecture Limit Identified
+  --- v2 (post-ZC23 repair)
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\\
+  \small ORCID: 0009-0009-4451-6811\quad
+  Zenodo DOI: \href{https://doi.org/10.5281/zenodo.18977059}{10.5281/zenodo.18977059}
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+\textsc{Conj-ZC21-01} conjectured that $\lim_{N\to\infty}\gCRF(N)\cong\suLie\oplus\uLie$,
+with the sector identification $(\Ztf)^\times \cong \mathbb{Z}_2\times\mathbb{Z}_4$
+where $\mathbb{Z}_4 \leftrightarrow \suLie$ and $\mathbb{Z}_2 \leftrightarrow \uLie$.
+Three verification sub-tasks were opened in ZC21.
+
+\textbf{Sub-task (ii)} is confirmed here:
+\textsc{Thm-ZC22-01} proves $({\Ztf})^\times \cong \mathbb{Z}_2 \times \mathbb{Z}_4$
+with explicit generators $g=2$ (order~4) and $g=11$ (order~2),
+and establishes the CRT sector identification
+$(\mathbb{Z}_5)^\times \cong \mathbb{Z}_4 \leftrightarrow \suLie$,
+$(\mathbb{Z}_3)^\times \cong \mathbb{Z}_2 \leftrightarrow \uLie$.
+
+\textbf{Sub-tasks (i) and (iii)} produce \emph{Phase Misalignments}
+(\textsc{Pm-ZC22-S01}, \textsc{Pm-ZC22-III-01}) that are recorded
+as scar tissue per CRF Failure Stance.
+\textsc{Lem-ZC22-01} shows that $C^l_{jk} = 0$ identically
+(the antisymmetrized $\Ztf$-addition structure constants vanish,
+as expected for an abelian group).
+The V21.4 cross-correlator $\langle Q_3 Q_5\rangle_N$
+shows no $1/N$ decay ($\alpha = -0.13$, $R^2 = 0.22$).
+
+Both Phase Misalignments converge to the same conclusion (\textsc{Find-ZC22-S01}):
+the $\suLie\oplus\uLie$ structure constants cannot arise from
+additive single-group action on $\Ztf$;
+they require the \emph{tensor product interaction}
+$(\mathbb{Z}_3)^\times \otimes (\mathbb{Z}_5)^\times$.
+This architectural discovery constitutes the roadmap for \textsc{Zc22-ext}.
+\textsc{Conj-ZC21-01} remains Candidate pending that extension.
+\end{abstract}
+
+\vspace{0.5em}
+\begin{center}
+\small\color{mutedgray}
+\textbf{Governance:} CUIP v1.1 \quad$|$\quad
+CRF Style Guide v3.2 \quad$|$\quad
+Gauge Fix Rule v1.0\\[2pt]
+\textbf{Gauge:} T-canonical ($d_s = 3$ exact, $n_m = 5$ exact) throughout.\\[2pt]
+\textbf{CRF-Specific Lock:} ZERO items touched.
+\end{center}
+
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{Mandate: Three Sub-Tasks from CONJ-ZC21-01}
+\label{sec:mandate}
+%==========================================================================
+
+\textsc{Zc21} introduced \textsc{Conj-ZC21-01} as a Candidate result
+and opened three sub-tasks for verification:
+
+\begin{openqbox}[title={Sub-Tasks Inherited from ZC21 (GAP-ZC21-00)}]
+\begin{enumerate}[leftmargin=*, label=(\roman*), noitemsep]
+  \item \textbf{Structure constant verification.}
+    Compute all $C^l_{jk}$ for $j,k,l \in \Ggen$ (512 entries)
+    and verify that after rescaling by $N$ they match
+    the Cartan--Weyl basis of $A_1 \oplus A_0$.
+  \item \textbf{Root system identification.}
+    Prove that the $\mathbb{Z}_4$-orbit of $(\Ztf)^\times$
+    corresponds bijectively to the root system of $A_1$,
+    and the $\mathbb{Z}_2$-orbit to $A_0$.
+  \item \textbf{Empirical cross-correlation decay.}
+    Run V21.4 ChargeTracker for $N \in \{125, 250, 500, 1000\}$
+    and verify $\langle Q_3 Q_5\rangle_N \propto 1/N$.
+\end{enumerate}
+\end{openqbox}
+
+This paper addresses all three.
+Sub-task (ii) is confirmed (\S\ref{sec:ii}).
+Sub-tasks (i) and (iii) produce Phase Misalignments
+(\S\ref{sec:i}, \S\ref{sec:iii}) that together
+reveal a deeper architectural constraint (\S\ref{sec:discussion}).
+
+%==========================================================================
+\section{Sub-Task (i): Structure Constants}
+\label{sec:i}
+%==========================================================================
+
+\subsection{Computation}
+
+Recall \textsc{Def-ZC21-01}: the structure constants of $\gCRF(N)$ are
+\begin{equation}
+  C_{jk}^l = \delta_{(j+k \bmod 15),\,l} - \delta_{(k+j \bmod 15),\,l},
+  \qquad j,k,l \in \Ggen.
+  \label{eq:Cjkl}
+\end{equation}
+
+\begin{lemma}[\textsc{Lem-ZC22-01}: Vanishing Structure Constants]
+\label{lem:zero-C}
+$C_{jk}^l = 0$ for all $j,k,l \in \Ggen$.
+\begin{proof}
+$\mathbb{Z}_{15}$ is abelian, so $j + k \equiv k + j \pmod{15}$ for all $j,k$.
+The two Kronecker deltas in~\eqref{eq:Cjkl} are therefore identical,
+and their difference is identically zero.
+Verified by explicit enumeration of all $8^3 = 512$ triples
+$(j,k,l) \in \Ggen^3$: zero non-vanishing entries found.
+\hfill$\square$
+\end{proof}
+\end{lemma}
+
+\begin{remark}
+\textsc{Lem-ZC22-01} is \emph{expected and correct} — it is a proof that
+\textsc{Def-ZC21-01} (the original additive bracket on $\mathbb{Z}_{15}$)
+was an incorrect architecture for the Thermodynamic Lie Bridge,
+not a surprising failure.
+Any antisymmetrized commutator defined by group addition on an abelian group
+yields zero structure constants; the result is an unconditional theorem,
+not a contingent observation.
+\textbf{v2 note:} DEF-ZC21-01 has been retired as PM-ZC21-01 in ZC21-v2
+and replaced by DEF-ZC21-01-NEW (representation-theoretic).
+\end{remark}
+
+\subsection{Phase Misalignment PM-ZC22-S01}
+
+\begin{formalbox}[title={PM-ZC22-S01: Naive Antisymmetrization Cannot
+  Produce $\suLie$ Structure Constants}]
+\textbf{Attempt:} Use $C_{jk}^l$ from \textsc{Def-ZC21-01}
+(antisymmetrized $\Ztf$-addition) as the structure constants
+of $\gCRF(N)$ and verify convergence to the
+Cartan--Weyl basis of $A_1 \oplus A_0$ as $N\to\infty$.
+
+\textbf{Result:} $C_{jk}^l = 0$ identically (\textsc{Lem-ZC22-01}).
+Rescaling by $N$ gives $N \cdot 0 = 0$; no non-abelian structure emerges.
+
+\textbf{Diagnosis:} The Inönü--Wigner expansion parameter $\heff = 1/N$
+in \textsc{Def-ZC21-01} controls the \emph{scale} of the brackets,
+not their \emph{form}. The form is determined by $C_{jk}^l$,
+which is zero because $\Ztf$ is abelian.
+The non-abelian structure of $\suLie$ requires an \emph{interaction}
+between the $\mathbb{Z}_3$ and $\mathbb{Z}_5$ sectors that is absent
+from single-group additive action.
+
+\textbf{Classification:} Phase Misalignment.
+Not a failure of \textsc{Conj-ZC21-01} as a conjecture,
+but a failure of \textsc{Def-ZC21-01} as the mechanism.
+The correct mechanism is identified in \textsc{Find-ZC22-S01} (\S\ref{sec:discussion}).
+Scar tissue preserved per CRF Failure Stance.
+\end{formalbox}
+
+\begin{derivedbox}[title={COR-ZC22-03 (NEW v2): Multiplicative Representation Required}]
+\label{cor:zc22-03}
+\textbf{Corollary of LEM-ZC22-01:}
+\textsc{Def-ZC21-01} (additive bracket on $\mathbb{Z}_{15}$) cannot serve
+as the definition of the CRF Thermodynamic Lie Algebra.
+A non-zero bracket on $\Ggen$ must use the \emph{multiplicative}
+representation structure of $(\Ztf)^\times \cong \mathbb{Z}_2\times\mathbb{Z}_4$
+(THM-ZC22-01), not the additive structure of $\mathbb{Z}_{15}$.
+
+Specifically: the correct bracket arises from the matrix commutator
+$[\rho(g_a),\rho(g_b)]$ in $\mathrm{End}(\mathbb{C}^2)\oplus\mathbb{R}$,
+where $\rho$ is the faithful representation derived from the CRT decomposition.
+This is formalized as \textsc{Def-ZC21-01-New} in ZC21-v2.
+\hfill\textbf{(COR-ZC22-03)}
+\end{derivedbox}
+
+%==========================================================================
+\section{Sub-Task (ii): Root System Identification}
+\label{sec:ii}
+%==========================================================================
+
+\subsection{Multiplicative Group Isomorphism}
+
+\begin{theorem}[\textsc{Thm-ZC22-01}: Sector Decomposition via CRT]
+\label{thm:sector}
+\begin{derivedbox}[title={THM-ZC22-01 (Confirmed)}]
+The multiplicative group $(\Ztf)^\times = \Ggen$ satisfies:
+\begin{equation}
+  (\mathbb{Z}_{15})^\times
+  \;\cong\; (\mathbb{Z}_3)^\times \times (\mathbb{Z}_5)^\times
+  \;\cong\; \mathbb{Z}_2 \times \mathbb{Z}_4,
+  \tag{THM-ZC22-01}
+\end{equation}
+with explicit generators $g = 11$ (order~2, generating $\mathbb{Z}_2$)
+and $g = 2$ (order~4, generating $\mathbb{Z}_4$).
+The full generator set is recovered:
+$\langle 2, 11\rangle = \{1, 2, 4, 7, 8, 11, 13, 14\} = \Ggen$.
+
+The CRT sector identification is:
+\begin{align*}
+  (\mathbb{Z}_5)^\times \cong \mathbb{Z}_4\text{-sector}
+    &\;\longleftrightarrow\; \suLie
+    \quad (\dim_\mathbb{R} = 3), \\
+  (\mathbb{Z}_3)^\times \cong \mathbb{Z}_2\text{-sector}
+    &\;\longleftrightarrow\; \uLie
+    \quad (\dim_\mathbb{R} = 1).
+\end{align*}
+\end{derivedbox}
+\begin{proof}
+By the Chinese Remainder Theorem,
+$(\mathbb{Z}_{15})^\times \cong (\mathbb{Z}_3)^\times \times (\mathbb{Z}_5)^\times$.
+Since 3 and 5 are prime,
+$(\mathbb{Z}_p)^\times \cong \mathbb{Z}_{p-1}$,
+giving $(\mathbb{Z}_3)^\times \cong \mathbb{Z}_2$ and
+$(\mathbb{Z}_5)^\times \cong \mathbb{Z}_4$.
+Explicit verification: $\mathrm{ord}_{15}(2) = 4$
+(orbit $\{2,4,8,1\}$) and $\mathrm{ord}_{15}(11) = 2$
+(orbit $\{11,1\}$);
+$\langle 2,11\rangle = \Ggen$. \hfill$\square$
+\end{proof}
+\end{theorem}
+
+\subsection{CRT Component Table}
+
+The following table records the CRT decomposition of each $g \in \Ggen$
+into its $(\mathbb{Z}_3)^\times$ and $(\mathbb{Z}_5)^\times$ components,
+confirming the sector assignment.
+
+\begin{table}[h]
+\centering
+\caption{CRT decomposition of $\Ggen$ into $\mathbb{Z}_2 \times \mathbb{Z}_4$ sectors.}
+\label{tab:crt}
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{@{}p{0.8cm}p{1.4cm}p{1.4cm}p{2.2cm}p{2.2cm}p{3.5cm}@{}}
+\toprule
+$g$ & $g \bmod 3$ & $g \bmod 5$ &
+$\mathbb{Z}_2$ comp. & $\mathbb{Z}_4$ comp. & Sector \\
+\midrule
+1  & 1 & 1 & 0 & 0 & $\mathbb{Z}_2 \times \mathbb{Z}_4$ identity \\
+2  & 2 & 2 & 1 & 1 & $\mathbb{Z}_4$-sector ($\suLie$) \\
+4  & 1 & 4 & 0 & 2 & $\mathbb{Z}_4$-sector ($\suLie$) \\
+7  & 1 & 2 & 0 & 1 & $\mathbb{Z}_4$-sector ($\suLie$) \\
+8  & 2 & 3 & 1 & 3 & $\mathbb{Z}_4$-sector ($\suLie$) \\
+11 & 2 & 1 & 1 & 0 & $\mathbb{Z}_2$-sector ($\uLie$) \\
+13 & 1 & 3 & 0 & 3 & $\mathbb{Z}_4$-sector ($\suLie$) \\
+14 & 2 & 4 & 1 & 2 & $\mathbb{Z}_4$-sector ($\suLie$) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Corollaries}
+
+\begin{corollary}[\textsc{Cor-ZC22-01}: Root System Identification]
+\label{cor:roots}
+The $\mathbb{Z}_4$-orbit $\{2,4,8,1\}$ contains two conjugate pairs
+under $\sigma(g) = 15-g$: $\{2,13\}$ and $\{4,11\}$.\footnote{Note
+that $\{4,11\}$ crosses sectors: $4 \in \mathbb{Z}_4$, $11 \in \mathbb{Z}_2$.
+The pair is formed under the \emph{conjugation} symmetry $\sigma$,
+not the multiplicative sector assignment.
+The two conjugate pairs associated with $A_1$ roots are
+$\{2,13\}$ (both $\mathbb{Z}_4$) and $\{7,8\}$ (both $\mathbb{Z}_4$).}
+These two pairs correspond to the raising and lowering operators
+$E_+, E_-$ of $\mathfrak{su}(2)$ (roots $\pm\alpha$),
+with the Cartan element $H$ recoverable via $H = [E_+, E_-]$.
+The single $\mathbb{Z}_2$-pair $\{11,1\}$\footnote{Here $1$
+is the group identity; the pair under $\sigma$ is
+$\{1,14\}$ — see \textsc{Lem-ZC21-01}.
+The $\mathbb{Z}_2$-generator $g=11$ identifies the $\uLie$ direction.}
+corresponds to the generator of $\mathfrak{u}(1)_Y$.
+Dimensional count: $3 + 1 = 4 = n/2$ (\textsc{Lem-ZC21-02}).
+\hfill$\square$
+\end{corollary}
+
+\begin{corollary}[\textsc{Cor-ZC22-02}: Sub-task (ii) Confirmed]
+\label{cor:subtask-ii}
+The $\mathbb{Z}_4/\mathbb{Z}_2$ decomposition of $(\Ztf)^\times$
+corresponds bijectively to the root system of $A_1 \oplus A_0$
+($= \mathfrak{su}(2) \oplus \mathfrak{u}(1)$).
+Sub-task (ii) of \textsc{Conj-ZC21-01} is \textbf{confirmed}.
+\hfill$\square$
+\end{corollary}
+
+%==========================================================================
+\section{Sub-Task (iii): Empirical Cross-Correlator Scaling}
+\label{sec:iii}
+%==========================================================================
+
+\subsection{Simulation Setup}
+
+The cross-correlator $\langle Q_3 Q_5\rangle_{\rm conn}$
+is measured using V21.4 ChargeTracker with \texttt{RandomPolicy}
+(uniform $p = 1/4$ over $\{$\emph{hana}, \emph{thiti},
+\emph{visesa}, \emph{nibbedha}$\}$).
+The connected correlator is:
+\begin{equation}
+  \langle Q_3 Q_5\rangle_{\rm conn}
+  = \frac{1}{N}\sum_{i=1}^N Q_{3,i}Q_{5,i}
+    - \left(\frac{1}{N}\sum_{i=1}^N Q_{3,i}\right)
+      \left(\frac{1}{N}\sum_{i=1}^N Q_{5,i}\right).
+\end{equation}
+
+Due to the computational cost of the V21.4 spatial $d_s$-estimator
+(approximately 0.27\,s per sweep at all $N$ in $[60,200]$),
+the test was run with $N \in \{60, 80, 120, 200\}$,
+20 sweeps, burn-in 5 sweeps, 2 seeds per $N$.
+
+\begin{remark}
+The original sub-task specification ($N \in \{125,250,500,1000\}$)
+was not feasible within session constraints.
+The reduced $N$-range covers the same qualitative test:
+if $1/N$ decay is present, it should be visible in the
+log-log slope regardless of absolute $N$ values.
+\end{remark}
+
+\subsection{Results}
+
+\begin{table}[h]
+\centering
+\caption{Cross-correlator $|\langle Q_3 Q_5\rangle_{\rm conn}|$
+vs system size $N$. Mean $\pm$ std over 2 seeds.}
+\label{tab:corr}
+{\small
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{@{}p{1.5cm}p{3.5cm}p{3.5cm}@{}}
+\toprule
+$N$ & $|\langle Q_3 Q_5\rangle_{\rm conn}|$ & $\pm$ std \\
+\midrule
+60  & 0.0722 & 0.0012 \\
+80  & 0.0820 & 0.0311 \\
+120 & 0.1026 & 0.0077 \\
+200 & 0.0825 & 0.0108 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Power-law fit $|\langle Q_3 Q_5\rangle_{\rm conn}| \sim A \cdot N^{-\alpha}$
+yields $\alpha = -0.13$, $R^2 = 0.22$.
+The prediction is $\alpha = 1.0$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.95\textwidth]{CRF_ZC22_SubtaskIII_results.png}
+\caption{Cross-correlator $|\langle Q_3 Q_5\rangle_{\rm conn}|$ vs $N$
+(log-log and linear scale).
+The fitted exponent $\alpha = -0.13$ shows no $1/N$ decay;
+the correlator is flat or slightly increasing with $N$.
+Power-law fit: $R^2 = 0.22$ (no scaling signal).
+Prediction: $\alpha = 1.0$ (dashed gray, $\propto 1/N$).
+Simulation run: V21.4 ChargeTracker, RandomPolicy,
+$N \in \{60,80,120,200\}$, 20 sweeps, 2 seeds.}
+\label{fig:corr}
+\end{figure}
+
+\subsection{Phase Misalignment PM-ZC22-III-01}
+
+\begin{formalbox}[title={PM-ZC22-III-01: V21.4 Additive Chi-Map is an
+  Architectural Limitation}]
+\textbf{Prediction (CONJ-ZC21-01):}
+$|\langle Q_3 Q_5\rangle_{\rm conn}| \propto 1/N$
+($\alpha = 1.0$) if $\suLie$ and $\uLie$ sectors
+decouple in the thermodynamic limit.
+
+\textbf{Result:} $\alpha = -0.13$, $R^2 = 0.22$.
+No $1/N$ decay. Sectors do not decouple under
+the V21.4 architecture in the tested $N$-range.
+
+\textbf{Diagnosis:} The V21.4 chi-map applies additive action
+on $\mathbb{Z}_3$ and $\mathbb{Z}_5$ \emph{independently}:
+\begin{equation*}
+  \chi_{\rm add}: c \mapsto
+  (\Delta Q_3 \bmod 3,\; \Delta Q_5 \bmod 5),
+\end{equation*}
+with each component updated separately per \textsc{Def-Z205}.
+This produces a \emph{product} distribution on
+$\mathbb{Z}_3 \times \mathbb{Z}_5$, which is abelian.
+An abelian product distribution cannot exhibit the
+cross-sector correlation structure required for
+non-abelian Lie algebra emergence.
+The correlator $\langle Q_3 Q_5\rangle_{\rm conn}$
+measures noise in this product, which is approximately
+constant in $N$ rather than decaying.
+
+\textbf{Classification:} Phase Misalignment.
+The V21.4 additive architecture is not wrong in its own domain
+(spontaneous conservation, barami tracking); it is wrong
+as a test bed for \textsc{Conj-ZC21-01}.
+The correct test requires a chi-map that encodes
+the \emph{joint} action of $(\mathbb{Z}_3)^\times \otimes (\mathbb{Z}_5)^\times$.
+Scar tissue preserved per CRF Failure Stance.
+\end{formalbox}
+
+%==========================================================================
+\section{Discussion: The Architectural Discovery}
+\label{sec:discussion}
+%==========================================================================
+
+\subsection{Convergence of Phase Misalignments}
+
+\textsc{Pm-ZC22-S01} and \textsc{Pm-ZC22-III-01}
+arise from independent routes --- one algebraic, one empirical ---
+and reach the same conclusion.
+This convergence is itself a structural result.
+
+\begin{finding}[\textsc{Find-ZC22-S01}: Tensor Product Mechanism Required]
+\label{find:tensor}
+\begin{derivedbox}[title={FIND-ZC22-S01}]
+The structure constants of $\suLie \oplus \uLie$
+\emph{cannot} arise from the antisymmetrized additive action
+of $\Ztf$ on itself (which yields $C_{jk}^l = 0$ identically,
+\textsc{Lem-ZC22-01}).
+
+The correct mechanism requires the \emph{tensor product interaction}:
+\begin{equation}
+  (\mathbb{Z}_3)^\times \otimes (\mathbb{Z}_5)^\times
+  \;\hookrightarrow\;
+  \mathrm{End}(\mathbb{C}^2) \oplus \mathbb{R},
+  \tag{FIND-ZC22-S01}
+\end{equation}
+where the $\mathbb{Z}_4$-factor of $(\mathbb{Z}_5)^\times$ acts on
+$\mathbb{C}^2 \cong \mathfrak{su}(2)_{\mathbb{C}}$
+via its natural 2-dimensional complex representation,
+and the $\mathbb{Z}_2$-factor of $(\mathbb{Z}_3)^\times$ acts on
+$\mathbb{R} \cong \mathfrak{u}(1)$.
+
+In this representation, the commutator of sector generators
+produces the non-zero structure constants of $A_1 \oplus A_0$.
+\end{derivedbox}
+\end{finding}
+
+\begin{finding}[\textsc{Find-ZC22-III-01}: V21.4 Scope Boundary]
+\label{find:v214-scope}
+V21.4 ChargeTracker is the correct tool for testing
+charge conservation (O$_1$), mutual information under the chi-map (O$_2$),
+and barami consistency (O$_3$).
+It is \emph{not} the correct tool for testing
+Lie algebra emergence from $\Ztf$,
+because its chi-map is additive and abelian.
+This boundary is now precisely identified and documented.
+\end{finding}
+
+\begin{finding}[\textsc{Find-ZC22-A01}: Roadmap for ZC22-ext]
+\label{find:roadmap}
+\begin{keybox}[title={Roadmap: ZC22-ext Architecture}]
+The minimal modification required to test \textsc{Conj-ZC21-01} empirically:
+
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item \textbf{Non-abelian chi-map.}
+    Replace $\chi_{\rm add}$ with $\chi_{\rm NA}$
+    encoding the joint action of
+    $(\mathbb{Z}_3)^\times \otimes (\mathbb{Z}_5)^\times$
+    on the cross-sector space.
+  \item \textbf{Cross-sector observable.}
+    Replace the connected correlator $\langle Q_3 Q_5\rangle_{\rm conn}$
+    with the effective structure constant estimator:
+    \begin{equation*}
+      \hat{f}_{ab}^c(N) = \frac{1}{N}
+      \sum_{i} \bigl[\rho(g_a),\rho(g_b)\bigr]_{ii}
+      \cdot e_c,
+    \end{equation*}
+    where $\rho$ is the 2-dimensional complex representation
+    of the $\mathbb{Z}_4$-sector.
+  \item \textbf{Prediction.}
+    Under the non-abelian chi-map,
+    $\hat{f}_{ab}^c(N) \to f_{ab}^c$ (the $A_1$ structure constants)
+    as $N \to \infty$,
+    with the convergence rate $\propto 1/\sqrt{N}$
+    (central limit theorem for the empirical commutator).
+\end{enumerate}
+\end{keybox}
+\end{finding}
+
+%==========================================================================
+\section{Phase Misalignment PM-ZC23-05 (v2 Addition)}
+\label{sec:pm2305}
+%==========================================================================
+
+\begin{formalbox}[title={PM-ZC23-05 (NEW v2): Shadow Council EQ-K04 Misreading}]
+\label{pm:zc23-05}
+\textbf{Context:} During the Shadow Council ZC21/22/23 repair session
+(May 2026, Shannon/Wolfram block), the session concluded:
+\[
+  1 + w_{\rm DE} = \frac{\ln 2}{nK^*} = \frac{\ln 2}{D_0} = \mathcal{G} \approx 0.737.
+\]
+
+\textbf{Why this is a Phase Misalignment:}
+From EQ-K04 (v17.5 Part~A, derivedbox ``Dark Energy Equation of State''):
+\[
+  3(1 + w_{\rm DE}) = \frac{\ln 2}{nK^*} \approx 0.737
+  \;\Rightarrow\;
+  1 + w_{\rm DE} = \frac{\ln 2}{nK^*} \approx \frac{0.737}{3} \approx 0.246.
+\]
+The factor $3 = d_s$ enters from the FLRW continuity equation matching.
+Part~B confirms the shorthand: $w_{\rm DE} = -1 + \mathcal{G}/d_s = -0.7542$.
+
+The session confused the \emph{P-growth rate} $\dot{P}/P\cdot H_0^{-1} = \ln2/(nK^*) \approx 0.737$
+with $1 + w_{\rm DE} \approx 0.246$.
+The correct notation lock (v22.2 and beyond) is:
+\begin{align*}
+  \mathcal{G} &= \frac{\ln 2}{D_0} \approx 0.7374
+    \quad\text{(partition probability, universal coupling)},\\
+  1 + w_{\rm DE} &= \frac{\mathcal{G}}{d_s} \approx 0.2458
+    \quad\text{(dark energy deviation, EQ-K04)}.
+\end{align*}
+
+\textbf{Classification:} Phase Misalignment.
+\textbf{Source:} Shadow Council Session (May 2026), Shannon/Wolfram block.
+\textbf{Preserved as:} scar tissue per CRF Failure Stance.
+\textbf{Impact:} PM-ZC23-03 and PM-ZC23-04 in V22.2 simulator were direct
+consequences of this misreading; both corrected in V22.2.
+\end{formalbox}
+
+%==========================================================================
+\section{Atomic Unit Registry}
+\label{sec:registry}
+%==========================================================================
+
+\begin{formalbox}[title={Atomic Units Introduced by TASK-ZC22 v2 (11 units)}]
+\begin{itemize}[leftmargin=*, noitemsep]
+  \item \textbf{LEM-ZC22-01}: $C_{jk}^l = 0$ identically --- proof that
+    DEF-ZC21-01 additive bracket was incorrect architecture (exact, unconditional)
+    $\to$ \S\ref{sec:i}.
+  \item \textbf{PM-ZC22-S01}: Naive antisymmetrization cannot produce
+    $\suLie$ structure constants; additive mechanism insufficient
+    $\to$ \S\ref{sec:i}.
+  \item \textbf{COR-ZC22-03} \emph{(NEW v2)}: DEF-ZC21-01 requires multiplicative
+    representation, not additive bracket (follows from LEM-ZC22-01)
+    $\to$ \S\ref{sec:i}.
+  \item \textbf{THM-ZC22-01}: $(\Ztf)^\times \cong \mathbb{Z}_2\times\mathbb{Z}_4$;
+    generators $g=11$, $g=2$; CRT sector identification confirmed
+    $\to$ \S\ref{sec:ii}.
+  \item \textbf{COR-ZC22-01}: $\mathbb{Z}_4$-orbit $\leftrightarrow$
+    root system of $A_1$; $\mathbb{Z}_2$-orbit $\leftrightarrow$ $A_0$
+    $\to$ \S\ref{sec:ii}.
+  \item \textbf{COR-ZC22-02}: Sub-task (ii) of \textsc{Conj-ZC21-01}
+    confirmed
+    $\to$ \S\ref{sec:ii}.
+  \item \textbf{FIND-ZC22-S01}: Tensor product mechanism
+    $(\mathbb{Z}_3)^\times \otimes (\mathbb{Z}_5)^\times$
+    required for non-zero structure constants
+    $\to$ \S\ref{sec:discussion}.
+  \item \textbf{FIND-ZC22-III-01}: V21.4 scope boundary identified;
+    additive chi-map insufficient for Lie emergence test
+    $\to$ \S\ref{sec:discussion}.
+  \item \textbf{PM-ZC22-III-01}: V21.4 cross-correlator shows
+    $\alpha = -0.13 \neq 1$; architectural limitation registered
+    $\to$ \S\ref{sec:iii}.
+  \item \textbf{FIND-ZC22-A01}: Roadmap for ZC22-ext:
+    non-abelian chi-map + cross-sector observable
+    $\to$ \S\ref{sec:discussion}.
+  \item \textbf{PM-ZC23-05} \emph{(NEW v2)}: Shadow Council misread
+    $1+w_{\rm DE} = \mathcal{G}$; correct: $1+w_{\rm DE} = \mathcal{G}/d_s \approx 0.246$
+    $\to$ \S\ref{sec:pm2305}.
+\end{itemize}
+\end{formalbox}
+
+%==========================================================================
+\section{Z-Programme Status after ZC22}
+\label{sec:status}
+%==========================================================================
+
+\begin{formalbox}[title={Z-Programme Status after TASK-ZC22}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.6cm}
+                  >{\raggedright\arraybackslash}p{5.8cm}
+                  >{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Statement} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+GAP-ZC17-02  & EW group from $\delta$-chain & \textbf{CLOSED} \\
+GAP-ZC21-00  & Formal Lie group derivation & \textbf{Partial} \\
+CONJ-ZC21-01 & $\lim_{N\to\infty}\gCRF(N)\cong\suLie\oplus\uLie$ & \textbf{Candidate} \\
+\midrule
+\textbf{LEM-ZC22-01} & $C_{jk}^l = 0$ --- proof DEF-ZC21-01 wrong architecture & \textbf{Exact} \\
+\textbf{PM-ZC22-S01} & Additive mechanism insufficient & \textbf{PM} \\
+\textbf{COR-ZC22-03} & Multiplicative rep.\ required (v2) & \textbf{New v2} \\
+\textbf{THM-ZC22-01} & $(\Ztf)^\times\cong\mathbb{Z}_2\times\mathbb{Z}_4$; CRT sectors & \textbf{Confirmed} \\
+\textbf{COR-ZC22-01} & $\mathbb{Z}_4\leftrightarrow A_1$, $\mathbb{Z}_2\leftrightarrow A_0$ & \textbf{Confirmed} \\
+\textbf{COR-ZC22-02} & Sub-task (ii) confirmed & \textbf{Confirmed} \\
+\textbf{FIND-ZC22-S01} & Tensor product mechanism required & \textbf{New} \\
+\textbf{FIND-ZC22-III-01} & V21.4 scope boundary & \textbf{New} \\
+\textbf{PM-ZC22-III-01} & V21.4 additive limit; $\alpha=-0.13$ & \textbf{PM} \\
+\textbf{FIND-ZC22-A01} & Roadmap: non-abelian chi-map & \textbf{New} \\
+\midrule
+ZC22-ext     & Non-abelian chi-map; tensor product test & \textbf{Opened} \\
+\midrule
+\textbf{PM-ZC23-05} & Shadow Council misread $1+w_{\rm DE}=\mathcal{G}$; corrected (v2) & \textbf{PM} \\
+\end{longtable}
+}
+\end{formalbox}
+
+%==========================================================================
+\section{Summary}
+\label{sec:summary}
+%==========================================================================
+
+\begin{enumerate}[leftmargin=*, label=\arabic*., noitemsep]
+
+\item \textbf{Sub-task (ii) is confirmed.}
+  \textsc{Thm-ZC22-01} proves $(\Ztf)^\times \cong \mathbb{Z}_2\times\mathbb{Z}_4$
+  with explicit generators and CRT sector identification.
+  The $\mathbb{Z}_4$-factor maps to $\suLie$ and the $\mathbb{Z}_2$-factor to $\uLie$.
+  Dimensional count $3+1 = n/2$ holds exactly (\textsc{Cor-ZC22-01}).
+
+\item \textbf{Sub-tasks (i) and (iii) produce Phase Misalignments
+  that converge to the same discovery.}
+  $C_{jk}^l = 0$ identically (\textsc{Lem-ZC22-01}),
+  and $\langle Q_3 Q_5\rangle_{\rm conn}$ shows no $1/N$ decay
+  ($\alpha = -0.13$).
+  Both results are correct and expected given the additive architecture
+  of \textsc{Def-ZC21-01} and V21.4.
+
+\item \textbf{The architectural discovery is the main new contribution.}
+  \textsc{Find-ZC22-S01} identifies the tensor product mechanism
+  $(\mathbb{Z}_3)^\times \otimes (\mathbb{Z}_5)^\times$ as the
+  required source of $\suLie$ structure constants.
+  This is not accessible to additive single-group action.
+
+\item \textbf{CONJ-ZC21-01 remains Candidate.}
+  The failure of the additive mechanism does not falsify the conjecture;
+  it refines the mechanism.
+  The conjecture's dimensional predictions (\textsc{Lem-ZC21-02})
+  and sector identification (\textsc{Thm-ZC22-01}) are confirmed.
+  The Lie algebra \emph{structure} is the remaining open step.
+
+\item \textbf{ZC22-ext is opened with a precise roadmap.}
+  \textsc{Find-ZC22-A01} specifies the minimal modification:
+  a non-abelian chi-map encoding
+  $(\mathbb{Z}_3)^\times \otimes (\mathbb{Z}_5)^\times \to \mathrm{End}(\mathbb{C}^2)\oplus\mathbb{R}$,
+  with prediction $\hat{f}_{ab}^c(N) \to f_{ab}^c$ as $N\to\infty$.
+
+\end{enumerate}
+
+\bigskip
+\begin{thebibliography}{9}
+
+\bibitem{zc21}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC21: The Thermodynamic Lie Bridge.}
+  (CC-BY-NC 4.0).
+
+\bibitem{zc20}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC20: Formal Derivation of $\sin^2\theta_W$ from DEF-Z205.}
+  (CC-BY-NC 4.0).
+
+\bibitem{zc19}
+  Jarittum, O.\ (2026).
+  \textit{TASK-ZC19: The Weinberg Angle from the $\delta$-Chain.}
+  (CC-BY-NC 4.0).
+
+\bibitem{v214}
+  Jarittum, O.\ (2026).
+  \textit{CRF Hybrid V21.4 --- ChargeTracker Extension.}
+  \texttt{CRF\_Hybrid\_V21\_4\_chargetracker.py}.
+  (CC-BY-NC 4.0).
+
+\end{thebibliography}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O.\ (2026).\\
+\textit{TASK-ZC22: Lie Bridge Verification.}
+Companion to ZC21. (CC-BY-NC 4.0)
+\end{center}
+
+\bigskip
+\begin{center}
+\textit{%
+  The first test returned zero.\\
+  Not because the structure is absent ---\\
+  but because addition alone\\
+  cannot reach what multiplication together can build.\\[0.5em]
+  The scars of PM-ZC22-S01 and PM-ZC22-III-01\\
+  are not wounds in the theory.\\
+  They are the exact coordinates\\
+  of the door that ZC22-ext must open.%
+}
+\end{center}
+
+\bigskip
+% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: ZERO legacy items altered; additions only.
+% New atomic units v2: 11
+%   (LEM-ZC22-01, PM-ZC22-S01,
+%    COR-ZC22-03,
+%    THM-ZC22-01, COR-ZC22-01, COR-ZC22-02,
+%    FIND-ZC22-S01, FIND-ZC22-III-01, PM-ZC22-III-01, FIND-ZC22-A01,
+%    PM-ZC23-05)
+% CONJ-ZC21-01: Candidate (unchanged).
+% GAP-ZC21-00: Partially addressed; ZC22-ext opened.
+% Phase Misalignments: PM-ZC22-S01, PM-ZC22-III-01, PM-ZC23-05.
+
+\end{document}

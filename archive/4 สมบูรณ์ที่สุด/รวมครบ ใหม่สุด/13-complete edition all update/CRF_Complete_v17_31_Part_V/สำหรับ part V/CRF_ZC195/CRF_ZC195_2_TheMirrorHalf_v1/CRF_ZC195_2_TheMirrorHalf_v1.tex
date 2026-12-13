@@ -1,0 +1,1380 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC195_2_TheMirrorHalf_v1.tex
+%%
+%% TASK-ZC195: the four grade terms of the K35 budget at the canonical
+%%   gauge are 0, 21, 36, 15 -- and all four are triangular numbers
+%%   (T_0, T_6, T_8, T_5). This paper asks what condition each
+%%   triangularity IS, written as an identity in (d_s, n), and finds
+%%   that two of the four conditions are registered selectors of the
+%%   framework: grade one gives the half-powerset identity, the top
+%%   grade gives the Key Identity. The remaining non-trivial one is the
+%%   grade-two condition -- which is exactly GAP-ZC192-01.
+%%   Pure-algebra paper. PWA-23 strictly observed: NO scan over d_s;
+%%   every general claim is a symbolic factorisation with n carried as a
+%%   FREE symbol, and n = 2^{d_s} imposed only where declared.
+%%   FORM-2LAYER: section ORDER and the internal format of the three
+%%   canonical sections opened in source (ZC191, ZC194) before writing.
+%%
+%% Central results:
+%%   THM-ZC195-01 : (grade-triangularity theorem, Exact) For each grade
+%%                  of the K35 budget, the condition w_k = T_m with m a
+%%                  structurally named index factorises as follows:
+%%                    k = 0      : 0 = T_0, unconditional
+%%                    k = 1      : w_1 = T_{2 d_s}  <=>  n = 2 d_s + 2
+%%                                 = the half-powerset identity
+%%                    k = 2      : w_2 = T_n  <=>  2 d_s(d_s-1)(n-2)
+%%                                 = n(n+1), a curve NOT in the selector
+%%                                 registry
+%%                    k = d_s    : w_top = T_{n_m}  <=>  n_m = 2 d_s - 1
+%%                                 <=>  3 d_s = 2^{d_s} + 1
+%%                                 = the KEY IDENTITY
+%%                  The selector arrives once per grade, and the grades
+%%                  do not all get the same one.
+%%   COR-ZC195-01 : the fifteen-coincidence is forced. w_top = d_s n_m
+%%                  identically, and |Z15| = T_{n_m} (THM-Z101); the two
+%%                  are equal precisely when the Key Identity holds.
+%%                  The E4 demotion of this value match stands as an
+%%                  EVIDENTIAL verdict; the DERIVATIONAL content it
+%%                  discarded is recovered here as a reach record
+%%                  (PWA-43 Type 3). Corrects the characterisation in
+%%                  PM-ZC193-01 ("no forced relation").
+%%   OBS-ZC195-01 : coat ambiguity of the triangular index. For grade
+%%                  one, {2 d_s, n-2} give the SAME condition and
+%%                  {n_m + 1} gives a different one. Reported, not
+%%                  resolved by choosing (OBS-ZC191-01 pattern).
+%%   OBS-ZC195-02 : two species of root. ZC191 located agreements at the
+%%                  rational layer with root (d_s - 3) and the
+%%                  exponential a passenger. Not every agreement in this
+%%                  arc is of that species: w_2 + w_top - w_1 versus
+%%                  n_m(n_m+1) has root (n - 2^{d_s}) instead. The
+%%                  corpus has named only one of the two.
+%%   REACH-ZC195-01 : reach record under PWA-43 Type 3. Nothing promoted.
+%%
+%% Gap-status changes:
+%%   GAP-ZC192-01: NARROWED (not closed). The question is no longer
+%%     "why do two counts agree at 36" but "why is the grade-two
+%%     triangularity curve not a registered selector when the grade-one
+%%     and top-grade ones are".
+%%   GAP-ZC195-01: OPENED -- is total triangularity of the grade
+%%     decomposition equivalent to the CONJUNCTION of the selector
+%%     family? If yes, the six-member family is the grade decomposition
+%%     of a single condition. Not claimed here.
+%%
+%% [VERIFICATION SUMMARY]
+%%   All symbolic, machine-verified (sympy, exact rational arithmetic,
+%%   n carried free):
+%%     2 w_1   - 2 T_{2 d_s} = -2 d_s (2 d_s - n + 2)
+%%     2 w_top - 2 T_{n_m}   = -(d_s - n)(3 d_s - n - 1)
+%%     2 w_2   - 2 T_n       = 2 d_s^2 n - 4 d_s^2 - 2 d_s n + 4 d_s
+%%                             - n^2 - n   (irreducible; roots {3,8} at
+%%                             d_s = 3)
+%%     w_2 + w_top - w_1     = d_s (d_s - 1)(n - 3)
+%%     n_m (n_m + 1)         = (n - d_s)(n - d_s + 1)
+%%     difference at d_s = 3 = -(n - 8)(n - 3)
+%%   At T-canonical (the attractor, not a test point):
+%%     w = [0, 21, 36, 15]; triangular indices [0, 6, 8, 5].
+%%
+%% [SCOPE -- what this paper does NOT do]
+%%   - No engine run; algebra layer (R0/exact) by choice
+%%   - Does NOT scan d_s. Values at d_s != 3 are function evaluations,
+%%     never controls, never evidence (PWA-23)
+%%   - Does NOT add a seventh selector. The grade-two curve is recorded
+%%     as an unregistered condition, not promoted (ZC185/ZC191 precedent)
+%%   - Does NOT promote anything. Every convergence here is PWA-43
+%%     Type 3 and produces reach, not confidence
+%%   - Does NOT overturn the E4 demotion of the fifteen-coincidence; it
+%%     overturns only the claim that the relation was unforced
+%%   - Does NOT close GAP-ZC192-01
+%%   - Does NOT claim total triangularity is equivalent to the selector
+%%     family -- that is GAP-ZC195-01, opened not answered
+%%
+%% PM registered:
+%%   PM-ZC195-01: NOT-ZC192-01's disposition was lossy in the species
+%%     PWA-43 was written for, one level over. The kill ("w_2 = T_n is
+%%     not an identity") was correct; what was never asked is what CURVE
+%%     the equation defines. Scar #24 applies to falsifications, not
+%%     only to convergences. Proposes PWA-44.
+%%   PM-ZC195-02: PM-ZC193-01 recorded that the fifteen case was "a value
+%%     match between quantities with no forced relation". That is false;
+%%     the relation is forced by the Key Identity. v2 of ZC193 is owed;
+%%     v1 and v2 both preserved (No-Loss).
+%%   PM-ZC195-03: methodological self-disclosure. The triangular index
+%%     was read off a single gauge value and then generalised, which is a
+%%     fitted parametrisation. The only thing standing between this
+%%     method and the manufacture of selectors at will is the admission
+%%     rule (structurally named indices only) plus the mandatory report
+%%     of coat ambiguity. Registered so the guard travels with the
+%%     result.
+%%
+%% Companions:
+%%   zc195_triangular_probe.py (Probe class, Manifest S0 -- stays with
+%%     this paper, no Rule 8 registration)
+%%   Part B (K35, grade decomposition, matter split); THM-Z101;
+%%   ZC157/ZC162/ZC185 (half-powerset); ZC191 (per-dimension split,
+%%   rational layer); ZC192 (balance identity, NOT-ZC192-01);
+%%   ZC193 v2 (window theorem, COR-ZC193-01); ZC194 (PWA-43 Type 3,
+%%   layer family, budget family)
+%%
+%% Governance: Upgrade Protocol v1.3, CRF Style Guide v3.8,
+%%   Manifest v2.4, PWA Note v3.6 (PWA-43), LexiconLock v5
+%% Gauge: T-canonical. CRF-Specific Lock: ZERO items touched.
+%% Primary audience tier: 1 (Practitioner). Closing tone: B.
+%% ════════════════════════════════════════════════════════════════════════
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[
+  BoldFont       = lmroman10-bold.otf,
+  ItalicFont     = lmroman10-italic.otf,
+  BoldItalicFont = lmroman10-bolditalic.otf]
+\setsansfont{lmsans10-regular.otf}[
+  BoldFont       = lmsans10-bold.otf,
+  ItalicFont     = lmsans10-oblique.otf]
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont       = lmmonolt10-bold.otf,
+  ItalicFont     = lmmono10-italic.otf]
+\newfontfamily\thaifont{Loma}[Script=Thai]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{hyperref}
+
+\definecolor{deepblue}{RGB}{20,40,110}
+\definecolor{midblue}{RGB}{60,100,180}
+\definecolor{softblue}{RGB}{225,235,250}
+\definecolor{layerblue}{RGB}{40,90,150}
+\definecolor{notred}{RGB}{120,25,25}
+\definecolor{softnot}{RGB}{250,238,238}
+\definecolor{chainslate}{RGB}{85,85,85}
+\definecolor{softchain}{RGB}{243,243,243}
+\definecolor{atomicplum}{RGB}{95,45,110}
+\definecolor{softatomic}{RGB}{245,238,250}
+\definecolor{pmbrown}{RGB}{110,70,30}
+\definecolor{softpm}{RGB}{250,242,230}
+\definecolor{obsteal}{RGB}{20,95,105}
+\definecolor{softobs}{RGB}{228,244,246}
+\definecolor{discindigo}{RGB}{45,55,120}
+\definecolor{softdisc}{RGB}{234,237,250}
+\definecolor{probegrey}{RGB}{60,70,80}
+\definecolor{softprobe}{RGB}{240,242,244}
+\definecolor{gapamber}{RGB}{150,90,10}
+\definecolor{softgap}{RGB}{253,244,228}
+\definecolor{physgold}{RGB}{160,120,0}
+\definecolor{softgold}{RGB}{255,248,220}
+\definecolor{hypviolet}{RGB}{90,50,140}
+\definecolor{softhyp}{RGB}{240,234,250}
+\definecolor{reachgreen}{RGB}{25,90,60}
+\definecolor{softreach}{RGB}{230,246,238}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, citecolor=deepblue,
+  urlcolor=deepblue}
+
+\definecolor{genbrown}{RGB}{120,85,30}
+\definecolor{softgen}{RGB}{250,244,232}
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgen, colframe=genbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue}, breakable, #1}
+\newtcolorbox{hypbox}[1][]{
+  colback=softhyp, colframe=hypviolet,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{notresultbox}[1][]{
+  colback=softnot, colframe=notred,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{chainbox}[1][]{
+  colback=softchain, colframe=chainslate,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{atomicbox}[1][]{
+  colback=softatomic, colframe=atomicplum,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{rlayerbox}[1][]{
+  colback=softblue!25, colframe=layerblue,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{pmbox}[1][]{
+  colback=softpm, colframe=pmbrown,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{obsbox}[1][]{
+  colback=softobs, colframe=obsteal,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{discoverybox}[1][]{
+  colback=softdisc, colframe=discindigo,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{reachbox}[1][]{
+  colback=softreach, colframe=reachgreen,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\definecolor{loopred}{RGB}{150,40,40}
+\definecolor{softred}{RGB}{250,235,235}
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{probebox}[1][]{
+  colback=softprobe, colframe=probegrey,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+\newtcolorbox{gapbox}[1][]{
+  colback=softgap, colframe=gapamber,
+  fonttitle=\bfseries, coltitle=white, breakable, #1}
+
+\newcommand{\physmeaning}[1]{%
+  \par\smallskip\noindent
+  \textit{\textbf{Physical meaning.} #1}\par\smallskip}
+
+\newcommand{\ds}{d_s}
+\newcommand{\nm}{n_m}
+\newcommand{\Zfifteen}{\mathbb{Z}_{15}}
+\newcommand{\Gcal}{\mathcal{G}}
+
+\title{\textbf{ZC195.2 --- The Mirror Half}\\[0.35em]
+\large The Complexity Arc Runs Past the Last Grade and Comes Back Down;
+Its Far Half Is the Mirror of the Grades and Begins at the Matter Mode
+Count; and the Single Index Standing Between Them Names, Twice Over, the
+Algebra One Dimension Up.}
+\author{Ougit Jarittum\\
+\small ORCID: 0009-0009-4451-6811}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\sloppy
+\noindent
+The complexity weight $c(k) = k(n-k)$ is defined for $k = 0,\dots,n$, but
+the framework has only ever read it on $k = 0,\dots,\ds$, where the
+Clifford grades live. On the full range it is symmetric, and its far half
+has never been examined.
+
+\textbf{THM-ZC195.2-01.} Under the involution $k \mapsto n-k$ the grade
+block $[0,\ds]$ maps to $[\,n-\ds,\,n\,] = [\,\nm,\,n\,]$: the mirror of
+the grades begins exactly at the matter mode count. The two blocks never
+overlap for $n = 2^{\ds}$, $\ds \geq 3$, and the number of indices
+standing between them is
+\[
+  \#\{k : \ds < k < \nm\} \;=\; n - 2\ds - 1,
+\]
+which equals one precisely on $n = 2\ds+2$ --- the half-powerset
+identity, appearing here in a role the corpus has not recorded: the
+condition that the grade block and its mirror are separated by a single
+index.
+
+\textbf{THM-ZC195.2-02, and the number sixteen defined rather than
+fenced.} That single index is the arc's peak, $k^{*} = n/2 =
+2^{\ds-1}$. Its \emph{position} equals $\ds+1$ exactly on the
+half-powerset identity --- and $\ds+1$ is the axis count of the doubled
+algebra $\mathrm{Cl}(\ds{+}1)$, whose map into $\mathrm{Cl}(\ds)$ is
+registered (THM-ZC161-01). Its \emph{value} is $c(k^{*}) = (k^{*})^{2}$,
+and the blade count of that same doubled algebra is $2n = 2^{\ds+1} =
+2^{k^{*}}$. The two agree exactly when $m^{2} = 2^{m}$, whose only
+integer solutions are $m \in \{2,4\}$. Position and value therefore name
+the same object by two independent routes, and together admit only
+$\ds = 3$.
+
+\textbf{What is rejected.} The reading $16 = 2n = 72-56$ is refused:
+$n(n{+}1) - n(n{-}1) = 2n$ holds for every $n$, selects nothing, and is
+the species the PWA Note already dissolved. The admitted reading is
+$2n = \dim \mathrm{Cl}(\ds{+}1)$ --- a named object reached by a
+registered map, with a condition linear in the exponents. Nothing is
+promoted; the mirror block is shown to contain no grade object, and
+whether it contains any object at all is opened, not answered.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+
+%%=============================================================
+\section{Background: half a function nobody had looked at}
+\label{sec:background}
+%%=============================================================
+
+The coupling budget is a sum over Clifford grades,
+$w_k = \binom{\ds}{k}\,c(k)$ with $c(k) = k(n-k)$, and the sum runs
+$k = 0,\dots,\ds$ because those are the grades an algebra on $\ds$ axes
+has. ZC191 divided that sum by the dimension; ZC192 compared its
+historical allocations; ZC193 explained why its first term vanishes;
+ZC194 traced it to six; ZC195.0 wrote each term's triangularity as a
+curve and closed GAP-ZC192-01. Every one of those papers read $c(k)$ on
+$k \leq \ds$.
+
+But $c(k) = k(n-k)$ is not a function of the grade index. It is the
+standard cut size for splitting $n$ objects into $k$ and $n-k$, it is
+defined for $k = 0,\dots,n$, and on that range it is symmetric about
+$n/2$. Part~B named both of its zeros when it defined complexity as
+distance from \emph{the two ends that do not matter}: choosing nothing,
+and choosing everything. The framework has therefore always had a
+function whose far half it never read, with both ends of that half
+already named in the defining sentence.
+
+ZC193 came closest. Its window theorem observed that the arc runs over
+$k = 0,\dots,n$ --- nine values at the canonical gauge, not four --- and
+GAP-ZC193-02 asked whether the index admits a mode-indexed reading.
+That gap is still open. This paper does not close it. What this paper
+does is establish what the far half \emph{is}, structurally, before
+anyone asks what sits in it: whose mirror it is, where it begins, how
+far it stands from the grades, and what the index between them is.
+
+\subsection{Discovery Origin}
+
+\begin{discoverybox}[title={Where the question came from}]
+The author, reading the arc written out in full, asked whether the far
+half means something --- whether $5,6,7,8$ are a mirror, a spiral, or a
+binding of some kind --- and set the standard for the answer in the same
+breath: \emph{imagination is not wrong; it is only wrong if we do not
+prove it.}
+
+Two further instructions shaped the paper. First, that the two
+thirty-sixes be brought in, with the observation that some pairs in this
+corpus separate into an object \emph{before} actuality and an object
+\emph{after} it. Second --- and this is the instruction that produced
+THM-ZC195.2-02 --- that the value sixteen at the peak should be
+\textbf{defined} if it can be, rather than fenced: \emph{if we can define
+it, that is better than putting up a barrier.}
+
+That instruction is a governance judgement as much as a mathematical
+one. A fence is the correct disposition for a value match with no
+account (DEF-RN07, scar~\#9), and it was the disposition this paper's
+material carried when the session began. But a fence is a holding
+action, and holding actions accumulate. The instruction was to attempt
+the account first and fence only what survives the attempt. One of the
+two candidate accounts died on inspection and one did not, and the paper
+reports both, in that order.
+
+\textbf{Author's framing, carried.} A structure is one thing appearing in
+different states across layers. The mirror is not a second function; it
+is the same function, read where the corpus had stopped reading.
+\end{discoverybox}
+
+\subsection{Carried in, not re-derived}
+
+\begin{keybox}[title={Inheritance}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+  >{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+\textbf{source} & \textbf{content} \\
+\midrule
+Part~B & $c(k) = k(n-k)$ defined as distance from the two ends that do
+  not matter (choose nothing / choose everything); the grade weight
+  $w_k = \binom{\ds}{k}c(k)$; the matter split $\nm = n-\ds$;
+  $\ds = 3$ as attractor \\
+ZC132 & GAP-ZC131-01 closed by reframe: the bound region is
+  \emph{space, not inventory} --- a region can be structurally real and
+  contain no catalogued object \\
+ZC157, ZC162, ZC185 & the half-powerset identity
+  $2^{\ds-1} = \ds+1$, i.e.\ $n = 2\ds+2$; the family fixed at six \\
+ZC161 & the doubling map $\mathrm{Cl}(\ds) \to \mathrm{Cl}(\ds{+}1)$,
+  canonical and holding at every dimension; the removed corner is the
+  same object ZC158 deletes \\
+ZC193 v2/v3 & the window theorem; the arc runs $k = 0,\dots,n$;
+  GAP-ZC193-02 (mode-indexed reading) open \\
+ZC195.0 & THM-ZC195.0-01/02; GAP-ZC192-01 closed by reframe: one
+  quadratic with roots $\{\ds,\,2^{\ds}\}$ \\
+PWA Note v3.5/v3.6 & the doubled-triangle face dissolved as universal
+  arithmetic; PWA-43 taxonomy; PWA-46 (attractor, not lottery) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+\subsection{Pre-Work Audit Record}
+
+\begin{probebox}[title={Pre-committed kill conditions (PWA-19)}]
+\textbf{KILL-M1.} The mirror image of the grade block must be a
+\emph{named} object of the framework. If $[n-\ds, n]$ has no registered
+name, the mirror is a curiosity and is recorded as one.
+
+\smallskip
+\textbf{KILL-M2.} The separation between the grade block and its mirror
+must reduce to a registered selector. If it reduces to nothing, drop it.
+
+\smallskip
+\textbf{KILL-M3} (the author's instruction, made testable). ``Peak value
+$= 2n$'' is admissible \emph{only} if $2n$ is a named registered object
+reached by a registered map. It is \textbf{not} admissible on the
+strength of $n(n{+}1) - n(n{-}1) = 2n$, which is universal arithmetic ---
+true for every $n$, selecting nothing --- and is the species PWA Note
+v3.5 already dissolved.
+
+\smallskip
+\textbf{KILL-M4.} If the peak's \emph{position} and the peak's
+\emph{value} point at different objects, report both separately; do not
+merge them into one claim.
+
+\smallskip
+\textbf{KILL-M5} (genericity). Any condition claimed must not hold
+identically. A condition every configuration satisfies selects nothing.
+
+\smallskip
+\textbf{Standing from ZC195.0.} No scan over $\ds$ (PWA-23); $n$ carried
+free where the statement is general; $\ds = 3$ described as the
+crystallised outcome, never as a selection among live rivals (PWA-46).
+
+\smallskip
+\textbf{Instrument.} \texttt{zc195\_2\_mirror\_probe.py} (Probe class,
+Manifest~\S0; no Rule~8 registration). Exact integer and rational
+arithmetic; no floating point; no engine.
+\end{probebox}
+
+
+%%=============================================================
+\section{Correspondence Note: the arc, and what ``empty'' means here}
+\label{sec:correspondence}
+%%=============================================================
+
+\begin{keybox}[title={For a reader from outside}]
+\textbf{The arc.} Split $n$ modes into a chosen set of size $k$ and its
+complement of size $n-k$. The number of pairs straddling the split is
+$k(n-k)$. That is $c(k)$, and it is zero at both ends --- choose nothing,
+or choose everything, and no pair straddles --- and maximal in the
+middle. At the canonical gauge:
+\[
+  \begin{array}{c|ccccccccc}
+    k & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\hline
+    c(k) & 0 & 7 & 12 & 15 & 16 & 15 & 12 & 7 & 0
+  \end{array}
+\]
+
+\textbf{Where the grades sit.} $\mathrm{Cl}(3,0)$ has grades $0,1,2,3$,
+so the budget reads $c$ only on the left four entries. The right four
+are the same numbers again, and no grade object corresponds to them:
+there is no grade five of an algebra on three axes.
+
+\textbf{What that does and does not mean.} It does \emph{not} mean the
+far half is nothing. ZC132 settled the general point when it closed
+GAP-ZC131-01 by reframe: a region can be structurally real and contain
+no catalogued object --- \emph{space, not inventory}. The far half of
+this arc is in that condition. This paper establishes its structure and
+declines to populate it.
+
+\textbf{Two scales in one index.} $c(k)$ is built for $n$ objects; the
+grade index runs to $\ds$. The framework has been evaluating an
+$n$-scaled function on a $\ds$-scaled index, which is exactly the
+overlap ZC193 named. That is not an error --- the grade weight
+$\binom{\ds}{k}c(k)$ is correct as written --- but it is the reason half
+the function has no inventory attached, and it is why the question ``what
+is in the mirror?'' is a real question rather than a confusion.
+
+\textbf{Frame, carried from ZC195.0.} Everything below is a statement
+about curves and indices defined at every dimension. $n = 2^{\ds}$ is the
+separate curve of configurations that crystallise. $\ds = 3$ is where the
+conditions meet it, not where they become true.
+\end{keybox}
+
+
+%%=============================================================
+\section{Results}
+\label{sec:results}
+%%=============================================================
+
+\subsection{THM-ZC195.2-01: the mirror of the grades begins at the
+matter mode count}
+
+\begin{formalbox}[title={THM-ZC195.2-01 (Exact; family-wide)}]
+Let the arc be $c(k) = k(n-k)$ on $k = 0,\dots,n$, symmetric under the
+involution $\sigma : k \mapsto n-k$.
+
+\smallskip
+\textbf{(a) The mirror block.} $\sigma$ maps the grade block
+$[\,0,\,\ds\,]$ to
+\[
+  \boxed{\;\sigma\bigl([0,\ds]\bigr) = [\,n-\ds,\;n\,] = [\,\nm,\;n\,]\;}
+\]
+The mirror of the grades begins exactly at the matter mode count. At the
+gauge, $[0,3] \mapsto [5,8]$.
+
+\smallskip
+\textbf{(b) The blocks are disjoint.} They meet only where
+$n - \ds \leq \ds$, i.e.\ $n \leq 2\ds$, which fails for $n = 2^{\ds}$
+at every $\ds \geq 3$. The grade block and its mirror never overlap in
+the realisable regime.
+
+\smallskip
+\textbf{(c) The separation.} The number of indices strictly between them
+is
+\[
+  \#\{k : \ds < k < \nm\} \;=\; n - 2\ds - 1 ,
+\]
+and
+\[
+  n - 2\ds - 1 = 1
+  \iff \boxed{\,n = 2\ds + 2\,}
+\]
+--- the \textbf{half-powerset identity}. (The degenerate alternative,
+separation zero, is $n = 2\ds+1$.)
+
+\smallskip
+\textbf{Statement.} The grade block and its mirror are separated by
+exactly one index precisely on the half-powerset line. This is a new
+role for a registered selector: not a count of anything, but the
+condition that the two halves of the arc almost touch.
+\end{formalbox}
+
+\begin{obsbox}[title={Genericity guard (KILL-M5)}]
+$n - 2\ds - 1$ is not identically $1$; nor is the disjointness
+automatic in general (it is automatic only given $n = 2^{\ds}$,
+$\ds \geq 3$, and that restriction is stated rather than assumed). Both
+conditions are therefore real conditions. The separation is $1$ on one
+line, $0$ on another, and larger elsewhere.
+\end{obsbox}
+
+\physmeaning{The complexity of a split is a measure of how much of the
+system straddles the cut, and it is blind to which side is which:
+choosing three modes and choosing the other five straddle the same pairs.
+The framework's grades occupy the low end of that arc. Their reflection
+is not an arbitrary stretch of index --- it starts where matter starts.
+And the reflection stands off from the grades by exactly one index, in
+the one configuration where the powerset is twice the axes plus two.}
+
+\subsection{THM-ZC195.2-02: the index between, and sixteen defined}
+
+The single index of THM-ZC195.2-01(c) is the arc's peak. Both its
+position and its value turn out to name the same registered object, by
+routes that do not share machinery --- so, per KILL-M4, they are stated
+separately.
+
+\begin{formalbox}[title={THM-ZC195.2-02 (Exact)}]
+\textbf{(a) Position.} The peak of $c$ is at
+\[
+  k^{*} = \frac{n}{2} = 2^{\ds-1},
+\]
+and
+\[
+  k^{*} = \ds+1 \iff 2^{\ds-1} = \ds+1
+\]
+--- the \textbf{half-powerset identity} again, consistently with
+THM-ZC195.2-01(c). The quantity $\ds+1$ is the \textbf{axis count of the
+doubled algebra} $\mathrm{Cl}(\ds{+}1)$, whose embedding map into
+$\mathrm{Cl}(\ds)$ is registered and canonical (THM-ZC161-01).
+
+\smallskip
+\textbf{(b) Value.} The peak value is
+\[
+  c(k^{*}) = k^{*}\,(n - k^{*}) = (k^{*})^{2} = \frac{n^{2}}{4}
+  = 2^{2\ds-2},
+\]
+and the \textbf{blade count of that same doubled algebra} is
+\[
+  \dim \mathrm{Cl}(\ds{+}1) = 2^{\ds+1} = 2n .
+\]
+These agree iff $2\ds-2 = \ds+1$, i.e.\ $\ds = 3$ --- a condition
+\emph{linear in the exponents}, not a numerical near-match.
+
+\smallskip
+\textbf{(c) The same statement in the peak's own terms.} Writing
+$m = k^{*}$, (b) reads
+\[
+  \boxed{\;m^{2} = 2^{m}\;}
+\]
+whose only integer solutions are $m \in \{2,4\}$; with
+$m = k^{*} = 2^{\ds-1}$ this gives $\ds \in \{2,3\}$. Intersecting with
+(a), which gives $\ds = 3$:
+\[
+  \text{(a)} \wedge \text{(c)} \implies \ds = 3 .
+\]
+
+\smallskip
+\textbf{Statement.} The index standing between the grade block and its
+mirror names the algebra one dimension up twice over: by position it
+gives that algebra's axis count, by value its blade count. The two
+readings use different machinery --- one is a count of indices, the other
+a value of the arc --- and they agree only where the framework's
+dimension crystallises.
+\end{formalbox}
+
+\begin{keybox}[title={Sixteen: what was rejected, and what was admitted
+(KILL-M3 discharged)}]
+The author's instruction was to define the peak value if possible rather
+than fence it. Two accounts were available.
+
+\smallskip
+\textbf{Candidate A --- REJECTED.} \;$16 = 2n = 72 - 56 = n(n{+}1) -
+n(n{-}1)$, read as ``the price of self-reference''. The identity
+$n(n{+}1) - n(n{-}1) = 2n$ holds for \textbf{every} $n$. It therefore
+selects nothing, carries no condition, and is exactly the species PWA
+Note v3.5 dissolved when it retired the doubled-triangle face. KILL-M3
+fires. Refused, not softened.
+
+\smallskip
+\textbf{Candidate B --- ADMITTED.} \;$2n = 2^{\ds+1} =
+\dim \mathrm{Cl}(\ds{+}1)$. This is an identity ($2\cdot 2^{\ds} =
+2^{\ds+1}$), so $2n$ \emph{is} the doubled algebra's blade count rather
+than merely equalling it; and the doubled algebra is not an object
+introduced here --- ZC161 exhibits the canonical map. The resulting
+condition, $2\ds - 2 = \ds + 1$, is linear in the exponents.
+
+\smallskip
+\textbf{What the admission does and does not buy.} It moves the peak
+value out of the value-match category (scar~\#9) and into a comparison
+between two named objects with a stated condition. It does \emph{not}
+establish that the peak \emph{is} the doubled algebra in any stronger
+sense than sharing a dimension --- that would require a map from the arc
+to $\mathrm{Cl}(\ds{+}1)$, which is not exhibited here and is opened as
+GAP-ZC195.2-02. Under PWA-43 the case is \textbf{Type~3}: both
+quantities descend from $\ds$, the path is exhibited, reach is recorded,
+\textbf{nothing is promoted}.
+
+\smallskip
+\textbf{Why reporting the rejection matters as much as the admission.}
+A and B agree numerically at the gauge and disagree completely in status.
+Had the paper reported only that sixteen ``has an account'', a reader
+could not tell which account, and the weaker one is the one a search for
+sixteen finds first.
+\end{keybox}
+
+\subsection{OBS-ZC195.2-01: the two thirty-sixes, and where their roots
+sit on the arc}
+
+\begin{obsbox}[title={OBS-ZC195.2-01 --- the closed pair, located}]
+ZC195.0 closed GAP-ZC192-01 by showing that the two thirty-sixes are not
+two counts but one quadratic, $2w_2 = 2T_n$, whose roots at the
+crystallised dimension are $n \in \{\ds,\,2^{\ds}\} = \{3,8\}$. That
+closure is carried, not reopened. What the arc adds is \emph{where those
+two roots sit}:
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}
+  >{\raggedright\arraybackslash}p{4.6cm}
+  >{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+\textbf{root} & \textbf{position on the arc} & \textbf{$c$ there} \\
+\midrule
+$n = \ds = 3$ & last index of the \textbf{grade block}
+  $[0,\ds]$ --- the top grade & $c(3) = 15$ \\
+$n = 2^{\ds} = 8$ & last index of the \textbf{mirror block}
+  $[\nm, n]$ --- the mirror of the scalar & $c(8) = 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{Reading.} The two roots are the right endpoints of the two
+blocks: one closing the region where grade objects exist, the other
+closing the region where none do. The author's observation that certain
+pairs in this corpus separate into an object \emph{before} actuality and
+one \emph{after} it has, in this instance, a positional statement behind
+it --- the pair straddles the boundary between the block with inventory
+and the block with only space.
+
+\smallskip
+\textbf{Fenced (DEF-RN07).} This is a \emph{positional} statement about
+where two already-derived roots land. It is not a derivation, it does not
+establish a before/after involution on CRF objects, and it must not be
+cited as one. The corresponding general question is GAP-ZC195.2-03, and
+its evidence standard is the one ZC195.0 fixed: a map, plus a
+pre-committed kill the alternative fails --- never an agreement of
+positions.
+\end{obsbox}
+
+\subsection{OBS-ZC195.2-02: the mirror is space, not inventory}
+
+\begin{obsbox}[title={OBS-ZC195.2-02 --- what the far half contains}]
+Under the grade reading there is \textbf{no object} in the mirror block:
+$\mathrm{Cl}(\ds)$ has grades $0,\dots,\ds$ and nothing at $k = 5$. This
+is stated plainly because the alternative --- leaving it unsaid while
+describing the mirror's structure --- would invite the inference that
+objects were being claimed.
+
+The corpus already has the correct category for this. ZC132 closed
+GAP-ZC131-01 by reframe with the finding that a bound region may be
+\emph{space, not inventory}: structurally real, containing nothing
+catalogued. The mirror block is in that condition, and THM-ZC195.2-01
+describes its geometry without populating it.
+
+\smallskip
+\textbf{The open reading, not taken here.} If $k$ were read as a count
+of \emph{resolved modes} rather than as a grade index, the far half
+would have a candidate meaning and $k = n$ would be the state in which
+every mode is resolved. That is GAP-ZC193-02's question and it remains
+open. Note also that $c(k) \to 0$ at $k = n$ and
+$D_{\rm KL} \to 0$ in $S_{\rm ind}$ (Axiom~12) are \textbf{different
+quantities}; the shapes agree and no equation joins them. No weld is
+made, and the resemblance is recorded here only so that a future reader
+finds it already fenced rather than fresh.
+\end{obsbox}
+
+
+%%=============================================================
+\section{REACH-ZC195.2-01: the reach record}
+\label{sec:reach}
+%%=============================================================
+
+\begin{reachbox}[title={REACH-ZC195.2-01 --- reach of the root
+(PWA-43, Type~3)}]
+\textbf{Root.} $\ds = 3$, and through it $n = 2^{\ds} = 8$,
+$\nm = n-\ds = 5$.
+
+\smallskip
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.9cm}
+  >{\raggedright\arraybackslash}p{4.4cm}
+  >{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+\textbf{structure} & \textbf{path to the axioms} &
+\textbf{R-layer joint} \\
+\midrule
+mirror block $= [\nm, n]$ &
+  $\sigma([0,\ds]) = [n-\ds, n]$, $\nm := n-\ds$ &
+  \textbf{none} --- identity \\
+blocks disjoint & $n \leq 2\ds$ fails for $n = 2^{\ds}$, $\ds\geq3$ &
+  \textbf{none} --- family-wide \\
+separation $= n-2\ds-1$ & count of indices between the blocks &
+  \textbf{none} --- identity \\
+separation $= 1$ & $\iff n = 2\ds+2$ (half-powerset) &
+  $\ds$ (crystallisation) \\
+peak position $= \ds+1$ & $\iff$ half-powerset; $=$ axis count of
+  $\mathrm{Cl}(\ds{+}1)$ & $\ds$ (crystallisation) \\
+peak value $= 2^{\ds+1}$ & $\iff 2\ds-2 = \ds+1$; $=$ blade count of
+  $\mathrm{Cl}(\ds{+}1)$ & $\ds$ (crystallisation) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{Audit tag.} \texttt{PARAMETER-FREE} throughout. \textbf{Three of
+six rows carry no R-layer joint} --- the mirror's identity, the
+disjointness, and the separation formula hold whatever crystallises.
+They are the load-bearing algebra; the remaining three are what that
+algebra gives at the realised configuration.
+
+\smallskip
+\textbf{Reach --- what the root carries here.} If $\ds$ were other than
+three, the mirror would still begin at $\nm$, the blocks would still be
+disjoint, and the separation would still be $n - 2\ds - 1$. What would
+fail is that the separation is \emph{one}, and with it both readings of
+the index between --- position and value would no longer name
+$\mathrm{Cl}(\ds{+}1)$. The root bears weight on the \emph{near-touching}
+of the two halves, not on the mirror's existence.
+
+\smallskip
+\textbf{Not evidence.} Nothing here raises any claim's status.
+\end{reachbox}
+
+
+%%=============================================================
+\section{What Is Refused}
+\label{sec:refused}
+%%=============================================================
+
+\begin{obsbox}[title={Five refusals}]
+\textbf{Candidate A for sixteen is rejected, not softened.}
+$n(n{+}1)-n(n{-}1) = 2n$ is universal arithmetic. It selects nothing and
+is refused under KILL-M3 and under the PWA v3.5 dissolution.
+
+\smallskip
+\textbf{No object is claimed in the mirror block.} Under the grade
+reading there is none. The block is \emph{space, not inventory}
+(ZC132's category).
+
+\smallskip
+\textbf{No weld between $c(k) \to 0$ and $D_{\rm KL} \to 0$.} Different
+quantities, agreeing in shape, joined by no equation. Recorded fenced.
+
+\smallskip
+\textbf{No before/after-actuality involution is established.}
+OBS-ZC195.2-01 is a positional statement about two already-derived
+roots. GAP-ZC195.2-03 carries the general question with its evidence
+standard fixed in advance.
+
+\smallskip
+\textbf{The selector family stands at six.} The half-powerset identity
+appears here in two new roles --- the separation condition and the peak
+position --- and under PWA-43 Type~3 a structure exhibited again adds no
+witness. Nothing is promoted.
+\end{obsbox}
+
+\begin{gapbox}[title={Gaps opened}]
+\textbf{GAP-ZC195.2-01 --- does the mirror block carry objects under a
+mode-indexed reading?} The far half has structure and no grade
+inventory. GAP-ZC193-02 asks whether $k$ admits a reading as a count of
+resolved modes; if it does, the mirror block acquires candidates and
+$k = n$ becomes the fully-resolved state. \emph{Settled by:} a reading
+of $k$ derived from the axioms, not assigned. \emph{Killed by:} a proof
+that the grade reading is the only one the weight function admits.
+
+\smallskip
+\textbf{GAP-ZC195.2-02 --- is the peak's naming of
+$\mathrm{Cl}(\ds{+}1)$ a map or a dimension match?} Position gives the
+doubled algebra's axis count and value gives its blade count, by
+independent routes and with a condition linear in the exponents. That is
+better than a value match and weaker than a correspondence.
+\emph{Settled by:} a map from the arc's peak to the doubled algebra of
+the kind ZC161 exhibits for the doubling itself. \emph{Killed by:} a
+demonstration that $2\ds-2 = \ds+1$ and $2^{\ds-1} = \ds+1$ are the same
+condition in disguise, which would make the two routes one.
+
+\smallskip
+\textbf{GAP-ZC195.2-03 --- is there a before/after-actuality involution
+on CRF objects?} Candidates already on record: the roots
+$\{\ds,\,2^{\ds}\}$ (ZC195.0); the grade block and its mirror (this
+paper); Part~B's own naming of the two zeros as \emph{choose nothing} and
+\emph{choose everything}. \emph{Evidence standard, fixed in advance:} the
+involution must be written as a map, and a pre-committed kill must be
+exhibited that a rival pairing fails. Agreement of positions, of values,
+or of narrative shape is refused under DEF-RN07, whatever its quality.
+The precedent is ZC162, where an apparent structure dissolved into a
+congruence and the correct reading was forced by a bridge dying on
+contact.
+\end{gapbox}
+
+
+%%=============================================================
+\section{Scars}
+\label{sec:pm}
+%%=============================================================
+
+\begin{pmbox}[title={PM-ZC195.2-01 --- half a function, unread for a
+hundred and ninety papers}]
+$c(k) = k(n-k)$ has been in the corpus since Part~B, defined there as
+distance from \emph{two} ends. Both ends were named in the defining
+sentence. The framework then evaluated it only on $k \leq \ds$ for the
+life of the project, and no paper wrote the full arc out.
+
+\textbf{Why the omission was structural rather than careless.} The
+grade weight $\binom{\ds}{k}c(k)$ is correct as written, and
+$\binom{\ds}{k}$ vanishes for $k > \ds$, so nothing was ever
+\emph{wrong}. The far half is invisible from inside the sum, because the
+sum's own coefficient deletes it. A function's range is not the range
+its principal use exercises, and the two are easy to conflate when the
+use is the only reason the function is present.
+
+\textbf{Discriminator.} When a quantity is used at one scale and defined
+at another, write out its full domain once, explicitly, before reasoning
+about it. ZC193 came closest (its window theorem notes the arc runs
+$0..n$) and still did not evaluate the far half. Noting that a domain is
+larger is not the same act as reading it.
+
+\textbf{Kin.} PM-ZC195.0's R-layer remark --- a corpus that learns to
+compare quantities acquires a blind spot for properties requiring no
+comparison. Here: a corpus that learns to use a function acquires a blind
+spot for the part of it the use does not reach.
+\end{pmbox}
+
+\begin{pmbox}[title={PM-ZC195.2-02 --- a fence held where an account was
+available}]
+The material of THM-ZC195.2-02 was first recorded, in session, as a
+fenced observation: sixteen equals $2n$, a value match, scar~\#9 species,
+to be held behind DEF-RN07 pending a common-root test. That disposition
+was defensible and it was premature. The author's instruction --- define
+it if you can, rather than fence it --- produced, in one pass, a
+rejected account and an admitted one.
+
+\textbf{The defect.} A fence is a correct disposition for a value match
+\emph{with no account}. It is not a substitute for looking for one.
+Fencing is cheap, locally safe, and accumulates: each fenced item reads
+in the record as settled work, and nothing distinguishes ``fenced after
+an attempt'' from ``fenced instead of an attempt''.
+
+\textbf{Discriminator.} Before fencing a value match, name the candidate
+accounts and dispose of each. Record the rejected ones as well as any
+admitted one --- the rejection is the informative half, since a numeric
+agreement typically has a weak account available and a search finds the
+weak one first. Here the weak account ($72-56 = 2n$, universal
+arithmetic) and the admitted one ($2n = \dim\mathrm{Cl}(\ds{+}1)$) agree
+at the gauge and differ completely in status.
+
+\textbf{Kin.} PWA-44 (write a killed equality's solution set before
+recording the death) and PWA-43's scar~\#24 (deflation discards what it
+does not measure). All three are the same shape: a locally correct
+disposition applied before the cheap next question was asked.
+
+\textbf{Proposed as PWA-47} --- \emph{fence after the attempt, and record
+the attempt}. Offered, not asserted; ratification is the author's.
+\end{pmbox}
+
+
+%%=============================================================
+\section{The Direct Derivation Chain}
+\label{sec:chain}
+%%=============================================================
+
+\begin{chainbox}[title={Direct Derivation Chain: from an unread half to
+an index that names the algebra above}]
+\[
+\begin{array}{rcl}
+\delta &\to& \ds = 3
+  \quad(\text{attractor; R-layer joint, declared})\\[0.3em]
+&\to& n = 2^{\ds} = 8,\;\; \nm = n-\ds = 5\\[0.3em]
+&\to& c(k) = k(n-k) \text{ on } k = 0,\dots,n
+  \quad(\text{Part~B; two ends named there})\\[0.3em]
+\text{involution} &:& \sigma(k) = n-k,\quad
+  \sigma\bigl([0,\ds]\bigr) = [\,\nm,\,n\,]
+  \quad\textbf{identity}\\[0.3em]
+\text{disjointness} &:& n \le 2\ds \text{ fails for } n = 2^{\ds},
+  \ds\ge3 \quad\textbf{family-wide}\\[0.3em]
+\text{separation} &:& \#\{k:\ds<k<\nm\} = n-2\ds-1
+  \quad\textbf{identity}\\[0.3em]
+&& \qquad = 1 \iff n = 2\ds+2
+  \quad(\text{half-powerset})\\[0.3em]
+\Rightarrow && \text{THM-ZC195.2-01}\\[0.3em]
+\text{the index between} &:& k^{*} = n/2 = 2^{\ds-1}\\[0.3em]
+\text{position} &:& k^{*} = \ds+1 \iff \text{half-powerset};\;
+  \ds+1 = \text{axes of } \mathrm{Cl}(\ds{+}1)\\[0.3em]
+\text{value} &:& c(k^{*}) = (k^{*})^{2};\;
+  \dim\mathrm{Cl}(\ds{+}1) = 2n = 2^{k^{*}}\\[0.3em]
+&& \qquad (k^{*})^{2} = 2^{k^{*}} \iff k^{*} \in \{2,4\}\\[0.3em]
+\Rightarrow && \text{THM-ZC195.2-02; position} \wedge \text{value}
+  \Rightarrow \ds = 3\\[0.3em]
+\text{refused} &:& 2n = n(n{+}1)-n(n{-}1) \text{ --- true } \forall n,
+  \text{ selects nothing}\\[0.3em]
+\Rightarrow && \text{PWA-43 Type 3: reach recorded, nothing promoted}
+\end{array}
+\]
+\textbf{Reading.} Lines one to three are $\delta$-forced and carried from
+Part~B, including the naming of both zeros, which is the sentence this
+paper's whole subject was hiding in. Lines four to six carry \emph{no}
+dynamical input: the mirror's identity, the disjointness and the
+separation formula hold at every dimension, and they are the paper's
+load-bearing algebra. Line seven is the first place the crystallisation
+enters, and it enters as a condition on how far apart the halves stand.
+Lines eight to ten read the index between in two ways that share no
+machinery --- one counts indices, the other evaluates the arc --- and
+both name the algebra one dimension up. The refusal on the penultimate
+line is stated in the chain rather than in a footnote because the
+rejected account is numerically identical at the gauge and would
+otherwise be the one a reader reconstructs. The last line fixes the
+disposition by rule.
+\end{chainbox}
+
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:master}
+%%=============================================================
+
+\begin{keybox}[title={Master Status Table --- ZC195.2}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}p{5.7cm}
+  >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Result} & \textbf{Status} \\
+\midrule
+\textbf{Mirror block} & $\sigma([0,\ds]) = [\nm, n]$ &
+  THM-ZC195.2-01(a), \textbf{no R-joint} \\
+\textbf{Disjointness} & no overlap for $n = 2^{\ds}$, $\ds \geq 3$ &
+  THM-ZC195.2-01(b), \textbf{no R-joint} \\
+\textbf{Separation formula} & $n - 2\ds - 1$ &
+  THM-ZC195.2-01(c), \textbf{no R-joint} \\
+Separation $= 1$ & $\iff n = 2\ds+2$ (half-powerset) &
+  THM-ZC195.2-01(c) \\
+Peak position & $k^{*} = 2^{\ds-1}$; $= \ds+1 \iff$ half-powerset;
+  axis count of $\mathrm{Cl}(\ds{+}1)$ & THM-ZC195.2-02(a) \\
+Peak value & $(k^{*})^{2}$; $= 2n = 2^{\ds+1} = \dim
+  \mathrm{Cl}(\ds{+}1) \iff 2\ds-2 = \ds+1$ & THM-ZC195.2-02(b) \\
+$m^2 = 2^m$ & $m \in \{2,4\}$; with (a) forces $\ds = 3$ &
+  THM-ZC195.2-02(c) \\
+$16 = 72-56$ & universal arithmetic; selects nothing &
+  \textbf{REJECTED} (KILL-M3) \\
+$16 = \dim\mathrm{Cl}(4)$ & named object, registered map, exponent-linear
+  condition & \textbf{ADMITTED}, Type~3 \\
+Two thirty-sixes & roots at the right endpoints of the two blocks &
+  OBS-ZC195.2-01, fenced \\
+Mirror contents & no grade object; \emph{space, not inventory} &
+  OBS-ZC195.2-02 \\
+$c \to 0$ vs $D_{\rm KL} \to 0$ & different quantities; no equation &
+  fenced, no weld \\
+Selector family & unchanged at six & carried \\
+GAP-ZC192-01 & closed by ZC195.0; carried, not reopened & carried \\
+GAP-ZC195.2-01/02/03 & mirror contents; map-or-match; before/after
+  involution & \textbf{OPENED} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Layer.} Algebra / $R_0$ exact, machine-verified; no engine.
+Three of six reach rows carry no R-layer joint.
+\end{keybox}
+
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:atomic}
+%%=============================================================
+
+\begin{atomicbox}[title={Atomic Registry --- ZC195.2}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{7.3cm}
+  >{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+THM-ZC195.2-01 & the mirror theorem: $\sigma([0,\ds]) = [\nm,n]$;
+  blocks disjoint for $n = 2^{\ds}$, $\ds \geq 3$; separation
+  $n-2\ds-1$, equal to one iff $n = 2\ds+2$ &
+  Exact (machine-verified) \\
+THM-ZC195.2-02 & the peak names $\mathrm{Cl}(\ds{+}1)$ twice: position
+  $k^{*} = 2^{\ds-1} = \ds+1$ (axes) iff half-powerset; value
+  $(k^{*})^{2} = 2^{\ds+1}$ (blades) iff $2\ds-2 = \ds+1$;
+  equivalently $m^2 = 2^m$, $m \in \{2,4\}$; conjunction forces
+  $\ds = 3$ & Exact (machine-verified) \\
+OBS-ZC195.2-01 & the roots $\{\ds, 2^{\ds}\}$ of ZC195.0's quadratic are
+  the right endpoints of the grade block and the mirror block; fenced as
+  positional & Recorded, fenced \\
+OBS-ZC195.2-02 & the mirror block contains no grade object;
+  \emph{space, not inventory} (ZC132's category) & Recorded \\
+REACH-ZC195.2-01 & reach record, PWA-43 Type~3; six rows, three
+  carrying no R-layer joint; the root bears weight on the near-touching
+  of the halves & Recorded \\
+GAP-ZC195.2-01 & does the mirror carry objects under a mode-indexed
+  reading? (with GAP-ZC193-02) & Opened \\
+GAP-ZC195.2-02 & is the peak's naming of $\mathrm{Cl}(\ds{+}1)$ a map or
+  a dimension match? & Opened \\
+GAP-ZC195.2-03 & is there a before/after-actuality involution? standard
+  fixed: a map plus a pre-committed kill & Opened \\
+PM-ZC195.2-01 & half a function unread; a use's range mistaken for a
+  function's domain & Registered \\
+PM-ZC195.2-02 & a fence held where an account was available; proposes
+  PWA-47 & Registered \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip\noindent
+\textbf{Used verbatim (not re-derived).} Part~B's $c(k) = k(n-k)$ with
+both zeros named, the grade weight, the matter split, and $\ds = 3$ as
+attractor; ZC132's \emph{space not inventory} reframe; the half-powerset
+identity (ZC157, ZC162, ZC185); ZC161's doubling map and
+$\dim\mathrm{Cl}(\ds{+}1) = 2^{\ds+1}$; ZC193's window theorem and
+GAP-ZC193-02; ZC195.0's THM-01/02 and the closure of GAP-ZC192-01;
+PWA-43's taxonomy; PWA Note v3.5's dissolution of universal-arithmetic
+faces.
+
+\smallskip\noindent
+\textbf{No duplicate atomic units found.} All ZC195.2 IDs are new.
+GAP-ZC192-01 stays closed; ZC195.0's roots are cited, not re-derived.
+The selector family remains at six. GAP-ZC193-02 remains open and is
+joined by GAP-ZC195.2-01 rather than replaced.
+
+\smallskip\noindent
+\textbf{Companion.} ZC195.0 carries the grade conditions and the closure
+of GAP-ZC192-01; ZC195.1 carries the fifteen and its governance lineage.
+This paper reads the same weight function on the range the other two did
+not. Numbering follows the ZC128.1--128.10 precedent for a spiral on one
+object.
+\end{atomicbox}
+
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{rlayerbox}[title={R-Layer Research Note --- ZC195.2}]
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{2.3cm}
+  >{\raggedright\arraybackslash}p{2.4cm}
+  >{\raggedright\arraybackslash}p{3.3cm}@{}}
+\toprule
+\textbf{Unit} & \textbf{R-layer} & \textbf{Cost-T} & \textbf{Source} \\
+\midrule
+$c(k) = k(n-k)$ on $[0,n]$ & $R_0$ & --- & Part~B \\
+mirror $= [\nm, n]$ & $R_0$ & --- & \textbf{no joint} \\
+disjointness & $R_0$ & --- & \textbf{no joint} \\
+separation $n-2\ds-1$ & $R_0$ & --- & \textbf{no joint} \\
+peak position / value & $R_0$ & --- & conditions, $n$ free \\
+$\dim\mathrm{Cl}(\ds{+}1) = 2^{\ds+1}$ & $R_0$ & --- & ZC161,
+  registered map \\
+$\ds = 3$ & \textbf{not $R_0$} & crystallisation & attractor
+  (Part~B) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip\noindent
+\textbf{Key R-layer remark.} The most expensive item in this paper is
+not a result; it is the observation that a function's far half went
+unread for the life of the project while the sentence defining it named
+both of its ends. The mechanism is worth stating precisely, because it
+is not carelessness and will recur: the grade weight
+$\binom{\ds}{k}c(k)$ carries a coefficient that vanishes above $k=\ds$,
+so from inside the sum --- which is the only place the corpus ever
+looked --- the far half does not exist. A use can be complete, correct,
+and blinding at once. The discriminator (PM-ZC195.2-01) is to write out a
+quantity's full domain explicitly whenever it is used at one scale and
+defined at another; ZC193 noticed the domain was larger and still did not
+read it, which shows that noticing is a different act from reading.
+
+\smallskip\noindent
+The second item is a governance one and belongs here rather than in the
+scars alone. This paper's material arrived fenced --- sixteen equals
+$2n$, a value match, held behind DEF-RN07. That was a defensible
+disposition and it was reached before anyone had asked what $2n$ is. One
+pass produced two candidate accounts, of which the weaker is universal
+arithmetic and the stronger is a named object reached by a registered
+map. Fencing is cheap and locally safe, and it accumulates: in the
+record, nothing distinguishes an item fenced \emph{after} an attempt from
+one fenced \emph{instead of} an attempt. The instruction that produced
+THM-ZC195.2-02 was the author's, and it was a governance judgement
+before it was a mathematical one --- attempt the account first, fence
+what survives. Registered as PM-ZC195.2-02 and proposed as PWA-47.
+
+\smallskip\noindent
+A third note, recorded so it does not have to be rediscovered. Three of
+this paper's six reach rows carry no R-layer joint --- more than in
+either companion. That is a property of the subject rather than a merit
+of the work: the mirror, the disjointness and the separation formula are
+statements about an involution on an index set, and an involution does
+not care which configuration became actual. The crystallisation enters
+only when the paper asks how far apart the two halves stand.
+\end{rlayerbox}
+
+
+%%=============================================================
+\section{Numerical Recap}
+\label{sec:recap}
+%%=============================================================
+
+\begin{keybox}[title={Verification Recap --- ZC195.2 (exact, machine)}]
+\textbf{Method.} Exact integer and rational arithmetic; no floating
+point; no engine. $n$ carried free where the statement is general;
+$n = 2^{\ds}$ imposed only where stated. No scan over $\ds$ supports any
+claim (PWA-23).
+
+\smallskip
+\textbf{The arc at the crystallised gauge} ($\ds = 3$, $n = 8$):
+\[
+  \begin{array}{c|ccccccccc}
+    k & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\\hline
+    c(k) & 0 & 7 & 12 & 15 & \mathbf{16} & 15 & 12 & 7 & 0
+  \end{array}
+\]
+grade block $[0,3]$; mirror block $[5,8]$; peak $k^{*} = 4$.
+
+\smallskip
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{statement} & \textbf{result} \\
+\midrule
+$\sigma([0,\ds])$ & $[n-\ds,\,n] = [\nm,\,n]$; at gauge $[5,8]$ \\
+overlap condition & $n \le 2\ds$; fails for $n = 2^{\ds}$, $\ds\ge3$ \\
+separation & $n-2\ds-1$; at gauge $= 1$ \\
+separation $=1$ & $\iff n = 2\ds+2$ \\
+separation $=0$ & $\iff n = 2\ds+1$ \\
+peak position & $n/2 = 2^{\ds-1}$; at gauge $4$ \\
+$k^{*} = \ds+1$ & $\iff 2^{\ds-1} = \ds+1$ (half-powerset) \\
+peak value & $n^2/4 = 2^{2\ds-2}$; at gauge $16$ \\
+$2n$ & $= 2\cdot2^{\ds} = 2^{\ds+1}$ (identity)
+  $= \dim\mathrm{Cl}(\ds{+}1)$ \\
+peak value $= 2n$ & $\iff 2\ds-2 = \ds+1 \iff \ds = 3$ \\
+$m^2 = 2^m$ & $m \in \{2,4\}$ \\
+$n(n{+}1)-n(n{-}1)-2n$ & $\equiv 0$ (universal; REJECTED) \\
+ZC195.0 roots & $\{3,8\} = \{\ds,\,2^{\ds}\}$; $c(3) = 15$,
+  $c(8) = 0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\textbf{Reproduction by hand.} Mirror: $\sigma(0) = n$, $\sigma(\ds) =
+n-\ds = \nm$; the image of an interval under $k \mapsto n-k$ is the
+reflected interval. Separation: the indices strictly between $\ds$ and
+$n-\ds$ number $(n-\ds) - \ds - 1 = n-2\ds-1$. Peak: $c$ is a downward
+parabola in $k$ with roots $0$ and $n$, so its vertex is at $n/2$ and its
+value is $(n/2)^2$. Doubling: $\mathrm{Cl}$ on $\ds{+}1$ axes has
+$2^{\ds+1}$ blades, and $2^{\ds+1} = 2n$.
+\end{keybox}
+
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC195.2's Key Objects Trace Back}]
+
+\textbf{Branch A --- the function and its unread half:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B}: $c(k) = k(n-k)$, defined as distance from the
+    two ends that do not matter --- both zeros named in the defining
+    sentence.
+  \item \textbf{ZC191--ZC194, ZC195.0}: the arc read on $k \leq \ds$
+    only, five times.
+  \item \textbf{ZC193}: the window theorem notices the arc runs
+    $0..n$; GAP-ZC193-02 asks for a mode-indexed reading; the far half
+    is still not evaluated.
+  \item $\to$ \textbf{ZC195.2}: the far half read; it is the mirror of
+    the grades and begins at $\nm$.
+\end{itemize}
+
+\textbf{Branch B --- the selector, in two new roles:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC157/ZC162/ZC185}: the half-powerset identity
+    $2^{\ds-1} = \ds+1$; family fixed at six.
+  \item \textbf{ZC195.0}: it appears as grade one's triangularity
+    condition, and (index-shifted) as the condition fixing grade two's
+    second root.
+  \item $\to$ \textbf{ZC195.2}: it appears as the condition that the
+    grade block and its mirror are separated by one index, and as the
+    condition that the peak's position is the doubled algebra's axis
+    count. Under Type~3 these add no witness.
+\end{itemize}
+
+\textbf{Branch C --- the algebra one dimension up:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC158/ZC159}: the shared-squares question; COR-ZC159-01,
+    the family identity, named a \emph{spiral}.
+  \item \textbf{ZC161}: the doubling map
+    $\mathrm{Cl}(\ds)\to\mathrm{Cl}(\ds{+}1)$, canonical, at every
+    dimension; $8 \to 16 \to 15$.
+  \item $\to$ \textbf{ZC195.2}: the arc's peak names that same algebra
+    twice --- $\ds+1$ axes by position, $2^{\ds+1}$ blades by value ---
+    which is what allows sixteen to be defined rather than fenced, and
+    what GAP-ZC195.2-02 asks to be turned into a map.
+\end{itemize}
+
+\textbf{Branch D --- space without inventory:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC132}: GAP-ZC131-01 closed by reframe --- the bound
+    region is \emph{space, not inventory}.
+  \item $\to$ \textbf{ZC195.2}: the mirror block is in that condition,
+    described structurally and left unpopulated; GAP-ZC195.2-01 carries
+    the question of whether anything sits there.
+\end{itemize}
+
+\textbf{Convergence at ZC195.2:} the framework's coupling budget is a
+sum over grades, and the function it sums is not a function of grades at
+all. Read on its own domain, it is symmetric, its far half is the
+grades' reflection beginning at the matter count, and the single index
+that separates the two halves is the one place the algebra one dimension
+up shows through --- by position and by value, independently. Nothing
+here is new machinery. It is the same weight function, read past where
+the sum stops looking.
+\end{genealogybox}
+
+
+%%=============================================================
+\section*{Provenance and governance}
+\addcontentsline{toc}{section}{Provenance and governance}
+\label{sec:provenance}
+%%=============================================================
+
+\begin{keybox}[title={How ZC195.2 came to be written}]
+\textbf{Lineage.} ZC195.0 closed GAP-ZC192-01 and ZC195.1 performed the
+first PWA-43 recovery $\to$ the author, reading the complexity arc
+written out in full, asked what the far half means and set the standard
+(\emph{imagination is only wrong if we do not prove it}) $\to$ the mirror
+structure was proved in two lines and the separation reduced to the
+half-powerset identity $\to$ the author instructed that the two
+thirty-sixes be brought in, and that sixteen be \emph{defined} rather
+than fenced $\to$ two candidate accounts were tested; the universal-
+arithmetic one was rejected and the doubled-algebra one admitted $\to$
+ZC195.2.
+
+\textbf{Note.} As in both companions, the paper's central instruction
+came from the author's review, not the instrument. Here it produced a
+result that the instrument's own disposition would have suppressed
+(PM-ZC195.2-02).
+
+\textbf{Governance.} PWA-4 (sources opened: Part~B for $c(k)$ and the
+matter split, Part~R for ZC161/ZC162, ZC132 for the space/inventory
+reframe, ZC193 v3 for the window theorem and GAP-ZC193-02, ZC195.0/195.1,
+PWA Note v3.6, LexiconLock v5.1, Manifest v2.4, Style Guide v3.8);
+PWA-19 (KILL-M1..M5 fixed before running); PWA-20 (Discovery Origin
+present); PWA-23 (no scan; $n$ free); PWA-34 (FORM-2LAYER checked
+against the opened rule, with ZC191 and ZC195.0 opened as format models
+for section order \emph{and} for the internal format of the three
+canonical sections, including the Background prose that precedes the
+Discovery Origin); PWA-42; PWA-43 (Type~3 classified before disposal);
+PWA-46 (crystallisation, not selection); DEF-RN07 (candidate~A rejected;
+the positional reading of the two roots fenced; the
+$c\to0$/$D_{\rm KL}\to0$ resemblance fenced). Proposed here: PWA-47. No
+engine; Rule~8 inapplicable.
+
+\textbf{Queued for the governance batch.} PM-ZC195.2-01/02; PWA-47;
+GAP-ZC195.2-01/02/03 openings for ratification with line anchors after
+integration; and, jointly with the companions' queues, the ZC195 family's
+GAP transitions and the standing items from the K35 Closure Record.
+
+\textbf{Reproduction.} Every claim is checkable by hand; see the
+Numerical Recap.
+
+\textbf{Gauge.} T-canonical. The dimensional result is inherited,
+declared where it is load-bearing and declared \emph{absent} on the three
+rows where it is not, and never treated as a value selected from
+alternatives.
+\end{keybox}
+
+
+%%=============================================================
+\section{Closing}
+\label{sec:closing}
+%%=============================================================
+
+The framework's coupling budget is a sum over the grades of a Clifford
+algebra, and the quantity it sums is not about grades. It is the cut size
+of a split of $n$ modes, it is defined from choosing none of them to
+choosing all of them, and Part~B named both of those ends in the sentence
+that introduced it. For the life of the project the corpus evaluated it
+only where the grades are. It could hardly have done otherwise: the
+binomial coefficient in front of it deletes everything above the top
+grade, so from inside the sum the far half is not merely unexamined, it
+is invisible.
+
+Read on its own domain the function is symmetric, and its far half is the
+grades' reflection. That reflection does not begin at an arbitrary index.
+It begins at the matter mode count, because the mirror of the last grade
+is $n$ minus the dimension, and that is what the matter count is. The two
+halves never overlap in any realisable configuration, and the number of
+indices standing between them is $n - 2\ds - 1$ --- one, exactly on the
+half-powerset line. The selector the corpus already held now also says
+how far the grades stand from their own reflection.
+
+The index in between is the peak, and it is the part of this paper that
+was nearly not written. Its value is sixteen, and sixteen is twice the
+mode count, and there is an easy account of that: seventy-two minus
+fifty-six. The account is worthless --- it holds for every $n$ and
+selects nothing --- and it is the account a reader finds first. The
+disposition the work arrived with was to put up a fence and wait. The
+author's instruction was to look for a definition before accepting a
+fence, and one pass found it: twice the mode count is $2^{\ds+1}$, the
+blade count of the algebra one dimension up, whose map into this one the
+corpus registered four papers ago. The peak's position, by an entirely
+separate route, gives that same algebra's axis count. An index can name
+an object twice over, by counting and by evaluating, and when it does the
+condition is not a numerical near-match but a line in the exponents.
+
+What sits in the mirror, under the grade reading, is nothing. That is
+said plainly, because a paper that describes a region's structure while
+staying quiet about its contents invites the reader to supply them. The
+corpus has the right word for the situation and has had it since ZC132:
+space, not inventory. Whether anything ever occupies it is a question
+this paper opens with its evidence standard fixed in advance --- a map,
+and a kill the alternative fails --- because the last time the corpus
+reached toward a structure at the far end of a family, the structure
+dissolved into a congruence and the correct reading was forced by a
+bridge dying on contact.
+
+\begin{center}
+\emph{The grades are half an arc. Their reflection begins where matter
+does, stands one index away, and that index --- counted, and evaluated
+--- names the algebra above.}
+\end{center}
+
+\end{document}

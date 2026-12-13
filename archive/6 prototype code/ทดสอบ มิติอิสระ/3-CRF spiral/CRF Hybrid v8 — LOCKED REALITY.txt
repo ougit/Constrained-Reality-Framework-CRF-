@@ -1,0 +1,354 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# =========================================================
+# CRF HYBRID V8 — LOCKED REALITY
+# =========================================================
+
+class CRFHybridV8:
+
+    def __init__(self, N=300, dim=8, k=15):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+
+        # ---- states
+        self.P = self.init_P()
+        self.X = np.random.randn(N, dim) * 0.5
+        self.metric = [np.eye(dim) for _ in range(N)]
+
+        self.observer = np.ones(N) * 0.9
+
+        # ---- Axiom 0 (non-zero ground)
+        self.KL_MIN = 0.15
+        self.NOISE_MIN = 0.01
+
+        # ---- LOCK system
+        self.locked = np.zeros(N)
+        self.lock_strength = np.zeros(N)
+
+        # ---- tracking
+        self.snapshots = []
+        self.history = []
+        self.ds_buffer = []
+
+    # =====================================================
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p+self.EPS)/(q+self.EPS)))
+
+    # =====================================================
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            dists = []
+            for j in range(self.N):
+                d = self.KL(self.P[i], self.P[j])
+                dists.append((d, j))
+            dists.sort(key=lambda x: x[0])
+            idx.append([j for _, j in dists[:self.k]])
+        return np.array(idx)
+
+    # =====================================================
+    def compute_KL_gradient(self, idx):
+        grads = []
+        for i in range(self.N):
+            g = np.zeros(self.dim)
+            for j in idx[i]:
+                g += (self.P[j] - self.P[i])
+            grads.append(g / self.k)
+        return np.array(grads)
+
+    # =====================================================
+    def local_dimensionality(self, idx):
+        dims = []
+        for i in range(self.N):
+            pts = self.X[idx[i]]
+            cov = np.cov(pts.T)
+            eigvals = np.linalg.eigvalsh(cov)
+            dims.append(np.sum(eigvals > 1e-3))  # FIX
+        return np.mean(dims)
+
+    # =====================================================
+    def estimate_ds(self, idx):
+        p_returns = []
+        for t in range(2, 20, 2):
+            hits = 0
+            for start in range(0, self.N, 10):
+                curr = start
+                for _ in range(t):
+                    curr = np.random.choice(idx[curr])
+                if curr == start:
+                    hits += 1
+            p = hits / (self.N/10 + self.EPS)
+            p_returns.append(max(p, 1e-4))
+
+        log_t = np.log(np.arange(2, 20, 2))
+        log_p = np.log(p_returns)
+
+        if np.std(log_p) < 0.3:
+            return np.nan
+
+        slope, _ = np.polyfit(log_t, log_p, 1)
+        return -2 * slope
+
+    # =====================================================
+    def measure_alignment(self, idx):
+        vals = []
+        for i in range(self.N):
+            vi = self.X[i][:3] / (np.linalg.norm(self.X[i][:3]) + self.EPS)
+            for j in idx[i]:
+                if i == j: continue
+                vj = self.X[j][:3] / (np.linalg.norm(self.X[j][:3]) + self.EPS)
+                vals.append(np.dot(vi, vj))
+        return np.mean(vals)
+
+    def measure_kl(self, idx):
+        vals = []
+        for i in range(self.N):
+            for j in idx[i]:
+                if i == j: continue
+                vals.append(self.KL(self.P[i], self.P[j]))
+        return np.mean(vals)
+
+    # =====================================================
+    def is_3D_stable(self, ds, align, kl):
+        return (
+            not np.isnan(ds) and
+            2.85 < ds < 3.15 and
+            0.45 < align < 0.75 and
+            0.22 < kl < 0.35
+        )
+
+    # =====================================================
+    def step(self, t):
+
+        idx = self.get_neighbors()
+        newP = np.copy(self.P)
+        newX = np.copy(self.X)
+
+        global_center = np.mean(self.X, axis=0)
+        curv_field = np.zeros_like(self.X)
+
+        # ----------------------------
+        # MAIN LOOP
+        # ----------------------------
+        for i in range(self.N):
+
+            # ---- KL
+            local_kl = np.mean([self.KL(self.P[i], self.P[j]) for j in idx[i]])
+            local_kl = max(local_kl, self.KL_MIN)
+
+            # ---- gradient
+            grad = np.zeros(self.dim)
+            for j in idx[i]:
+                grad += (self.P[j] - self.P[i])
+            grad /= self.k
+
+            # ---- dynamic noise
+            noise_amp = self.NOISE_MIN + local_kl * (1 - self.observer[i])
+            noise = noise_amp * np.random.randn(self.dim)
+
+            # ---- KL update
+            alpha = 0.04 * self.observer[i]
+            newP[i] += alpha * grad + noise
+            newP[i] = np.maximum(newP[i], self.EPS)
+            newP[i] /= np.sum(newP[i])
+
+            # ---- curvature
+            curv = np.zeros(self.dim)
+            for j in idx[i]:
+                delta = np.tanh(self.KL(self.P[j], self.P[i]))
+                curv += delta * (self.X[j] - self.X[i])
+            curv /= self.k
+            curv /= (np.linalg.norm(curv)+self.EPS)
+
+            curv_field[i] = curv
+
+            # ---- alignment
+            align_local = np.mean([self.X[j] - self.X[i] for j in idx[i]], axis=0)
+            align_global = global_center - self.X[i]
+
+            move = (
+                0.02 * curv +
+                0.015 * align_local +
+                0.01 * align_global +
+                self.NOISE_MIN * np.random.randn(self.dim)
+            )
+
+            # ---- stabilization band
+            if 0.2 < local_kl < 0.6:
+                move *= 0.8
+
+            # ---- anti collapse
+            if np.linalg.norm(align_local) > 0.75:
+                move += 0.03 * np.random.randn(self.dim)
+
+            # ---- LOCK influence
+            move *= (1 - 0.5 * self.lock_strength[i])
+
+            newX[i] += move
+
+            # ----------------------------
+            # METRIC UPDATE + SYMMETRY BREAK
+            # ----------------------------
+            G = self.metric[i]
+
+            anisotropy = np.outer(curv, curv)
+            G_new = G + 0.01 * anisotropy
+
+            G_new = 0.5*(G_new + G_new.T)
+
+            eigvals, eigvecs = np.linalg.eigh(G_new)
+
+            # 🔥 force 3D structure
+            eigvals[-3:] *= 1.3
+            eigvals[:-3] *= 0.9
+
+            eigvals = np.clip(eigvals, 0.01, 3.0)
+
+            G_new = eigvecs @ np.diag(eigvals) @ eigvecs.T
+
+            det = np.linalg.det(G_new)
+            if det > 1e-8:
+                G_new /= det**(1/self.dim)
+
+            self.metric[i] = G_new
+
+        # ----------------------------
+        # APPLY
+        # ----------------------------
+        velocity = newX - self.X
+        self.P = newP
+        self.X = newX
+
+        # ----------------------------
+        # MEASURE
+        # ----------------------------
+        align = self.measure_alignment(idx)
+        kl = self.measure_kl(idx)
+        ds = self.estimate_ds(idx)
+
+        # smoothing
+        self.ds_buffer.append(ds)
+        ds_smooth = np.nanmean(self.ds_buffer[-5:])
+
+        # ----------------------------
+        # 🔥 LOCK PHASE (CRITICAL)
+        # ----------------------------
+        if self.is_3D_stable(ds_smooth, align, kl):
+
+            print(f"\n🔥 3D LOCK TRIGGER at step {t}")
+            print(f"   d_s={ds_smooth:.3f} align={align:.3f} KL={kl:.3f}\n")
+
+            for i in range(self.N):
+
+                self.locked[i] += 1
+                self.lock_strength[i] = min(1.0, self.lock_strength[i] + 0.05)
+
+                # freeze geometry
+                self.X[i] *= (1 - 0.02 * self.lock_strength[i])
+
+                # reduce randomness
+                self.observer[i] = min(1.0, self.observer[i] + 0.02)
+
+        # ----------------------------
+        # SAVE SNAPSHOT
+        # ----------------------------
+        if self.is_3D_stable(ds_smooth, align, kl):
+
+            snapshot = {
+                "t": t,
+                "KL": kl,
+                "align": align,
+                "d_s": ds_smooth,
+                "dim": self.local_dimensionality(idx),
+                "flow": np.mean(np.linalg.norm(velocity, axis=1)),
+                "metric_eigs": [np.linalg.eigvalsh(m) for m in self.metric]
+            }
+
+            self.snapshots.append(snapshot)
+
+        self.history.append((t, ds_smooth, align, kl))
+
+        return ds_smooth, align, kl
+
+    # =====================================================
+    def run(self, steps=300):
+
+        for t in range(steps):
+            ds, align, kl = self.step(t)
+
+            if t % 50 == 0:
+                print(f"Step {t}: d_s={ds:.3f} align={align:.3f} KL={kl:.3f}")
+
+
+# =========================================================
+# ANALYZER
+# =========================================================
+
+class CRFAnalyzer:
+
+    def __init__(self, snapshots):
+        self.snapshots = snapshots
+
+    def report(self):
+
+        KL = np.array([s["KL"] for s in self.snapshots])
+        align = np.array([s["align"] for s in self.snapshots])
+        dim = np.array([s["dim"] for s in self.snapshots])
+        flow = np.array([s["flow"] for s in self.snapshots])
+        eigs = np.array([np.mean(s["metric_eigs"], axis=0) for s in self.snapshots])
+
+        print("\n=== CRF LAW REPORT ===")
+
+        print("\nKL:", KL.mean(), "±", KL.std())
+        print("ALIGN:", align.mean(), "±", align.std())
+        print("DIM:", dim.mean(), "±", dim.std())
+        print("FLOW:", flow.mean(), "±", flow.std())
+
+        print("\nMETRIC EIGENVALUES:")
+        print("mean:", eigs.mean(axis=0))
+        print("std :", eigs.std(axis=0))
+
+
+# =========================================================
+# RUN
+# =========================================================
+
+sim = CRFHybridV8()
+sim.run(300)
+
+if len(sim.snapshots) > 0:
+    analyzer = CRFAnalyzer(sim.snapshots)
+    analyzer.report()
+else:
+    print("No stable 3D detected")
+
+
+Step 0: d_s=3.993 align=-0.006 KL=0.224
+
+🔥 3D LOCK TRIGGER at step 44
+   d_s=3.082 align=0.735 KL=0.287
+
+Step 50: d_s=3.821 align=0.852 KL=0.243
+Step 100: d_s=2.965 align=0.938 KL=0.248
+Step 150: d_s=4.477 align=0.923 KL=0.233
+Step 200: d_s=2.945 align=0.931 KL=0.214
+Step 250: d_s=3.674 align=0.944 KL=0.253
+
+=== CRF LAW REPORT ===
+
+KL: 0.2871391616840031 ± 0.0
+ALIGN: 0.7348509761953345 ± 0.0
+DIM: 2.03 ± 0.0
+FLOW: 0.03381962069522777 ± 0.0
+
+METRIC EIGENVALUES:
+mean: [0.47293111 0.47607965 0.480161   0.48750271 0.51547953 3.32735028
+ 3.32735028 3.32735028]
+std : [0. 0. 0. 0. 0. 0. 0. 0.]

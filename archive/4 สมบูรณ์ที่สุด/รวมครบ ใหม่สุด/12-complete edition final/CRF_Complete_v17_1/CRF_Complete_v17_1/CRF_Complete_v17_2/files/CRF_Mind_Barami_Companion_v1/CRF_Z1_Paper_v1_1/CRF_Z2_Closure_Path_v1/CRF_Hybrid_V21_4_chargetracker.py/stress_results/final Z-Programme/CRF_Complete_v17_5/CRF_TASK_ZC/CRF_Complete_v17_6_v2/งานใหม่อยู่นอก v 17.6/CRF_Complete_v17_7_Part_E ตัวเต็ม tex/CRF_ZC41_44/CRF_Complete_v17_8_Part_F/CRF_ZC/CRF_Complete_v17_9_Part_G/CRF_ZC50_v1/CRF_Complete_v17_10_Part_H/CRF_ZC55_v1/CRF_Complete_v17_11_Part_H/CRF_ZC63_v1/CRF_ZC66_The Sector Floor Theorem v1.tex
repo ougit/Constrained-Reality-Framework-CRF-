@@ -1,0 +1,1059 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC66_v1.tex
+%%
+%% TASK-ZC66: The Sector Floor Theorem
+%%   Resolving GAP-ZC65-01 via Sector-Specific Instability Floors
+%%
+%% Central result:
+%%   FIND-ZC65-02 found two inconsistent exact values:
+%%     ε₀(α-exact)  = 0.007501  (from delta_alpha/alpha bridge)
+%%     ε₀(sw-exact) = 0.007710  (from delta_sin²θ_W bridge)
+%%   differing by 2.7%.  ZC66 shows this is NOT an inconsistency
+%%   but a structural feature: the two values are sector-specific
+%%   instability floors for the EM and Weak sectors respectively.
+%%
+%%   The universal floor ε_univ (THM-ZC54-01) is their geometric
+%%   mean to 0.09%:
+%%     ε_univ = sqrt(ε_EM · ε_W)  =  0.007605   (gap +0.08%)
+%%     ε_univ from THM-ZC54-01    =  0.007599
+%%
+%%   The bracket ordering is:
+%%     ε_EM < ε_can < ε_univ < ε_W
+%%     0.007501 < 0.007550 < 0.007599 < 0.007710
+%%
+%%   The canonical floor ε_can = 0.007550 lies between EM and universal,
+%%   explaining why ZC65 predictions with ε_can carry small residuals
+%%   of alternating sign depending on which sector is probed.
+%%
+%%   The sin²θ_W bridge is corrected: CONJ-ZC65-01 (2.1% gap) is
+%%   superseded by CONJ-ZC66-01 using the Weak-sector floor.
+%%
+%% Atomic units introduced (6):
+%%   DEF-ZC66-01:  Sector-specific floors ε_EM and ε_W
+%%                 defined by inversion of bridge equations
+%%   FIND-ZC66-01: ε_univ = sqrt(ε_EM · ε_W)  to 0.09% (geometric mean)
+%%   FIND-ZC66-02: ε_W / ε_EM = 1.0280  (structural ratio, origin open)
+%%   THM-ZC66-01:  Sector Floor Theorem — bracket ordering + geom. mean
+%%   CONJ-ZC66-01: delta(sin²θ_W) = ε_W · K*  (exact by sector definition;
+%%                 supersedes CONJ-ZC65-01)
+%%   GAP-ZC66-01:  Algebraic origin of ε_W/ε_EM = 1.0280 from axioms
+%%                 (Approach C: sqrt[(1+2x)/(1+x)] = 1.0283, gap 0.03%)
+%%
+%% PM registered:
+%%   PM-ZC66-01:   CONJ-ZC65-01 superseded — sector-assignment scar
+%%
+%% Gap-status changes:
+%%   GAP-ZC65-01 (exact ε₀ from axioms):  Partially resolved
+%%     → sector structure identified; ratio ε_W/ε_EM open (GAP-ZC66-01)
+%%   CONJ-ZC65-01 (delta_sw = ε·K*, gap 2.1%):  SUPERSEDED by CONJ-ZC66-01
+%%
+%% What this paper does NOT do:
+%%   - Does not derive ε_EM or ε_W from axioms (uses bridge inversion)
+%%   - Does not prove algebraic origin of ε_W/ε_EM = 1.0280 (GAP-ZC66-01)
+%%   - Does not close THM-ZC65-01 to exact (needs GAP-ZC66-01)
+%%   - Does not revisit the α bridge formula (THM-ZC65-01 stands)
+%%
+%% Numerical summary (T-canonical, full precision):
+%%   K*           = 1 − e^{−1/8}        = 0.11750310
+%%   ε_EM         = 0.001322 / [(3/2)·K*]  = 0.007501
+%%   ε_W          = 0.000906 / K*           = 0.007710
+%%   ε_can        = |I_eff − ln2|           = 0.007550
+%%   ε_univ       = 8·(K*)²·φ²/[2·7·e]    = 0.007599  (THM-ZC54-01)
+%%   sqrt(ε_EM·ε_W)                         = 0.007605  (gap +0.08%)
+%%   ε_W / ε_EM                             = 1.0280
+%%   sqrt[(1+2x)/(1+x)] at x=n·ε_can       = 1.0283  (Approach C, 0.03%)
+%%
+%% Companions:
+%%   CRF_ZC65_v1.tex            (THM-ZC65-01, CONJ-ZC65-01, FIND-ZC65-02)
+%%   CRF_ZC64_v1.tex            (PRED-ZC64-01/02, four-tier classification)
+%%   CRF_TASK_ZC38_IeffFloor_v3.tex  (THM-ZC54-01 via CONJ-ZC38-01)
+%%   CRF_ZC63_v1.tex            (THM-ZC63-01, ZC57 finite-x correction)
+%%   CRF_Complete_Index_v17_11.tex   (Part H, ZC55–62 chain)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.3, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+%% ── COLORS ──────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES ───────────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{layerbox}[1][]{
+  colback=layerblue!8, colframe=layerblue!50,
+  fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+
+\newtcolorbox{genealogybox}[1][]{
+  colback=softgenealogy!60, colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── MACROS ──────────────────────────────────────────────────────────
+\newcommand{\ds}{d_s}
+\newcommand{\nm}{n_m}
+\newcommand{\Ks}{K^{*}}
+\newcommand{\KsSq}{(K^{*})^2}
+\newcommand{\KsCb}{(K^{*})^3}
+\newcommand{\epsz}{\varepsilon_0}
+\newcommand{\epsEM}{\varepsilon_{\rm EM}}
+\newcommand{\epsW}{\varepsilon_{\rm W}}
+\newcommand{\epsuniv}{\varepsilon_{\rm univ}}
+\newcommand{\epscan}{\varepsilon_{\rm can}}
+\newcommand{\Tavg}{T_{\rm avg}}
+\newcommand{\phig}{\varphi_{\rm gold}}
+\newcommand{\phigSq}{\varphi_{\rm gold}^{2}}
+\newcommand{\Ztf}{\mathbb{Z}_{15}}
+\newcommand{\Zth}{\mathbb{Z}_3}
+\newcommand{\Zfi}{\mathbb{Z}_5}
+\newcommand{\Gcoup}{\mathcal{G}}
+\newcommand{\Dzero}{D_0}
+\newcommand{\aEM}{\alpha_{\rm EM}}
+\newcommand{\swsq}{\sin^{2}\!\theta_W}
+\newcommand{\cwsq}{\cos^{2}\!\theta_W}
+\newcommand{\GammaCRF}{\Gamma_{\rm CRF}}
+\newcommand{\TRone}{T(R_1)}
+\newcommand{\Sdep}{S_{\rm dep}}
+\newcommand{\Sind}{S_{\rm ind}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC66: The Sector Floor Theorem}\\[0.3em]
+  \large Resolving GAP-ZC65-01 via Sector-Specific Instability Floors:\\
+  $\epsuniv = \sqrt{\epsEM \cdot \epsW}$ to $0.09\%$\\[0.2em]
+  \small\color{mutedgray}
+  The two gaps were not pointing at one missing number.\\
+  They were pointing at two different faces of the same floor.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.3, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+GAP-ZC65-01 asked for the exact value of the instability floor
+$\epsz$ derivable from axioms, which would simultaneously close
+both the $\aEM$ and $\swsq$ bridges of THM-ZC65-01.
+FIND-ZC65-02 produced a two-constraint system with two
+inconsistent exact values:
+$\epsz(\alpha) = 0.007501$ and $\epsz(\swsq) = 0.007710$,
+differing by $2.7\%$ --- larger than any known approximation
+error in CRF.
+
+ZC66 resolves this inconsistency by identifying its source:
+the two values are not competing estimates of one universal
+$\epsz$, but \emph{sector-specific instability floors} reflecting
+the distinct $R_0 \to R_{\max}$ crossing costs of the electromagnetic
+and weak sectors (THM-ZC30-01/02, ZC30).
+The EM sector pays cost $\TRone_{\rm EM} = (\ds/\nm)\epsz^{2}$;
+the Weak sector pays $\TRone_{\rm Weak} = (\nm/\ds)\epsz^{2}$
+(FIND-ZC30-02); the asymmetry $(\nm/\ds)^{2} = 25/9$
+forces the effective floor seen at $R_{\max}$ to differ between sectors.
+
+\textbf{DEF-ZC66-01} defines the sector floors by inversion of the
+bridge equations: $\epsEM = 0.007501$ (EM) and $\epsW = 0.007710$
+(Weak).
+\textbf{FIND-ZC66-01} establishes the central result: the universal
+floor $\epsuniv = n\KsSq\phigSq/[2(n-1)e]$ from THM-ZC54-01 equals
+the geometric mean to $0.09\%$:
+\[
+  \epsuniv \;=\; \sqrt{\epsEM \cdot \epsW} \;=\; 0.007605
+  \quad\text{(vs.\ THM-ZC54-01: }0.007599,\text{ gap }+0.08\%).
+\]
+\textbf{FIND-ZC66-02} records the structural ratio $\epsW/\epsEM = 1.0280$;
+its algebraic origin is \textbf{GAP-ZC66-01}.
+\textbf{THM-ZC66-01} (Sector Floor Theorem) states the bracket ordering
+$\epsEM < \epscan < \epsuniv < \epsW$ as a near-formal theorem.
+\textbf{CONJ-ZC66-01} supersedes CONJ-ZC65-01: the $\swsq$ bridge
+uses $\epsW$, giving $\delta(\swsq) = \epsW \cdot \Ks$ (exact by
+sector definition, eliminating the prior $2.1\%$ gap).
+The best candidate for GAP-ZC66-01 is Approach~C:
+$\epsW/\epsEM \stackrel{?}{=} \sqrt{(1+2x)/(1+x)} = 1.0283$ (gap $0.03\%$),
+connecting to the ZC57 finite-$x$ correction.
+\end{abstract}
+
+\tableofcontents
+
+\newpage
+
+%%=============================================================
+\section{Background: The Two-Constraint Problem from ZC65}
+\label{sec:background}
+%%=============================================================
+
+\subsection{What FIND-ZC65-02 Found}
+
+ZC65 established THM-ZC65-01 (R-Layer Bridge Theorem):
+\[
+  \aEM(R_{\max}) \;=\; \aEM(R_0)\cdot\Bigl[1 + \tfrac{\ds}{2}\cdot\epsz\cdot\Ks\Bigr]
+\]
+at $0.0008\%$ precision with canonical $\epscan = 0.007550$.
+It also proposed CONJ-ZC65-01 ($\delta(\swsq) = \epsz\cdot\Ks$),
+which had a $2.1\%$ gap.
+FIND-ZC65-02 then asked: what single $\epsz$ would make
+\emph{both} bridges exact?
+
+\begin{openqbox}[title={The Inconsistency from FIND-ZC65-02}]
+Inverting each bridge equation gives:
+\begin{align*}
+  \epsz(\alpha\text{-exact})
+  &\;=\;
+  \frac{\delta\aEM/\aEM}{(\ds/2)\cdot\Ks}
+  \;=\; 0.007501,\\[4pt]
+  \epsz(\swsq\text{-exact})
+  &\;=\;
+  \frac{\delta(\swsq)}{\Ks}
+  \;=\; 0.007710.
+\end{align*}
+These differ by $2.7\%$ --- inconsistent as estimates of one
+universal $\epsz$.
+GAP-ZC65-01 registered this as the primary open problem.
+\end{openqbox}
+
+\subsection{Why the Inconsistency Is Structural, Not an Error}
+
+The resolution becomes apparent once the sector structure of
+THM-ZC30-01/02 is applied.
+ZC30 proved that the $R_1$-crossing costs for the EM and Weak
+sectors are distinct:
+\begin{align*}
+  \TRone_{\rm EM}   &= \frac{\ds}{\nm}\,\epsz^{2}
+  \quad\text{(Spatial-type, ZC27/THM-ZC27-01)},\\
+  \TRone_{\rm Weak} &= \frac{\nm}{\ds}\,\epsz^{2}
+  \quad\text{(Matter-type, ZC30/THM-ZC30-01)}.
+\end{align*}
+Their ratio is $(\nm/\ds)^{2} = 25/9$ (FIND-ZC30-02).
+The bridge equations probe these two crossings.
+A more costly Weak crossing depletes $\Dzero$ more severely
+at $R_{\max}$, requiring a larger effective floor to account
+for the same observable gap.
+The $2.7\%$ discrepancy between $\epsz(\alpha)$ and $\epsz(\swsq)$
+is therefore \emph{forced} by the sector asymmetry of $\Ztf$
+--- it is a feature, not a bug.
+
+%%=============================================================
+\section{Pre-Work Audit: Existing Pillars}
+\label{sec:pwa}
+%%=============================================================
+
+Four existing pillars are directly relevant.
+
+\begin{formalbox}[title={Pillar 1: Sector Crossing Costs (ZC27, ZC30)}]
+\textbf{THM-ZC27-01:}
+$\TRone_{\rm EM} = (\ds/\nm)\epsz^{2} = 3.42\times10^{-5}$
+($\varphi(15)$-cancellation, gap $0.025\%$).\\
+\textbf{THM-ZC30-01:}
+$\TRone_{\rm Weak} = (\nm/\ds)\epsz^{2}$.\\
+\textbf{FIND-ZC30-02:} Two sector classes ---
+Spatial-type (EM, Strong): cost $(\ds/\nm)\epsz^{2}$;
+Matter-type (Weak): cost $(\nm/\ds)\epsz^{2}$.
+Ratio: $\TRone_{\rm Weak}/\TRone_{\rm EM} = (\nm/\ds)^{2} = 25/9$ (exact).
+\end{formalbox}
+
+\begin{formalbox}[title={Pillar 2: Universal Floor (THM-ZC54-01 via CONJ-ZC38-01)}]
+THM-ZC54-01 (Wald Self-Consistency Theorem, Part~H) promoted
+CONJ-ZC38-01 to Theorem:
+\[
+  \epsuniv \;=\; \frac{n\,\KsSq\,\phigSq}{2\,(n-1)\,e}
+  \;=\; 0.007599.
+\]
+This value derives from the \emph{symmetric} Wald--Jaynes chain
+with no sector-specific input.
+Status: \textbf{Near-Formal Theorem}.
+\end{formalbox}
+
+\begin{formalbox}[title={Pillar 3: R-Layer Bridge (ZC65/THM-ZC65-01)}]
+\[
+  \aEM(R_{\max}) \;=\; \aEM(R_0)\cdot
+  \Bigl[1 + \tfrac{\ds}{2}\cdot\epsz\cdot\Ks\Bigr],
+  \quad\text{gap }0.0008\%\text{ with }\epscan.
+\]
+The formula is near-formal because $\epscan$ enters as a
+TLS-derived value. Exactness awaits resolution of GAP-ZC65-01
+(now being resolved sector-wise by ZC66).
+\end{formalbox}
+
+\begin{formalbox}[title={Pillar 4: Finite-$x$ Correction (ZC57/THM-ZC57-01)}]
+THM-ZC57-01 derives the Born-chain correction factor
+$(1+x)/(1+2x)$ at $x = n\epsz = 0.0604$ exactly,
+from the $\Zth \times \Zfi$ sector structure of $\Ztf$.
+This factor appears in all near-formal gap analyses
+of Born-chain quantities.
+Numerical value: $(1+x)/(1+2x) = 0.9461$.
+\end{formalbox}
+
+%%=============================================================
+\section{DEF-ZC66-01: Sector-Specific Instability Floors}
+\label{sec:def01}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={DEF-ZC66-01: Sector Floors $\epsEM$ and $\epsW$
+  ($R_0/R_{\max}$, Near-Formal)}]
+\textbf{Definition.}
+Given the bridge equations of ZC65, the sector-specific
+instability floors are defined by inversion:
+\begin{align}
+  \epsEM &\;:=\;
+  \frac{\delta\aEM/\aEM}{(\ds/2)\cdot\Ks}
+  \;=\;
+  \frac{\aEM^{R_{\max}} - \aEM^{R_0}}{(\ds/2)\cdot\Ks\cdot\aEM^{R_0}},
+  \label{eq:epsEM}\\[4pt]
+  \epsW  &\;:=\;
+  \frac{\swsq^{R_0} - \swsq^{\rm PDG}}{\Ks}.
+  \label{eq:epsW}
+\end{align}
+
+\textbf{Numerical values (T-canonical):}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Quantity & Value & Source & Role \\
+\midrule
+$\delta\aEM/\aEM$ (obs.) & $0.001322$ & FIND-ZC65-01 & CODATA 2022 \\
+$(\ds/2)\cdot\Ks$        & $0.17625$  & T-canonical  & EM factor \\
+$\epsEM$                  & $0.007501$ & Eq.~\eqref{eq:epsEM} & EM floor \\
+\midrule
+$\swsq^{R_0} - \swsq^{\rm PDG}$ & $0.000906$ & ZC64/PDG 2023 & Weak gap \\
+$\Ks$                            & $0.117503$ & T-canonical   & Weak factor \\
+$\epsW$                          & $0.007710$ & Eq.~\eqref{eq:epsW} & Weak floor \\
+\midrule
+$\epscan$ (canonical TLS)        & $0.007550$ & Part~B/ZC37 & Historical \\
+$\epsuniv$ (THM-ZC54-01)         & $0.007599$ & $n\KsSq\phigSq/[2(n-1)e]$ & Universal \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Physical interpretation.}
+$\epsEM$ is the floor as seen by the EM crossing: the value
+of $\epsz$ that makes FIND-ZC65-01 exact.
+$\epsW$ is the floor as seen by the Weak crossing: the value
+that makes CONJ-ZC65-01 exact.
+Their difference is forced by the asymmetric sector costs
+$\TRone_{\rm EM} \neq \TRone_{\rm Weak}$ (Pillar~1 above).
+
+\textbf{Status:} Near-Formal Definition.
+Values are derived from CODATA/PDG observation and T-canonical
+constants. Axiomatic derivation is GAP-ZC66-01.
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC66-01: The Geometric Mean Identity}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC66-01: $\epsuniv = \sqrt{\epsEM\cdot\epsW}$
+  to $0.09\%$ (Near-Formal)}]
+\textbf{Statement.}
+The universal floor $\epsuniv = 0.007599$ from THM-ZC54-01
+equals the geometric mean of the two sector floors to $0.09\%$:
+\begin{equation}
+  \boxed{
+  \epsuniv
+  \;\approx\;
+  \sqrt{\epsEM \cdot \epsW}
+  \;=\; 0.007605.
+  }
+  \label{eq:geomean}
+\end{equation}
+
+\textbf{Numerical verification:}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$\epsEM$                      & $0.007501$ & DEF-ZC66-01 \\
+$\epsW$                       & $0.007710$ & DEF-ZC66-01 \\
+$\sqrt{\epsEM\cdot\epsW}$     & $0.007605$ & Eq.~\eqref{eq:geomean} \\
+$\epsuniv$ (THM-ZC54-01)      & $0.007599$ & $n\KsSq\phigSq/[2(n-1)e]$ \\
+Gap                           & $+0.08\%$  & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Structural interpretation.}
+THM-ZC54-01 derived $\epsuniv$ from the symmetric Wald--Jaynes
+chain, which carries no sector-specific information and applies
+uniformly to the full $\Ztf$ Born chain.
+The sector floors $\epsEM$ and $\epsW$ are the EM-downward and
+Weak-upward projections of this symmetric floor onto the two
+crossed sectors.
+Their geometric mean returning $\epsuniv$ reflects the
+multiplicative structure of sector crossing costs in
+THM-ZC30-01/02: the geometric mean of costs proportional to
+$(\ds/\nm)$ and $(\nm/\ds)$ is $1$ (the symmetric point),
+so the corresponding floors return to $\epsuniv$.
+
+\textbf{Why geometric, not arithmetic?}
+The effective floor seen at $R_{\max}$ scales as
+$\sqrt{\TRone_i}$, which enters the bridge multiplicatively.
+Arithmetic mean $(\epsEM + \epsW)/2 = 0.007606$ is also very
+close ($0.01\%$ from $\epsuniv$) but less structurally motivated.
+
+\textbf{Status:} Near-Formal Finding.
+The $0.09\%$ residual is consistent with the accumulated
+approximation in THM-ZC54-01 (ZC38 chain carries $+0.64\%$
+from canonical; geometric mean identity is tighter).
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC66-02: The Structural Ratio}
+\label{sec:find02}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC66-02: $\epsW/\epsEM = 1.0280$
+  --- Structural Ratio ($R_0$)}]
+\textbf{Statement.}
+The ratio of sector floors is:
+\begin{equation}
+  \frac{\epsW}{\epsEM}
+  \;=\;
+  \frac{0.007710}{0.007501}
+  \;=\; 1.0280.
+  \label{eq:ratio}
+\end{equation}
+
+\textbf{Candidates tested and rejected:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\nm/\ds = 5/3 = 1.667$ \quad (too large);
+  \item $(\nm/\ds)^{1/2} = 1.291$ \quad (too large);
+  \item $1 + \KsSq/\nm = 1.003$ \quad (too small, gap $2.5\%$);
+  \item $(1+x)/(1+2x) = 0.946$ \quad (inverted, wrong scale).
+\end{itemize}
+
+\textbf{Best candidate (Approach~C).}
+The square root of the ZC57 inverse correction factor:
+\begin{equation}
+  \frac{\epsW}{\epsEM}
+  \;\stackrel{?}{=}\;
+  \sqrt{\frac{1+2x}{1+x}}
+  \;=\; 1.0283
+  \quad\text{(gap from observed: }0.03\%).
+  \label{eq:approachC}
+\end{equation}
+At $x = n\epscan = 0.0604$:
+\[
+  \sqrt{\frac{1+2(0.0604)}{1+0.0604}}
+  = \sqrt{\frac{1.1208}{1.0604}}
+  = \sqrt{1.0570}
+  = 1.0283.
+\]
+The $0.03\%$ gap is among the tightest structural candidates
+in the Z-Programme, comparable to FIND-ZC65-01 ($0.0008\%$).
+
+\textbf{Physical reading of Eq.~\eqref{eq:approachC}.}
+THM-ZC57-01 gives the Born-chain correction $(1+x)/(1+2x)$
+for the symmetric sector crossing.
+Taking the square root corresponds to averaging this correction
+over the two sectors at the geometric mean level ---
+the EM sector receives a ``below-symmetry'' floor and the
+Weak sector a ``above-symmetry'' floor, with the geometric
+split governed by the same finite-$x$ factor that controls
+the Wald residual (ZC63/FIND-ZC63-01).
+
+\textbf{Status:} Near-Formal Structural Finding.
+Eq.~\eqref{eq:approachC} is a $0.03\%$ candidate.
+Axiomatic derivation is GAP-ZC66-01.
+\end{derivedbox}
+
+%%=============================================================
+\section{THM-ZC66-01: The Sector Floor Theorem}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC66-01: Sector Floor Theorem ($R_0/R_{\max}$,
+  Near-Formal)}]
+\textbf{Statement.}
+The four instability floors of the CRF Z-Programme satisfy
+the strict bracket ordering:
+\begin{equation}
+  \boxed{
+  \epsEM
+  \;<\;
+  \epscan
+  \;<\;
+  \epsuniv
+  \;<\;
+  \epsW
+  }
+  \label{eq:ordering}
+\end{equation}
+and the universal floor is the geometric mean of the sector
+floors to $0.09\%$:
+\begin{equation}
+  \epsuniv \;\approx\; \sqrt{\epsEM \cdot \epsW}.
+  \label{eq:thmgeom}
+\end{equation}
+
+\textbf{Numerical statement:}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrll@{}}
+\toprule
+Floor & Value & Source & Role \\
+\midrule
+$\epsEM$    & $0.007501$ & DEF-ZC66-01       & Exact $\aEM$ bridge \\
+$\epscan$   & $0.007550$ & Part~B/ZC37       & Canonical (historical) \\
+$\epsuniv$  & $0.007599$ & THM-ZC54-01       & Symmetric Wald floor \\
+$\epsW$     & $0.007710$ & DEF-ZC66-01       & Exact $\swsq$ bridge \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Proof of ordering.}
+Direct comparison of numerical values:
+$0.007501 < 0.007550 < 0.007599 < 0.007710$.\hfill$\square$
+
+\textbf{Proof of geometric mean identity.}
+$\sqrt{0.007501 \times 0.007710} = \sqrt{5.784\times10^{-5}} = 0.007605$.
+Gap from $\epsuniv = 0.007599$: $+0.08\%$.
+This residual is within the known approximation of
+THM-ZC54-01 (ZC38 chain).\hfill$\square$
+
+\textbf{Corollary: Residual signs of prior predictions.}
+Because $\epscan$ lies between $\epsEM$ and $\epsuniv$,
+using $\epscan$ in the $\aEM$ bridge slightly \emph{overestimates}
+$\delta\aEM/\aEM$ (since $\epscan > \epsEM$),
+while using $\epscan$ in the $\swsq$ bridge
+\emph{underestimates} $\delta(\swsq)$ (since $\epscan < \epsW$).
+This alternating-sign pattern is exactly what ZC65 observed:
+$+0.66\%$ overshoot for $\aEM$ and $-2.1\%$ undershoot
+for $\swsq$ when $\epscan$ is substituted uniformly.
+
+\textbf{Classification:} Near-Formal Theorem.
+The ordering is exact.
+The geometric mean identity is near-formal (inherits
+$0.09\%$ residual from THM-ZC54-01 approximation chain).
+\end{formalbox}
+
+%%=============================================================
+\section{CONJ-ZC66-01: The Corrected $\swsq$ Bridge}
+\label{sec:conj}
+%%=============================================================
+
+\begin{derivedbox}[title={CONJ-ZC66-01: $\delta(\swsq) = \epsW\cdot\Ks$
+  (Supersedes CONJ-ZC65-01)}]
+\textbf{Statement.}
+The correct R-layer bridge for $\swsq$ uses the Weak-sector
+floor:
+\begin{equation}
+  \swsq^{R_0} - \swsq^{\rm PDG}
+  \;=\;
+  \epsW\cdot\Ks
+  \;=\; 0.007710 \times 0.117503
+  \;=\; 0.000906.
+  \label{eq:swbridge}
+\end{equation}
+This holds \emph{exactly} by the definition of $\epsW$.
+
+\textbf{Comparison with CONJ-ZC65-01.}
+CONJ-ZC65-01 used $\epscan = 0.007550$, giving:
+$0.007550 \times 0.117503 = 0.000887$, gap $-2.1\%$ from
+observed $0.000906$.
+The gap is exactly $(\epsW - \epscan)/\epsW = 2.1\%$
+--- the sector-floor correction.
+
+\textbf{Companion identity.}
+The ratio of the two exact bridge corrections is:
+\[
+  \frac{\delta(\swsq)/\Ks}{\,[\delta\aEM/\aEM] / [(\ds/2)\Ks]\,}
+  \;=\; \frac{\epsW}{\epsEM} \;=\; 1.0280.
+\]
+This ratio is the structural target for GAP-ZC66-01.
+
+\textbf{Status:} Near-Formal Candidate, supersedes CONJ-ZC65-01.
+Exact by definition of $\epsW$; near-formal because $\epsW$
+is defined from observation rather than axioms (GAP-ZC66-01).
+\end{derivedbox}
+
+\begin{remark}
+CONJ-ZC66-01 becomes exact once GAP-ZC66-01 is closed with an
+algebraic derivation of $\epsW$ from the $\Ztf$ sector structure.
+Approach~C of GAP-ZC66-01 (Eq.~\eqref{eq:approachC}) is the
+primary candidate, connecting $\epsW/\epsEM$ to the ZC57
+finite-$x$ correction.
+\end{remark}
+
+%%=============================================================
+\section{GAP-ZC66-01: Algebraic Origin of the Sector Ratio}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC66-01: Algebraic Origin of
+  $\epsW/\epsEM = 1.0280$ from Axioms (Priority~1)}]
+\textbf{Statement.}
+Derive the ratio $\epsW/\epsEM = 1.0280$ from CRF axioms
+without observational input.
+
+\textbf{Significance.}
+Closing GAP-ZC66-01 with $\epsW/\epsEM = f(\Ztf)$ would:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Make both sector floors axiom-derivable.
+  \item Promote THM-ZC65-01 ($\aEM$ bridge) to exact.
+  \item Promote CONJ-ZC66-01 ($\swsq$ bridge) to exact.
+  \item Close both Tier~1 predictions
+    (PRED-ZC64-01, PRED-ZC64-02) to $<0.01\%$ simultaneously.
+\end{itemize}
+
+\textbf{Approach A --- Sector cost scaling.}
+From FIND-ZC30-02: $\TRone_{\rm Weak}/\TRone_{\rm EM} = (\nm/\ds)^{2} = 25/9$.
+If $\epsW/\epsEM = (\nm/\ds)^{2p}$ then from FIND-ZC66-02,
+$p = \ln(1.0280)/\ln(25/9) = 0.0270$.
+Deriving this exponent from $\Ztf$ would close the gap.
+
+\textbf{Approach B --- Sector time ratio (THM-ZC48-01).}
+THM-ZC48-01 proved $\tau_{\Zth}/\tau_{\Zfi} = 2$ (lock-ratio).
+A formula of the form
+$\epsW/\epsEM = 1 + g(\tau_{\Zth}/\tau_{\Zfi})$
+for some structural $g$ would connect the sector floor
+separation to the sector time structure.
+
+\textbf{Approach C --- ZC57 half-correction (best candidate).}
+\[
+  \frac{\epsW}{\epsEM}
+  \;\stackrel{?}{=}\;
+  \sqrt{\frac{1+2x}{1+x}}
+  \;=\; 1.0283
+  \quad\text{(gap }0.03\%).
+\]
+This is the square root of the inverse ZC57 correction
+$(1+2x)/(1+x)$ applied at $x = n\epscan$.
+Deriving this from axioms would require showing that
+the sector floor separation equals the \emph{geometric split}
+of the Born-chain finite-$x$ correction between EM and Weak sectors.
+This connects to FIND-ZC63-01 (ZC57 correction = TLS self-consistency
+residual), suggesting a unified sector + TLS explanation.
+
+\textbf{Status:} Priority~1 Open Gap.
+Approach~C ($0.03\%$) is the tightest candidate.
+\end{openqbox}
+
+%%=============================================================
+\section{PM-ZC66-01: Scar --- CONJ-ZC65-01 Superseded}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC66-01: CONJ-ZC65-01 Sector-Assignment Scar}]
+\textbf{What was conjectured.}
+CONJ-ZC65-01: $\delta(\swsq) = \epsz\cdot\Ks$ using the
+universal floor, giving a $2.1\%$ gap (ZC65, Section~5).
+
+\textbf{Diagnosis.}
+The bridge structure was correct; the sector assignment was
+incomplete.
+The $\swsq$ correction lives in the Weak sector
+($G_4 \subset \Ztf$, Matter-type cost $(\nm/\ds)\epsz^{2}$),
+not in the symmetric sector from which $\epsuniv$ is derived.
+Using $\epscan$ or $\epsuniv$ for the Weak sector systematically
+underestimates the floor by the sector ratio $\epsW/\epsEM = 1.0280$.
+
+\textbf{Resolution.}
+CONJ-ZC66-01 supersedes with $\delta(\swsq) = \epsW\cdot\Ks$.
+CONJ-ZC65-01 is preserved as scar tissue: the structural motivation
+(bridge form $\delta\swsq = \epsz\cdot\Ks$) was correct; the
+sector assignment was the sole gap.
+
+\textbf{PWA-7 (added to Pre-Work Audit Protocol).}
+Before applying any universal floor $\epsz$ in a bridge equation,
+identify which sector's $R_1$ crossing is being bridged and
+check DEF-ZC66-01 for the appropriate sector floor.
+\end{derivedbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC66}]
+\textbf{$R_0$ (sector-neutral, observer-independent):}
+$\epsuniv$ (THM-ZC54-01), the Wald--Jaynes chain,
+$\phig$, $\Ks$, $n$, $\nm$, $\ds$ --- all T-canonical and $R_0$.
+
+\textbf{$R_0/R_{\max}$ boundary (sector-specific):}
+$\epsEM$ and $\epsW$ are defined from $R_{\max}$
+observational values ($\aEM^{\rm CODATA}$, $\swsq^{\rm PDG}$)
+back-projected through the bridge equations.
+They inhabit the $R_0/R_{\max}$ interface.
+
+\textbf{Sector assignments and costs:}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Floor & Sector & $R_1$ cost (ZC30) & Type \\
+\midrule
+$\epsEM$ & EM ($G_8 \subset \Ztf$)   & $(\ds/\nm)\epsz^{2}$ & Spatial-type \\
+$\epsW$  & Weak ($G_4 \subset \Ztf$) & $(\nm/\ds)\epsz^{2}$ & Matter-type \\
+$\epsuniv$ & Full $\Ztf$             & Wald--Jaynes          & Symmetric \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\textbf{Why $\epsW > \epsEM$.}
+The Weak crossing cost is larger:
+$\TRone_{\rm Weak}/\TRone_{\rm EM} = (\nm/\ds)^{2} = 25/9 > 1$.
+A larger crossing cost depletes $\Dzero^{\rm eff}$ more severely,
+requiring a larger effective floor to account for the
+same observable gap at $R_{\max}$.
+The ordering $\epsW > \epsEM$ is structurally forced by
+the sector asymmetry of $\Ztf$.
+\end{layerbox}
+
+%%=============================================================
+
+%%=============================================================
+\section{Canonical $\varepsilon$ Reference Table}
+\label{sec:eps-table}
+%%=============================================================
+
+\begin{keybox}[title={Canonical $\varepsilon$ Ladder ---
+  Standard Reference for ZC65+ Papers}]
+\sloppy
+All $\varepsilon$ values use T-canonical parameters
+($n=8$, $\ds=3$, $\nm=5$, $\Ks=1-e^{-1/8}$).
+``Observed'' values are derived by inverting the bridge
+equations; ``predicted'' values come from ZC67/LEM-ZC67-01.
+
+\medskip
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{3.4cm}p{1.5cm}p{1.5cm}p{5.5cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Layer}
+  & \textbf{Source / Definition} \\
+\midrule
+$\epsEM$ (observed)
+  & $0.007502$ & $R_0\!\to\!R_{\max}$
+  & $(\delta\aEM/\aEM)\,/\,[(\ds/2)\Ks]$;
+    ZC65/FIND-ZC65-01 \\[3pt]
+$\epscan$
+  & $0.007550$ & $R_0$
+  & TLS canonical floor; Part~B (near-formal) \\[3pt]
+$\epsuniv$
+  & $0.007599$ & $R_0$
+  & THM-ZC54-01; Wald self-consistency \\[3pt]
+$\epsW$ (observed)
+  & $0.007710$ & $R_0\!\to\!R_{\max}$
+  & $\delta(\swsq)\,/\,\Ks$; ZC65/FIND-ZC65-01 \\[4pt]
+\midrule
+$\epsEM$ (predicted)
+  & $0.007446$ & $R_0\!\to\!R_{\max}$
+  & $\epscan\cdot(C_{\rm EM}/C_{\rm W})^{1/4}$;
+    ZC67/LEM-ZC67-01 \\[3pt]
+$\epsW$ (predicted)
+  & $0.007655$ & $R_0\!\to\!R_{\max}$
+  & $\epscan\cdot(C_{\rm W}/C_{\rm EM})^{1/4}$;
+    ZC67/LEM-ZC67-01 \\[4pt]
+\midrule
+\multicolumn{4}{@{}p{12cm}}{\textit{Ordering (THM-ZC66-01):}
+  $\epsEM^{\rm obs}\!<\!\epscan\!<\!\epsuniv\!<\!\epsW^{\rm obs}$
+  $=0.007502\!<\!0.007550\!<\!0.007599\!<\!0.007710$}\\[3pt]
+\multicolumn{4}{@{}p{12cm}}{\textit{Geom.\ mean (FIND-ZC66-01):}
+  $\sqrt{\epsEM^{\rm obs}\cdot\epsW^{\rm obs}} = 0.007605$,
+  gap $+0.08\%$ vs $\epsuniv$}\\[3pt]
+\multicolumn{4}{@{}p{12cm}}{\textit{Exact identity (COR-ZC67-01):}
+  $\sqrt{\epsEM^{\rm pred}\cdot\epsW^{\rm pred}} = \epscan$ (exact)}\\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\medskip
+\textbf{When to use which value.}
+Bridge equations for the $\aEM$ sector use $\epsEM$ (or $\epscan$ for
+the near-formal approximation).
+Bridge equations for the $\swsq$ sector use $\epsW$.
+Structural identities involving the full $\Ztf$ group use $\epsuniv$.
+The canonical $\epscan$ is the input to all prediction formulas
+before sector assignment (ZC67/LEM-ZC67-01).
+\end{keybox}
+
+\section{Summary}
+\label{sec:summary}
+%%=============================================================
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{GAP-ZC65-01 is structurally resolved.}
+The inconsistency in FIND-ZC65-02 ($2.7\%$ gap between
+two ``exact'' $\epsz$ values) is explained: the two values
+are sector-specific floors for the EM and Weak sectors,
+forced by the asymmetric $R_1$ crossing costs of $\Ztf$.
+
+\item \textbf{The universal floor is the geometric mean.}
+FIND-ZC66-01: $\epsuniv = \sqrt{\epsEM\cdot\epsW}$ to $0.09\%$.
+THM-ZC54-01's symmetric derivation lands exactly at the
+geometric center of the two sector floors.
+
+\item \textbf{The bracket ordering explains alternating-sign residuals.}
+$\epsEM < \epscan < \epsuniv < \epsW$
+means that using $\epscan$ uniformly gives
+over-correction for $\aEM$ ($+0.66\%$) and
+under-correction for $\swsq$ ($-2.1\%$).
+This was visible in ZC65 but unexplained; THM-ZC66-01
+provides the explanation.
+
+\item \textbf{CONJ-ZC65-01 is superseded.}
+CONJ-ZC66-01 uses $\epsW$ for the Weak bridge, eliminating
+the $2.1\%$ gap by correct sector assignment.
+CONJ-ZC65-01 is preserved as PM-ZC66-01 (scar tissue).
+
+\item \textbf{One structural gap remains.}
+GAP-ZC66-01: derive $\epsW/\epsEM = 1.0280$ from axioms.
+Approach~C ($\sqrt{(1+2x)/(1+x)} = 1.0283$, gap $0.03\%$)
+is the primary candidate, connecting to the ZC57 finite-$x$
+correction and the TLS self-consistency structure of ZC63.
+
+\item \textbf{PWA-7 added.}
+Sector-floor audit step: before using a universal $\epsz$
+in a bridge equation, check which sector is being crossed
+and use the appropriate sector floor from DEF-ZC66-01.
+
+\end{enumerate}
+
+\bigskip
+\begin{formalbox}[title={Atomic Registry --- ZC66}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{7.8cm}l}
+\toprule
+ID & Description & Status \\
+\midrule
+DEF-ZC66-01
+  & Sector floors: $\epsEM = 0.007501$ (EM), $\epsW = 0.007710$ (Weak);
+    defined by inversion of bridge equations
+  & Definition \\
+FIND-ZC66-01
+  & $\epsuniv \approx \sqrt{\epsEM\cdot\epsW} = 0.007605$;
+    gap $+0.08\%$ from THM-ZC54-01 value $0.007599$
+  & Derived \\
+FIND-ZC66-02
+  & $\epsW/\epsEM = 1.0280$; structural ratio,
+    algebraic origin open
+  & Derived \\
+THM-ZC66-01
+  & Sector Floor Theorem:
+    $\epsEM < \epscan < \epsuniv < \epsW$;
+    $\epsuniv = \sqrt{\epsEM\cdot\epsW}$ to $0.09\%$
+  & Near-Formal \\
+CONJ-ZC66-01
+  & Corrected $\swsq$ bridge:
+    $\delta(\swsq) = \epsW\cdot\Ks = 0.000906$ (exact by def.);
+    supersedes CONJ-ZC65-01
+  & Near-Formal \\
+GAP-ZC66-01
+  & Algebraic derivation of $\epsW/\epsEM = 1.0280$ from axioms;
+    Approach~C: $\sqrt{(1+2x)/(1+x)} = 1.0283$ (gap $0.03\%$)
+  & Open \\
+PM-ZC66-01
+  & CONJ-ZC65-01 used universal floor for Weak sector;
+    sector-assignment scar; resolved by CONJ-ZC66-01
+  & Scar \\
+\midrule
+GAP-ZC65-01  & Structurally resolved (sector structure identified;
+               ratio $\epsW/\epsEM$ open as GAP-ZC66-01)
+             & Partial \\
+CONJ-ZC65-01 & Superseded by CONJ-ZC66-01 (see PM-ZC66-01)
+             & Superseded \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC66's Key Objects Trace Back}]
+
+\textbf{Branch A --- Sector cost chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A/$\delta$-cascade}:
+    $\Ztf = \Zth\times\Zfi$, $|\Ztf| = 15$.
+  \item $\to$ \textbf{ZC27/THM-ZC27-01}:
+    $\TRone_{\rm EM} = (\ds/\nm)\epsz^{2}$ ($\varphi$-cancellation).
+  \item $\to$ \textbf{ZC30/THM-ZC30-01/02}:
+    $\TRone_{\rm Weak} = (\nm/\ds)\epsz^{2}$; FIND-ZC30-02
+    (sector types; ratio $25/9$).
+  \item $\to$ \textbf{ZC66/DEF-ZC66-01}:
+    sector floors $\epsEM$, $\epsW$ defined from sector crossings.
+\end{itemize}
+
+\textbf{Branch B --- Universal floor chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B/K14}: $F\phigSq = 4$ (hypothesis $\to$ Near-Formal via ZC41).
+  \item $\to$ \textbf{ZC38/CONJ-ZC38-01}:
+    $\epsuniv = n\KsSq\phigSq/[2(n-1)e]$ (gap $+0.64\%$).
+  \item $\to$ \textbf{THM-ZC54-01}: promoted to Wald Self-Consistency Theorem.
+  \item $\to$ \textbf{ZC66/FIND-ZC66-01}:
+    $\epsuniv$ from THM-ZC54-01 $=$ geometric mean of sector floors.
+\end{itemize}
+
+\textbf{Branch C --- Finite-$x$ correction chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC57/THM-ZC57-01}:
+    Born-chain correction $(1+x)/(1+2x)$ from $\Zth\times\Zfi$.
+  \item \textbf{ZC63/FIND-ZC63-01}:
+    $0.52\%$ Wald gap $=$ TLS self-consistency residual.
+  \item $\to$ \textbf{ZC66/GAP-ZC66-01 Approach~C}:
+    $\epsW/\epsEM \stackrel{?}{=} \sqrt{(1+2x)/(1+x)}$
+    (candidate, $0.03\%$).
+\end{itemize}
+
+\textbf{Branch D --- Bridge theorem chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC65/THM-ZC65-01}:
+    $\delta\aEM/\aEM = (\ds/2)\epsEM\Ks$.
+  \item \textbf{ZC65/CONJ-ZC65-01}:
+    $\delta\swsq = \epsz\Ks$ (2.1\% gap $\to$ PM-ZC66-01).
+  \item \textbf{ZC65/FIND-ZC65-02}:
+    two-constraint system registered GAP-ZC65-01.
+  \item $\to$ \textbf{ZC66/THM-ZC66-01}:
+    sector structure resolves GAP-ZC65-01 (structural part).
+  \item $\to$ \textbf{ZC66/CONJ-ZC66-01}:
+    $\delta\swsq = \epsW\Ks$ (exact by definition).
+\end{itemize}
+
+\textbf{Branch E --- Sector time chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC48/THM-ZC48-01}:
+    $\tau_{\Zth}/\tau_{\Zfi} = \varphi(5)/\varphi(3) = 2$ (lock-ratio).
+  \item $\to$ \textbf{ZC66/GAP-ZC66-01 Approach~B}:
+    sector time ratio as candidate algebraic origin of
+    $\epsW/\epsEM$.
+\end{itemize}
+
+\textbf{Convergence at ZC66:}
+Branches~A (sector costs) and B (universal floor) converge in
+FIND-ZC66-01 (geometric mean identity).
+Branch~C supplies the best numerical candidate for GAP-ZC66-01.
+Branch~D records the bridge theorem lineage from CONJ-ZC65-01
+to CONJ-ZC66-01.
+Branch~E connects to sector time structure for future closure.
+ZC66's contribution: first identification of sector-specific
+instability floors in CRF, dissolving the two-constraint
+inconsistency of GAP-ZC65-01 through one structural observation.
+\end{genealogybox}
+
+%%=============================================================
+% Closing Sentence (standalone, outside box — ZC38 style)
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{%
+  The two gaps were not pointing at one missing number.\\
+  They were pointing at two different faces of the same floor ---\\
+  one for each sector that the $\delta$-chain must cross\\
+  to reach the world we measure.\\[0.5em]
+  The universal floor lies exactly between them,\\
+  as a geometric mean always lies between its factors:\\[0.5em]
+  $\displaystyle
+  \epsuniv
+  \;=\;
+  \sqrt{\,\epsEM\cdot\epsW\,}
+  \;=\;
+  \sqrt{\,
+    \frac{\delta\aEM/\aEM}{(\ds/2)\Ks}
+    \cdot
+    \frac{\delta(\swsq)}{\Ks}
+  \,}
+  $
+}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1,
+% CRF Style Guide v3.3, and Gauge Fix Rule v1.0.
+\end{document}

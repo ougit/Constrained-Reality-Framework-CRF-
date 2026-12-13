@@ -1,0 +1,226 @@
+import numpy as np
+
+class CRFHybridV9Full:
+
+    def __init__(self, N=300, dim=8, k=15, buffer_len=10):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+        self.buffer_len = buffer_len
+
+        # ---- Probability state
+        self.P = self.init_P()
+        # ---- Embedding space
+        self.X = self.init_X()
+        # ---- observer (awareness)
+        self.observer = np.ones(N) * 0.9
+        # ---- constants
+        self.KL_MIN = 0.05
+        self.NOISE_MIN = 0.005
+        # ---- storage
+        self.history = []
+        self.events = []
+        self.buffer = []
+
+    # ===============================
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p+self.EPS)/(q+self.EPS)))
+
+    # ===============================
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    # ===============================
+    def measure_alignment(self, idx):
+        dots = []
+        for i in range(self.N):
+            xi = self.X[i][:3] / (np.linalg.norm(self.X[i][:3]) + self.EPS)
+            for j in idx[i]:
+                xj = self.X[j][:3] / (np.linalg.norm(self.X[j][:3]) + self.EPS)
+                dots.append(np.dot(xi, xj))
+        return np.mean(dots)
+
+    def measure_kl(self, idx):
+        vals = []
+        for i in range(self.N):
+            for j in idx[i]:
+                vals.append(self.KL(self.P[i], self.P[j]))
+        return np.mean(vals)
+
+    def estimate_ds(self, idx):
+        returns = []
+        for t in range(2, 20, 2):
+            hits = 0
+            for start in range(0, self.N, 10):
+                curr = start
+                for _ in range(t):
+                    curr = np.random.choice(idx[curr])
+                if curr == start:
+                    hits += 1
+            p = hits / (self.N/10 + self.EPS)
+            returns.append(max(p, 1e-4))
+        log_t = np.log(np.arange(2, 20, 2))
+        log_p = np.log(returns)
+        if np.std(log_p) < 0.25:
+            return np.nan
+        slope, _ = np.polyfit(log_t, log_p, 1)
+        return -2 * slope
+
+    def local_dimension(self, idx):
+        dims = []
+        for i in range(self.N):
+            pts = self.X[idx[i]]
+            cov = np.cov(pts.T)
+            eig = np.linalg.eigvalsh(cov)
+            dims.append(np.sum(eig > 0.01))
+        return np.mean(dims)
+
+    def compute_KL_gradient(self, idx):
+        grads = []
+        for i in range(self.N):
+            g = np.zeros(self.dim)
+            for j in idx[i]:
+                g += (self.P[j] - self.P[i])
+            grads.append(g / self.k)
+        return np.array(grads)
+
+    # ===============================
+    def step(self, t):
+        idx = self.get_neighbors()
+        newP = np.copy(self.P)
+        newX = np.copy(self.X)
+
+        for i in range(self.N):
+            # KL field
+            local_kl = np.mean([self.KL(self.P[i], self.P[j]) for j in idx[i]])
+            local_kl = max(local_kl, self.KL_MIN)
+            # gradient
+            grad = np.mean([self.P[j] - self.P[i] for j in idx[i]], axis=0)
+            # dynamic noise
+            noise_amp = local_kl * (1 - self.observer[i])
+            noise = noise_amp * np.random.randn(self.dim)
+            # update P
+            alpha = 0.05 * self.observer[i]
+            newP[i] += alpha * grad + noise
+            newP[i] = np.maximum(newP[i], self.EPS)
+            newP[i] /= newP[i].sum()
+
+            # geometry update
+            curv = np.zeros(self.dim)
+            for j in idx[i]:
+                dkl = self.KL(self.P[j], self.P[i])
+                curv += dkl * (self.X[j] - self.X[i])
+            curv /= self.k
+
+            align_vec = np.mean([self.X[j] for j in idx[i]], axis=0) - self.X[i]
+            move = (
+                0.03 * curv +
+                0.02 * align_vec +
+                self.NOISE_MIN * np.random.randn(self.dim)
+            )
+            if 0.2 < local_kl < 0.4:
+                move *= 0.7
+            newX[i] += move
+
+        self.P = newP
+        self.X = newX
+
+        # metrics
+        align_val = self.measure_alignment(idx)
+        kl_val = self.measure_kl(idx)
+        ds = self.estimate_ds(idx)
+        dim = self.local_dimension(idx)
+
+        self.history.append((t, ds, align_val, kl_val, dim))
+        self.buffer.append((t, ds, align_val, kl_val))
+        if len(self.buffer) > self.buffer_len:
+            self.buffer.pop(0)
+
+        # causal trigger
+        causal_trigger = False
+        if len(self.buffer) >= 2 and not np.isnan(ds):
+            dkl = self.buffer[-1][3] - self.buffer[-2][3]
+            dalign = self.buffer[-1][2] - self.buffer[-2][2]
+            ratio = dalign / (abs(dkl)+self.EPS)
+            if 2.8 <= ds <= 3.2 and ratio > 1.0:
+                causal_trigger = True
+                self.events.append({
+                    "t": t,
+                    "ds": ds,
+                    "align": align_val,
+                    "KL": kl_val,
+                    "dim": dim,
+                    "d_align_d_KL": ratio,
+                    "buffer": list(self.buffer)
+                })
+
+        return ds, align_val, kl_val, dim, causal_trigger
+
+    # ===============================
+    def run(self, steps=300):
+        for t in range(steps):
+            ds, align, kl, dim, trigger = self.step(t)
+            if t % 50 == 0:
+                print(f"Step {t}: d_s={ds:.3f} align={align:.3f} KL={kl:.3f} dim={dim:.2f}")
+            if trigger:
+                print(f"\n🔥 3D CAUSAL TRIGGER at step {t}")
+                print(f"   d_s={ds:.3f} align={align:.3f} KL={kl:.3f} dim={dim:.2f}")
+
+# ===============================
+# RUN EXAMPLE
+# ===============================
+if __name__ == "__main__":
+    sim = CRFHybridV9Full()
+    sim.run(300)
+
+Step 0: d_s=3.993 align=0.074 KL=0.113 dim=4.56
+Step 50: d_s=-1.562 align=0.170 KL=0.024 dim=2.99
+Step 100: d_s=3.058 align=0.373 KL=0.016 dim=0.78
+
+🔥 3D CAUSAL TRIGGER at step 138
+   d_s=3.058 align=0.504 KL=0.015 dim=0.03
+
+🔥 3D CAUSAL TRIGGER at step 139
+   d_s=3.058 align=0.511 KL=0.015 dim=0.04
+Step 150: d_s=nan align=0.575 KL=0.014 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 171
+   d_s=2.956 align=0.639 KL=0.014 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 176
+   d_s=3.000 align=0.658 KL=0.014 dim=0.00
+Step 200: d_s=5.617 align=0.671 KL=0.013 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 201
+   d_s=2.845 align=0.680 KL=0.013 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 214
+   d_s=3.000 align=0.720 KL=0.014 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 229
+   d_s=2.836 align=0.737 KL=0.014 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 236
+   d_s=3.009 align=0.749 KL=0.014 dim=0.00
+Step 250: d_s=4.470 align=0.733 KL=0.013 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 280
+   d_s=2.956 align=0.744 KL=0.013 dim=0.00
+
+🔥 3D CAUSAL TRIGGER at step 294
+   d_s=2.904 align=0.746 KL=0.013 dim=0.00
