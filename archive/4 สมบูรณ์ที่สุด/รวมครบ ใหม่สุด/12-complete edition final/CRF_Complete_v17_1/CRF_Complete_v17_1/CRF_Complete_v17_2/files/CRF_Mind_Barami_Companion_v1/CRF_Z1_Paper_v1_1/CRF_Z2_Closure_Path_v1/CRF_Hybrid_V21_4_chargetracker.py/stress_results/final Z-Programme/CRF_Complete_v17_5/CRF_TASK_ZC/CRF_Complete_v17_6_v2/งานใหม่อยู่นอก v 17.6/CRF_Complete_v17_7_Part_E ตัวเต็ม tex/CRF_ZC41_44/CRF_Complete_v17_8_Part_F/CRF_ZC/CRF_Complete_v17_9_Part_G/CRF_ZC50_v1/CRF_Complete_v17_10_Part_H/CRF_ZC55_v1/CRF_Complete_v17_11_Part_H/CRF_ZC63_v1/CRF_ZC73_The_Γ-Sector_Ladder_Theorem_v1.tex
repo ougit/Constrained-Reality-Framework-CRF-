@@ -1,0 +1,751 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC73_v1.tex
+%%
+%% TASK-ZC73: The Γ-Sector Ladder Theorem
+%%   From the Totient Structure of Z_{15} to the Weinberg-Vacuum Identity
+%%
+%% Central results:
+%%   The four CRF sector creation rates Γ_i (FIND-ZC31-01, ZC31) form
+%%   an EXACT arithmetic progression:
+%%     Γ_k = G/d_s − 1 + k·δ,  k = 0,1,2,3
+%%   where δ = ln2/ln15 = cos²θ_W/d_s (the spectral step).
+%%   The totient values φ(d_i) = 1,2,4,8 are a geometric sequence
+%%   (ratio 2), and the log function converts this to an AP in the Γ_i.
+%%
+%%   THM-ZC73-01 (Γ-Sector Ladder Theorem, Exact at R_0):
+%%     φ(d_i) = 2^k  ↔  Γ_k = G/d_s − 1 + k·(cos²θ_W/d_s)
+%%     k = 0 (Vacuum/gravity), 1 (Strong), 2 (Weak), 3 (EM)
+%%
+%%   COR-ZC73-01 (Weinberg-Vacuum Identity, Exact):
+%%     Γ_EM − Γ_vac = cos²θ_W
+%%     The electroweak mixing angle = the full span of the Γ-ladder.
+%%
+%%   FIND-ZC73-01 (Spectral Step, Exact):
+%%     δ = cos²θ_W/d_s = ln2/ln15  [step of the AP]
+%%
+%%   FIND-ZC73-02 (Geometric-Arithmetic Duality):
+%%     φ(d_i) ∈ {1,2,4,8} geometric with ratio 2
+%%     Γ_i arithmetic with step δ
+%%     Conversion: Γ_i − Γ_j = ln(φ(d_i)/φ(d_j)) / ln|Z_{15}|  (exact)
+%%
+%%   FIND-ZC73-03 (Totient Sum Identity, exact):
+%%     Σ_{d_i | 15} φ(d_i) = 1+2+4+8 = 15 = |Z_{15}|
+%%
+%%   COR-ZC73-02 (Floor-Ceiling Identity):
+%%     Γ_vac = floor of ladder = G/d_s − 1 (= −|Γ_vac|)
+%%     Γ_EM  = ceiling = Γ_CRF (FIND-ZC31-03)
+%%     Ceiling − floor = cos²θ_W (COR-ZC73-01)
+%%
+%% PM registered:
+%%   (none)
+%%
+%% Gap-status changes:
+%%   No gaps closed (ZC73 is a structural synthesis paper).
+%%   Opens CONJ-ZC73-01: is the AP structure a constraint on |Z_{15}|?
+%%   I.e., is Z_{15} the unique group where divisors have φ(d_i) = 2^k?
+%%
+%% Atomic units introduced (6):
+%%   FIND-ZC73-01: δ = cos²θ_W/d_s = ln2/ln15
+%%   FIND-ZC73-02: Geometric-Arithmetic Duality (φ geometric, Γ AP)
+%%   FIND-ZC73-03: Totient Sum Identity Σ φ(d_i) = |Z_{15}|
+%%   THM-ZC73-01:  Γ-Sector Ladder Theorem (AP structure, exact)
+%%   COR-ZC73-01:  Weinberg-Vacuum Identity Γ_EM − Γ_vac = cos²θ_W
+%%   COR-ZC73-02:  Floor-Ceiling Identity
+%%   CONJ-ZC73-01: Z_{15} uniqueness conjecture
+%%
+%% Numerical summary (T-canonical, full precision):
+%%   δ = ln2/ln15          = 0.25595802  = cos²θ_W/d_s (exact)
+%%   Γ_vac   = G/d_s − 1  = −0.75420961 (k=0, floor)
+%%   Γ_Strong= G/d_s−1+δ  = −0.49825158 (k=1)
+%%   Γ_Weak  = G/d_s−1+2δ = −0.24229356 (k=2)
+%%   Γ_EM    = G/d_s−1+3δ = +0.01366447 (k=3, ceiling = Γ_CRF)
+%%   Γ_EM − Γ_vac          = +0.76787407 = cos²θ_W (exact)
+%%
+%% Companions:
+%%   CRF_ZC31_v1.tex  (FIND-ZC31-01: Γ_i formula; FIND-ZC31-03: Γ_EM=Γ_CRF)
+%%   CRF_ZC29_v1.tex  (THM-ZC29-01: force hierarchy, sector partition)
+%%   CRF_ZC34_v1.tex  (THM-ZC34-01..04: Z_{15} partition identities)
+%%   CRF_ZC72_v1.tex  (THM-ZC72-01: vacuum sector, Γ_vac identification)
+%%   CRF_ZC20_v1.tex  (cos²θ_W = ln8/ln15 derivation)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.3, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+\definecolor{ladderblue}{RGB}{0,60,120}
+\definecolor{softladder}{RGB}{210,228,248}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+\newtcolorbox{ladderbox}[1][]{colback=softladder!70,
+  colframe=ladderblue!50, fonttitle=\bfseries\color{ladderblue},
+  title={Ladder}, breakable, #1}
+\newtcolorbox{layerbox}[1][]{colback=layerblue!8,
+  colframe=layerblue!50, fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{colback=softgenealogy!60,
+  colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+\newcommand{\ds}{d_s}
+\newcommand{\nm}{n_m}
+\newcommand{\Ks}{K^{*}}
+\newcommand{\Ztf}{\mathbb{Z}_{15}}
+\newcommand{\Zth}{\mathbb{Z}_3}
+\newcommand{\Zfi}{\mathbb{Z}_5}
+\newcommand{\Gcoup}{\mathcal{G}}
+\newcommand{\Dzero}{D_0}
+\newcommand{\aEM}{\alpha_{\rm EM}}
+\newcommand{\agrav}{\alpha_{\rm grav}}
+\newcommand{\swsq}{\sin^{2}\!\theta_W}
+\newcommand{\cwsq}{\cos^{2}\!\theta_W}
+\newcommand{\GammaCRF}{\Gamma_{\rm CRF}}
+\newcommand{\Gvac}{\Gamma_{\rm vac}}
+\newcommand{\Gk}{\Gamma_k}
+\newcommand{\Gdelta}{\Delta_\Gamma}  % PM: Gamma-ladder step disambiguated from primitive delta (LexiconLock 7.1)
+\newcommand{\epsEM}{\varepsilon_{\rm EM}}
+\newcommand{\epscan}{\varepsilon_{\rm can}}
+\newcommand{\epsuniv}{\varepsilon_{\rm univ}}
+\newcommand{\epsW}{\varepsilon_{\rm W}}
+\newcommand{\CEM}{C_{\rm EM}}
+\newcommand{\CW}{C_{\rm W}}
+\newcommand{\Sind}{S_{\rm ind}}
+
+\title{%
+  \textbf{\color{deepblue}ZC73: The $\Gamma$-Sector Ladder Theorem}\\[0.3em]
+  \large From the Totient Structure of $\Ztf$ to the\\
+  Weinberg--Vacuum Identity $\Gamma_{\rm EM} - \Gamma_{\rm vac}
+  = \cwsq$\\[0.2em]
+  \small\color{mutedgray}
+  The four sector rates were always a ladder.\\
+  The step was always the electroweak angle, divided by space.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+The four CRF sector creation rates $\Gamma_i$ (FIND-ZC31-01, ZC31)
+have a hidden structure that becomes visible when the vacuum sector
+is included (ZC72/THM-ZC72-01).
+
+\textbf{FIND-ZC73-02} (Geometric-Arithmetic Duality):
+The totient values $\varphi(d_i) \in \{1,2,4,8\}$ form a
+\emph{geometric} sequence with ratio~2,
+while the corresponding $\Gamma_i$ form an
+\emph{arithmetic} sequence --- the logarithm converts one to the other.
+
+\textbf{THM-ZC73-01} ($\Gamma$-Sector Ladder Theorem, Exact at $R_0$):
+\[
+  \Gamma_k \;=\; \frac{\Gcoup}{\ds} - 1 + k\cdot\Gdelta,
+  \qquad k = 0,1,2,3,
+  \qquad \Gdelta := \frac{\ln 2}{\ln 15} = \frac{\cwsq}{\ds},
+\]
+where $k = \log_2(\varphi(d_i))$ and the sectors are Vacuum ($k=0$),
+Strong ($k=1$), Weak ($k=2$), EM ($k=3$).
+
+\textbf{COR-ZC73-01} (Weinberg--Vacuum Identity):
+\[
+  \GammaCRF - \Gvac \;=\; \cwsq,
+\]
+an exact identity connecting the EM sector rate (top of the ladder)
+to the vacuum sector rate (floor) via the electroweak mixing angle.
+
+\textbf{FIND-ZC73-03} (Totient Sum Identity):
+$\sum_{d_i \mid 15} \varphi(d_i) = 1+2+4+8 = 15 = |\Ztf|$,
+the classical totient-sum theorem stated in CRF sector language.
+
+The physical reading: $\cwsq$ is not merely the weak mixing angle ---
+it is the \emph{full span} of the sector coupling ladder from
+gravity (vacuum) to light (EM).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Motivation}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={Why ZC73 Needs to Be Written}]
+ZC29/THM-ZC29-01 (Part~D) established the four sector $R_0$ couplings:
+\[
+  \alpha_i^{R_0} = \frac{\varphi(d_i)}{15}\GammaCRF.
+\]
+ZC31/FIND-ZC31-01 established the sector creation rates:
+\[
+  \Gamma_i = \frac{\Gcoup}{\ds} - 1 + \frac{\ln\varphi(d_i)}{\ln 15}.
+\]
+ZC72 identified the vacuum sector ($d_{\rm vac}=1$, $\varphi(1)=1$,
+$\Gvac = \Gcoup/\ds - 1$) as the $\Sind$ face of $\Ztf$.
+
+\medskip
+These three results together imply an arithmetic progression
+structure that has not been stated as a theorem.
+ZC73 states it.
+
+\medskip
+\textbf{Pre-Work Audit:} Scanned ZC29, ZC31, ZC34, ZC72 before
+writing. No existing theorem names this AP structure.
+FIND-ZC31-03 establishes $\Gamma_{\rm EM} = \GammaCRF$ (one end of
+the ladder). ZC72/THM-ZC72-01 establishes $\Gvac = \Gcoup/\ds - 1$
+(the other end). ZC73 proves the ladder has a uniform step and
+identifies that step as $\cwsq/\ds$.
+\end{keybox}
+
+%%=============================================================
+\section{FIND-ZC73-01 \quad The Spectral Step}
+\label{sec:find01}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC73-01: $\Gdelta = \cwsq/\ds
+  = \ln2/\ln15$ ($R_0$, Exact)}]
+\textbf{Statement.}
+Define the \emph{spectral step}:
+\[
+  \Gdelta \;:=\; \frac{\ln 2}{\ln 15} \;=\; \frac{\cwsq}{\ds}.
+\]
+
+\textbf{Proof.}
+$\cwsq = \ln n/\ln|\Ztf| = \ln 8/\ln 15 = 3\ln 2/\ln 15 = \ds\cdot\Gdelta$.
+Dividing by $\ds$: $\Gdelta = \cwsq/\ds = \ln2/\ln15$.\hfill$\square$
+
+\textbf{Numerical value (T-canonical):}
+\[
+  \Gdelta = \frac{\ln 2}{\ln 15} = \frac{0.76787407}{3} = 0.25595802.
+\]
+
+\textbf{Role.}
+$\Gdelta$ is the logarithmic spacing between consecutive sector
+$\varphi$-values in $\Ztf$; it is the step of the AP proved in
+THM-ZC73-01 below.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC73-02 \quad Geometric-Arithmetic Duality}
+\label{sec:find02}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC73-02: $\varphi(d_i) = 2^k$
+  Implies $\Gamma_i$ Is an AP ($R_0$, Exact)}]
+\textbf{Statement.}
+For the four divisors of $|\Ztf| = 15$:
+
+\medskip
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Sector & $d_i$ & $\varphi(d_i)$ & $k = \log_2\varphi(d_i)$
+  & $\Gamma_k$ (formula) \\
+\midrule
+Vacuum/Gravity & $1$  & $1 = 2^0$ & $0$ & $\Gcoup/\ds - 1$ \\
+Strong         & $3$  & $2 = 2^1$ & $1$ & $\Gcoup/\ds - 1 + \Gdelta$ \\
+Weak           & $5$  & $4 = 2^2$ & $2$ & $\Gcoup/\ds - 1 + 2\Gdelta$ \\
+EM             & $15$ & $8 = 2^3$ & $3$ & $\Gcoup/\ds - 1 + 3\Gdelta$ \\
+\midrule
+\multicolumn{4}{l}{\textit{Step: $\Gdelta = \ln2/\ln15 = \cwsq/\ds = 0.25595802$}} & \\
+\multicolumn{4}{l}{\textit{AP formula: $\Gamma_k = \Gcoup/\ds - 1 + k\Gdelta$}} & \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\medskip
+\textbf{Proof.}
+$\varphi(1)=1$, $\varphi(3)=2$, $\varphi(5)=4$, $\varphi(15)=8$
+are the complete set of totient values for the divisors of $15$
+(cf.\ the Totient Sum Identity, FIND-ZC73-03).
+These are $2^0, 2^1, 2^2, 2^3$ --- a geometric sequence with ratio~$2$.
+
+From FIND-ZC31-01 (ZC31):
+$\Gamma_i = \Gcoup/\ds - 1 + \ln(\varphi(d_i))/\ln 15$.
+Substituting $\varphi(d_i) = 2^k$:
+\[
+  \Gamma_k
+  = \frac{\Gcoup}{\ds} - 1 + \frac{k\ln 2}{\ln 15}
+  = \frac{\Gcoup}{\ds} - 1 + k\Gdelta.
+\]
+This is an AP with first term $\Gcoup/\ds - 1$ and common
+difference $\Gdelta = \ln2/\ln15$.\hfill$\square$
+
+\textbf{Duality.}
+The logarithm converts the geometric progression
+$\{2^0, 2^1, 2^2, 2^3\}$ into the arithmetic progression
+$\{0, \Gdelta, 2\Gdelta, 3\Gdelta\}$ added to the base
+$\Gcoup/\ds - 1$.
+Geometry (multiplicative structure of $\varphi$) maps
+to arithmetic (additive structure of $\Gamma$) via the
+spectral logarithm $\log_{15}$.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC73-03 \quad Totient Sum Identity}
+\label{sec:find03}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC73-03: $\sum_{d_i \mid 15}
+  \varphi(d_i) = |\Ztf|$ ($R_0$, Exact)}]
+\textbf{Statement.}
+\[
+  \varphi(1) + \varphi(3) + \varphi(5) + \varphi(15)
+  \;=\; 1 + 2 + 4 + 8 \;=\; 15 \;=\; |\Ztf|.
+\]
+
+\textbf{Proof.}
+The classical number-theoretic identity $\sum_{d \mid n}\varphi(d) = n$,
+applied to $n = |\Ztf| = 15$, gives the result directly.
+
+\textbf{CRF interpretation.}
+The four sector $\varphi$-weights sum to the full group order.
+Equivalently, the four $\alpha_i^{R_0}$ satisfy:
+\[
+  \sum_{d_i \mid 15} \alpha_i^{R_0}
+  = \frac{\GammaCRF}{15}
+    \sum_{d_i \mid 15}\varphi(d_i)
+  = \frac{\GammaCRF}{15}\cdot 15
+  = \GammaCRF.
+\]
+The total $R_0$ coupling across all four sectors equals $\GammaCRF$ exactly.
+\end{derivedbox}
+
+%%=============================================================
+\section{THM-ZC73-01 \quad The $\Gamma$-Sector Ladder Theorem}
+\label{sec:thm01}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC73-01: $\Gamma$-Sector Ladder Theorem
+  ($R_0$, Exact)}]
+\textbf{Statement.}
+The four CRF sector creation rates form an exact arithmetic progression:
+\begin{equation}
+  \boxed{
+  \Gamma_k \;=\; \frac{\Gcoup}{\ds} - 1 + k\cdot\frac{\cwsq}{\ds},
+  \quad k = 0,1,2,3.
+  }
+  \label{eq:ladder}
+\end{equation}
+The sector assignment is $k = \log_2(\varphi(d_i))$:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $k=0$: Vacuum/Gravity ($\Gvac$, $\Sind$ face)
+  \item $k=1$: Strong sector
+  \item $k=2$: Weak sector
+  \item $k=3$: EM sector ($\GammaCRF = \Gamma_{\rm EM}$)
+\end{itemize}
+
+\textbf{Proof.}
+Follows directly from FIND-ZC73-01 ($\Gdelta = \cwsq/\ds$)
+and FIND-ZC73-02 (AP structure from $\varphi(d_i) = 2^k$).
+All steps are exact; no TLS or near-formal input is used.
+\hfill$\square$
+
+\textbf{Alternative form.}
+Eq.~\eqref{eq:ladder} may be written as:
+\[
+  \Gamma_k = \Gvac + k\cdot\frac{\cwsq}{\ds},
+\]
+where $\Gvac = \Gcoup/\ds - 1$ (ZC72/THM-ZC72-01) is the
+\emph{floor} of the ladder and $\GammaCRF = \Gvac + \cwsq$
+is the \emph{ceiling}.
+
+\textbf{Numerical verification (T-canonical):}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lccrc@{}}
+\toprule
+Sector & $k$ & $\Gamma_k$ formula & Numerical & Exact? \\
+\midrule
+Vacuum  & 0 & $\Gcoup/\ds-1$       & $-0.754210$ & $\checkmark$ \\
+Strong  & 1 & $\Gcoup/\ds-1+\Gdelta$   & $-0.498252$ & $\checkmark$ \\
+Weak    & 2 & $\Gcoup/\ds-1+2\Gdelta$  & $-0.242294$ & $\checkmark$ \\
+EM      & 3 & $\Gcoup/\ds-1+3\Gdelta$  & $+0.013664$ & $\checkmark$ \\
+\midrule
+\multicolumn{3}{l}{$\Gdelta = \cwsq/\ds = 0.25595802$}
+  & & \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\textbf{Physical significance.}
+The AP structure means the sector creation rates are not
+arbitrary: they are determined by a single spectral step
+$\Gdelta = \cwsq/\ds$, which itself is determined by the
+$\Ztf$ group geometry and the spatial dimension $\ds$.
+The four sectors are \emph{equally spaced} in $\Gamma$-space,
+with EM at the top and gravity at the bottom, separated by
+exactly $\cwsq$.
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC73-01 \quad The Weinberg--Vacuum Identity}
+\label{sec:cor01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={COR-ZC73-01: Weinberg--Vacuum Identity
+  $\GammaCRF - \Gvac = \cwsq$ ($R_0$, Exact)}]
+\textbf{Statement.}
+\[
+  \GammaCRF - \Gvac \;=\; \cwsq.
+\]
+
+\textbf{Proof.}
+From THM-ZC73-01 with $k=3$ and $k=0$:
+\[
+  \GammaCRF = \Gvac + 3\Gdelta = \Gvac + \cwsq. \quad\square
+\]
+
+\textbf{In expanded form:}
+\[
+  \underbrace{\GammaCRF}_{\text{EM sector}} - \underbrace{\Gvac}_{\text{vacuum}}
+  = \cwsq.
+\]
+
+\textbf{Physical interpretation.}
+The electroweak mixing angle $\cwsq = \ln8/\ln15$ is not merely
+a parameter of the weak interaction: it is the \emph{full spectral
+distance} in $\Gamma$-space between the electromagnetic sector
+(the sector with the most generators in $\Ztf^\times$)
+and the vacuum sector (outside $\Ztf^\times$, identified
+with gravity and $\Sind$).
+
+In other words: $\cwsq$ simultaneously encodes
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item the mixing angle between the $W^3$ and $B$ bosons (SM),
+  \item the $\Ztf$ spectral gap between EM and gravity (CRF),
+  \item the ratio $\ln(n)/\ln(|\Ztf|)$ in the $\delta$-cascade.
+\end{itemize}
+
+\textbf{Consistency check.}
+$\GammaCRF = \Gcoup/\ds - \swsq$ (FIND-ZC31-03) and
+$\Gvac = \Gcoup/\ds - 1$ (ZC72/THM-ZC72-01) give:
+$\GammaCRF - \Gvac = (1-\swsq) = \cwsq$.\hfill$\checkmark$
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC73-02 \quad Floor-Ceiling and Sum Identities}
+\label{sec:cor02}
+%%=============================================================
+
+\begin{derivedbox}[title={COR-ZC73-02: Floor, Ceiling,
+  and $\alpha$-Sum Identity ($R_0$, Exact)}]
+\textbf{(a) Floor-Ceiling.}
+The $\Gamma$-ladder spans exactly $\cwsq$:
+\[
+  \Gamma_{\rm ceiling} - \Gamma_{\rm floor}
+  = \GammaCRF - \Gvac = \cwsq,
+\]
+where the ceiling is $\GammaCRF$ (EM, $k=3$)
+and the floor is $\Gvac$ (Vacuum, $k=0$).
+
+\textbf{(b) Total $\alpha$ sum.}
+From FIND-ZC73-03:
+\[
+  \sum_{d_i \mid 15} \alpha_i^{R_0}
+  = \frac{\GammaCRF}{15}\sum_{d_i \mid 15}\varphi(d_i)
+  = \frac{\GammaCRF}{15} \cdot 15
+  = \GammaCRF.
+\]
+The sum of all four sector $R_0$ couplings equals $\GammaCRF$.
+
+\textbf{(c) Gravity-to-EM ratio revisited.}
+COR-ZC73-01 and THM-ZC72-01 together give:
+\[
+  \frac{\agrav^{R_0}}{\aEM^{R_0}} = \frac{1}{n} = \frac{1}{8},
+  \qquad
+  \GammaCRF - \Gvac = \cwsq,
+\]
+two exact, independent constraints linking the gravity and EM
+sectors at $R_0$ via $n$ and $\cwsq$ respectively.
+\end{derivedbox}
+
+%%=============================================================
+\section{CONJ-ZC73-01 \quad $\Ztf$ Uniqueness Conjecture}
+\label{sec:conj}
+%%=============================================================
+
+\begin{openqbox}[title={CONJ-ZC73-01: $\Ztf$ Is the Unique
+  Group with $\varphi(d_i) = 2^k$ for All Divisors ($R_0$, Open)}]
+\textbf{Statement.}
+Conjecture: among all cyclic groups $\mathbb{Z}_N$ with exactly
+four divisors, $\Ztf$ ($N=15$) is the unique group for which
+the divisors' totient values $\{\varphi(d_i)\}$ are a
+complete set of powers of~$2$.
+
+\textbf{Evidence.}
+For $N=15$: divisors $\{1,3,5,15\}$, totients $\{1,2,4,8\} = \{2^0,2^1,2^2,2^3\}$.
+For $N=21$: divisors $\{1,3,7,21\}$, totients $\{1,2,6,12\}$ --- NOT powers of 2.
+For $N=35$: divisors $\{1,5,7,35\}$, totients $\{1,4,6,24\}$ --- NOT powers of 2.
+
+\textbf{Significance.}
+If true, CONJ-ZC73-01 would imply that the AP structure of
+THM-ZC73-01 is a \emph{unique} property of $\Ztf$, forced by
+the T-canonical $n=8$, $\nm=5$ gauge.
+It would mean no other choice of $|\Ztf|$ produces an equally
+spaced $\Gamma$-ladder, explaining why $\Ztf$ is the unique
+group that supports the CRF sector structure.
+
+\textbf{Status:} Open. Target for ZC74.
+\end{openqbox}
+
+%%=============================================================
+\section{Canonical $\varepsilon$ Reference Table}
+\label{sec:eps-table}
+%%=============================================================
+
+\begin{keybox}[title={Canonical $\varepsilon$ Ladder ---
+  Standard Reference (ZC65+ Papers)}]
+\sloppy
+For reference: the $\varepsilon$ bridge structure (ZC65--ZC71).
+ZC73 is a structural/algebraic paper and does not use $\varepsilon$.
+
+\medskip
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{@{}p{3.2cm}p{1.5cm}p{1.5cm}p{5.8cm}@{}}
+\toprule
+Symbol & Value & Layer & Source \\
+\midrule
+$\epsEM$ (obs) & $0.007502$ & $R_0\!\to\!R_{\max}$
+  & ZC65/FIND-ZC65-01 \\[2pt]
+$\epscan$      & $0.007550$ & $R_0$
+  & TLS, Part~B \\[2pt]
+$\epsuniv$     & $0.007599$ & $R_0$
+  & THM-ZC54-01; \textbf{exact} (ZC69) \\[2pt]
+$\epsW$ (obs)  & $0.007710$ & $R_0\!\to\!R_{\max}$
+  & ZC65/FIND-ZC65-01 \\[3pt]
+\midrule
+\multicolumn{4}{@{}p{12cm}}{\textit{Ordering (THM-ZC66-01):}
+  $\epsEM\!<\!\epscan\!<\!\epsuniv\!<\!\epsW$
+  $=0.007502\!<\!0.007550\!<\!0.007599\!<\!0.007710$}\\[2pt]
+\multicolumn{4}{@{}p{12cm}}{\textit{ZC73 note:} The $\Gamma$-ladder and
+  $\varepsilon$-ladder are orthogonal structures.
+  $\Gamma$-ladder = sector rate ordering (algebraic, $R_0$).
+  $\varepsilon$-ladder = floor crossing cost ordering
+  (spectral, $R_0\!\to\!R_{\max}$).}\\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+\end{keybox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC73}]
+All objects in ZC73 are at $R_0$ (algebraic,
+observer-independent). The ladder structure involves only
+$\Gcoup$, $\cwsq$, $\ds$, and $\varphi$-values --- all
+exact $R_0$ quantities with no TLS or $\varepsilon$ input.
+
+\textbf{Layer assignment:}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Object & R-layer & Status \\
+\midrule
+FIND-ZC73-01 ($\Gdelta$)  & $R_0$ & Exact \\
+FIND-ZC73-02 (AP duality) & $R_0$ & Exact \\
+FIND-ZC73-03 (sum identity)& $R_0$ & Exact \\
+THM-ZC73-01 (ladder)       & $R_0$ & Exact \\
+COR-ZC73-01 (Weinberg-vac) & $R_0$ & Exact \\
+COR-ZC73-02 (floor-ceiling) & $R_0$ & Exact \\
+CONJ-ZC73-01 (uniqueness)  & $R_0$ & Open \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\textbf{Note on relationship to $\varepsilon$-bridge.}
+The $\Gamma$-ladder (ZC73) and the $\varepsilon$-ladder
+(ZC66--ZC71) are orthogonal structures:
+the $\Gamma$-ladder is an $R_0$ algebraic property of the
+sector partition; the $\varepsilon$-ladder is a property of
+the $R_0\to R_{\max}$ crossing costs. They share the
+parameter $\cwsq$ but in different roles.
+\end{layerbox}
+
+%%=============================================================
+\section{Master Atomic Registry --- ZC73}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC73}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}\small
+\begin{tabular}{lp{8.5cm}l}
+\toprule
+ID & Description & Status \\
+\midrule
+FIND-ZC73-01
+  & Spectral step $\Gdelta = \cwsq/\ds = \ln2/\ln15$
+  & Exact \\[3pt]
+FIND-ZC73-02
+  & Geometric-Arithmetic Duality:
+    $\varphi(d_i)=2^k$ (geom.) $\to$ $\Gamma_k$ AP (arith.)
+  & Exact \\[3pt]
+FIND-ZC73-03
+  & Totient Sum: $\sum_{d|15}\varphi(d) = 15 = |\Ztf|$;
+    also $\sum \alpha_i^{R_0} = \GammaCRF$
+  & Exact \\[3pt]
+THM-ZC73-01
+  & $\Gamma$-Sector Ladder:
+    $\Gamma_k = \Gcoup/\ds - 1 + k\cwsq/\ds$, exact AP
+  & Exact \\[3pt]
+COR-ZC73-01
+  & Weinberg--Vacuum Identity:
+    $\GammaCRF - \Gvac = \cwsq$ (exact)
+  & Exact \\[3pt]
+COR-ZC73-02
+  & Floor-Ceiling and $\alpha$-sum identities
+  & Exact \\[3pt]
+CONJ-ZC73-01
+  & $\Ztf$ uniqueness: only group with divisors having
+    $\varphi(d_i) = 2^k$?
+  & Open \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC73's Key Objects Trace Back}]
+
+\textbf{Branch A --- Sector rate chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC29/THM-ZC29-01}: $\alpha_i^{R_0} = (\varphi(d_i)/15)\GammaCRF$.
+  \item $\to$ \textbf{ZC31/FIND-ZC31-01}: $\Gamma_i = \Gcoup/\ds - 1 + \ln\varphi(d_i)/\ln15$.
+  \item $\to$ \textbf{ZC31/FIND-ZC31-03}: $\Gamma_{\rm EM} = \GammaCRF$.
+  \item $\to$ \textbf{ZC72/THM-ZC72-01}: $\Gvac = \Gcoup/\ds - 1$.
+  \item $\to$ \textbf{ZC73/THM-ZC73-01}: AP structure proved.
+\end{itemize}
+
+\textbf{Branch B --- Electroweak angle chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC20}: $\cwsq = \ln n/\ln15 = \ln8/\ln15$.
+  \item $\to$ \textbf{ZC73/FIND-ZC73-01}: $\Gdelta = \cwsq/\ds = \ln2/\ln15$.
+  \item $\to$ \textbf{ZC73/COR-ZC73-01}: $\cwsq$ = span of $\Gamma$-ladder.
+\end{itemize}
+
+\textbf{Branch C --- Number theory chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Classical: $\varphi(1)=1$, $\varphi(3)=2$, $\varphi(5)=4$, $\varphi(15)=8$.
+  \item Classical: $\sum_{d|n}\varphi(d) = n$ for $n=15$.
+  \item $\to$ \textbf{ZC73/FIND-ZC73-02}: totient values = powers of 2.
+  \item $\to$ \textbf{ZC73/FIND-ZC73-03}: totient sum = $|\Ztf|$.
+\end{itemize}
+
+\textbf{Convergence at ZC73:}
+Branch~A (sector rates from ZC29/ZC31/ZC72) and Branch~B
+(electroweak angle from ZC20) converge in COR-ZC73-01
+(Weinberg--Vacuum Identity).
+Branch~C (number theory) supplies the unique geometric
+progression of totient values.
+ZC73's contribution: the first explicit statement of the
+AP structure, the identification of $\cwsq$ as its span,
+and the Weinberg--Vacuum Identity that links the mixing
+angle to the gravity-EM ladder.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{%
+  The four forces were never randomly placed.\\
+  They stood on a ladder --- equally spaced,\\
+  with gravity at the floor and light at the ceiling.\\[0.5em]
+  The step was always $\cwsq/\ds$ --- the electroweak
+  angle divided by space.\\
+  The span was always $\cwsq$ --- the same angle,
+  undivided.\\[0.5em]
+  $\displaystyle
+    \Gamma_k = \Gvac + k\cdot\frac{\cwsq}{\ds},
+    \qquad k = 0,1,2,3.
+  $\\[0.5em]
+  \textit{The ladder was always there. We only had to count the steps.}
+}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1,
+% CRF Style Guide v3.3, and Gauge Fix Rule v1.0.
+\end{document}

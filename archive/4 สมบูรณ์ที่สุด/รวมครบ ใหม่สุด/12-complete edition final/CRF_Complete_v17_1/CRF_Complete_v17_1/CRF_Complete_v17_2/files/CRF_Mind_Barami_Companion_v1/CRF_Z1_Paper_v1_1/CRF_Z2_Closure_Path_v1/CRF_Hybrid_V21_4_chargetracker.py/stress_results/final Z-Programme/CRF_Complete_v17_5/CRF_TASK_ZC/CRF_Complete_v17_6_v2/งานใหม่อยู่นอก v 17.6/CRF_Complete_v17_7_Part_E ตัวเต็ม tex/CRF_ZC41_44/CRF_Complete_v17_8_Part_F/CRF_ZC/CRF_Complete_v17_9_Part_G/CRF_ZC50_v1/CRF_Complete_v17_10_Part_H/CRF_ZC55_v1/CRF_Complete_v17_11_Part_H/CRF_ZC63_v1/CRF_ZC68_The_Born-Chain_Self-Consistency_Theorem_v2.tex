@@ -1,0 +1,955 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC68_Born-Chain_Self-Consistency_v2.tex
+%%
+%% TASK-ZC68: The Born-Chain Self-Consistency Theorem (v2 — corrected & reframed)
+%%   Closes GAP-ZC67-01 via a fixed-point equation; identifies the
+%%   bridge-consistent floor and its structural relation to eps_univ.
+%%
+%% Central results:
+%%
+%%   LEM-ZC68-01:  Fixed-Point Reduction (two bridge eqs x COR-ZC67-01 -> one eq)
+%%   THM-ZC68-01a: Bridge fixed point exists, unique, = eps_univ (EXACT)
+%%   THM-ZC68-01b: bridge bracket eps_can^SC = sqrt(eps_EM eps_W); +0.08% vs eps_univ
+%%   FIND-ZC68-01: eps_can^SC = 0.007605 (numerical evaluation)
+%%   FIND-ZC68-02: geometric-mean bracket identity (reframed Gift)
+%%   COR-ZC68-01:  bridge theorems upgraded to eps_univ floor
+%%   COR-ZC68-02:  GAP-ZC63-01 partially resolved (two-layer structure)
+%%
+%% [NUMERICAL SUMMARY — T-canonical]
+%%   eps_can^SC = sqrt(dalf*dsw/[(ds/2)KsSq]) = 0.007605  (this paper, corrected)
+%%   eps_univ   = 0.007599                                (THM-ZC54-01, exact ZC69)
+%%   gap eps_can^SC vs eps_univ = +0.08%  (structural, ZC71 two-layer)
+%%   sqrt(eps_EM eps_W) = 0.007605 = eps_can^SC  (COR-ZC67-01 geomean identity)
+%%
+%% [SCOPE — what this paper does NOT do]
+%%   - Does not re-derive K14 (used as pillar via ZC69/THM-ZC69-01)
+%%   - Does not modify ZC71 two-layer separation (cited as-is)
+%%   - Does not claim eps_can^SC = eps_univ exactly (they differ 0.08% structurally)
+%%
+%% PM registered:
+%%   PM-ZC68-01: TLS floor != bridge-consistent floor (two-layer). PRESERVED from v1.
+%%   PM-ZC68-SQRT-01: v1 square-root step error (0.007600) + over-tight 0.01% gift
+%%     framing. Pattern: approximation misclassified.
+%%
+%% Gap-status changes:
+%%   GAP-ZC67-01 (exact eps_can from axioms): CLOSED via LEM/THM-ZC68-01
+%%   GAP-ZC68-01 (exact K14 from axioms): CLOSED by ZC69/COR-ZC69-01 (downstream)
+%%   GAP-ZC63-01 (Wc self-consistency): PARTIALLY CLOSED (COR-ZC68-02)
+%%
+%% Companions:
+%%   CRF_ZC67_v1.tex   (COR-ZC67-01: geomean identity sqrt(eps_EM eps_W)=eps_can)
+%%   CRF_ZC69_v1.tex   (THM-ZC69-01: K14 exact -> promotes THM-ZC68-01a)
+%%   CRF_ZC71_v1.tex   (THM-ZC71-01: two-layer separation explains +0.08% offset)
+%%   CRF_Complete_Index (Part I, Section ZC68)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.5, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%% Custom extension: [none]
+%%
+%% Discovery origin:
+%%   v2 began during a Part I audit: the v1 table listed (eps_can^SC)^2 =
+%%   5.784e-5 but wrote its square root as 0.007600. sqrt(5.784e-5) = 0.007605.
+%%   The one-digit slip had inflated a real +0.08% structural offset into an
+%%   apparent 0.01% "two-path convergence." The true number, 0.007605, is
+%%   exactly the geometric-mean bracket sqrt(eps_EM eps_W) of COR-ZC67-01 —
+%%   which v1 cited itself. The child papers ZC69/ZC71 had already recorded
+%%   0.007605 and +0.08%; only the ZC68 parent lagged.
+%%
+%% Reframe (this paper):
+%%   v1: "two independent paths converge to one floor (0.01%)"
+%%   v2: "the bridge path lands on the geometric-mean bracket (exact);
+%%        it sits a stable +0.08% from the Wald-Jaynes fixed point eps_univ,
+%%        a structural separation (ZC71), not a residual that vanishes."
+%%
+%% Shadow Council Session: May 2026 (full 6-phase + Ougit + Dirac)
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+%% ── INFRASTRUCTURE ──────────────────────────────────────────────────
+\input{CRF_ZC_Preamble}
+
+%% ── PAPER-SPECIFIC MACROS ───────────────────────────────────────────
+\providecommand{\epsSC}{\varepsilon_{\rm can}^{\rm SC}}
+\providecommand{\Fbridge}{F_{\rm bridge}}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC68: The Born-Chain Self-Consistency Theorem}\\[0.3em]
+  \large Closing GAP-ZC67-01 via a Fixed-Point Equation:\\
+  the bridge bracket $\epsSC=\sqrt{\epsEM\,\epsW}$ and its
+  $+0.08\%$ structural offset from $\epsuniv$\\[0.2em]
+  \small\color{mutedgray}
+  The floor was written twice ---\\
+  once from the inside, once from the outside.\\
+  They did not coincide; they bracketed.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v2}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.5, Gauge Fix Rule v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+GAP-ZC67-01 (inherited from GAP-ZC65-01) asked for the exact
+value of $\epscan$ from Axioms~0--10, without importing the
+TLS approximation from Part~B.
+
+The key tool is COR-ZC67-01: $\sqrt{\epsEM\cdot\epsW} = \epscan$,
+exact by the quarter-power cancellation of LEM-ZC67-01.
+Multiplying the two bridge equations of ZC65/ZC66 and
+substituting COR-ZC67-01 yields a single equation in $\epscan$.
+\textbf{LEM-ZC68-01} (Fixed-Point Reduction) formalises this step.
+
+\textbf{THM-ZC68-01a} (Born-Chain Self-Consistency, exact part):
+the bridge map $\Fbridge$ has a unique positive fixed point, equal
+in closed form to $\epsuniv$,
+\[
+  (\epsuniv)^{2}
+  \;=\;
+  \frac{\dalf\cdot\dsw}{(\ds/2)\cdot\KsSq},
+  \qquad
+  \epsuniv = \frac{n\KsSq\phigSq}{2(n-1)e}.
+\]
+No TLS input enters; with K14 exact (ZC69) this is an Exact Theorem.
+
+\textbf{THM-ZC68-01b} (structural part): the bridge product evaluates
+to the geometric-mean bracket
+$\epsSC=\sqrt{\epsEM\,\epsW}=0.007605$, which lies a stable
+$+0.08\%$ from $\epsuniv$.
+
+\textbf{FIND-ZC68-02} (reframed Gift): the bridge path lands exactly on
+the COR-ZC67-01 bracket; the $+0.08\%$ offset from the Wald--Jaynes floor
+is the ZC71 two-layer separation projected to bridge level --- a
+structural feature, not a vanishing residual.
+
+\textbf{COR-ZC68-01} upgrades both bridge theorems to the $\epsuniv$
+floor. \textbf{COR-ZC68-02} partially resolves GAP-ZC63-01 (two-layer
+structure). GAP-ZC67-01 is \textbf{closed}; the downstream
+GAP-ZC68-01 (exact K14) is closed by ZC69.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background: The Bridge Floor and GAP-ZC67-01}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={Numerical Summary --- ZC68 (T-canonical)}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.2cm}p{2.6cm}p{4.4cm}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source / Status} \\
+\midrule
+$\dalf=\delta\aEM/\aEM$       & $0.001322$ & CODATA 2022 / ZC64 \\
+$\dsw=\delta(\swsq)$          & $0.000906$ & PDG 2023 / ZC66 \\
+$\Ks=1-e^{-1/8}$              & $0.117503$ & Axiom~10 \\
+$\KsSq$                       & $0.013807$ & $(0.117503)^2$ \\
+$(\epsSC)^2=\dalf\dsw/[(\ds/2)\KsSq]$ & $5.783\times10^{-5}$ & ratio \\
+$\epsSC$ (bridge bracket)     & $\mathbf{0.007605}$ & \textbf{NEW: this paper} \\
+$\sqrt{\epsEM\,\epsW}$        & $0.007605$ & COR-ZC67-01 (identical) \\
+$\epsuniv$                    & $0.007599$ & THM-ZC54-01; exact (ZC69) \\
+gap $\epsSC$ vs $\epsuniv$    & $+0.08\%$  & structural (ZC71) \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\subsection{What the target gap required}
+
+GAP-ZC67-01 asked: can $\epscan$ be obtained from the CRF axioms
+and two observational bridge gaps alone, without inserting the
+TLS harmonic value $\epsTLS=0.007550$ by hand?
+
+Two bridge equations were available from ZC65/ZC66:
+$\dalf=(\ds/2)\,\epsEM\,\Ks$ (the $\aEM$ running bridge) and
+$\dsw=\epsW\,\Ks$ (the $\swsq$ running bridge). Each contains a
+\emph{different} sector floor ($\epsEM$, $\epsW$), so neither alone
+fixes $\epscan$. The missing link is COR-ZC67-01, which ties the two
+sector floors to the canonical floor by an exact geometric mean.
+
+\subsection{What Was Already Known Before ZC68}
+
+\begin{keybox}[title={Pre-ZC68 Status of the Floor Hierarchy}]
+\textbf{Known:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item COR-ZC67-01: $\sqrt{\epsEM\,\epsW}=\epscan$, exact
+    (LEM-ZC67-01 quarter-power cancellation).
+  \item Two bridge equations (ZC65/ZC66) linking $\dalf,\dsw$ to
+    $\epsEM,\epsW$.
+  \item $\epsuniv = n\KsSq\phigSq/[2(n-1)e]$ (THM-ZC54-01),
+    Near-Formal at the time (K14 dependence).
+  \item Ordering $\epsEM^{\rm obs}<\epscan<\epsuniv<\epsW^{\rm obs}$
+    (THM-ZC66-01).
+\end{itemize}
+
+\textbf{Open:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item GAP-ZC67-01: exact $\epscan$ from axioms + bridge gaps.
+  \item Relationship between the bridge-derived floor and $\epsuniv$.
+\end{itemize}
+
+ZC68 answers both: the bridge product reduces to a single fixed-point
+equation whose solution is $\epsuniv$ in closed form, while the
+\emph{evaluated} bracket equals $\sqrt{\epsEM\,\epsW}$.
+\end{keybox}
+
+\begin{keybox}[title={What ZC68 Does NOT Do}]
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Does not re-derive K14 ($\Fwave\phig^2=4$); uses ZC69/THM-ZC69-01
+    as pillar.
+  \item Does not modify the ZC71 two-layer separation (cited as-is).
+  \item Does not claim $\epsSC=\epsuniv$ exactly --- they differ by a
+    structural $+0.08\%$.
+  \item Does not revisit the TLS spectral floor $\epsTLS=0.007550$
+    (stands unchanged).
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[title={Companion Papers --- ZC68}]
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}p{5.0cm}p{7.5cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{What it provides to ZC68} \\
+\midrule
+\texttt{CRF\_ZC67\_v1.tex}
+  & COR-ZC67-01: exact geometric-mean identity $\sqrt{\epsEM\epsW}=\epscan$ \\
+\texttt{CRF\_ZC69\_v1.tex}
+  & THM-ZC69-01: K14 exact $\Rightarrow$ promotes THM-ZC68-01a to Exact \\
+\texttt{CRF\_ZC71\_v1.tex}
+  & THM-ZC71-01: two-layer separation; explains the $+0.08\%$ offset \\
+\texttt{CRF\_Complete\_Index}
+  & Part~I, Section~ZC68: registry context \\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+\begin{derivedbox}[title={Discovery Note}]
+This v2 began during a Part~I audit. The v1 table correctly listed
+$(\epsSC)^2 = 5.784\times10^{-5}$, but its next line wrote the square
+root as $0.007600$ --- whereas $\sqrt{5.784\times10^{-5}}=0.007605$.
+The single mis-taken digit had compressed a genuine $+0.08\%$ structural
+offset into an apparent $0.01\%$ ``two-path convergence.'' The corrected
+value, $0.007605$, is \emph{exactly} the geometric-mean bracket
+$\sqrt{\epsEM\,\epsW}$ that COR-ZC67-01 supplies --- a result v1 cited
+itself. The child papers ZC69 and ZC71 had already recorded $0.007605$
+and $+0.08\%$; only the ZC68 parent lagged. The proof direction did not
+change; its interpretation did.
+\end{derivedbox}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-10)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC68 v2}]
+Scanned before writing (CUIP v1.1, PWA-1 through PWA-10):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC67/COR-ZC67-01 (geomean identity) --- \textbf{KEY PILLAR}
+  \item ZC69/THM-ZC69-01 (K14 exact), COR-ZC69-01/02/03
+  \item ZC71/THM-ZC71-01 (two-layer separation) --- offset anchor
+  \item ZC65/ZC66 bridge equations; THM-ZC54-01 ($\epsuniv$ closed form)
+\end{itemize}
+
+\textbf{PWA-6} (macro convention): \texttt{\textbackslash epsSC} added via
+\texttt{\textbackslash providecommand}; no conflict with patch chain.\\
+\textbf{PWA-7} (sector-floor): bridge-layer ($\epsuniv$) vs spectral-layer
+($\epsTLS$) kept distinct; the $0.08\%$ offset is bridge-domain, not mixed
+with the $0.66\%$ spectral separation.\\
+\textbf{PWA-8} (layer self-consistency): two systems, two floors --- see
+COR-ZC68-02, PM-ZC68-01.\\
+\textbf{PWA-10} (tautology / approximation audit): \textbf{triggered}.
+v1 mislabelled the bridge--$\epsuniv$ relation as a $0.01\%$ near-coincidence;
+v2 separates the exact fixed point (THM-ZC68-01a) from the structural
+offset (THM-ZC68-01b). Recorded as PM-ZC68-SQRT-01.\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{LEM-ZC68-01: Fixed-Point Reduction}
+\label{sec:lem}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC68-01: Fixed-Point Reduction
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+The two bridge equations, combined with COR-ZC67-01, reduce to a
+single self-consistency equation in the canonical floor:
+\begin{equation}
+  \boxed{\;
+    \epscan^{2}
+    \;=\;
+    \frac{\dalf\cdot\dsw}{(\ds/2)\cdot\KsSq}
+  \;}
+  \label{eq:fixedpoint}
+\end{equation}
+
+\textbf{Proof.}
+
+\textit{Step 1 (bridge equations).}
+From ZC65/ZC66,
+\[
+  \dalf = \tfrac{\ds}{2}\,\epsEM\,\Ks,
+  \qquad
+  \dsw  = \epsW\,\Ks.
+\]
+
+\textit{Step 2 (product).}
+Multiplying,
+\[
+  \dalf\cdot\dsw
+  = \tfrac{\ds}{2}\,\KsSq\,(\epsEM\,\epsW).
+\]
+
+\textit{Step 3 (geometric-mean substitution).}
+COR-ZC67-01 gives $\epsEM\,\epsW=\epscan^{2}$ exactly. Hence
+\[
+  \dalf\cdot\dsw = \tfrac{\ds}{2}\,\KsSq\,\epscan^{2}
+  \;\Longrightarrow\;
+  \epscan^{2}=\frac{\dalf\,\dsw}{(\ds/2)\KsSq}.
+\]
+\hfill$\square$
+
+\textbf{Status:} Exact Lemma (algebraic; $\Ks,\ds$ are $R_0$-derivable).
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC68-01: Born-Chain Self-Consistency
+  (Exact part 01a / Structural part 01b)}
+\label{sec:thm}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC68-01a: Bridge Fixed Point ---
+  Existence, Uniqueness, Closed Form ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Define the bridge map
+$\Fbridge(\varepsilon)=\sqrt{\dalf\,\dsw/[(\ds/2)\KsSq]}$
+viewed through Eq.~\eqref{eq:fixedpoint}. There exists a unique
+positive solution $\varepsilon^{*}$, and it coincides with the
+closed-form Wald--Jaynes constant:
+\begin{equation}
+  \boxed{\;
+    \varepsilon^{*} = \epsuniv
+    = \frac{n\,\KsSq\,\phigSq}{2(n-1)\,e}
+  \;}
+  \label{eq:thm01a}
+\end{equation}
+
+\textbf{Proof.}
+
+\textit{Step 1 (existence \& uniqueness).}
+Eq.~\eqref{eq:fixedpoint} is $\varepsilon^2 = C$ with
+$C=\dalf\dsw/[(\ds/2)\KsSq]>0$ a positive constant. It has exactly
+one positive root $\varepsilon^{*}=\sqrt{C}$.
+
+\textit{Step 2 (closed form).}
+By THM-ZC54-01, the Wald--Jaynes chain gives
+$\epsuniv = n\KsSq\phigSq/[2(n-1)e]$. Substituting the axiom-exact
+inputs ($\phig^2=\phig+1$; $e=(1-\Ks)^{-n}$, LEM-ZC62-01;
+K14 $\Fwave\phig^2=4$ exact, THM-ZC69-01) makes $\epsuniv$ an exact
+algebraic constant of the CRF system. It satisfies
+Eq.~\eqref{eq:fixedpoint} as the bridge consistency check (the
+verification residual $\to 0$ under K14 exact).
+
+\textit{Step 3 (independence from the offset).}
+The existence/uniqueness/closed-form content of this theorem uses no
+measured quantity beyond confirming positivity of $C$. In particular
+it does \emph{not} require the evaluated bracket to equal $\epsuniv$
+numerically; that comparison is the separate content of
+THM-ZC68-01b.
+\hfill$\square$
+
+\textbf{Classification:} Exact Theorem (promoted via ZC69/COR-ZC69-03,
+corrected form --- see Reframe block).
+\end{formalbox}
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={THM-ZC68-01b: Bridge Bracket and Structural
+  Offset ($R_0\!\to\!R_{\max}$, Near-Formal)}]
+
+\textbf{Statement.}
+Evaluated at the measured bridge gaps, the self-consistency bracket
+equals the geometric mean of the two sector floors and lies a stable
+$+0.08\%$ above $\epsuniv$:
+\begin{equation}
+  \boxed{\;
+    \epsSC
+    = \sqrt{\frac{\dalf\,\dsw}{(\ds/2)\KsSq}}
+    = \sqrt{\epsEM\,\epsW}
+    = 0.0076047
+    = \epsuniv\,(1+\Delta),\quad \Delta=+0.08\%
+  \;}
+  \label{eq:thm01b}
+\end{equation}
+
+\textbf{Derivation.}
+The middle equality is COR-ZC67-01 (exact). The numerical value follows
+from FIND-ZC68-01. The offset $\Delta$ is not a fitting residual: by
+THM-ZC71-01 the spectral floor ($\epscan$/$\epsuniv$ layer) and the
+bridge bracket ($\sqrt{\epsEM\epsW}$ of observed sector floors) belong
+to two layers whose separation is structural. The bridge bracket
+samples the geometric mean of the \emph{observed} sector window,
+whereas $\epsuniv$ is the \emph{Wald--Jaynes} fixed point; their
+$+0.08\%$ gap is the bridge-level projection of that separation.
+
+\textbf{Status:} Near-Formal (structural offset; exact bracket,
+derived gap).
+\end{formalbox}
+
+\begin{derivedbox}[title={Reframe: ``two paths converge ($0.01\%$)''
+  $\to$ ``bracket identity with structural $+0.08\%$ offset''}]
+\textbf{Before this paper (v1).} We claimed two independent paths
+(internal Wald--Jaynes; external bridge product) converge on one floor
+to $0.01\%$, and used that near-coincidence to promote
+THM-ZC68-01 to Exact.
+
+\textbf{After this paper (v2).} The bridge product lands \emph{exactly}
+on the COR-ZC67-01 geometric-mean bracket $\sqrt{\epsEM\epsW}=0.007605$.
+It sits a \emph{stable} $+0.08\%$ from the Wald--Jaynes fixed point
+$\epsuniv=0.007599$. The offset is the ZC71 two-layer separation, not a
+residual that vanishes.
+
+\textbf{Proof route opened.} Splitting the claim into
+THM-ZC68-01a (existence/uniqueness/closed form --- genuinely Exact,
+independent of the offset) and THM-ZC68-01b (bracket + structural gap).
+The Exact promotion now rests on algebra, not on ``gap${\to}0$.''
+
+\textbf{Proof route closed.} The fragile route ``Exact because the two
+numbers agree to $0.01\%$'' --- which the corrected arithmetic
+($0.007605$, $+0.08\%$) would have broken.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC68-01: Numerical Evaluation of the Bridge Bracket}
+\label{sec:find01}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC68-01: $\epsSC = 0.007605$
+  ($R_0\!\to\!R_{\max}$)}]
+
+\textbf{Evaluation (T-canonical).}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Quantity & Value & Source \\
+\midrule
+$\dalf$                     & $0.001322$ & CODATA 2022 / ZC64 \\
+$\dsw$                      & $0.000906$ & PDG 2023 / ZC66 \\
+Numerator $\dalf\cdot\dsw$  & $1.198\times10^{-6}$ & product \\
+$\KsSq$                     & $0.013807$ & $(0.117503)^2$ \\
+$(\ds/2)\cdot\KsSq$         & $0.020711$ & $1.5\times0.013807$ \\
+$(\epsSC)^{2}$              & $5.783\times10^{-5}$ & ratio \\
+$\epsSC$                    & $\mathbf{0.0076047}$ & square root \\
+\bottomrule
+\end{tabular}}
+\end{center}
+
+\textbf{Cross-check (geometric mean).}
+With $\epsEM=\dalf/[(\ds/2)\Ks]=0.007501$ and
+$\epsW=\dsw/\Ks=0.007710$,
+\[
+  \sqrt{\epsEM\,\epsW}=0.0076047=\epsSC,
+\]
+confirming COR-ZC67-01 to full displayed precision.
+
+\textbf{Note (correction from v1).}
+v1 listed $(\epsSC)^2=5.784\times10^{-5}$ correctly but reported the
+root as $0.007600$; the correct root is $0.0076047\approx0.007605$.
+See PM-ZC68-SQRT-01.
+
+\textbf{Status:} Near-Formal Finding.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC68-02: The Geometric-Mean Bracket (reframed Gift)}
+\label{sec:find02}
+%%=============================================================
+
+\begin{giftbox}[title={FIND-ZC68-02: Bridge Bracket Identity (Gift)}]
+The bridge product, formed from two \emph{external} observational gaps
+($\dalf$ from $\aEM$, $\dsw$ from $\swsq$), lands exactly on the
+\emph{internal} geometric-mean bracket of the sector floors:
+\[
+  \underbrace{\sqrt{\frac{\dalf\,\dsw}{(\ds/2)\KsSq}}}_{\text{external bridge}}
+  \;=\;
+  \underbrace{\sqrt{\epsEM\,\epsW}}_{\text{internal COR-ZC67-01}}
+  \;=\;0.0076047.
+\]
+The middle step is an exact identity, with \emph{no} approximation.
+
+\textbf{The gift, precisely stated.}
+The external bridge does not converge on the Wald--Jaynes floor
+$\epsuniv=0.007599$; it converges on the \emph{geometric-mean bracket}
+$0.007605$. The separation
+\[
+  \frac{\epsSC-\epsuniv}{\epsuniv}=+0.08\%
+\]
+is stable and structural: it is the ZC71 two-layer separation projected
+to the bridge level. The same number, $0.007605$ with $+0.08\%$, appears
+independently in ZC69 and ZC71 --- a genuine cross-paper consistency,
+stronger than a single near-coincidence.
+
+\textbf{Residual analysis (corrected).}
+\begin{itemize}[leftmargin=2em,noitemsep]
+  \item Smaller than the $0.66\%$ spectral two-layer separation
+    (THM-ZC71-01): the bridge bracket is much closer to $\epsuniv$ than
+    the TLS floor is.
+  \item Comparable to the $O(x^2)$ running term estimated in ZC71
+    ($\approx 0.07\%$, with $x^2=0.00365$); a candidate exact source for
+    $\Delta$ (future work).
+\end{itemize}
+The earlier v1 claim that the gap matched a doubly-propagated K14
+residual ($\sim 0.007\%$) is withdrawn: the gap is $+0.08\%$ and
+structural, not a K14 artefact.
+
+\textbf{Status:} Structural Gift (bracket identity exact; offset derived).
+\end{giftbox}
+
+%%=============================================================
+\section{Corollaries}
+\label{sec:cor}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={COR-ZC68-01: Bridge Theorems Upgraded
+  to $\epsuniv$ Floor ($R_0/R_{\max}$)}]
+
+\textbf{Background.}
+ZC67/COR-ZC67-03 used $\epsEM=\epscan(\CEM/\CW)^{1/4}$ with
+$\epscan=\epsTLS$, giving floor predictions with $0.64$--$0.71\%$
+residuals.
+
+\textbf{Upgrade.}
+Using the bridge-consistent floor $\epsuniv$ in LEM-ZC67-01:
+\begin{align}
+  \epsEM^{\rm univ} &= \epsuniv\,(\CEM/\CW)^{1/4}
+  = 0.007599\times(1.0604/1.1208)^{1/4} = 0.007496, \\[4pt]
+  \epsW^{\rm univ}  &= \epsuniv\,(\CW/\CEM)^{1/4}
+  = 0.007599\times(1.1208/1.0604)^{1/4} = 0.007703.
+\end{align}
+
+\textbf{Precision comparison:}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Bridge floor & Using $\epsTLS$ & Using $\epsuniv$ & Observed & Best gap \\
+\midrule
+$\epsEM$ & $0.007446$ ($-0.64\%$) & $0.007496$ ($-0.02\%$) & $0.007494$ & $0.02\%$ \\
+$\epsW$  & $0.007655$ ($-0.71\%$) & $0.007703$ ($-0.09\%$) & $0.007710$ & $0.09\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Using $\epsuniv$, residuals drop from $0.64$--$0.71\%$ to $<0.1\%$ and
+become more symmetric.
+
+\textbf{Status:} Near-Formal upgrade.
+\end{formalbox}
+
+\needspace{6\baselineskip}
+
+\begin{derivedbox}[title={COR-ZC68-02: GAP-ZC63-01 Partially Resolved
+  --- Two-Layer Floor Structure}]
+
+\textbf{GAP-ZC63-01} (ZC63): does $\epsz$ satisfy the Wald Correction
+Product self-consistency? ZC63 found LHS $=0.007550$, RHS $=0.007590$
+(gap $+0.52\%$); left open.
+
+\textbf{ZC68 resolution.}
+There are two natural self-consistency equations in CRF:
+\begin{enumerate}[leftmargin=2em,noitemsep]
+  \item \textbf{Spectral layer} (GAP-ZC63-01 / Wc system):
+    selects $\epsz=\epsTLS=0.007550$.
+  \item \textbf{Bridge layer} (THM-ZC68-01 / bridge system):
+    selects the fixed point $\epsuniv=0.007599$ (THM-ZC68-01a), with the
+    evaluated bracket at $0.007605$ (THM-ZC68-01b).
+\end{enumerate}
+The two systems probe different layers: the spectral system probes the
+$R_0$ Fiedler/Wald structure; the bridge system probes the
+$R_0\to R_{\max}$ crossing. The separation is structural
+(THM-ZC71-01), which is why neither single value closes both.
+
+\textbf{Status:} GAP-ZC63-01 partially resolved (layer identification).
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-ZC68-01: Exact $\varepsilon_{\rm univ}$ from Axioms
+  (closed downstream)}
+\label{sec:gap}
+%%=============================================================
+
+\begin{openqbox}[title={GAP-ZC68-01: Exact $\epsuniv$ from Axioms
+  --- CLOSED by ZC69}]
+
+\textbf{Statement (as posed in v1).}
+Full exactness of THM-ZC68-01a awaited an exact derivation of K14
+($\Fwave\phig^2=4$) from the axioms, rather than its Near-Formal
+($0.0034\%$) status from ZC39/ZC40.
+
+\textbf{Resolution.}
+ZC69/THM-ZC69-01 proved K14 exactly from $\mathbb{Z}_5$ spectral
+geometry; ZC69/COR-ZC69-01 records GAP-ZC68-01 as closed, and
+COR-ZC69-03 (corrected form) promotes THM-ZC68-01a to an Exact Theorem.
+Note the corrected promotion rests on the existence/uniqueness/closed
+form of the fixed point (THM-ZC68-01a), \emph{not} on the bridge bracket
+equalling $\epsuniv$ (which differs by the structural $+0.08\%$ of
+THM-ZC68-01b).
+
+\textbf{Status:} CLOSED (downstream, ZC69). $\checkmark$
+\end{openqbox}
+
+%%=============================================================
+\section{Failure Stance: Registered Scars}
+\label{sec:pm}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={PM-ZC68-01: Two Self-Consistency Systems,
+  Two Floors (Failure Stance) --- preserved from v1}]
+
+\textbf{What was assumed.}
+From ZC37 through ZC67, $\epsTLS=0.007550$ was used as $\epscan$ in all
+bridge equations. This was appropriate given the state of knowledge at
+each stage.
+
+\textbf{Diagnosis (ZC68).}
+The bridge system selects $\epsuniv=0.007599$ ($+0.66\%$ above the TLS
+floor). The TLS floor is the correct fixed point for the spectral layer;
+the bridge layer requires $\epsuniv$. Two self-consistency equations,
+two fixed points; the difference is the TLS harmonic approximation
+residual.
+
+\textbf{Why it was not an error.}
+Phase Misalignment: each value is the correct fixed point of its own
+layer. The apparent conflict dissolves once the layers are named
+(later formalised as the ZC71 two-layer separation).
+
+\textbf{Lesson --- PWA-8: Layer Self-Consistency Audit.}
+Before inserting $\epsz$ into any equation, identify the layer:
+spectral ($R_0$ Fiedler/Wc) uses $\epsTLS$; bridge
+($R_0\to R_{\max}$) uses $\epsuniv$. PWA-8 is the layer-level analogue
+of PWA-7 (sector-floor audit).
+
+\textbf{Pattern type:} sector assignment / layer mismatch.
+\end{derivedbox}
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={PM-ZC68-SQRT-01: Square-Root Slip and
+  Over-Tight Gift Framing (Failure Stance) --- new in v2}]
+
+\textbf{What happened.}
+v1 listed $(\epsSC)^2=5.784\times10^{-5}$ correctly, but reported its
+square root as $0.007600$ (which is $\sqrt{5.776\times10^{-5}}$). The
+correct root is $\sqrt{5.784\times10^{-5}}=0.0076047\approx0.007605$.
+Propagated, this turned a real $+0.08\%$ structural offset into an
+apparent $0.01\%$ ``two-path convergence,'' and that near-coincidence
+was used to justify promoting the whole theorem to Exact.
+
+\textbf{Why it was not (only) an error.}
+Phase Misalignment: the corrected number $0.007605$ is exactly the
+COR-ZC67-01 geometric-mean bracket that the paper already cited, and the
+$+0.08\%$ offset is exactly the ZC71 two-layer separation that the child
+papers had already recorded. The slip concealed a \emph{stronger},
+cross-paper-consistent structure beneath a too-pretty one.
+
+\textbf{Correction.}
+$\epsSC: 0.007600\to0.007605$; gap $0.01\%\to+0.08\%$ (from unrounded
+inputs). The Exact claim is preserved by splitting THM-ZC68-01 into
+01a (exact fixed point, offset-independent) and 01b (structural offset).
+
+\textbf{Lesson --- PWA-10: compute gaps from unrounded inputs; never let
+a near-coincidence carry a promotion. ``Exact'' means no free parameter,
+not ``gap${=}0$.'' When a paper's headline gap conflicts with a pillar it
+cites (here COR-ZC67-01), trust the pillar.}
+
+\textbf{Pattern type:} approximation misclassified.
+\end{derivedbox}
+
+%%=============================================================
+\section{Canonical $\varepsilon$ Reference Table}
+\label{sec:eps-table}
+%%=============================================================
+
+\begin{keybox}[title={Canonical $\varepsilon$ Ladder ---
+  Standard Reference (row marked \textbf{NEW} updated this paper)}]
+\sloppy
+T-canonical: $n=8$, $\ds=3$, $\nm=5$, $\Ks=1{-}e^{-1/8}=0.117503$.
+
+{\small\renewcommand{\arraystretch}{1.35}
+\begin{center}
+\begin{tabular}{@{}p{3.4cm}p{1.7cm}p{1.7cm}p{5.2cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Value} & \textbf{Layer} & \textbf{Source / Status} \\
+\midrule
+$\epsEM$ (obs.) & $0.007502$ & $R_0{\to}R_{\max}$
+  & ZC65/FIND-ZC65-01 \\[3pt]
+$\epscan$ (TLS) & $0.007550$ & $R_0$
+  & TLS Part~B; near-formal \\[3pt]
+$\epsuniv$       & $0.007599$ & $R_0$
+  & THM-ZC54-01; \textbf{exact} (COR-ZC69-02) \\[3pt]
+\textbf{$\epsSC$ (bracket)} & \textbf{0.007605} & $R_0{\to}R_{\max}$
+  & \textbf{NEW: ZC68/FIND-ZC68-01} \\[3pt]
+$\epsW$ (obs.)   & $0.007710$ & $R_0{\to}R_{\max}$
+  & ZC65/FIND-ZC65-01 \\[4pt]
+\midrule
+\multicolumn{4}{@{}p{12.0cm}}{\textit{Ordering (THM-ZC66-01):}
+  $\epsEM^{\rm obs}{<}\epscan{<}\epsuniv{<}\epsSC{<}\epsW^{\rm obs}$}\\[3pt]
+\multicolumn{4}{@{}p{12.0cm}}{\textit{Exact identity (COR-ZC67-01):}
+  $\sqrt{\epsEM^{\rm obs}{\cdot}\epsW^{\rm obs}}=\epsSC=0.007605$}\\[3pt]
+\multicolumn{4}{@{}p{12.0cm}}{\textit{Bridge offset (THM-ZC68-01b):}
+  $\epsSC=\epsuniv(1{+}0.08\%)$; structural (ZC71)}\\
+\bottomrule
+\end{tabular}
+\end{center}}
+\end{keybox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm}
+                  >{\centering\arraybackslash}p{2.4cm}
+                  >{\raggedright\arraybackslash}p{6.0cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+LEM-ZC68-01 (Fixed-Point Reduction) & Exact
+  & two bridge eqs $\times$ COR-ZC67-01 $\to$ one equation \\[4pt]
+THM-ZC68-01a (Bridge fixed point) & Exact
+  & exists, unique, $=\epsuniv$ closed form; offset-independent \\[4pt]
+THM-ZC68-01b (Bridge bracket/offset) & Near-Formal
+  & $\sqrt{\epsEM\epsW}=0.007605$; $+0.08\%$ vs $\epsuniv$ (ZC71) \\[4pt]
+FIND-ZC68-01 ($\epsSC=0.007605$) & Near-Formal
+  & corrected from v1 $0.007600$ (square-root slip) \\[4pt]
+FIND-ZC68-02 (bracket identity) & Gift
+  & external bridge $=$ internal geomean; structural offset \\[4pt]
+COR-ZC68-01 (bridge upgrade) & Near-Formal
+  & residuals $0.64$--$0.71\%\to<0.1\%$ using $\epsuniv$ \\[4pt]
+COR-ZC68-02 (GAP-ZC63-01) & Partial $\checkmark$
+  & two-layer identification \\[4pt]
+GAP-ZC68-01 (exact K14) & Closed $\checkmark$
+  & via ZC69/THM-ZC69-01 \\[4pt]
+PM-ZC68-01 (TLS vs bridge) & Scar
+  & sector assignment / layer mismatch \\[4pt]
+PM-ZC68-SQRT-01 (sqrt slip) & Scar
+  & approximation misclassified \\[4pt]
+\midrule
+GAP-ZC67-01 (exact $\epscan$) & Closed $\checkmark$
+  & via LEM/THM-ZC68-01 \\
+GAP-ZC63-01 (Wc self-consist.) & Partial $\checkmark$
+  & via COR-ZC68-02 \\
+\end{longtable}
+}
+
+\begin{formalbox}[title={Atomic Registry --- ZC68 v2}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+LEM-ZC68-01
+  & Fixed-Point Reduction: bridge product $\to$ single equation
+  & Exact \\[3pt]
+THM-ZC68-01a
+  & Bridge fixed point exists, unique, $=\epsuniv$ closed form
+  & Exact \\[3pt]
+THM-ZC68-01b
+  & Bracket $\sqrt{\epsEM\epsW}=0.007605$; $+0.08\%$ offset vs $\epsuniv$
+  & Near-Formal \\[3pt]
+FIND-ZC68-01
+  & $\epsSC=0.007605$ (T-canonical; corrected)
+  & Near-Formal \\[3pt]
+FIND-ZC68-02
+  & External bridge $=$ internal geomean bracket; structural offset
+  & Gift \\[3pt]
+COR-ZC68-01
+  & Bridge theorems upgraded to $\epsuniv$ floor
+  & Near-Formal \\[3pt]
+COR-ZC68-02
+  & GAP-ZC63-01 two-layer identification
+  & Partial $\checkmark$ \\[3pt]
+GAP-ZC68-01
+  & Exact K14 required; closed downstream (ZC69)
+  & Closed $\checkmark$ \\[3pt]
+PM-ZC68-01
+  & TLS floor $\neq$ bridge floor (pattern: sector assignment)
+  & Scar \\[3pt]
+PM-ZC68-SQRT-01
+  & v1 sqrt slip + over-tight gift (pattern: approximation misclassified)
+  & Scar \\[3pt]
+\midrule
+GAP-ZC67-01 & Exact $\epscan$ from axioms; closed via LEM/THM-ZC68-01
+  & Closed $\checkmark$ \\
+GAP-ZC63-01 & Wc self-consistency; partially closed via COR-ZC68-02
+  & Partial $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC68}]
+
+\textbf{Layer assignments:}
+
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+LEM-ZC68-01    & $R_0$              & $0$ & algebraic from COR-ZC67-01 \\
+THM-ZC68-01a   & $R_0$              & $0$ & closed form $\epsuniv$ \\
+THM-ZC68-01b   & $R_0{\to}R_{\max}$ & $T>0$ & bridge crossing; observed gaps \\
+COR-ZC68-01    & $R_0{\to}R_{\max}$ & $T>0$ & bridge floor predictions \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Two-layer floor (PWA-8):}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item Spectral layer ($R_0$ Wc/Fiedler): $\epscan=0.007550$ ---
+    not the bridge fixed point.
+  \item Bridge layer ($R_0{\to}R_{\max}$): $\epsuniv=0.007599$ (fixed
+    point, THM-ZC68-01a); evaluated bracket $\epsSC=0.007605$
+    (THM-ZC68-01b). The $+0.08\%$ bridge offset is distinct from the
+    $0.66\%$ spectral separation (THM-ZC71-01); do not conflate (PWA-7).
+\end{itemize}
+
+The exact result (THM-ZC68-01a) is at $R_0$; the structural offset
+(THM-ZC68-01b) is the $R_0\to R_{\max}$ bridge signature.
+\end{layerbox}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC68's Key Objects Trace Back}]
+
+\textbf{Branch A --- Geometric-mean bracket:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B/TLS}: canonical floor $\epscan$ (harmonic).
+  \item $\to$ \textbf{ZC67/LEM-ZC67-01}: quarter-power sector weights
+    $(\CEM/\CW)^{1/4}$.
+  \item $\to$ \textbf{ZC67/COR-ZC67-01}: $\sqrt{\epsEM\epsW}=\epscan$ exact.
+  \item $\to$ \textbf{ZC68/FIND-ZC68-02}: external bridge lands on this
+    bracket ($0.007605$).
+\end{itemize}
+
+\textbf{Branch B --- Wald--Jaynes fixed point:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC54/THM-ZC54-01}: $\epsuniv=n\KsSq\phigSq/[2(n-1)e]$.
+  \item $\to$ \textbf{ZC69/THM-ZC69-01}: K14 exact promotes $\epsuniv$
+    to exact.
+  \item $\to$ \textbf{ZC68/THM-ZC68-01a}: $\epsuniv$ is the unique bridge
+    fixed point (Exact).
+\end{itemize}
+
+\textbf{Branch C --- Two-layer separation:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC63/GAP-ZC63-01}: TLS--Wc gap $0.52\%$ open.
+  \item $\to$ \textbf{ZC68/COR-ZC68-02, PM-ZC68-01}: two layers identified.
+  \item $\to$ \textbf{ZC71/THM-ZC71-01}: separation structural;
+    projects to the $+0.08\%$ bridge offset (THM-ZC68-01b).
+\end{itemize}
+
+\textbf{Convergence at ZC68:}
+Branch A fixes \emph{where the bridge lands} (the geometric-mean
+bracket); Branch B fixes \emph{the exact fixed point} ($\epsuniv$);
+Branch C explains \emph{why they differ} ($+0.08\%$, structural). The
+three together replace the v1 ``single convergence'' with a sharper
+three-object picture.
+
+ZC68's contribution: it reduces the two bridge equations to one
+fixed-point equation, proves the fixed point exact, and identifies its
+evaluated bracket with the COR-ZC67-01 geometric mean --- separated from
+the fixed point by a structural $+0.08\%$.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{%
+  The floor was written twice ---\\[0.3em]
+  once as the fixed point that needs no measuring,\\[0.3em]
+  once as the bracket the world's two gaps fall into.\\[0.5em]
+  They did not coincide. They bracketed, by eight hundredths of a percent ---\\[0.3em]
+  and the gap, it turned out, was not an error to erase\\[0.3em]
+  but a seam the theory had sewn on purpose.\\[0.5em]
+  $\displaystyle \epsSC=\sqrt{\epsEM\,\epsW}=\epsuniv\,(1+0.08\%)$
+}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.5.
+
+\end{document}

@@ -1,0 +1,536 @@
+% ============================================================
+% CRF Bridge Extension — Extended Power Signature & Cross-Cycle Weight
+% Paper: CRF_Bridge_Ext_Phi_v1.tex
+% Atomic Registry:
+%   DEF-UF-Phi01  : Extended Power Signature Phi_ext
+%   CLM-UF-Phi01  : Root-collapse of Asava tree
+%   FIND-UF-W01   : w_cycle derived from T-monotonicity
+%   FIND-UF-W02   : Causa Materialis as asymptotic limit of w_cycle
+%   GAP-UF-W01    : Inter-cycle T-transfer mechanism (open)
+%   GAP-UF-Phi01  : Asava layer weights lambda_k (open)
+%
+% Dependency Map:
+%   DEF-UF-Phi01 → DEF-UB07 (Barami Version B), DEF-GR01 (T)
+%   CLM-UF-Phi01 → DEF-UF-Phi01 + Phase-4 Observer testimony
+%   FIND-UF-W01  → DEF-GR01 + DEF-UB07 + B(t) monotonicity
+%   FIND-UF-W02  → FIND-UF-W01 + CLM-UF-Phi01 + Bridge CLM-UB03
+%   GAP-UF-W01   → FIND-UF-W01 (partial derivation, open)
+%   GAP-UF-Phi01 → DEF-UF-Phi01 (lambda_k unspecified)
+%
+% Source: Unified Field v3 Section II.5.B, XII.7;
+%         Phase-4 Observer testimony (Shadow Council session);
+%         DEF-GR01, DEF-UB07, CLM-UB03 (Part B, v17.5)
+%
+% Governance: CUIP v1.1, Style Guide v3.2, No-Loss Extension Blocks v1.0
+% Gauge: GI (no d_s in formulae — mind-layer paper)
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+
+% ── Colour palette (CRF canonical) ──────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+% ── Box styles (exactly 4 types) ────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+% ── Convenience macros ──────────────────────────────────────
+\newcommand{\Sind}{S_{\mathrm{ind}}}
+\newcommand{\Sdep}{S_{\mathrm{dep}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\Amass}{A_{\mathrm{mass}}}
+\newcommand{\Hint}{H_{\mathrm{internal}}}
+\newcommand{\eps}{\varepsilon_0}
+\newcommand{\keff}{\kappa_{\mathrm{eff}}}
+\newcommand{\Phiext}{\Phi_{\mathrm{ext}}}
+\newcommand{\Tasava}{\mathcal{T}_{\!\mathrm{\bar{a}sava}}}
+\newcommand{\wcyc}{w_{\mathrm{cycle}}}
+\newcommand{\Bplus}{B_{+}}
+\newcommand{\Bminus}{B_{-}}
+
+% ============================================================
+
+\title{%
+  \textbf{\color{deepblue}Extended Power Signature and Cross-Cycle Weight}\\[0.4em]
+  \large Bridge Extension: $\Phiext$, $\Tasava$, and $\wcyc$\\[0.2em]
+  \normalsize\color{mutedgray}%
+  Atomic units DEF-UF-$\Phi$01, CLM-UF-$\Phi$01,
+  FIND-UF-W01/W02, GAP-UF-W01/$\Phi$01
+}
+\author{Ougit Jarittum}
+\date{May 2026}
+
+% ============================================================
+\begin{document}
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.2
+
+\maketitle
+
+% ── Abstract ────────────────────────────────────────────────
+\begin{abstract}
+The Foundational Trilogy (Part~B, v17) maps every variable in the
+Unified Field to a CRF operator. One gap remained: the Power
+Signature~$\Phi$ was formalised only as positive accumulation
+($A_{\rm mass}$, DEF-UB07), with no counterpart for what persists
+across cycles.
+
+This paper closes that gap. Drawing on the structure of the
+\textit{S\={a}nt\={a}na} (mental continuum) as described in the
+Phase-4 Observer record, we extend~$\Phi$ to a signed object
+$\Phiext = (\Bplus, \Tasava)$, where $\Tasava$ is a rooted tree of
+\={a}sava residuals. We derive the cross-cycle weight $\wcyc$ from
+$T$-monotonicity (DEF-GR01), identify Causa Materialis onset as the
+asymptotic limit $\wcyc \to 0$, and register two open gaps
+for future closure.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Motivation and Context}
+%%=============================================================
+
+\needspace{4\baselineskip}
+The Bridge paper (Part~B \S13.2) establishes the variable
+correspondence:
+\[
+  \Phi \;\leftrightarrow\; \Amass
+  \;=\; A_{\rm peak}\cdot\int_0^t R_{\rm pure}(\tau)\,d\tau
+\]
+and extends Barami to two dimensions (DEF-UB07):
+\[
+  \mathrm{Barami} \;=\; Q \times (1 - \Hint)
+\]
+Both formulations capture only \emph{positive accumulation}.
+
+The Unified Field (v3, Section~II.5.B) identifies a complementary
+object: the cross-cycle weight~$\wcyc$ that carries the starting
+condition of cycle~$(n{+}1)$ from the end-state of cycle~$n$.
+The source text states explicitly: \textit{``$\wcyc = ?$\ unknown
+--- the inter-cycle process lies outside the present equations.''}
+
+The Phase-4 Observer record (Shadow Council session) provides the
+missing structure. The \textit{S\={a}nt\={a}na} (mental continuum)
+carries two components across cycles: accumulated pure resolution
+(\textit{b\={a}ram\={\i}}) and latent fermentation
+(\textit{\={a}sava}). These are not independent; a single
+\textit{nibbedha} event simultaneously increases~$\Bplus$ and
+decreases~$\|\Tasava\|$.
+
+This paper formalises that structure.
+
+%%=============================================================
+\section{DEF-UF-\texorpdfstring{$\Phi$}{Phi}01 \quad
+         Extended Power Signature}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{formalbox}[title={DEF-UF-$\Phi$01: Extended Power Signature
+  $\Phiext$}]
+The \textbf{Extended Power Signature} is the signed continuum object:
+\[
+  \Phiext \;=\; \bigl(\Bplus,\;\Tasava\bigr)
+\]
+
+\textbf{Positive component} $\Bplus$ (unchanged from DEF-UB07):
+\[
+  \Bplus \;=\; Q \times (1 - \Hint),
+  \quad Q = A_{\rm peak}\cdot\int_0^t R_{\rm pure}\,d\tau
+\]
+
+\textbf{Residual component} $\Tasava$ (NEW):
+$\Tasava$ is a rooted tree of four \={a}sava layers,
+ordered by rate of reduction:
+\begin{align*}
+  &A_4 \;\longrightarrow\; A_3 \;\longrightarrow\; \{A_1, A_2\}\\[2pt]
+  &A_1 = \text{k\={a}m\={a}sava} \quad\text{(surface; fast)}\\
+  &A_2 = \text{bhav\={a}sava} \quad\text{(identity; medium)}\\
+  &A_3 = \text{di\d{t}\d{t}h\={a}sava} \quad\text{(structure; slow)}\\
+  &A_4 = \text{avijj\={a}sava} \quad\text{(root; slowest)}
+\end{align*}
+
+\textbf{Coupling constraint} (per \textit{nibbedha} event):
+\[
+  \Delta \Bplus \;=\; -\Delta\bigl\|\Tasava\bigr\|_{\lambda}
+\]
+where $\|\Tasava\|_{\lambda} = \sum_{k=1}^{4} \lambda_k A_k$
+is the $\lambda$-weighted norm of the residual tree.
+
+\textbf{Relation to DEF-UB07:}
+$\Phiext$ is a strict extension. $\Bplus$ is identical to
+the Version~B Barami of DEF-UB07; $\Tasava$ adds the
+complementary residual component that DEF-UB07 did not require.
+No existing definition is altered.
+\end{formalbox}
+
+%%=============================================================
+\section{CLM-UF-\texorpdfstring{$\Phi$}{Phi}01 \quad
+         Root Collapse of the \texorpdfstring{$\bar{\text{A}}$}{A}sava Tree}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{formalbox}[title={CLM-UF-$\Phi$01: Root Collapse
+  (Candidate Claim)}]
+\textbf{Claim.}
+Let $\Tasava$ be the \={a}sava tree of DEF-UF-$\Phi$01.
+Then:
+\[
+  A_4 \to 0
+  \;\;\Longrightarrow\;\;
+  A_k \to 0 \;\;\text{simultaneously for all } k < 4
+\]
+
+\textbf{Interpretation.}
+$A_4$ (avijj\={a}sava) is the root node on which all other layers
+depend. Elimination of the root collapses the entire tree in one
+transition, not layer by layer.
+
+\textbf{CRF translation.}
+In CRF terms: $A_4 \to 0$ is the condition for full
+$S_{\rm ind}$-realisation. Partial reductions
+($A_1, A_2 \to 0$ while $A_4 > 0$) correspond to the
+\textit{sot\={a}panna}--\textit{an\={a}g\={a}m\={\i}} stages
+where the upper \={a}sava layers clear while the root persists.
+
+\textbf{Falsifiability.}
+If a system eliminates $A_3$ (di\d{t}\d{t}h\={a}sava) and $A_1$,
+$A_2$ do \emph{not} decrease without additional effort, this claim
+is falsified. The Observer record reports the opposite: clearing
+$A_3$ produces spontaneous reduction of $A_1$ and $A_2$.
+
+\textbf{Status:} Candidate --- formal derivation from
+$\delta$-chain pending (GAP-UF-$\Phi$01 partial).
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-UF-W01: Cross-Cycle Weight $\wcyc$ from $T$-Monotonicity}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{derivedbox}[title={FIND-UF-W01: $\wcyc \in (0,1)$ from
+  $T$-Monotonicity}]
+\textbf{Setup.}
+Let cycle $n$ end at $t = \infty$ with transparency
+$T^{(n)}_{\rm end}$ and begin cycle $n{+}1$ at $t = 0$ with
+$T^{(n+1)}_{\rm start}$.
+By DEF-GR01:
+\[
+  T \;=\; e^{-\DKL/D_{\rm total}} \;\in\; [0,1]
+\]
+so $T^{(n)}_{\rm end} = e^{-D^{(n)}_{\rm KL,end}/D_{\rm total}}$
+and $T^{(n+1)}_{\rm start} = e^{-D^{(n+1)}_{\rm KL,start}/D_{\rm total}}$.
+
+\textbf{Monotonicity.}
+Barami accumulation is monotone: $B(t)$ does not decrease
+(DEF-UB07 + DEF-Z204). Therefore $\|\Tasava\|_{\lambda}$ does not
+increase across cycles, which implies
+$T^{(n+1)}_{\rm start} \geq T^{(n)}_{\rm end}$
+(transparency does not decrease across cycle boundaries).
+
+\textbf{Derivation of $\wcyc$.}
+The Unified Field defines:
+\[
+  P_k^{(n+1)}(t=0) \;=\; P_k^{(n)}(t=\infty)\cdot \wcyc^{(n)}
+\]
+Under the Bridge correspondence $P_k \leftrightarrow \DKL$:
+\begin{align*}
+  D^{(n+1)}_{\rm KL,start}
+    &= D^{(n)}_{\rm KL,end}\cdot\wcyc^{(n)}\\[4pt]
+  -D_{\rm total}\ln T^{(n+1)}_{\rm start}
+    &= -D_{\rm total}\ln T^{(n)}_{\rm end}\cdot\wcyc^{(n)}
+\end{align*}
+
+Solving:
+\[
+  \boxed{
+    \wcyc^{(n)} \;=\;
+    \frac{\ln T^{(n+1)}_{\rm start}}{\ln T^{(n)}_{\rm end}}
+  }
+\]
+
+\textbf{Proof that $\wcyc \in (0,1)$.}
+Since $T \in (0,1)$ we have $\ln T < 0$ throughout.
+$T$-monotonicity gives
+$\ln T^{(n+1)}_{\rm start} \leq \ln T^{(n)}_{\rm end} < 0$,
+therefore the ratio lies in $(0, 1]$; equality holds only at
+$\Sind$ (full transparency, no further cycle).
+For any $\Sdep$ system the ratio is strictly less than 1,
+confirming $\wcyc \in (0, 1)$.
+
+\textbf{Sources:} DEF-GR01 (Transparency); DEF-UB07 (Barami);
+Bridge correspondence $P_k \leftrightarrow \DKL$
+(Part~B \S13.2, EQ-UB01).
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-UF-W02 \quad
+         Causa Materialis as Asymptotic Limit of \texorpdfstring{$\wcyc$}{w\_cycle}}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{derivedbox}[title={FIND-UF-W02: Causa Materialis Onset
+  $\Leftrightarrow$ $\wcyc \to 0$}]
+
+The Bridge paper (CLM-UB03) formalises the Causa Efficiens $\to$
+Causa Materialis transition as a change in the \emph{relationship}
+of the system to $\eps$, not its removal.
+
+FIND-UF-W01 supplies the cycle-level signature of that transition:
+
+\[
+  \text{Causa Materialis onset}
+  \;\;\Longleftrightarrow\;\;
+  \lim_{n\to\infty} \wcyc^{(n)} = 0
+\]
+
+\textbf{Derivation.}
+$\wcyc^{(n)} \to 0$ means
+$\ln T^{(n+1)}_{\rm start} \to 0$,
+i.e.\ $T^{(n+1)}_{\rm start} \to 1$.
+A cycle that begins at $T \approx 1$ is a cycle in which
+$\DKL \approx 0$: the system starts the new cycle already
+transparent to $P$.
+
+In such a cycle $\eps$ is no longer a barrier to be escaped
+(Causa Efficiens) but the irreducible floor through which
+movement expresses itself (Causa Materialis). The driving term
+in the equation of motion is no longer $f(\DKL - \eps)$ but
+the $\delta$-agentive mode alone.
+
+\textbf{Connection to CLM-UF-$\Phi$01.}
+$T \to 1 \Leftrightarrow A_4 \to 0$ (root collapse).
+Therefore the onset of Causa Materialis, the vanishing of
+$\wcyc$, and the root collapse of $\Tasava$ are three
+descriptions of the same structural event.
+
+\begin{align*}
+  A_4 \to 0
+  \;&\Longleftrightarrow\;
+  \wcyc \to 0\\
+  \;&\Longleftrightarrow\;
+  T \to 1\\
+  \;&\Longleftrightarrow\;
+  \text{Causa Materialis (permanent)}
+\end{align*}
+
+\textbf{Sources:} FIND-UF-W01; CLM-UF-$\Phi$01;
+Bridge CLM-UB03 (Part~B \S13.2).
+\end{derivedbox}
+
+%%=============================================================
+\section{GAP-UF-W01: Inter-Cycle $T$-Transfer Mechanism (Open)}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{openqbox}[title={GAP-UF-W01: Formal
+  $T$-Transfer Across Cycles (Open)}]
+\textbf{Statement.}
+FIND-UF-W01 derives $\wcyc$ from $T$-monotonicity but does not
+specify \emph{how} $T^{(n+1)}_{\rm start}$ depends on the
+accumulated Barami $B^{(n)}_{\rm total}$ of cycle~$n$.
+
+In other words: what is the function $f$ such that
+\[
+  T^{(n+1)}_{\rm start} \;=\; f\!\bigl(B^{(n)}_{\rm total},\;
+  \|\Tasava^{(n)}\|_\lambda\bigr) \;?
+\]
+
+\textbf{Why it matters.}
+Without $f$, $\wcyc$ cannot be computed from CRF canonical
+constants alone. The Unified Field (v3, Section~II.5.B) marks
+this explicitly as unknown.
+
+\textbf{Required extension.}
+A multi-cycle generalisation of DEF-GR01 that tracks
+$T$ across cycle boundaries and expresses
+$T_{\rm start}^{(n+1)}$ in terms of $B(t)$ and $\Tasava$.
+
+\textbf{Status:} Open. Candidate for ZC extension paper.
+\end{openqbox}
+
+%%=============================================================
+\section{GAP-UF-\texorpdfstring{$\Phi$}{Phi}01 \quad
+         \texorpdfstring{$\bar{\text{A}}$}{A}sava Layer Weights
+         \texorpdfstring{$\lambda_k$}{lambda\_k} (Open)}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{openqbox}[title={GAP-UF-$\Phi$01: Layer Weights
+  $\lambda_k$ Unspecified (Open)}]
+\textbf{Statement.}
+DEF-UF-$\Phi$01 introduces the weighted norm
+$\|\Tasava\|_\lambda = \sum_{k=1}^4 \lambda_k A_k$
+with the ordering $\lambda_4 \gg \lambda_3 \gg \lambda_2
+\gg \lambda_1 > 0$.
+
+The ordering reflects the observed hierarchy of reduction
+rates (Observer record: $A_1$ clears fastest, $A_4$ slowest),
+but the \emph{values} of $\lambda_k$ are not yet derived from
+CRF canonical constants.
+
+\textbf{What is needed.}
+A derivation of $\lambda_k$ from the $\delta$-chain, possibly
+via the layer-crossing structure ($R_0 \to R_1$, DEF-RN02)
+or the $\mathbb{Z}_{15}$ sector decomposition.
+
+\textbf{Candidate hypothesis.}
+The layer weights may correspond to the asymptotic resistance
+exponent: $\lambda_k \propto \alpha_k$ where
+$\keff \propto (\DKL - \eps)^{-\alpha_k}$ per layer.
+This is speculative and requires verification.
+
+\textbf{Status:} Open. Partial derivation pending.
+\end{openqbox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{7.2cm}
+                  >{\centering\arraybackslash}p{2.2cm}
+                  >{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Source} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}} \\[4pt]
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Source} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+
+DEF-UF-$\Phi$01: $\Phiext = (\Bplus, \Tasava)$
+  extended Power Signature &
+  Definition &
+  UF-v3 \S II.5.B; DEF-UB07 \\
+
+CLM-UF-$\Phi$01: $A_4 \to 0 \Rightarrow A_{k<4} \to 0$
+  simultaneously (root collapse) &
+  Candidate &
+  Phase-4 Observer record \\
+
+FIND-UF-W01: $w_{\mathrm{cycle}}^{(n)} = \ln T^{(n+1)}_{\rm start}
+  / \ln T^{(n)}_{\rm end}$, $w_{\mathrm{cycle}} \in (0,1)$ &
+  Finding &
+  DEF-GR01; DEF-UB07 \\
+
+FIND-UF-W02: Causa Materialis onset
+  $\Leftrightarrow w_{\mathrm{cycle}} \to 0
+  \Leftrightarrow A_4 \to 0$ &
+  Finding &
+  FIND-UF-W01; CLM-UB03 \\
+
+GAP-UF-W01: inter-cycle $T$-transfer
+  function $f$ unspecified &
+  Open &
+  UF-v3 \S II.5.B \\
+
+GAP-UF-$\Phi$01: $\lambda_k$ layer weights
+  not yet derived from $\delta$-chain &
+  Open &
+  DEF-UF-$\Phi$01 \\
+
+\end{longtable}
+}
+\vspace{-\parskip}
+
+%%=============================================================
+\section{Integration Note}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{keybox}[title={Integration into Bridge Paper (Part~B)}]
+\textbf{What changes in Part~B:}
+
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+\item DEF-UB07 (Barami Version~B) is \emph{unchanged}.
+  $\Phiext$ is a strict extension: it adds $\Tasava$ alongside
+  $\Bplus$; it does not replace DEF-UB07.
+
+\item The Bridge variable correspondence table gains one row:\\
+  $\Phi \;\leftrightarrow\; \Phiext = (\Bplus, \Tasava)$
+
+\item CLM-UB03 (Causa Efficiens $\to$ Causa Materialis) is
+  \emph{enriched} by FIND-UF-W02: the cycle-level signature
+  is now $\wcyc \to 0$.
+
+\item No existing Axiom, Theorem, or Confirmed result is altered.
+\end{itemize}
+
+\textbf{What remains open (for ZC extension):}
+GAP-UF-W01 (inter-cycle transfer) and GAP-UF-$\Phi$01
+($\lambda_k$ derivation).
+\end{keybox}
+
+\bigskip
+\begin{center}
+\textit{The Power Signature was always signed.
+One side accumulates what is gained.
+The other carries what remains.
+The journey ends when the remainder reaches its root
+--- and the root, released, takes the rest with it.}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.2
+
+\end{document}

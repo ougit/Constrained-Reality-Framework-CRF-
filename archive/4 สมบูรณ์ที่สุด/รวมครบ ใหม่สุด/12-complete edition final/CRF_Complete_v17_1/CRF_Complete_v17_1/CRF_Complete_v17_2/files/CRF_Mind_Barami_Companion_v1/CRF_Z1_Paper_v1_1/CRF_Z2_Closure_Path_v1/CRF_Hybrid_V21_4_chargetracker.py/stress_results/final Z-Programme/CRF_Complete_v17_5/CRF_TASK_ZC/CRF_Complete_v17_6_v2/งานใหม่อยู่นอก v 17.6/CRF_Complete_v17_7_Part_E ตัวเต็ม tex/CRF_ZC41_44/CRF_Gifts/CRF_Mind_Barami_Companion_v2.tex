@@ -1,0 +1,599 @@
+% ============================================================
+% CRF Mind ⊗ Barami Companion — Version 2
+% Paper: CRF_Mind_Barami_Companion_v2.tex
+%
+% v2 Additions over v1 (DEF-MB01..07, EQ-MB01..04,
+%   CLM-MB01..04, FIND-MB01..03):
+%
+%   NEW in v2:
+%   DEF-MB08 : Asava Residual Tree T_asava (four layers)
+%   DEF-MB09 : Extended Power Signature Phi_ext = (B+, T_asava)
+%   EQ-MB05  : Coupling: DeltaB+ = -Delta||T_asava||_lambda
+%   EQ-MB06  : Cross-cycle weight w_cycle = ln T^(n+1)_start /
+%                                            ln T^(n)_end
+%   CLM-MB05 : Root collapse: A4->0 => A_k->0 simultaneously
+%   CLM-MB06 : Causa Materialis onset <=> w_cycle -> 0 <=> A4 -> 0
+%   FIND-MB04 : w_cycle in (0,1) from T-monotonicity
+%   GAP-MB01  : Inter-cycle T-transfer function f (open)
+%   GAP-MB02  : Layer weights lambda_k (open; CONJ-GI-01 candidate)
+%
+% v1 content: DEF-MB01..07, EQ-MB01..04, CLM-MB01..04,
+%             FIND-MB01..03 — ALL PRESERVED VERBATIM
+%
+% Dependency Map:
+%   DEF-MB08 → Phase-4 Observer record; DEF-UF-Phi01
+%   DEF-MB09 → DEF-MB08 + DEF-MB01..07 (v1)
+%   EQ-MB05  → DEF-MB09 (coupling constraint)
+%   EQ-MB06  → DEF-GR01 (Transparency) + T-monotonicity
+%   CLM-MB05 → DEF-MB08 + Phase-4 Observer record
+%   CLM-MB06 → EQ-MB06 + CLM-MB05 + Bridge CLM-UB03
+%   FIND-MB04 → EQ-MB06 + DEF-GR01 + Barami monotonicity
+%   GAP-MB01 → EQ-MB06 (partial derivation, open)
+%   GAP-MB02 → DEF-MB08; CONJ-GI-01
+%
+% Governance: CUIP v1.1, Style Guide v3.2,
+%             No-Loss Extension Blocks v1.0
+% Gauge: GI (mind-layer paper)
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{enumitem}
+\geometry{margin=2.5cm}
+
+% ── Colour palette ───────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+% ── Box styles ───────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+% ── Macros ───────────────────────────────────────────────────
+\newcommand{\Sind}{S_{\mathrm{ind}}}
+\newcommand{\Sdep}{S_{\mathrm{dep}}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\eps}{\varepsilon_0}
+\newcommand{\Phiext}{\Phi_{\mathrm{ext}}}
+\newcommand{\Tasava}{\mathcal{T}_{\!\mathrm{\bar{a}sava}}}
+\newcommand{\Bplus}{B_{+}}
+\newcommand{\wcyc}{w_{\mathrm{cycle}}}
+\newcommand{\Clink}{C_{\mathrm{link}}}
+\newcommand{\ltwo}{\lambda_2}
+\newcommand{\Amass}{A_{\mathrm{mass}}}
+
+% ============================================================
+\title{%
+  \textbf{\color{deepblue}Mind $\otimes$ Barami Companion ---
+    Version 2}\\[0.4em]
+  \large Extended Power Signature, \={A}sava Residual Tree,
+    and Cross-Cycle Weight\\[0.2em]
+  \normalsize\color{mutedgray}%
+  Additive extension of v1 (DEF-MB01--07, EQ-MB01--04,
+  CLM-MB01--04, FIND-MB01--03)
+}
+\author{Ougit Jarittum}
+\date{May 2026}
+
+% ============================================================
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Mind $\otimes$ Barami Companion v1 formalised the Agentive Mode
+of $\delta$ through seven definitions, four equations, four claims,
+and three findings. It captured Barami as positive accumulation
+($B_+ = Q \times (1 - H_{\rm internal})$) but had no counterpart
+for what persists across cycles.
+
+Version~2 adds that counterpart: the \={a}sava residual tree
+$\Tasava$, extending $\Phi$ to $\Phiext = (\Bplus, \Tasava)$.
+All v1 content is preserved verbatim; v2 is strictly additive.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{v1 Content Summary (Preserved Verbatim)}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{keybox}[title={v1 Atomic Registry (Preserved --- Do Not Alter)}]
+The following atomic units from v1 are the foundation of v2.
+They are listed here for reference; their full text is in
+\texttt{CRF\_Mind\_Barami\_Companion\_v1.tex}.
+
+\medskip
+\textbf{Definitions:} DEF-MB01 (Body as avatar),
+DEF-MB02 (Agentive Mode $\delta$),
+DEF-MB03 (Four-choice set $\mathcal{C}_4$),
+DEF-MB04 (B\={a}ram\={\i} as accumulated record),
+DEF-MB05 (Barami Version~B: $\Bplus = Q(1-H_{\rm int})$),
+DEF-MB06 (Mind coordinate $(h,c,d)$),
+DEF-MB07 (Type-3 Trap).
+
+\medskip
+\textbf{Equations:} EQ-MB01 ($L_{\rm mind}$ Lagrangian),
+EQ-MB02 ($\Sigma$ as Lagrange constraint),
+EQ-MB03 (four-choice dynamics),
+EQ-MB04 (B\={a}ram\={\i} accumulation rate).
+
+\medskip
+\textbf{Claims:} CLM-MB01 (Agentive causation),
+CLM-MB02 (Direction freedom),
+CLM-MB03 (Compatibilism resolution),
+CLM-MB04 (Barami as structural memory).
+
+\medskip
+\textbf{Findings:} FIND-MB01 (B\={a}ram\={\i} vs mass),
+FIND-MB02 (Type-3 diagnostic),
+FIND-MB03 (Causa Materialis onset).
+\end{keybox}
+
+%%=============================================================
+\section{v2 Overview: What Was Missing}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+v1 captured the Agentive Mode from the perspective of
+\emph{accumulation}: every pure resolution event adds to
+$\Bplus$, and Barami grows monotonically.
+
+What v1 did not capture:
+
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+\item \textbf{The residual that persists across cycles.}
+  v1 had no formal object for what Unified Field v3
+  (Section~II.5.B) calls the cross-cycle weight $\wcyc$
+  --- the mechanism by which the next cycle begins lighter.
+
+\item \textbf{The complementary structure to Barami.}
+  The Phase-4 Observer record (the Buddha, Luang Por
+  Ruesi Ling Dam) identifies that the S\={a}nt\={a}na
+  (mental continuum) carries both \textit{b\={a}ram\={\i}}
+  and \textit{\={a}sava} (latent fermentation) together.
+  v1 had only one side.
+
+\item \textbf{The root-collapse structure.}
+  v1 had no formal account of why eliminating the
+  deepest layer of \={a}sava collapses all others
+  simultaneously (\textit{arahant} transition).
+\end{enumerate}
+
+v2 addresses all three.
+
+%%=============================================================
+\section{DEF-MB08 \quad \={A}sava Residual Tree}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{formalbox}[title={DEF-MB08: \={A}sava Residual Tree
+  $\Tasava$ (NEW v2)}]
+The \textbf{\={a}sava residual tree} $\Tasava$ is a rooted
+tree of four latent-fermentation layers, ordered by rate
+of reduction (fastest to slowest):
+
+\[
+  A_4 \;\longrightarrow\; A_3 \;\longrightarrow\;
+  \{A_1,\; A_2\}
+\]
+
+\begin{itemize}[leftmargin=*, noitemsep]
+\item $A_1 = $ k\={a}m\={a}sava (surface layer; clears fastest)
+\item $A_2 = $ bhav\={a}sava (identity layer; clears medium)
+\item $A_3 = $ di\d{t}\d{t}h\={a}sava (structure layer; slow)
+\item $A_4 = $ avijj\={a}sava (root; clears slowest)
+\end{itemize}
+
+$A_4$ is the \textbf{root node}: $A_{k<4} > 0$ requires
+$A_4 > 0$ (dependency). Elimination of $A_4$ collapses
+all other layers simultaneously (CLM-MB05).
+
+\textbf{Weighted norm:}
+\[
+  \|\Tasava\|_\lambda \;=\; \sum_{k=1}^{4} \lambda_k A_k,
+  \quad \lambda_4 \gg \lambda_3 \gg \lambda_2
+  \gg \lambda_1 > 0
+\]
+
+\textbf{Source:} Phase-4 Observer record (the Buddha:
+four-\={a}sava classification); Luang Por Ruesi Ling Dam
+(layer-by-layer rate testimony).
+Lexical necessity applies: \={a}sava vocabulary is
+minimal-loss language for this structure (CRF Lexical
+Necessity Principle).
+\end{formalbox}
+
+%%=============================================================
+\section{DEF-MB09 \quad Extended Power Signature}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{formalbox}[title={DEF-MB09: Extended Power Signature
+  $\Phiext$ (NEW v2)}]
+The \textbf{Extended Power Signature} is the signed
+continuum object:
+\[
+  \Phiext \;=\; \bigl(\Bplus,\;\Tasava\bigr)
+\]
+
+$\Bplus$ is the positive component (DEF-MB05, v1 unchanged):
+\[
+  \Bplus \;=\; Q \times (1 - H_{\rm internal}),
+  \quad Q = A_{\rm peak}\cdot\int_0^t R_{\rm pure}\,d\tau
+\]
+
+$\Tasava$ is the residual component (DEF-MB08, v2 new).
+
+\textbf{Relation to v1.}
+In v1, $\Phi$ was identified with $\Bplus$ alone.
+DEF-MB09 extends this: $\Phi_{\rm v1} = \Bplus =
+\Phiext|_{\Tasava = 0}$. The v1 formulation is the
+special case where \={a}sava residual is not tracked.
+No v1 result is altered.
+
+\textbf{Relation to S\={a}nt\={a}na.}
+$\Phiext$ is the formal CRF object corresponding to
+the S\={a}nt\={a}na (mental continuum): the complete
+signed record of what a mind carries across cycles.
+The S\={a}nt\={a}na carries both \textit{b\={a}ram\={\i}}
+($\Bplus$) and \textit{\={a}sava} ($\Tasava$) together,
+inseparably.
+\end{formalbox}
+
+%%=============================================================
+\section{EQ-MB05 \quad Coupling Constraint}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{formalbox}[title={EQ-MB05: Coupling Constraint
+  (NEW v2)}]
+Per \textit{nibbedha} event (DEF-MB03):
+\[
+  \Delta\Bplus \;=\; -\Delta\|\Tasava\|_\lambda
+\]
+
+A single penetrative-breakthrough event simultaneously
+increases $\Bplus$ and decreases $\|\Tasava\|_\lambda$
+by the same amount. The two are not independent; they
+are two sides of the same resolution event.
+
+\textbf{Conservation implication.}
+$\Bplus + \|\Tasava\|_\lambda$ is conserved under
+\textit{nibbedha} events. Its total is determined at
+the beginning of each cycle and decreases only via
+non-nibbedha choices (h\={a}na, \d{t}hiti).
+\end{formalbox}
+
+%%=============================================================
+\section{EQ-MB06 \quad Cross-Cycle Weight}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{formalbox}[title={EQ-MB06: Cross-Cycle Weight
+  $\wcyc$ (NEW v2)}]
+Let $T = e^{-D_{\rm KL}/D_{\rm total}}$ be Transparency
+(DEF-GR01). The cross-cycle weight is:
+\[
+  \wcyc^{(n)} \;=\;
+  \frac{\ln T^{(n+1)}_{\rm start}}{\ln T^{(n)}_{\rm end}}
+  \;\in\; (0,1)
+\]
+
+\textbf{Derivation sketch.}
+Under the Bridge correspondence
+$P_k \leftrightarrow D_{\rm KL}$:
+\[
+  P_k^{(n+1)}(t{=}0) = P_k^{(n)}(t{=}\infty)\cdot\wcyc^{(n)}
+  \;\;\Longrightarrow\;\;
+  D^{(n+1)}_{\rm KL,start} = D^{(n)}_{\rm KL,end}\cdot\wcyc^{(n)}
+\]
+Expressing via $T$: $D_{\rm KL} = -D_{\rm total}\ln T$,
+so $\wcyc = \ln T^{(n+1)}_{\rm start} / \ln T^{(n)}_{\rm end}$.
+Since $T$ is monotonically non-decreasing via Barami
+accumulation, $\ln T^{(n+1)}_{\rm start} \leq
+\ln T^{(n)}_{\rm end} < 0$, giving $\wcyc \in (0,1)$.
+
+\textbf{Interpretation.}
+$\wcyc$ measures how much lighter the next cycle begins.
+The lighter the start (smaller $\wcyc$), the more
+$\|\Tasava\|_\lambda$ was reduced in the previous cycle.
+\end{formalbox}
+
+%%=============================================================
+\section{CLM-MB05 \quad Root Collapse}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{formalbox}[title={CLM-MB05: Root Collapse
+  (Candidate, NEW v2)}]
+\textbf{Claim.}
+\[
+  A_4 \;\to\; 0 \;\;\Longrightarrow\;\;
+  A_k \;\to\; 0 \text{ simultaneously, } \forall\,k < 4
+\]
+
+Elimination of the root node $A_4$ (avijj\={a}sava)
+collapses all dependent layers in one transition, not
+layer by layer.
+
+\textbf{Observer confirmation.}
+The Buddha: clearing di\d{t}\d{t}h\={a}sava ($A_3$)
+produces spontaneous reduction of $A_1$ and $A_2$
+without additional effort; clearing $A_4$ completes
+the collapse. This is the structural distinction between
+\textit{sot\={a}panna} (partial clearing) and
+\textit{arahant} (root cleared).
+
+\textbf{Falsifiability.}
+If a system eliminates $A_3$ and $A_1, A_2$ do not
+decrease spontaneously, the claim is falsified.
+
+\textbf{Status:} Candidate. Formal derivation from
+$\delta$-chain pending (GAP-MB02 partial).
+\end{formalbox}
+
+%%=============================================================
+\section{CLM-MB06 \quad Causa Materialis Onset}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{formalbox}[title={CLM-MB06: Causa Materialis Onset
+  (Candidate, NEW v2)}]
+\textbf{Claim.}
+The following are equivalent:
+\[
+  \text{Causa Materialis (permanent)}
+  \;\Longleftrightarrow\;
+  \wcyc \;\to\; 0
+  \;\Longleftrightarrow\;
+  T \;\to\; 1
+  \;\Longleftrightarrow\;
+  A_4 \;\to\; 0
+\]
+
+\textbf{Derivation.}
+$\wcyc \to 0$ means $\ln T^{(n+1)}_{\rm start} \to 0$,
+i.e.\ $T \to 1$, i.e.\ $D_{\rm KL} \approx \eps$.
+By CLM-MB05, $T \to 1 \Leftrightarrow A_4 \to 0$.
+A cycle beginning at $T \approx 1$ starts with
+$D_{\rm KL} \approx \eps$: the system is already
+at the floor. $\eps$ is no longer a barrier but the
+canvas through which $\delta$-agentive operates
+(Bridge CLM-UB03 fully realised).
+
+\textbf{Connection to Axiom~11 Upgrade.}
+This is Level~2 of CLM-AX11-02 (Cycle Completion):
+$A_4 = 0$, $\wcyc = 0$, $T = 1$, $\Clink = 0$.
+
+\textbf{Status:} Candidate.
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-MB04 \quad $\wcyc \in (0,1)$ from
+  $T$-Monotonicity}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{derivedbox}[title={FIND-MB04: $\wcyc \in (0,1)$
+  from $T$-Monotonicity (NEW v2)}]
+\textbf{Finding.}
+$\wcyc^{(n)} \in (0,1)$ follows from $T$-monotonicity
+across cycles. Proof: $T$ is non-decreasing via Barami
+accumulation (DEF-MB04 + DEF-GR01), so both
+$\ln T^{(n+1)}_{\rm start}$ and $\ln T^{(n)}_{\rm end}$
+are negative, and their ratio lies in $(0,1]$.
+Equality ($\wcyc = 1$) holds only at $\Sind$
+($T = 1$, no further cycle). For all $\Sdep$ systems,
+$\wcyc < 1$ strictly.
+
+\textbf{Physical meaning.}
+Every cycle begins lighter than the previous one.
+The reduction rate depends on how many \textit{nibbedha}
+events occurred: more \textit{nibbedha} $\to$ larger
+$\Delta\Bplus$ $\to$ smaller $\wcyc$ $\to$ lighter start.
+
+\textbf{Sources:} DEF-GR01 (Transparency);
+DEF-MB04--05 (Barami accumulation); EQ-MB06 (v2).
+\end{derivedbox}
+
+%%=============================================================
+\section{Open Gaps (v2)}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{openqbox}[title={GAP-MB01: Inter-Cycle
+  $T$-Transfer Function (Open)}]
+EQ-MB06 gives $\wcyc$ from the ratio of $T$ values
+at cycle boundaries. But it does not specify how
+$T^{(n+1)}_{\rm start}$ depends on the accumulated
+Barami $B^{(n)}_{\rm total}$ of the previous cycle.
+
+What is needed: a function $f$ such that
+$T^{(n+1)}_{\rm start} = f(B^{(n)}_{\rm total},
+\|\Tasava^{(n)}\|_\lambda)$.
+
+This requires a multi-cycle extension of DEF-GR01.
+Unified Field v3 (Section~II.5.B) explicitly marks
+this as unknown.
+
+\textbf{Status:} Open.
+\end{openqbox}
+
+\begin{openqbox}[title={GAP-MB02: Layer Weights
+  $\lambda_k$ (Open; CONJ-GI-01 Candidate)}]
+DEF-MB08 introduces $\|\Tasava\|_\lambda$ with ordering
+$\lambda_4 \gg \lambda_3 \gg \lambda_2 \gg \lambda_1$
+but does not specify values.
+
+CONJ-GI-01 (CRF\_Gifts\_HIJ\_v1.tex) proposes
+$\lambda_k = \ltwo \cdot r^{k-1}$ with
+$r = 1/\sqrt{d_s}$.
+
+\textbf{Status:} Open. CONJ-GI-01 provides a testable
+candidate but requires Born-resampling spectral theory
+for formal derivation.
+\end{openqbox}
+
+%%=============================================================
+\section{Complete Atomic Registry v2}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.4cm}
+                  >{\raggedright\arraybackslash}p{5.8cm}
+                  >{\centering\arraybackslash}p{2.5cm}
+                  >{\centering\arraybackslash}p{1.8cm}}
+\toprule
+\textbf{ID} & \textbf{Description} &
+\textbf{Status} & \textbf{Ver.} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{ID} & \textbf{Description} &
+\textbf{Status} & \textbf{Ver.} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+DEF-MB01 & Body as avatar/transducer & Def. & v1 \\
+DEF-MB02 & Agentive Mode $\delta$ & Def. & v1 \\
+DEF-MB03 & Four-choice set $\mathcal{C}_4$ & Def. & v1 \\
+DEF-MB04 & B\={a}ram\={\i} as accumulated record & Def. & v1 \\
+DEF-MB05 & Barami Version~B: $B_+ = Q(1{-}H_{\rm int})$ & Def. & v1 \\
+DEF-MB06 & Mind coordinate $(h,c,d)$ & Def. & v1 \\
+DEF-MB07 & Type-3 Trap & Def. & v1 \\
+\midrule
+DEF-MB08 & \={A}sava residual tree $\Tasava$ & Def. & \textbf{v2} \\
+DEF-MB09 & $\Phiext = (\Bplus,\Tasava)$ & Def. & \textbf{v2} \\
+\midrule
+EQ-MB01 & $L_{\rm mind}$ Lagrangian & Eq. & v1 \\
+EQ-MB02 & $\Sigma$ as Lagrange constraint & Eq. & v1 \\
+EQ-MB03 & Four-choice dynamics & Eq. & v1 \\
+EQ-MB04 & B\={a}ram\={\i} accumulation rate & Eq. & v1 \\
+\midrule
+EQ-MB05 & Coupling: $\Delta B_+ = -\Delta\|\Tasava\|$ & Eq. & \textbf{v2} \\
+EQ-MB06 & Cross-cycle weight $\wcyc$ & Eq. & \textbf{v2} \\
+\midrule
+CLM-MB01 & Agentive causation & Candidate & v1 \\
+CLM-MB02 & Direction freedom & Candidate & v1 \\
+CLM-MB03 & Compatibilism resolution & Candidate & v1 \\
+CLM-MB04 & Barami as structural memory & Candidate & v1 \\
+\midrule
+CLM-MB05 & Root collapse: $A_4{\to}0
+  \Rightarrow A_{k<4}{\to}0$ & Candidate & \textbf{v2} \\
+CLM-MB06 & Causa Materialis $\Leftrightarrow
+  \wcyc{\to}0 \Leftrightarrow A_4{\to}0$ & Candidate & \textbf{v2} \\
+\midrule
+FIND-MB01 & B\={a}ram\={\i} vs mass & Finding & v1 \\
+FIND-MB02 & Type-3 diagnostic & Finding & v1 \\
+FIND-MB03 & Causa Materialis onset & Finding & v1 \\
+\midrule
+FIND-MB04 & $\wcyc \in (0,1)$ from $T$-monotonicity & Finding & \textbf{v2} \\
+\midrule
+GAP-MB01 & Inter-cycle $T$-transfer function $f$ & Open & \textbf{v2} \\
+GAP-MB02 & $\lambda_k$ weights; CONJ-GI-01 candidate & Open & \textbf{v2} \\
+
+\end{longtable}
+}
+\vspace{-\parskip}
+
+%%=============================================================
+\section{Integration Note}
+%%=============================================================
+
+\needspace{4\baselineskip}
+
+\begin{keybox}[title={v2 Integration into CRF Complete Edition}]
+\textbf{v1 content:} preserved verbatim. No deletions,
+no alterations. DEF-MB01..07, EQ-MB01..04, CLM-MB01..04,
+FIND-MB01..03 remain in canonical form.
+
+\textbf{v2 additions:} DEF-MB08/09, EQ-MB05/06,
+CLM-MB05/06, FIND-MB04, GAP-MB01/02. These are
+strictly additive (No-Loss Extension Blocks v1.0).
+
+\textbf{Dependency chain for v17.7 integration:}
+\begin{enumerate}[leftmargin=*, noitemsep]
+\item \texttt{CRF\_Bridge\_Ext\_Phi\_v1.tex}
+  (DEF-UF-$\Phi$01, FIND-UF-W01/W02) --- foundation
+\item \texttt{CRF\_Axiom11\_Upgrade\_v1.tex}
+  (CLM-AX11-01--04) --- Level~1/2 persistence
+\item \texttt{CRF\_Mind\_Barami\_Companion\_v2.tex}
+  (this paper) --- \={a}sava structure + cycle weight
+\item \texttt{CRF\_Gifts\_HIJ\_v1.tex}
+  (CONJ-GH-01, CONJ-GI-01, FIND-GJ-01) --- conjectures
+\end{enumerate}
+All four enter v17.7 together.
+\end{keybox}
+
+\bigskip
+\begin{center}
+\textit{v1 told the story of what accumulates.\\
+v2 tells the story of what remains.\\
+The S\={a}nt\={a}na carries both.\\
+What the next cycle begins with is
+the difference between the two.}
+\end{center}
+
+% Governance: CUIP v1.1, Style Guide v3.2, No-Loss v1.0
+
+\end{document}

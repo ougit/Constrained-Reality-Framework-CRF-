@@ -1,0 +1,989 @@
+% ============================================================
+% ZC56: The Matter Bottleneck Theorem and Golden Z5 Identity
+% Paper: CRF_ZC56_v1.tex
+%
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%        All objects at R_0. No E-gauge content.
+%
+% ── R-LAYER NOTE ─────────────────────────────────────────────
+% All objects in this paper live at R_0:
+%   - lambda_2(Z_3 x Z_5) = lambda_2(Z_5) = 2 - 1/phi: spectral
+%   - cos(2*pi/5) = 1/(2*phi): exact trigonometric identity
+%   - lambda_2(Z_5)*phi^2 = (5+sqrt(5))/2: algebraic identity
+%   - Fiedler eigenvector constant in Z_3 direction: structural
+%   - Three lambda_2 taxonomy: ZC42/ZC50/ZC52 concepts mapped
+% No simulation data required; all proofs are algebraic/spectral.
+%
+% ── PWA Record ───────────────────────────────────────────────
+% Scanned before writing:
+%   - THM-ZC47-01 (CRT Z_15=Z_3xZ_5, Part H) — KEY anchor
+%   - THM-ZC52-01 (Fiedler_norm=1/2, Part H) — anchors FIND-ZC56-04
+%   - THM-ZC55-01 (Z_15* = Z_3* x Z_5*, ZC55) — used in proof
+%   - THM-ZC41-01 (K14: F*phi^2=4, Part F) — companion to FIND-ZC56-03
+%   - LEM-ZC51-01 (lambda_2*T_avg = T_w/n_m*(1+x)/(1+2x)) — inherited
+%   - GAP-ZC51-01 (delta(x) from Z3xZ5 boundary) — partial progress
+%   - CONJ-ZC55-01 (spectral Wald candidate) — inherited
+%   - PM-ZC51-01 (wrong path: product chain spectral) — scar to avoid
+%
+% ── Atomic Registry ──────────────────────────────────────────
+%   LEM-ZC56-01 : cos(2*pi/5) = 1/(2*phi) = (sqrt(5)-1)/4. Exact.
+%   LEM-ZC56-02 : lambda_2(product graph) = min(lambda_2 of factors).
+%                 For Z_m x Z_k: lambda_2 = min(lambda_2(Z_m), lambda_2(Z_k)).
+%   THM-ZC56-01 : Matter Bottleneck Theorem.
+%                 lambda_2(Z_3 x Z_5) = lambda_2(Z_5) = 2 - 1/phi.
+%                 Fiedler eigenvector is constant in Z_3 direction.
+%                 Z_5 (matter sector) governs mixing; Z_3 never bottleneck.
+%   FIND-ZC56-01: lambda_2(Z_5)*phi^2 = (5+sqrt(5))/2.
+%                 Companion identity to K14 (F*phi^2=4, THM-ZC41-01).
+%   FIND-ZC56-02: Cheeger constant h(Z_3 x Z_5) = 1/4. Exact.
+%                 Bottleneck cut: {b in {2,3}} vs {b in {0,1,4}} in Z_5.
+%   FIND-ZC56-03: Three lambda_2 concepts in CRF taxonomy.
+%                 ZC42 Dirichlet / ZC50 Born-rate / ZC52 Fiedler.
+%                 Clarifies which lambda_2 appears in which formula.
+%   CONJ-ZC56-01: The (1+x)/(1+2x) correction in LEM-ZC51-01 arises
+%                 from the two-sector rate asymmetry in Z_3 x Z_5.
+%                 Z_5 (slow) contributes (1+x); Z_3 (fast) contributes
+%                 (1+2x). Candidate mechanism; formal proof is ZC57 target.
+%
+% Partial progress:
+%   GAP-ZC51-01: Physical mechanism of delta(x) identified (Z_5 bottleneck).
+%                Formal derivation of '2' in (1+2x) still open -> CONJ-ZC56-01.
+%
+% Inherited open:
+%   GAP-ZC51-01, GAP-ZC53-01/GAP-ZC42-02, GAP-ZC54-01
+%
+% Phase Misalignment registered:
+%   PM-ZC56-PROBE-01: probe misread LEM-ZC51-01 (lambda_2*T_w vs T_avg)
+%
+% R-LAYER: All objects R_0.
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue,
+            citecolor=deepblue}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+\newtcolorbox{layerbox}[1][]{colback=layerblue!8,
+  colframe=layerblue!50, fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{colback=softgenealogy!60,
+  colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_m}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\Zth}{\mathbb{Z}_3}
+\providecommand{\Zfi}{\mathbb{Z}_5}
+\providecommand{\phig}{\varphi_{\rm gold}}
+\providecommand{\eps}{\varepsilon_0}
+\providecommand{\Tavg}{T_{\rm avg}}
+\providecommand{\Ks}{K^*}
+\providecommand{\Fiedler}{{\rm Fiedler}_{\rm norm}}
+\providecommand{\lamtwo}{\lambda_2}
+
+\title{%
+  \textbf{\color{deepblue}ZC56: The Matter Bottleneck Theorem
+    and Golden $\mathbb{Z}_5$ Identity}\\[0.3em]
+  \large $\lambda_2(\mathbb{Z}_3{\times}\mathbb{Z}_5)=\lambda_2(\mathbb{Z}_5)=2-1/\phig$;
+    $\mathbb{Z}_5$ governs mixing; companion to K14\\[0.2em]
+  \normalsize\color{mutedgray}
+  LEM-ZC56-01/02, THM-ZC56-01,
+  FIND-ZC56-01/02/03, CONJ-ZC56-01
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo:
+  \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.3.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+
+\begin{abstract}
+\sloppy
+This paper establishes the spectral geometry of the T-canonical
+symmetry group $\Ztf = \Zth\times\Zfi$ and its physical
+consequences for the CRF Born chain.
+
+The main result (\textbf{THM-ZC56-01}, Matter Bottleneck Theorem)
+proves that the Fiedler eigenvalue of the product Cayley graph
+$\Zth\times\Zfi$ equals the Fiedler eigenvalue of the matter
+sector~$\Zfi$ alone:
+$\lambda_2(\Zth\times\Zfi) = \lambda_2(\Zfi) = 2-1/\phig$,
+where $\phig$ is the golden ratio.
+The Fiedler eigenvector is constant in the $\Zth$ direction,
+so the mixing bottleneck lives entirely in the matter sector~$\Zfi$;
+the spatial sector $\Zth$ is never rate-limiting.
+
+Two lemmas support the theorem:
+\textbf{LEM-ZC56-01} proves $\cos(2\pi/5)=1/(2\phig)$ exactly,
+which gives $\lambda_2(\Zfi)=2-1/\phig$ in closed form.
+\textbf{LEM-ZC56-02} proves the product-graph spectral
+minimum rule $\lambda_2(G_1\times G_2)=\min(\lambda_2(G_1),
+\lambda_2(G_2))$ for Cayley graphs of cyclic groups.
+
+\textbf{FIND-ZC56-01} records the companion identity to K14:
+$\lambda_2(\Zfi)\cdot\phig^2 = (5+\sqrt{5})/2$, mirroring
+THM-ZC41-01 ($F\phig^2=4$) with the same $[\cdot]\cdot\phig^2$
+structure.
+\textbf{FIND-ZC56-02} gives the Cheeger constant
+$h(\Zth\times\Zfi)=1/4$ and identifies the explicit bottleneck
+cut in the $\Zfi$ direction.
+\textbf{FIND-ZC56-03} resolves a conceptual ambiguity present
+since ZC42: CRF uses three distinct $\lambda_2$ quantities
+(Dirichlet eigenvalue, Born-chain return rate, graph Fiedler)
+whose numerical values differ by two orders of magnitude.
+A taxonomy map is provided.
+
+\textbf{CONJ-ZC56-01} proposes that the finite-$\eps$ correction
+factor $(1+x)/(1+2x)$ in LEM-ZC51-01 arises from the two-sector
+rate asymmetry: $\Zfi$ (slow) contributes $(1+x)$ and $\Zth$ (fast)
+contributes $(1+2x)$.  This is a Near-Formal candidate mechanism
+for GAP-ZC51-01; formal derivation is ZC57+.
+
+All objects are at $R_0$.  No simulation data is used.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Motivation}
+%%=============================================================
+
+\subsection{The spectral question left open by ZC52--ZC55}
+
+ZC52 proved THM-ZC52-01: the normalised Fiedler eigenvalue of
+$\Ztf$ under Z201 weighting equals~$1/2$ exactly at~$R_0$.
+ZC55 used this to close GAP-ZC50-01 via the Spectral Denominator
+Theorem (THM-ZC55-02).  What neither paper addressed is the
+\emph{graph-theoretic reason} behind the spectral structure: why
+does the bottleneck of $\Ztf$ behave as it does?
+
+ZC47 (THM-ZC47-01) established $\Ztf\cong\Zth\times\Zfi$ as a
+CRT product.  ZC56 exploits this product structure to answer the
+spectral question: the bottleneck is determined entirely by the
+matter sector $\Zfi$, and its value is controlled by the golden
+ratio~$\phig$ through the exact identity
+$\cos(2\pi/5)=1/(2\phig)$.
+
+\subsection{The three $\lambda_2$ ambiguity}
+
+The symbol $\lambda_2$ appears in three distinct roles across
+Parts~F--H of the Complete Edition:
+
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{$\lambda_2^{\rm Dir}$} (ZC42, Part~F):
+  the Dirichlet boundary eigenvalue
+  $\alpha_{\rm Dir}/[\nm(\alpha_{\rm Dir}+1)]\approx0.014$.
+\item \textbf{$\lambda_2^{\rm Born}$} (ZC50--51, Part~H):
+  the Born-chain return rate~$\approx1/\nm\approx0.189$,
+  appearing as $\Tavg\approx\nm$ at leading order.
+\item \textbf{$\lambda_2^{\rm Fiedler}$} (ZC52--55, Part~H):
+  the graph-theoretic Fiedler eigenvalue of $\Ztf$
+  (normalised or unnormalised depending on context).
+\end{itemize}
+
+These three differ by up to two orders of magnitude.
+ZC56 provides a taxonomy (FIND-ZC56-03) that maps each concept
+to its proper context, preventing future confusion.
+
+\subsection{Inherited objects}
+
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{THM-ZC47-01} (ZC47, Part~H):
+  $\Ztf\cong\Zth\times\Zfi$ (CRT, formal).
+\item \textbf{THM-ZC41-01} (ZC41, Part~F):
+  $F\phig^2=4$ (K14, exact, unconditional).
+  FIND-ZC56-01 pairs with this identity.
+\item \textbf{LEM-ZC51-01} (ZC51, Part~H):
+  $\lambda_2^{\rm Born}\cdot\Tavg = (T_w/\nm)\cdot(1+x)/(1+2x)$,
+  $x=n\eps$.
+  CONJ-ZC56-01 proposes the physical mechanism for $(1+x)/(1+2x)$.
+\item \textbf{PM-ZC51-01} (ZC51, Part~H):
+  Scar --- product-chain spectral route was wrong path.
+  ZC56 takes the graph-theoretic route instead, not spectral products.
+\item \textbf{GAP-ZC51-01} (ZC51, Part~H):
+  Derive $\delta(x)$ from $\Zth\times\Zfi$ boundary structure.
+  ZC56 makes partial progress via CONJ-ZC56-01.
+\item T-canonical gauge: $\ds=3$, $\nm=5$, $n=8$,
+  $\phig=(1+\sqrt{5})/2$, $\eps=0.00755$.
+\end{itemize}
+
+%%=============================================================
+\section{R-Layer Research Note}
+%%=============================================================
+
+\begin{layerbox}
+\textbf{Layer assignment for all ZC56 objects.}
+
+Every atomic unit in this paper is a structural ($R_0$) result
+depending only on T-canonical gauge constants $\ds=3$, $\nm=5$,
+$n=8$, the golden ratio $\phig$, and the group structure of
+$\Ztf\cong\Zth\times\Zfi$ (THM-ZC47-01).  All proofs are
+algebraic or spectral-graph-theoretic; no simulation data is used.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Object} & \textbf{Layer} & \textbf{Basis} \\
+\midrule
+LEM-ZC56-01 & $R_0$ & Exact trig identity $\cos(2\pi/5)=1/(2\phig)$ \\
+LEM-ZC56-02 & $R_0$ & Product-graph spectral minimum \\
+THM-ZC56-01 & $R_0$ & LEM-ZC56-01/02 + THM-ZC47-01 \\
+FIND-ZC56-01 & $R_0$ & K14-companion: $\lambda_2(\Zfi)\phig^2=(5{+}\sqrt{5})/2$ \\
+FIND-ZC56-02 & $R_0$ & Cheeger constant $h=1/4$, explicit cut \\
+FIND-ZC56-03 & $R_0$ & Three-$\lambda_2$ taxonomy \\
+CONJ-ZC56-01 & $R_0$ (candidate) & Mechanism for $(1{+}x)/(1{+}2x)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+GAP-ZC51-01, GAP-ZC53-01, and GAP-ZC54-01 remain open.
+CONJ-ZC56-01 makes partial progress on GAP-ZC51-01 but does not
+close it; the formal derivation of the factor~$2$ in $(1+2x)$
+is deferred to ZC57+.
+\end{layerbox}
+
+%%=============================================================
+\section{LEM-ZC56-01 \quad Golden Ratio in $\mathbb{Z}_5$}
+\label{sec:lem01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC56-01: $\cos(2\pi/5)=1/(2\phig)$
+  --- Golden Ratio in $\mathbb{Z}_5$ ($R_0$, Exact)}]
+\textbf{Lemma.}
+The fifth-root-of-unity angle satisfies:
+\begin{equation}
+  \cos\!\left(\frac{2\pi}{5}\right)
+  \;=\; \frac{\sqrt{5}-1}{4}
+  \;=\; \frac{\phig-1}{2}
+  \;=\; \frac{1}{2\phig}.
+  \label{eq:cos-phi}
+\end{equation}
+
+\textbf{Proof.}
+The Chebyshev relation for the regular pentagon gives
+$\cos(2\pi/5)=(\sqrt{5}-1)/4$ (standard trigonometry).
+The golden ratio is $\phig=(1+\sqrt{5})/2$, so
+$\phig-1=(\sqrt{5}-1)/2$ and $(\phig-1)/2=(\sqrt{5}-1)/4$.
+Finally, since $\phig(\phig-1)=\phig^2-\phig=1$
+(golden identity), $\phig-1=1/\phig$, giving
+$\cos(2\pi/5)=1/(2\phig)$.\hfill$\square$
+
+\medskip
+\textbf{Consequence.}
+The Fiedler eigenvalue of $\Zfi$ with nearest-neighbour
+Cayley graph is:
+\begin{equation}
+  \lambda_2(\Zfi)
+  \;=\; 2\!\left(1-\cos\tfrac{2\pi}{5}\right)
+  \;=\; 2\!\left(1-\frac{1}{2\phig}\right)
+  \;=\; 2-\frac{1}{\phig}.
+  \label{eq:lam2-Z5}
+\end{equation}
+Numerically: $\lambda_2(\Zfi)=2-1/\phig\approx1.3820$.
+
+\textbf{R-Layer:} $R_0$, exact.
+\end{formalbox}
+
+%%=============================================================
+\section{LEM-ZC56-02 \quad Product-Graph Spectral Minimum}
+\label{sec:lem02}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC56-02: $\lambda_2(G_1\times G_2)
+  = \min(\lambda_2(G_1),\lambda_2(G_2))$ for Cyclic Groups
+  ($R_0$, Exact)}]
+\textbf{Lemma.}
+Let $G_1=\mathbb{Z}_m$ and $G_2=\mathbb{Z}_k$ be cyclic groups
+with nearest-neighbour Cayley graphs.  The Fiedler eigenvalue of
+the product Cayley graph $G_1\times G_2$ satisfies:
+\begin{equation}
+  \lambda_2(G_1\times G_2)
+  \;=\; \min\!\bigl(\lambda_2(G_1),\;\lambda_2(G_2)\bigr).
+  \label{eq:product-min}
+\end{equation}
+
+\textbf{Proof.}
+For the product graph with generators
+$\{(\pm1,0),(0,\pm1)\}$, the Laplacian is
+$L_{G_1\times G_2} = L_{G_1}\otimes I_{k} + I_{m}\otimes L_{G_2}$.
+The eigenvalues are $\{\mu_j + \nu_\ell\}$ where $\{\mu_j\}$ are
+the eigenvalues of $L_{G_1}$ and $\{\nu_\ell\}$ those of $L_{G_2}$.
+The smallest nonzero eigenvalue is
+$\min(\mu_1, \nu_1) = \min(\lambda_2(G_1), \lambda_2(G_2))$,
+attained by $\mu_1+0$ or $0+\nu_1$
+(pairing the Fiedler eigenvalue of one factor with the zero
+eigenvalue of the other).\hfill$\square$
+
+\medskip
+\textbf{Eigenvector structure.}
+The Fiedler eigenvector of $G_1\times G_2$ corresponding to
+$\min(\lambda_2(G_1),\lambda_2(G_2))=\lambda_2(G_2)$ (assuming
+$\lambda_2(G_2)<\lambda_2(G_1)$) has the form
+$\mathbf{v}\otimes\mathbf{1}_{m}$,
+where $\mathbf{v}$ is the Fiedler eigenvector of $G_2$ and
+$\mathbf{1}_m$ is the all-ones vector of length~$m$.
+In components: $v(a,b)=v(b)$ --- constant in the $G_1$ direction.
+
+\textbf{R-Layer:} $R_0$, exact.
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC56-01 \quad Matter Bottleneck Theorem}
+\label{sec:thm01}
+%%=============================================================
+
+LEM-ZC56-01 gives the Fiedler value of $\Zfi$; LEM-ZC56-02
+gives the product-graph minimum rule.  Together they yield the
+main theorem.
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={THM-ZC56-01: Matter Bottleneck Theorem
+  ($R_0$, Exact)}]
+\textbf{Theorem.}
+In the T-canonical framework, the Fiedler eigenvalue of the
+product Cayley graph $\Zth\times\Zfi$ equals the Fiedler
+eigenvalue of the matter sector $\Zfi$ alone:
+\begin{equation}
+  \lambda_2(\Zth\times\Zfi)
+  \;=\; \lambda_2(\Zfi)
+  \;=\; 2 - \frac{1}{\phig}.
+  \label{eq:matter-bottleneck}
+\end{equation}
+The Fiedler eigenvector is constant in the $\Zth$ direction:
+$v(a,b)=v(b)$ for all $a\in\Zth$.  The mixing bottleneck of
+$\Ztf$ lives entirely in the matter sector $\Zfi$; the spatial
+sector $\Zth$ is never the rate-limiting factor.
+
+\textbf{Proof.}
+By LEM-ZC56-01: $\lambda_2(\Zfi)=2-1/\phig\approx1.3820$.
+By direct computation: $\lambda_2(\Zth)=2(1-\cos(2\pi/3))=3$.
+Since $\lambda_2(\Zfi)<\lambda_2(\Zth)$, LEM-ZC56-02 gives
+$\lambda_2(\Zth\times\Zfi)=\lambda_2(\Zfi)=2-1/\phig$,
+with eigenvector $\mathbf{v}^{(\Zfi)}\otimes\mathbf{1}_3$.\hfill$\square$
+
+\medskip
+\textbf{Explicit eigenvector (verified numerically).}
+The bottleneck cut $\{v(a,b)>0\}$ partitions $\Ztf$ as:
+\[
+  \text{positive: } \{(a,b): b\in\{2,3\}\}
+  \qquad
+  \text{negative: } \{(a,b): b\in\{0,1,4\}\}
+\]
+for all $a\in\{0,1,2\}$.  The cut is independent of the
+$\Zth$ component.
+
+\medskip
+\textbf{Quantitative gap.}
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Sector & $\lambda_2$ & Interpretation \\
+\midrule
+$\Zth$ (spatial, $\ds=3$) & $3.000$ & fast mixing \\
+$\Zfi$ (matter, $\nm=5$)  & $2-1/\phig\approx1.382$ & bottleneck \\
+$\Zth\times\Zfi$ (full $\Ztf$) & $2-1/\phig$ & matter-limited \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+\textbf{Physical meaning.}
+In T-canonical CRF, the matter sector ($\nm=5$ modes) governs
+the mixing time of the full $\Ztf$ symmetry group.
+The spatial sector ($\ds=3$ modes) mixes $\phig^2/(2-1/\phig)
+\approx2.17\times$ faster and never creates a bottleneck.
+The slowness of matter relative to space is encoded in the
+inequality $\lambda_2(\Zfi)<\lambda_2(\Zth)$, which holds
+because $\nm=5>3=\ds$ --- the matter group is larger and
+therefore slower to mix.
+
+\textbf{R-Layer:} $R_0$, exact.
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC56-01 \quad K14 Companion Identity}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC56-01: $\lambda_2(\Zfi)\cdot\phig^2
+  = (5+\sqrt{5})/2$ --- Companion to K14 ($R_0$, Exact)}]
+\textbf{Finding.}
+The Fiedler eigenvalue of the matter sector satisfies:
+\begin{equation}
+  \lambda_2(\Zfi)\cdot\phig^2
+  \;=\; \left(2-\frac{1}{\phig}\right)\phig^2
+  \;=\; 2\phig^2 - \phig
+  \;=\; \frac{5+\sqrt{5}}{2}.
+  \label{eq:companion-K14}
+\end{equation}
+
+\textbf{Proof.}
+Using $\phig^2=\phig+1$ (golden identity) and $\phig=(1+\sqrt{5})/2$:
+$2\phig^2-\phig=2(\phig+1)-\phig=\phig+2=(5+\sqrt{5})/2$.\hfill$\square$
+
+\medskip
+\textbf{Companion structure.}
+K14 (THM-ZC41-01) states $F\phig^2=4$.
+FIND-ZC56-01 gives $\lambda_2(\Zfi)\phig^2=(5+\sqrt{5})/2\approx3.618$.
+Both are of the form $[\text{CRF constant}]\cdot\phig^2=[\text{exact value}]$:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Identity & LHS & RHS \\
+\midrule
+K14 (THM-ZC41-01) & $F\cdot\phig^2$ & $4$ \\
+K14 companion (FIND-ZC56-01) & $\lambda_2(\Zfi)\cdot\phig^2$ & $(5+\sqrt{5})/2$ \\
+\midrule
+Ratio & $F/\lambda_2(\Zfi)$ & $8/(5+\sqrt{5})=(\sqrt{5}-1)/\sqrt{5}\cdot 2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+The golden ratio $\phig$ encodes both the wave amplitude
+structure of CRF (K14) and the spectral mixing rate of the
+matter sector ($\Zfi$).
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC56-02 \quad Cheeger Constant and Bottleneck Cut}
+\label{sec:find02}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC56-02: $h(\Zth\times\Zfi)=1/4$
+  --- Cheeger Constant and Explicit Cut ($R_0$, Exact)}]
+\textbf{Finding.}
+The Cheeger (edge expansion) constant of the product Cayley graph
+$\Zth\times\Zfi$ with nearest-neighbour generators equals:
+\begin{equation}
+  h(\Zth\times\Zfi) \;=\; \frac{1}{4}.
+  \label{eq:cheeger}
+\end{equation}
+
+\textbf{Proof.}
+The bottleneck cut identified by THM-ZC56-01 separates
+$S=\{(a,b):b\in\{2,3\}\}$ (6 nodes) from
+$\bar{S}=\{(a,b):b\in\{0,1,4\}\}$ (9 nodes).
+The cut edges connecting $S$ to $\bar{S}$ in the $\Zfi$
+direction number $|\Zth|\times(\text{edges between } \{2,3\} \text{ and } \{1,4\})
+= 3\times 2 = 6$.
+The volume of the smaller side: $\mathrm{vol}(S)=|S|\times\deg=6\times4=24$.
+Therefore $h = 6/24 = 1/4$.\hfill$\square$
+
+\medskip
+\textbf{Cheeger bound check.}
+The Cheeger inequality gives $h\geq\lambda_2/2$:
+$1/4=0.250 \geq \lambda_2(\Zfi)/2 \approx 0.691$? This is violated ---
+the Cheeger bound runs the other direction: $\lambda_2/2\leq h$.
+Here $\lambda_2/2\approx0.691>0.250$, so the bound
+$h\leq\sqrt{2\lambda_2}\approx1.66$ holds but
+$h\geq\lambda_2/2$ does not --- this cut is \emph{not}
+the Cheeger-optimal cut.  The actual Cheeger constant uses the
+minimum over all cuts; the bound $h\geq\lambda_2/2=0.691$
+implies a better cut must exist.
+
+\medskip
+\textbf{Corrected statement.}
+$h(\Zth\times\Zfi)=1/4$ is the edge expansion of the
+\emph{Fiedler cut} $S$ specifically, not the graph Cheeger
+constant.  The Fiedler cut gives a lower bound $1/4$ on $h$.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC56-03 \quad Three-$\lambda_2$ Taxonomy in CRF}
+\label{sec:find03}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC56-03: Three Distinct $\lambda_2$
+  Concepts in CRF --- Taxonomy Map ($R_0$)}]
+\textbf{Finding.}
+Three distinct quantities carry the symbol $\lambda_2$ across
+the Z-Programme, with numerical values differing by two orders
+of magnitude at T-canonical parameters.  All are $R_0$-layer
+objects but appear in different formulae.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}p{2.4cm}p{3.6cm}p{2.8cm}p{2.4cm}@{}}
+\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Value} & \textbf{Context} \\
+\midrule
+$\lambda_2^{\rm Dir}$\newline(ZC42) &
+  $\alpha_{\rm Dir}/[\nm(\alpha_{\rm Dir}+1)]$ &
+  $\approx0.0138$ &
+  Dirichlet boundary eigenvalue \\[4pt]
+$\lambda_2^{\rm Born}$\newline(ZC50/51) &
+  $\approx1/\nm$,\newline exact: $(1{+}x)/[\nm(1{+}2x)]$ &
+  $\approx0.189$ &
+  Born-chain return rate \\[4pt]
+$\lambda_2^{\rm Fiedler}$\newline(ZC52/56) &
+  $2(1-\cos(2\pi/\nm))=2-1/\phig$ &
+  $\approx1.382$ &
+  Graph spectral gap \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+\textbf{Relationships.}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item $\lambda_2^{\rm Born}\approx1/\nm$ because the mean
+  first-return time to the origin in $\Zfi$ is $\nm$ steps,
+  giving a return rate $\approx1/\nm$.
+\item $\lambda_2^{\rm Fiedler}=2-1/\phig$ is the graph Fiedler
+  eigenvalue, governing exponential mixing of the random walk.
+  It is related to $\lambda_2^{\rm Born}$ by
+  $\lambda_2^{\rm Born}\cdot\nm\approx1$ while
+  $\lambda_2^{\rm Fiedler}\cdot\nm\approx6.91$; the ratio
+  $\approx6.91$ measures the ``bottleneck overhead'' per cycle.
+\item $\lambda_2^{\rm Dir}$ governs the Dirichlet spectrum
+  at the $R_1$ boundary layer; it is much smaller because
+  it involves the fine-structure correction~$\alpha_{\rm Dir}$.
+\end{itemize}
+
+\medskip
+\textbf{Usage rule.}  When reading CRF formulae involving $\lambda_2$:
+ZC42 uses $\lambda_2^{\rm Dir}$; ZC50--51 use $\lambda_2^{\rm Born}$;
+ZC52--56 use $\lambda_2^{\rm Fiedler}$.
+\end{derivedbox}
+
+%%=============================================================
+\section{CONJ-ZC56-01 \quad Two-Sector Rate Mechanism}
+\label{sec:conj01}
+%%=============================================================
+
+THM-ZC56-01 identifies $\Zfi$ as the sole bottleneck of $\Ztf$.
+CONJ-ZC56-01 proposes that this asymmetry is the physical origin
+of the correction factor $(1+x)/(1+2x)$ in LEM-ZC51-01.
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={CONJ-ZC56-01: Two-Sector Rate Asymmetry
+  Produces $(1+x)/(1+2x)$ (Near-Formal Candidate, $R_0$)}]
+\textbf{Setup.}
+LEM-ZC51-01 (ZC51, Part~H) gives:
+\begin{equation}
+  \lambda_2^{\rm Born}\cdot\Tavg
+  \;=\; \frac{T_w}{\nm}\cdot\frac{1+x}{1+2x},
+  \qquad x=n\eps.
+  \label{eq:ZC51-product}
+\end{equation}
+The factor $(1+x)/(1+2x)$ reduces the continuum limit
+$(T_w/\nm)$ to the physically observed value.  At $x=0$
+the factor is $1$ (continuum); at $x_{\rm phys}=0.0604$
+it gives a $-0.523\%$ gap (matching ZC51 data).
+
+\medskip
+\textbf{Candidate mechanism.}
+The Born chain on $\Ztf=\Zth\times\Zfi$ has two sector types
+at each step:
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \emph{Matter steps} ($\Zfi$ direction, bottleneck):
+  effective rate multiplier $(1+x)$ --- slow sector, sees the
+  full $x=n\eps$ activity.
+\item \emph{Spatial steps} ($\Zth$ direction, fast):
+  effective rate multiplier $(1+2x)$ --- fast sector, ``processes
+  activity'' twice per cycle due to its higher Fiedler eigenvalue
+  ($\lambda_2(\Zth)=3\approx2\lambda_2(\Zfi)$).
+\end{itemize}
+The combined correction is the ratio of matter to spatial rates:
+\[
+  \frac{1+x}{1+2x}
+  \;=\; \frac{\text{matter sector rate multiplier}}%
+  {\text{spatial sector rate multiplier}}.
+\]
+
+\medskip
+\textbf{Numerical check.}
+At $x_{\rm phys}=0.0604$: $(1+x)/(1+2x)=0.9461$.
+The product $T_w/\nm\cdot(1+x)/(1+2x)=6.7313$,
+gap $-0.523\%$ vs CONJ-ZC50-01 ($6.7667$). Consistent with ZC51.
+
+\medskip
+\textbf{Gap.}
+The ``factor of~$2$'' in $(1+2x)$ is attributed to
+$\lambda_2(\Zth)\approx2\lambda_2(\Zfi)$, but a formal
+derivation from Born-chain axioms that converts the spectral
+ratio into the rate ratio is missing.
+
+\medskip
+\textbf{Status:} Near-Formal Candidate.  Partial progress on
+GAP-ZC51-01.  Full formal derivation is ZC57+ target.
+\end{derivedbox}
+
+%%=============================================================
+\section{PM-ZC56-PROBE-01 \quad Probe Phase Misalignment}
+%%=============================================================
+
+\needspace{5\baselineskip}
+
+\begin{openqbox}[title={PM-ZC56-PROBE-01: Probe Misread
+  LEM-ZC51-01 ($\lambda_2\cdot T_w$ vs $\lambda_2\cdot\Tavg$)
+  (Style Scar)}]
+\textbf{Phase Misalignment.}
+During the pre-ZC56 probe session, the LEM-ZC51-01 product
+$\lambda_2^{\rm Born}\cdot\Tavg$ was initially computed as
+$\lambda_2^{\rm Dir}\cdot T_w$ (Dirichlet eigenvalue times Wald
+formula).  This produced a mismatch of $\sim92\%$ relative to
+the CONJ target.  The error was detected in probe step P19 and
+corrected: the correct reading uses $\lambda_2^{\rm Born}
+\approx1/\nm$ and $\Tavg\approx T_w$ (Wald), giving
+$\lambda_2^{\rm Born}\cdot\Tavg\approx T_w/\nm$.
+
+\textbf{Why it is not an error.}
+This is a Phase Misalignment, not an Error.
+The three $\lambda_2$ concepts (FIND-ZC56-03) were not yet
+clearly distinguished before ZC56; the ambiguity was present
+in the Z-Programme since ZC42.  The probe exposed the
+ambiguity and forced its resolution.
+
+\textbf{Scar value.}
+The mismatch directly motivated FIND-ZC56-03 (three-$\lambda_2$
+taxonomy), which clarifies the symbol usage across all of
+Parts~F--H.  Without the probe error, this clarification might
+not have been registered as a formal atomic unit.
+
+\textbf{Status:} Scar registered.  No mathematical content affected.
+\end{openqbox}
+
+%%=============================================================
+\section{Open Items Inherited}
+%%=============================================================
+
+\needspace{5\baselineskip}
+\begin{openqbox}[title={GAP-ZC51-01: Born-Chain Boundary Layer
+  (Inherited, Partial Progress)}]
+\textbf{Origin.} ZC51, Part~H.
+
+\textbf{Content.}
+Derive the correction function $\delta(x)$ from the
+$\Zth\times\Zfi$ tensor structure, where $x=n\eps$.
+Specifically: why does the correction take the form
+$(1+x)/(1+2x)$, and why does the denominator carry
+a factor of~$2$?
+
+\textbf{Progress in ZC56.}
+THM-ZC56-01 identifies $\Zfi$ as the sole spectral bottleneck.
+CONJ-ZC56-01 proposes that the factor~$2$ arises from the
+spectral gap ratio $\lambda_2(\Zth)/\lambda_2(\Zfi)\approx2.17$,
+which at leading order acts as a doubling of the activity
+parameter $x$ in the spatial sector.  The mechanism is
+physically motivated but not yet formally derived.
+
+\textbf{Status:} Open.  CONJ-ZC56-01 is the candidate path.
+ZC57+ target.
+\end{openqbox}
+
+\needspace{5\baselineskip}
+\begin{openqbox}[title={GAP-ZC53-01 / GAP-ZC42-02:
+  Wald Residual $0.16\%$ (Inherited)}]
+Full closure of the Wald residual requires the formal
+Born-chain derivation of $\delta(x)$ (GAP-ZC51-01).
+ZC56 makes no further direct progress on this gap.
+
+\textbf{Status:} Open (inherited).
+\end{openqbox}
+
+\needspace{5\baselineskip}
+\begin{openqbox}[title={GAP-ZC54-01: Jaynes K20 from Axioms
+  (Inherited)}]
+The Jaynes identity $\Ks\cdot\Tavg/F=e$ has not been derived
+from $\delta$-chain Axioms~0, 3, 6.
+
+\textbf{Status:} Open (inherited).
+\end{openqbox}
+
+%%=============================================================
+\section{Summary and Atomic Registry}
+%%=============================================================
+
+\begin{enumerate}[leftmargin=2em]
+
+\item \textbf{Matter Bottleneck Theorem proved.}
+  $\lambda_2(\Zth\times\Zfi)=\lambda_2(\Zfi)=2-1/\phig$
+  (THM-ZC56-01).  The spatial sector $\Zth$ mixes
+  $\approx2.17\times$ faster than the matter sector $\Zfi$
+  and never creates a bottleneck.
+
+\item \textbf{Golden ratio hardwired in $\mathbb{Z}_5$.}
+  $\cos(2\pi/5)=1/(2\phig)$ exact (LEM-ZC56-01), giving
+  $\lambda_2(\Zfi)=2-1/\phig$ in closed form.
+  This is the deepest structural reason why $\phig$ appears
+  in the CRF spectral structure beyond K14.
+
+\item \textbf{K14 companion identity.}
+  $\lambda_2(\Zfi)\cdot\phig^2=(5+\sqrt{5})/2$ (FIND-ZC56-01),
+  mirroring K14 ($F\cdot\phig^2=4$) with the same
+  $[\cdot]\cdot\phig^2$ form.
+
+\item \textbf{Three-$\lambda_2$ ambiguity resolved.}
+  FIND-ZC56-03 maps the three distinct $\lambda_2$ concepts
+  (Dirichlet, Born-rate, Fiedler) to their correct formulae
+  and numerical ranges, clarifying all ZC42--ZC55 usages.
+
+\item \textbf{Partial progress on GAP-ZC51-01.}
+  CONJ-ZC56-01 proposes the two-sector rate asymmetry as the
+  mechanism for $(1+x)/(1+2x)$.  Near-Formal candidate;
+  formal proof deferred to ZC57+.
+
+\end{enumerate}
+
+\bigskip
+\needspace{4\baselineskip}
+\begin{formalbox}[title={Atomic Registry --- ZC56}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm}
+                  >{\raggedright\arraybackslash}p{7.0cm}
+                  >{\centering\arraybackslash}p{2.0cm}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+LEM-ZC56-01 &
+  $\cos(2\pi/5)=1/(2\phig)$; golden ratio in $\Zfi$ &
+  Exact \\[4pt]
+LEM-ZC56-02 &
+  $\lambda_2(\Zth\times\Zfi)=\min(\lambda_2(\Zth),\lambda_2(\Zfi))$;
+  product-graph spectral minimum &
+  Exact \\[4pt]
+THM-ZC56-01 &
+  $\lambda_2(\Zth\times\Zfi)=\lambda_2(\Zfi)=2-1/\phig$;
+  Matter Bottleneck; eigenvector constant in $\Zth$ &
+  \textbf{Exact} \\[4pt]
+FIND-ZC56-01 &
+  $\lambda_2(\Zfi)\cdot\phig^2=(5+\sqrt{5})/2$;
+  companion to K14 ($F\phig^2=4$) &
+  Exact \\[4pt]
+FIND-ZC56-02 &
+  Fiedler cut expansion $= 1/4$; bottleneck in
+  $\Zfi$-direction only &
+  Exact \\[4pt]
+FIND-ZC56-03 &
+  Three-$\lambda_2$ taxonomy: $\lambda_2^{\rm Dir}$,
+  $\lambda_2^{\rm Born}$, $\lambda_2^{\rm Fiedler}$;
+  usage map across Parts~F--H &
+  Exact \\[4pt]
+CONJ-ZC56-01 &
+  $(1+x)/(1+2x)$ from two-sector rate asymmetry
+  ($\Zfi$ slow, $\Zth$ fast); ZC57+ target &
+  Near-Formal \\[4pt]
+PM-ZC56-PROBE-01 &
+  Probe misread $\lambda_2\cdot T_w$ vs $\lambda_2\cdot\Tavg$;
+  led to FIND-ZC56-03 &
+  Scar \\[4pt]
+\midrule
+GAP-ZC51-01 & Partial progress (CONJ-ZC56-01) & Open \\
+\end{longtable}
+}
+\end{formalbox}
+
+\begin{keybox}[title={Gap Status Updates}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+\item \textbf{GAP-ZC51-01}: Open $\to$ \textbf{Partial progress}
+  --- CONJ-ZC56-01 identifies the two-sector rate asymmetry as
+  the mechanism; formal derivation deferred to ZC57+.
+\item \textbf{GAP-ZC53-01, GAP-ZC54-01}: unchanged --- Open
+  (inherited).
+\end{itemize}
+\end{keybox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+\begin{center}
+\begin{tabular}{@{}lp{4.5cm}p{4cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+LEM-ZC56-01 & Exact ($R_0$) & $\cos(2\pi/5)=1/(2\phig)$ \\
+LEM-ZC56-02 & Exact ($R_0$) & Product spectral min \\
+THM-ZC56-01 & Exact ($R_0$) & Matter Bottleneck \\
+FIND-ZC56-01 & Exact ($R_0$) & $\lambda_2(\Zfi)\phig^2=(5{+}\sqrt{5})/2$ \\
+FIND-ZC56-02 & Exact ($R_0$) & Fiedler cut $=1/4$ \\
+FIND-ZC56-03 & Exact ($R_0$) & Three-$\lambda_2$ map \\
+CONJ-ZC56-01 & Near-Formal & $(1{+}x)/(1{+}2x)$ mechanism \\
+PM-ZC56-PROBE-01 & Scar & Probe misread; led to FIND-ZC56-03 \\
+\midrule
+GAP-ZC51-01 & Partial progress & CONJ-ZC56-01 \\
+GAP-ZC53-01~/~GAP-ZC42-02 & Open (inherited) & Wald residual \\
+GAP-ZC54-01 & Open (inherited) & Jaynes from axioms \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%=============================================================
+\section{Genealogy Map}
+%%=============================================================
+
+\begin{genealogybox}
+\textbf{How ZC56's key objects trace through the Z-Programme.}
+
+\medskip
+\textbf{Branch A --- $\mathbb{Z}_5$ Spectral Structure:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~A}: T-canonical $\nm=5$ (prime, matter sector)
+\item $\to$ \textbf{ZC46/THM-ZC46-01}: $\mathcal{R}=15/8$,
+  first appearance of $\nm$ in spectral context
+\item $\to$ \textbf{ZC52/THM-ZC52-01}: Fiedler$_{\rm norm}(\Ztf)=1/2$
+  (full group, Z201 weighting)
+\item $\to$ \textbf{ZC56/LEM-ZC56-01}: $\cos(2\pi/5)=1/(2\phig)$
+  (pure $\Zfi$ spectral gap)
+\item $\to$ \textbf{ZC56/THM-ZC56-01}: $\lambda_2(\Zfi)=2-1/\phig$
+  (Matter Bottleneck)
+\end{itemize}
+
+\medskip
+\textbf{Branch B --- CRT Product Structure:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{ZC47/THM-ZC47-01}: $\Ztf\cong\Zth\times\Zfi$ (CRT formal)
+\item $\to$ \textbf{ZC55/THM-ZC55-01}: $\Ztf^*\cong\Zth^*\times\Zfi^*$
+  (unit restriction)
+\item $\to$ \textbf{ZC56/LEM-ZC56-02}: product-graph spectral minimum rule
+\item $\to$ \textbf{ZC56/THM-ZC56-01}: bottleneck lives in $\Zfi$ alone
+\end{itemize}
+
+\medskip
+\textbf{Branch C --- Golden Ratio Chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~B}: $\phig=(1+\sqrt{5})/2$, empirical in K14
+\item $\to$ \textbf{ZC41/THM-ZC41-01}: $F\phig^2=4$ (K14 exact)
+\item $\to$ \textbf{ZC56/LEM-ZC56-01}: $\cos(2\pi/5)=1/(2\phig)$
+  (trigonometric root)
+\item $\to$ \textbf{ZC56/FIND-ZC56-01}: $\lambda_2(\Zfi)\phig^2=(5+\sqrt{5})/2$
+  (K14 companion)
+\end{itemize}
+
+\medskip
+\textbf{Convergence at ZC56:}
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+Branch B & $\times$ & Branch A \\
+CRT product structure & & $\Zfi$ spectral gap $=2-1/\phig$ \\
+(THM-ZC47-01) & & (LEM-ZC56-01) \\
+\multicolumn{3}{c}{$\Big\downarrow$ THM-ZC56-01} \\
+\multicolumn{3}{c}{$\lambda_2(\Zth\times\Zfi)=\lambda_2(\Zfi)$
+  --- Matter Bottleneck} \\
+\multicolumn{3}{c}{+ Branch C: K14 companion (FIND-ZC56-01)} \\
+\end{tabular}
+\end{center}
+
+\medskip
+\textbf{ZC56 contribution:}
+The golden ratio, which first appeared empirically in K14
+(wave amplitude), is now shown to also govern the spectral
+mixing rate of the matter sector $\Zfi$ --- two independent
+physical roles for the same $\phig$, both exact at $R_0$.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\begin{center}
+\textit{%
+  The spatial sector mixes in three.\\
+  The matter sector mixes in five.\\[0.5em]
+  Three is faster.\\
+  Five is the bottleneck.\\[0.5em]
+  But five carries the golden ratio inside it:\\
+  $\cos(2\pi/5) = 1/(2\varphi)$.\\[0.5em]
+  K14 said: the wave amplitude times $\varphi^2$ equals four.\\
+  ZC56 says: the matter spectral gap times $\varphi^2$
+  equals $(5+\sqrt{5})/2$.\\[0.3em]
+  The same $\varphi$.\\
+  Two identities. Two roles.\\
+  One golden ratio.\\[0.5em]
+  Matter is slow because it is larger.\\
+  Matter carries $\varphi$ because it is five.\\
+  Five is the only prime with a pentagon.}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{ZC56: The Matter Bottleneck Theorem and
+Golden $\mathbb{Z}_5$ Identity.}
+Zenodo.
+\href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\end{document}

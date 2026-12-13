@@ -1,0 +1,767 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_ZC74_Z15_Uniqueness_Theorem_v1.tex
+%%
+%% TASK-ZC74: The Z_{15} Uniqueness Theorem
+%%   Closing CONJ-ZC73-01: Z_{15} Is the Unique Squarefree Semiprime
+%%   with Divisor Totient Values Forming a Complete Binary Ladder
+%%
+%% Central result:
+%%   CONJ-ZC73-01 (ZC73) asked whether Z_{15} is the unique cyclic
+%%   group with τ(N)=4 whose divisors have φ(d_i) = {2^0,2^1,2^2,2^3}.
+%%   ZC74 proves this uniqueness by algebraic exhaustion of all
+%%   squarefree semiprimes N = pq (p < q primes).
+%%
+%%   The key constraint is:
+%%     {1, p-1, q-1, (p-1)(q-1)} = {1, 2, 4, 8}
+%%   which forces p = 3, q = 5, N = 15.
+%%
+%%   LEM-ZC74-01: Binary Ladder Constraint (Exact)
+%%     N = pq squarefree semiprime has φ-set {1,2,4,8} iff p=3, q=5.
+%%
+%%   THM-ZC74-01: Z_{15} Uniqueness Theorem (Exact)
+%%     Z_{15} is the unique cyclic group of squarefree semiprime order
+%%     for which the Γ-Sector Ladder (THM-ZC73-01) holds with step
+%%     δ = ln2/ln|Z_N|.
+%%
+%%   COR-ZC74-01: CONJ-ZC73-01 CLOSED
+%%
+%%   COR-ZC74-02: The AP structure of THM-ZC73-01 is rigid
+%%     No other squarefree semiprime group supports an equally spaced
+%%     Γ-ladder with the binary totient property.
+%%
+%%   FIND-ZC74-01: Fermat Prime Pair Constraint
+%%     The binary ladder requires p-1 and q-1 both powers of 2,
+%%     hence p, q must be Fermat primes. Among all Fermat prime pairs
+%%     (3,5), (3,17), (5,17), (3,257), ... only (3,5) satisfies
+%%     the product closure: (p-1)(q-1) ∈ {1,2,4,8}.
+%%
+%% PM registered:
+%%   PM-ZC74-01: An alternative approach via τ(N)=4 for prime powers
+%%     N = p^3 was considered and excluded: φ(p)=p-1, φ(p²)=(p-1)p,
+%%     φ(p³)=(p-1)p² — these require p=2 to stay as powers of 2,
+%%     but then N=8 has τ(8)=4 and φ-set {1,1,2,4}, not {1,2,4,8}.
+%%     Squarefree semiprime is the correct scope.
+%%
+%% Gap-status changes:
+%%   CONJ-ZC73-01 (Z_{15} uniqueness): CLOSED via COR-ZC74-01
+%%
+%% Atomic units introduced (5):
+%%   FIND-ZC74-01: Fermat prime pair constraint
+%%   LEM-ZC74-01:  Binary Ladder Constraint (Exact)
+%%   THM-ZC74-01:  Z_{15} Uniqueness Theorem (Exact)
+%%   COR-ZC74-01:  CONJ-ZC73-01 CLOSED
+%%   COR-ZC74-02:  AP structure of THM-ZC73-01 is rigid (Exact)
+%%
+%% Numerical summary (T-canonical):
+%%   The only pair (p,q) of distinct odd primes with
+%%   {1, p-1, q-1, (p-1)(q-1)} = {1,2,4,8} is (p,q) = (3,5).
+%%   Hence N = 15 = |Z_{15}| is unique.
+%%
+%% Companions:
+%%   CRF_ZC73_v1.tex  (THM-ZC73-01, CONJ-ZC73-01: source of this paper)
+%%   CRF_ZC29_v1.tex  (THM-ZC29-01: force hierarchy from Z_{15} partition)
+%%   CRF_ZC35_v1.tex  (THM-ZC43-01: Z_{15} binary-ladder uniqueness
+%%                     for τ(n)=4 totient-ladder; related but distinct result)
+%%   CRF_ZC20_v1.tex  (cos²θ_W = ln8/ln15)
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.4, Gauge Fix Rule v1.0
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact) throughout.
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Shadow Council Session: May 2026
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\input{CRF_ZC_Preamble}
+
+%% ── Paper-specific macros ───────────────────────────────────────────
+\providecommand{\Gvac}{\Gamma_{\rm vac}}
+\providecommand{\GammaCRF}{\Gamma_{\rm CRF}}
+\providecommand{\Gcoup}{\mathcal{G}}
+\providecommand{\cwsq}{\cos^{2}\!\theta_W}
+\providecommand{\ds}{d_s}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\ZN}{\mathbb{Z}_N}
+
+%% ── Title ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}ZC74: The $\mathbb{Z}_{15}$ Uniqueness Theorem}\\[0.3em]
+  \large Closing CONJ-ZC73-01:\\
+  $\mathbb{Z}_{15}$ Is the Unique Squarefree Semiprime Group\\
+  with a Complete Binary Ladder of Divisor Totients\\[0.2em]
+  \small\color{mutedgray}
+  Among all products of two distinct primes,\\
+  only $3 \times 5$ closes the ladder.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v2}
+
+\begin{document}
+\sloppy
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.4.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+% CRF-Specific Lock: zero items touched.
+
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\sloppy
+CONJ-ZC73-01 (ZC73) asked whether $\mathbb{Z}_{15}$ is the unique
+cyclic group of squarefree semiprime order for which the divisors'
+Euler totient values form the complete binary ladder
+$\{1, 2, 4, 8\} = \{2^0, 2^1, 2^2, 2^3\}$.
+This property is the algebraic foundation of the $\Gamma$-Sector
+Ladder Theorem (THM-ZC73-01): it is what forces the four sector
+creation rates $\Gamma_k$ to be equally spaced with step
+$\delta = \ln 2/\ln|\Ztf|$.
+
+\textbf{LEM-ZC74-01} proves the binary ladder constraint: for any
+squarefree semiprime $N = pq$ with $p < q$ prime, the condition
+$\{1,\, p-1,\, q-1,\, (p-1)(q-1)\} = \{1, 2, 4, 8\}$ holds if and
+only if $p = 3$ and $q = 5$.
+
+\textbf{FIND-ZC74-01} identifies the underlying number-theoretic
+mechanism: the binary ladder requires $p$ and $q$ to be
+\emph{Fermat primes}, but among all Fermat prime pairs the product
+$(p-1)(q-1)$ must itself belong to the set $\{1,2,4,8\}$, which
+is satisfied only by the pair $(3, 5)$.
+
+\textbf{THM-ZC74-01} ($\mathbb{Z}_{15}$ Uniqueness Theorem):
+$\mathbb{Z}_{15}$ is the unique cyclic group of squarefree semiprime
+order for which the divisors' totient values form
+$\{2^0, 2^1, 2^2, 2^3\}$.
+
+\textbf{COR-ZC74-01} closes CONJ-ZC73-01.
+\textbf{COR-ZC74-02} establishes that the arithmetic progression
+structure of THM-ZC73-01 is rigid: no other squarefree semiprime
+order supports the equally spaced $\Gamma$-ladder with binary
+totient step.
+\end{abstract}
+
+\tableofcontents
+
+\newpage
+
+%%=============================================================
+\section{Background: CONJ-ZC73-01 and Its Physical Stakes}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={What CONJ-ZC73-01 Requires and Why It Matters}]
+ZC73/THM-ZC73-01 (the $\Gamma$-Sector Ladder Theorem) established that
+the four CRF sector creation rates form an arithmetic progression:
+\[
+  \Gamma_k = \frac{\Gcoup}{\ds} - 1 + k\cdot\frac{\cwsq}{\ds},
+  \qquad k = 0, 1, 2, 3.
+\]
+The proof rested on two number-theoretic facts about $|\Ztf| = 15$:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item The divisors of $15$ are $\{1, 3, 5, 15\}$.
+  \item Their totient values are $\{\varphi(1), \varphi(3), \varphi(5),
+    \varphi(15)\} = \{1, 2, 4, 8\}$, a geometric sequence with ratio~2.
+\end{enumerate}
+The logarithm of a geometric sequence is an arithmetic sequence,
+which is exactly why the $\Gamma_i$ form an AP.
+
+CONJ-ZC73-01 asked: is this a special property of $N = 15$, or do
+other cyclic groups share it? If other groups admitted the same
+binary-ladder property, the T-canonical identification
+$|\Ztf| = 15$ would need further justification. The uniqueness
+result closes this question: the binary ladder is \emph{exclusive}
+to $\mathbb{Z}_{15}$ among all squarefree semiprimes, reinforcing
+the necessity of the T-canonical gauge at the number-theoretic level.
+\end{keybox}
+
+\subsection{Scope and Structure}
+
+We restrict to squarefree semiprime $N = pq$ (two distinct odd primes)
+for the following reasons:
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\tau(N) = 4$ (exactly four divisors $\{1, p, q, pq\}$),
+    matching the four CRF sectors.
+  \item The case of prime powers $N = p^a$ and composites with more
+    than two prime factors is excluded by PM-ZC74-01
+    (Section~\ref{sec:pm}).
+  \item $N = 15 = 3 \times 5$ is itself a squarefree semiprime.
+\end{itemize}
+
+\subsection{Pre-Work Audit (PWA-1 through PWA-9)}
+
+\begin{formalbox}[title={Pre-Work Audit Record --- ZC74}]
+Scanned before writing (CUIP v1.1, PWA-1 through PWA-9):
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item ZC73/THM-ZC73-01 ($\Gamma$-Sector Ladder; CONJ-ZC73-01 source)
+    --- \textbf{KEY PILLAR}
+  \item ZC73/FIND-ZC73-03 (Totient Sum: $\sum_{d|15}\varphi(d)=15$)
+    --- structural context
+  \item ZC43/THM-ZC43-01 (Part~F: $\mathbb{Z}_{15}$ binary-ladder uniqueness
+    for the $\tau(n)=4$, binary totient-ladder property)
+    --- \textbf{RELATED RESULT: checked for overlap}
+  \item ZC29/THM-ZC29-01 (force hierarchy; $\varphi(d_i)$ sector weights)
+    --- structural context
+\end{itemize}
+
+\textbf{Overlap check with ZC43/THM-ZC43-01.}
+THM-ZC43-01 (Part~F) proved that $n = 15$ is the \emph{unique}
+integer with $\tau(n) = 4$ whose totient values form a strict
+binary ladder $\{1, 2, 4, 8\}$.
+ZC74 establishes the same fact but via a \emph{different proof route}
+(Fermat prime pair constraint, product closure), and frames the
+result explicitly in terms of the squarefree semiprime structure
+required by CONJ-ZC73-01.
+The two proofs are complementary: THM-ZC43-01 is a number-theoretic
+uniqueness result over all integers; ZC74/THM-ZC74-01 is the
+squarefree-semiprime specialisation that closes the specific CRF
+conjecture.
+No duplication of atomic units occurs; both results stand.
+
+\textbf{PWA-6} (macro convention): all macros provided by
+\texttt{CRF\_ZC\_Preamble}; no conflicts.\\
+\textbf{PWA-7/8/9}: not triggered (this paper is algebraic at $R_0$;
+no bridge or spectral formula involved).\\
+\textbf{No duplicate atomic units found.}
+\end{formalbox}
+
+\newpage
+
+%%=============================================================
+\section{FIND-ZC74-01 \quad Fermat Prime Pair Constraint}
+\label{sec:find01}
+%%=============================================================
+
+\begin{derivedbox}[title={FIND-ZC74-01: Binary Ladder Requires
+  $p, q$ to Be Fermat Primes with $(p-1)(q-1) \leq 8$
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Let $N = pq$ with $p < q$ distinct odd primes.
+The condition that the four $\varphi$-values
+$\{1,\, p-1,\, q-1,\, (p-1)(q-1)\}$ are all powers of~$2$
+requires:
+\begin{enumerate}[leftmargin=2em, noitemsep]
+  \item $p - 1 = 2^a$ for some $a \geq 1$, i.e.\ $p$ is a
+    \textbf{Fermat prime} ($p \in \{3, 5, 17, 257, 65537, \ldots\}$).
+  \item $q - 1 = 2^b$ for some $b \geq 1$, i.e.\ $q$ is a
+    \textbf{Fermat prime}.
+  \item $(p-1)(q-1) = 2^{a+b}$ must itself lie in the set
+    $\{1, 2, 4, 8\}$, i.e.\ $a + b \leq 3$.
+\end{enumerate}
+
+\textbf{Proof.}
+$\varphi(p) = p-1$ and $\varphi(pq) = (p-1)(q-1)$.
+For all four values to be powers of 2, each must satisfy
+$\varphi(d) = 2^k$ for some $k \geq 0$.
+Since $\varphi(p) = p-1$, we need $p-1 = 2^a$, i.e.\ $p$ is a
+Fermat prime. Similarly for $q$.
+The product $\varphi(pq) = 2^a \cdot 2^b = 2^{a+b}$ is automatically
+a power of 2, but must appear in the set $\{1, 2, 4, 8\}$.
+Since $a, b \geq 1$, we have $a + b \geq 2$, giving
+$2^{a+b} \geq 4$. The constraint $2^{a+b} \leq 8$ forces
+$a + b \leq 3$.\hfill$\square$
+
+\textbf{Enumeration of Fermat prime pairs with $a + b \leq 3$:}
+
+\medskip
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$p$ & $a = \log_2(p-1)$ & $q$ & $b = \log_2(q-1)$
+  & $a+b$ & $2^{a+b}$ in $\{1,2,4,8\}$? \\
+\midrule
+$3$  & $1$ & $5$   & $2$ & $3$ & $8$ $\checkmark$ → \textbf{N=15} \\
+$3$  & $1$ & $17$  & $4$ & $5$ & $32$ $\times$ \\
+$3$  & $1$ & $257$ & $8$ & $9$ & $512$ $\times$ \\
+$5$  & $2$ & $17$  & $4$ & $6$ & $64$ $\times$ \\
+$5$  & $2$ & $257$ & $8$ & $10$ & $1024$ $\times$ \\
+$17$ & $4$ & $257$ & $8$ & $12$ & $4096$ $\times$ \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\medskip
+All pairs with $a + b > 3$ fail immediately.
+The pair $(3, 5)$ is the unique solution.\hfill$\square$
+
+\textbf{Status:} Exact Structural Finding.
+\end{derivedbox}
+
+%%=============================================================
+\section{LEM-ZC74-01 \quad Binary Ladder Constraint}
+\label{sec:lem01}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={LEM-ZC74-01: Binary Ladder Constraint
+  for Squarefree Semiprimes ($R_0$, Exact)}]
+
+\textbf{Statement.}
+Let $N = pq$ with $2 < p < q$ distinct odd primes.
+Define the \emph{binary ladder} as the set $\mathcal{L} = \{1, 2, 4, 8\}$.
+Then
+\[
+  \bigl\{\varphi(d) : d \mid N\bigr\}
+  \;=\; \mathcal{L}
+  \quad\Longleftrightarrow\quad
+  p = 3 \text{ and } q = 5.
+\]
+
+\textbf{Proof.}
+
+\textit{($\Leftarrow$) Sufficiency.}
+For $p = 3$, $q = 5$, $N = 15$: divisors are $\{1, 3, 5, 15\}$ and
+$\varphi(1) = 1$, $\varphi(3) = 2$, $\varphi(5) = 4$, $\varphi(15) = 8$.
+Hence $\{\varphi(d) : d \mid 15\} = \{1, 2, 4, 8\} = \mathcal{L}$.\hfill$\checkmark$
+
+\textit{($\Rightarrow$) Necessity.}
+Assume $\{\varphi(d) : d \mid N\} = \mathcal{L}$.
+The four divisors of $N = pq$ are $\{1, p, q, pq\}$ with
+$\varphi$-values $\{1, p-1, q-1, (p-1)(q-1)\}$.
+Since this set equals $\{1, 2, 4, 8\}$ and $\varphi(1) = 1$
+is fixed, we need $\{p-1, q-1, (p-1)(q-1)\} = \{2, 4, 8\}$.
+
+\textbf{Step 1:} Both $p-1$ and $q-1$ are powers of~2
+(elements of $\mathcal{L}$ not equal to 1), so $p, q$ are
+Fermat primes and $p - 1 = 2^a$, $q - 1 = 2^b$ with $a, b \geq 1$.
+
+\textbf{Step 2:} $(p-1)(q-1) = 2^{a+b}$.
+This must be in $\{2, 4, 8\}$, so $a + b \in \{1, 2, 3\}$.
+Since $a, b \geq 1$, we have $a + b \geq 2$.
+Cases: $a + b = 2$ or $a + b = 3$.
+
+\textbf{Case $a + b = 2$:} $a = b = 1$, giving $p = q = 3$.
+But we require $p < q$ (distinct primes), so this is excluded.
+
+\textbf{Case $a + b = 3$:} Either $(a,b) = (1,2)$ or $(a,b) = (2,1)$.
+Since $p < q$, we have $p - 1 < q - 1$, i.e.\ $a < b$.
+So $(a, b) = (1, 2)$, giving $p - 1 = 2$, $q - 1 = 4$, hence
+$p = 3$ and $q = 5$.
+
+\textbf{Step 3:} Verify no case is missed.
+$a + b \geq 4$ gives $2^{a+b} \geq 16 \notin \mathcal{L}$,
+so all such pairs fail. The only valid case is $(p, q) = (3, 5)$.
+
+Therefore $N = pq = 15$, and $(p, q) = (3, 5)$ is the unique
+solution.\hfill$\square$
+\end{formalbox}
+
+%%=============================================================
+\section{THM-ZC74-01 \quad The $\mathbb{Z}_{15}$ Uniqueness Theorem}
+\label{sec:thm01}
+%%=============================================================
+
+\needspace{12\baselineskip}
+
+\begin{formalbox}[title={THM-ZC74-01: $\mathbb{Z}_{15}$ Uniqueness Theorem
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+$\mathbb{Z}_{15}$ is the unique cyclic group of squarefree semiprime
+order for which the divisors' Euler totient values form the complete
+binary ladder $\{2^0, 2^1, 2^2, 2^3\}$.
+
+Equivalently: among all groups $\mathbb{Z}_N$ with $N = pq$
+($p < q$ distinct odd primes), the $\Gamma$-Sector Ladder Theorem
+(THM-ZC73-01) holds with a uniform step
+$\delta = \ln 2/\ln N$ if and only if $N = 15$.
+
+\textbf{Proof.}
+By LEM-ZC74-01, the condition
+$\{\varphi(d) : d \mid N\} = \{1, 2, 4, 8\}$ holds if and only if
+$N = 15$.
+
+For the equivalence with THM-ZC73-01: the $\Gamma$-Sector Ladder
+requires $\varphi(d_i) = 2^k$ for $k = 0, 1, 2, 3$ to produce the
+equal-step structure
+$\Gamma_k = \Gcoup/\ds - 1 + k\ln2/\ln N$.
+This step is uniform precisely because the totient values form a
+geometric sequence with ratio~2. LEM-ZC74-01 establishes that this
+geometric sequence $\{1, 2, 4, 8\}$ occurs for squarefree semiprime
+$N$ only at $N = 15$.\hfill$\square$
+
+\textbf{T-canonical interpretation.}
+The T-canonical gauge sets $\ds = 3$, $\nm = 5$, giving
+$n = 2^{\ds} = 8$, $|\Ztf| = n \cdot \nm = 15$.
+THM-ZC74-01 confirms that this is the \emph{only} squarefree semiprime
+that could support the $\Gamma$-Sector Ladder structure.
+The T-canonical choice is not free: it is the unique solution
+consistent with the binary-ladder constraint.
+
+\textbf{Classification:} Exact Theorem.
+The proof is elementary number theory; no TLS input, no
+approximation, no free parameters.
+\end{formalbox}
+
+%%=============================================================
+\section{Corollaries}
+\label{sec:cors}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC74-01: CONJ-ZC73-01 CLOSED ($R_0$, Exact)}]
+
+\textbf{CONJ-ZC73-01} (ZC73): $\Ztf$ is the unique cyclic group
+with $\tau(N) = 4$ and $\varphi$-values $\{2^k\}$.
+
+\textbf{Resolution.}
+THM-ZC74-01 provides the proof for the squarefree semiprime case
+(which covers all $N$ with exactly two distinct odd prime factors).
+Combined with THM-ZC43-01 (Part~F, which handles all integers with
+$\tau(n) = 4$ by exhaustive case analysis), the conjecture is fully
+closed.
+
+\textbf{Axiom chain:}
+\begin{align*}
+  \delta
+  &\xrightarrow{\text{Key Identity}}
+  \ds=3,\;\nm=5
+  \;\xrightarrow{\phantom{XX}}\;
+  |\Ztf| = 15 = 3 \times 5 \\[4pt]
+  &\xrightarrow{\text{LEM-ZC74-01}}
+  \text{unique binary ladder}
+  \;\xrightarrow{\text{THM-ZC73-01}}\;
+  \text{$\Gamma$-Sector Ladder exact and unique.}
+\end{align*}
+
+\textbf{Status:} CONJ-ZC73-01 \textbf{CLOSED}. $\checkmark$
+\end{formalbox}
+
+\needspace{6\baselineskip}
+
+\begin{formalbox}[title={COR-ZC74-02: $\Gamma$-Sector AP Structure Is Rigid
+  ($R_0$, Exact)}]
+
+\textbf{Statement.}
+The arithmetic progression structure of THM-ZC73-01 is rigid:
+no squarefree semiprime $N \neq 15$ can support an equally spaced
+$\Gamma$-ladder with the binary totient property.
+
+\textbf{Proof.}
+From THM-ZC74-01: $N = 15$ is the unique squarefree semiprime
+with $\{\varphi(d) : d \mid N\} = \{2^0, 2^1, 2^2, 2^3\}$.
+The AP structure requires this exact binary ladder
+(the log of a geometric sequence with ratio~2 is the unique AP
+with step $\ln 2$).
+For any other squarefree semiprime $N'$, the totient values
+$\{\varphi(d) : d \mid N'\}$ do not form a complete binary
+ladder, so the $\Gamma$-rates $\Gamma_i = \Gcoup/\ds - 1 +
+\ln\varphi(d_i)/\ln N'$ are not equally spaced.\hfill$\square$
+
+\textbf{Physical consequence.}
+The Weinberg--Vacuum Identity $\GammaCRF - \Gvac = \cwsq$
+(COR-ZC73-01) is specific to $|\Ztf| = 15$.
+It cannot arise from any other squarefree semiprime group.
+The electroweak mixing angle $\cwsq$ is therefore locked to
+the group order $15$ by the binary-ladder uniqueness.
+\end{formalbox}
+
+%%=============================================================
+\section{PM-ZC74-01: Prime Powers Excluded}
+\label{sec:pm}
+%%=============================================================
+
+\begin{derivedbox}[title={PM-ZC74-01: Prime Power Case $N = p^3$
+  Excluded --- Scope Restriction (Failure Stance)}]
+
+\textbf{What was considered.}
+During pre-paper analysis, the case $N = p^a$ (prime power with
+$\tau(N) = a+1 = 4$, i.e.\ $a = 3$) was investigated.
+For $N = p^3$ the divisors are $\{1, p, p^2, p^3\}$ with
+$\varphi$-values $\{1, p-1, p(p-1), p^2(p-1)\}$.
+
+\textbf{Result.}
+For the set to equal $\{1, 2, 4, 8\}$:
+$p - 1 = 2^a$, $p(p-1) = 2^b$, $p^2(p-1) = 2^c$.
+From $p-1 = 2$ ($p=3$): $p(p-1) = 6 \notin \{1,2,4,8\}$.
+From $p-1 = 1$ ($p=2$): $N = 8$, giving $\varphi$-set
+$\{1, 1, 2, 4\}$ (two 1s), not the distinct set $\{1,2,4,8\}$.
+No prime power works.
+
+\textbf{Lesson.}
+The squarefree semiprime restriction in THM-ZC74-01 is necessary
+and sufficient for the binary ladder uniqueness claim.
+Prime powers are excluded by the structure of the $\varphi$ function,
+not by an ad hoc assumption.
+
+\textbf{Status:} Scar registered. Scope confirmed as squarefree semiprimes.
+\end{derivedbox}
+
+%%=============================================================
+\section{Relation to THM-ZC43-01}
+\label{sec:relation}
+%%=============================================================
+
+\begin{keybox}[title={Comparison with THM-ZC43-01 (Part~F)}]
+THM-ZC43-01 (ZC43, Part~F) established the following result
+by exhaustive case analysis over all integers:
+\begin{center}
+\textit{$n = 15$ is the unique positive integer with $\tau(n) = 4$
+whose totient values form a strict binary ladder $\{1, 2, 4, 8\}$.}
+\end{center}
+
+ZC74/THM-ZC74-01 proves the squarefree semiprime specialization
+of this result via a three-step algebraic argument (Fermat prime
+requirement, product closure, unique pair $(3,5)$), tailored to
+close CONJ-ZC73-01 which asked specifically about cyclic groups
+of squarefree semiprime order.
+
+\medskip
+\textbf{Relationship:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item THM-ZC43-01 is broader: covers all integers, but requires
+    an exhaustive divisor-class enumeration.
+  \item THM-ZC74-01 is narrower: restricted to squarefree semiprimes,
+    but provides a transparent algebraic proof (Fermat prime pair
+    constraint) that directly connects to CONJ-ZC73-01.
+  \item Both results are exact and consistent; neither supersedes
+    the other.
+\end{itemize}
+
+\medskip
+Together they confirm: $N = 15$ is unique from multiple
+independent proof angles, strengthening the case that the
+T-canonical identification $|\Ztf| = 15$ is inevitable.
+\end{keybox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC74}]
+
+All atomic units in ZC74 are purely algebraic and reside at $R_0$.
+No TLS input, no Born-chain crossing cost, no $\varepsilon$ floor
+enters any step.
+
+\medskip
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Cost $T$ & Source \\
+\midrule
+FIND-ZC74-01 (Fermat pair) & $R_0$ & $0$ & Elementary number theory \\
+LEM-ZC74-01 (binary ladder) & $R_0$ & $0$ & Euler $\varphi$ function \\
+THM-ZC74-01 (uniqueness) & $R_0$ & $0$ & LEM-ZC74-01 \\
+COR-ZC74-01 (CONJ closed) & $R_0$ & $0$ & THM-ZC74-01 \\
+COR-ZC74-02 (AP rigidity) & $R_0$ & $0$ & THM-ZC74-01 \\
+PM-ZC74-01 (prime powers) & $R_0$ & $0$ & Scope exclusion \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\textbf{Why $\varepsilon$ does not appear.}
+The binary-ladder uniqueness is a property of the group $\Ztf$
+at the $R_0$ level, prior to any resolution crossing or bridge
+mechanism. The $\Gamma$-Sector Ladder (THM-ZC73-01) and its
+uniqueness (THM-ZC74-01) both live entirely in the algebraic
+structure of the $\delta$-cascade at $R_0$.
+\end{layerbox}
+
+%%=============================================================
+\section{Atomic Registry}
+\label{sec:registry}
+%%=============================================================
+
+\begin{formalbox}[title={Atomic Registry --- ZC74}]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{lp{8.0cm}l}
+\toprule
+ID & Description & Status \\
+\midrule
+FIND-ZC74-01
+  & Fermat prime pair constraint: binary ladder requires $p{-}1$
+    and $q{-}1$ both powers of~$2$; among all Fermat prime pairs
+    only $(3,5)$ satisfies product closure
+    $(p{-}1)(q{-}1)\in\{1,2,4,8\}$
+  & Exact \\[4pt]
+LEM-ZC74-01
+  & Binary Ladder Constraint: $N=pq$ squarefree semiprime has
+    $\varphi$-set $\{1,2,4,8\}$ if and only if $p=3$, $q=5$;
+    three-step algebraic proof via $a+b\le3$
+  & Exact \\[4pt]
+THM-ZC74-01
+  & $\mathbb{Z}_{15}$ Uniqueness Theorem: $\Ztf$ is the unique
+    cyclic group of squarefree semiprime order whose divisor
+    totient values form the complete binary ladder
+    $\{2^0,2^1,2^2,2^3\}$; $\Gamma$-Sector Ladder AP structure
+    holds iff $N=15$
+  & Exact \\[4pt]
+COR-ZC74-01
+  & CONJ-ZC73-01 closed: $\Ztf$ unique for $\tau(N)=4$ binary
+    totient ladder in the squarefree semiprime class;
+    combined with THM-ZC43-01 for full closure over all integers
+  & Closed $\checkmark$ \\[4pt]
+COR-ZC74-02
+  & AP structure of THM-ZC73-01 is rigid: no other squarefree
+    semiprime supports an equally spaced $\Gamma$-ladder;
+    $\cwsq$ is locked to $N=15$ at the number-theoretic level
+  & Exact \\[4pt]
+PM-ZC74-01
+  & Prime power case $N=p^3$ considered and excluded: $p=3$ gives
+    $p(p{-}1)=6\notin\{1,2,4,8\}$; $p=2$ gives $\varphi$-set
+    $\{1,1,2,4\}$ with collision; squarefree semiprime scope confirmed
+  & Scar \\
+\midrule
+CONJ-ZC73-01
+  & $\mathbb{Z}_{15}$ uniqueness conjecture closed via COR-ZC74-01
+  & Closed $\checkmark$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{formalbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.5cm}
+                  >{\centering\arraybackslash}p{2.2cm}
+                  >{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule\textbf{Item} & \textbf{Status} & \textbf{Notes}\\\midrule
+\endhead
+\midrule\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+FIND-ZC74-01 (Fermat prime pair constraint)
+  & Exact & Enumeration of all valid $(p,q)$ \\[4pt]
+LEM-ZC74-01 (binary ladder iff $p=3, q=5$)
+  & Exact & Three-step algebraic proof \\[4pt]
+THM-ZC74-01 ($\mathbb{Z}_{15}$ uniqueness)
+  & Exact & Follows from LEM-ZC74-01 \\[4pt]
+COR-ZC74-01 (CONJ-ZC73-01 closed)
+  & Closed $\checkmark$ & See also THM-ZC43-01 \\[4pt]
+COR-ZC74-02 (AP structure rigid)
+  & Exact & Physical: $\cwsq$ locked to $N=15$ \\[4pt]
+PM-ZC74-01 (prime powers excluded)
+  & Scar & Scope restriction confirmed \\[4pt]
+\midrule
+CONJ-ZC73-01 ($\mathbb{Z}_{15}$ uniqueness)
+  & \textbf{Closed} $\checkmark$ & via COR-ZC74-01 \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC74's Key Objects Trace Back}]
+
+\textbf{Branch A --- Totient structure chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Classical number theory}: $\varphi(pq) = (p-1)(q-1)$;
+    $\sum_{d|n}\varphi(d) = n$.
+  \item $\to$ \textbf{ZC73/FIND-ZC73-03}: totient sum identity
+    $\sum_{d|15}\varphi(d) = 15$.
+  \item $\to$ \textbf{ZC74/FIND-ZC74-01}: Fermat prime pair constraint
+    for binary ladder.
+  \item $\to$ \textbf{ZC74/LEM-ZC74-01}: unique solution $(p,q)=(3,5)$.
+\end{itemize}
+
+\textbf{Branch B --- $\Gamma$-ladder chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC31/FIND-ZC31-01}: $\Gamma_i = \Gcoup/\ds - 1
+    + \ln\varphi(d_i)/\ln15$.
+  \item $\to$ \textbf{ZC73/THM-ZC73-01}: AP structure proved for $N=15$.
+  \item $\to$ \textbf{ZC73/CONJ-ZC73-01}: uniqueness conjectured.
+  \item $\to$ \textbf{ZC74/THM-ZC74-01}: uniqueness proved.
+  \item $\to$ \textbf{ZC74/COR-ZC74-02}: AP rigidity established.
+\end{itemize}
+
+\textbf{Branch C --- T-canonical consistency chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Key Identity}: $3\ds = 2^{\ds}+1$ forces $\ds=3$,
+    $n=8$, $\nm=5$.
+  \item $\to$ $|\Ztf| = n \cdot \nm = 15$.
+  \item $\to$ \textbf{ZC74/THM-ZC74-01}: $N=15$ is unique squarefree
+    semiprime with binary ladder.
+  \item $\to$ T-canonical gauge is the unique choice consistent with
+    the $\Gamma$-Sector Ladder and binary totient structure.
+\end{itemize}
+
+\textbf{Branch D --- Related result:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC43/THM-ZC43-01} (Part~F): $n=15$ unique for
+    $\tau(n)=4$ binary-ladder totients (all integers).
+  \item $\to$ ZC74 provides independent proof for squarefree semiprimes,
+    closing CONJ-ZC73-01 directly.
+\end{itemize}
+
+\textbf{Convergence at ZC74:}
+Branches~A (totient arithmetic) and B ($\Gamma$-ladder) converge in
+THM-ZC74-01, confirming that the binary-ladder property is
+exclusive to $N=15$ among squarefree semiprimes.
+Branch~C connects uniqueness back to the T-canonical gauge,
+showing that the $\Gamma$-Sector Ladder structure forces $|\Ztf|=15$
+at the number-theoretic level.
+Branch~D provides independent corroboration via THM-ZC43-01.
+
+ZC74's contribution: a transparent three-step algebraic proof
+(Fermat prime requirement, product closure, unique pair $(3,5)$)
+that closes CONJ-ZC73-01 and confirms the rigidity of
+THM-ZC73-01 across all squarefree semiprime groups.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{%
+  Among all products of two distinct primes,\\
+  only $3 \times 5$ closes the ladder.\\[0.5em]
+  $p - 1 = 2$, $\;q - 1 = 4$, $\;(p-1)(q-1) = 8$.\\
+  Three steps. One solution.\\[0.5em]
+  The group $\mathbb{Z}_{15}$ was never chosen.\\
+  It was the only group that could hold the four forces\\
+  at equal distance from each other --- and from gravity.
+}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.4.
+\end{document}

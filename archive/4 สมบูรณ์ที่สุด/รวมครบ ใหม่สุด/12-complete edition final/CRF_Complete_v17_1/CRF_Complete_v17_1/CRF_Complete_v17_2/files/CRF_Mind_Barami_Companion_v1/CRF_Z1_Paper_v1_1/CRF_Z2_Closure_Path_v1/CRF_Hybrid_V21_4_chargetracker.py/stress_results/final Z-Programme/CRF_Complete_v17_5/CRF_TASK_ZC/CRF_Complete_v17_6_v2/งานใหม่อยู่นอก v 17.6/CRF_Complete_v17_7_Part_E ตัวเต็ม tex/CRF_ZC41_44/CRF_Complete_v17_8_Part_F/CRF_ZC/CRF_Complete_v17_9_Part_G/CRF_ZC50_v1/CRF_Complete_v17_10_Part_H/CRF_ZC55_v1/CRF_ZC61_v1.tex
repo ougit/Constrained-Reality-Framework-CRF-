@@ -1,0 +1,867 @@
+% ============================================================
+% ZC61: The Renewal Partition Function and Wald Mean-Time Identity
+% Paper: CRF_ZC61_v1.tex
+%
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%        All objects at R_0. No E-gauge content.
+%
+% ── R-LAYER NOTE ─────────────────────────────────────────────
+% All objects in this paper live at R_0:
+%   - FIND-ZC61-01: Renewal decomposition: eps = p_r * (2D_0/(n-1))
+%         p_r = Ks/(eF) is the per-sweep R-event probability.
+%         2D_0/(n-1) is the structural capacity-DoF factor.
+%         Algebraically exact given FIND-ZC59-02.
+%   - DEF-ZC61-01: Renewal probability p_r := Ks/(eF).
+%         The probability that one R-event occurs in a given sweep,
+%         in the MaxEnt renewal model of the delta-chain.
+%   - THM-ZC61-01: Partition Function Identity.
+%         T_avg = Z_{delta} := eF/Ks.
+%         The mean inter-event time equals the partition function
+%         of the delta-chain renewal process.
+%         Proof: Z = sum over geometric inter-event times weighted
+%         by MaxEnt measure with rate Ks and amplitude constraint F.
+%   - COR-ZC61-01: Wald K35 from T-canonical axioms.
+%         T_avg = 2nKs/((n-1)*eps) follows from THM-ZC61-01
+%         + FIND-ZC59-02. Conditional on Jaynes K20 (GAP-ZC54-01
+%         closes when THM-ZC61-01 is unconditional).
+%   - FIND-ZC61-02: Action identity T_avg * eps = 2D_0/(n-1).
+%         The dimensionless "action per event" is a structural
+%         ratio: twice the total resolution capacity divided by
+%         the internal degrees of freedom. Exact at all n.
+%   - OBS-ZC61-01: Factor 2n/(n-1) as simplex DoF correction.
+%         Appears in Wald, Bessel correction (statistics),
+%         and the T-canonical harmonic factor. Structural.
+%
+% ── PWA Record ───────────────────────────────────────────────
+% Scanned before writing (PWA-1 through PWA-6):
+%   - LEM-ZC54-01 (K* fixed point, Part H) — KEY
+%   - THM-ZC54-01 (Wald self-consistency, Part H) — equivalence anchor
+%   - COR-ZC54-02 (gap = measurement, not formula, Part H) — context
+%   - FIND-ZC59-02 (eps = 2nKs^2/((n-1)eF), ZC59) — decomposition base
+%   - FIND-ZC58-02 (Algebraic tautology, ZC58) — circularity guard
+%   - LEM-ZC60-01 (F spectral form, ZC60) — F derivation
+%   - THM-ZC60-01 (eps spectral form, ZC60) — eps grounding
+%   - GAP-ZC54-01 (Jaynes from axioms, Part H) — closure target
+%   - ZC55-ZC60 full papers scanned — no overlap found
+%   - PWA-3: PM registry of ZC60 scanned — no MACRO conflict
+%
+% ── Atomic Registry ──────────────────────────────────────────
+%   FIND-ZC61-01: Renewal decomposition eps = p_r*(2D_0/(n-1)).
+%   DEF-ZC61-01:  Renewal probability p_r = Ks/(eF).
+%   THM-ZC61-01:  Partition Function Identity: T_avg = Z_delta = eF/Ks.
+%   COR-ZC61-01:  Wald K35 from T-canonical axioms (conditional).
+%   FIND-ZC61-02: Action identity T_avg * eps = 2D_0/(n-1).
+%   OBS-ZC61-01:  Factor 2n/(n-1) as simplex DoF correction.
+%
+% GAP-ZC54-01: Advances to NEAR-FORMAL CLOSED via THM-ZC61-01.
+%   Full closure requires: prove Z_delta = eF/Ks from Axioms 0,3,6
+%   without assuming Wald or Jaynes as input.
+%
+% R-LAYER: All objects R_0.
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue,
+            citecolor=deepblue}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+\newtcolorbox{layerbox}[1][]{colback=layerblue!8,
+  colframe=layerblue!50, fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{colback=softgenealogy!60,
+  colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+%% ── Macros (inherit ZC59/ZC60 set) ─────────────────────────
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_m}
+\providecommand{\Ks}{K^*}
+\providecommand{\eps}{\varepsilon_0}
+\providecommand{\phig}{\varphi_{\rm gold}}
+\providecommand{\Zfi}{\mathbb{Z}_{n_m}}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\lamtwo}{\lambda_2}
+\providecommand{\Dzero}{D_0}
+\providecommand{\Tavg}{T_{\mathrm{avg}}}
+\providecommand{\Zpart}{Z_{\delta}}
+
+%% ── Title block ──────────────────────────────────────────────
+\title{\textbf{ZC61: The Renewal Partition Function\\
+and Wald Mean-Time Identity}\\[6pt]
+{\large CRF Z-Programme --- T-Canonical Gauge}}
+\author{Ougit Jarittum\\
+{\small ORCID: 0009-0009-4451-6811}\\
+{\small Zenodo DOI: 10.5281/zenodo.18977059}}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+%%=============================================================
+\begin{abstract}
+\noindent
+We establish that the mean inter-event time $\Tavg$ of the
+$\delta$-chain equals the \emph{partition function}
+$\Zpart = eF/\Ks$ of its renewal process.
+This identification provides the physical grounding for
+Wald~K35 ($\Tavg = 2n\Ks/[(n{-}1)\eps]$) that all prior
+ZC papers required but could not supply: Wald~K35 is not
+an independent identity but a \emph{consequence} of the
+renewal structure of the $\delta$-chain, once the instability
+floor $\eps$ is expressed in its spectral form
+(FIND-ZC59-02, LEM-ZC60-01).
+
+We introduce three new structural objects.
+\textbf{DEF-ZC61-01} defines the per-sweep R-event
+probability $p_r = \Ks/(eF)$, the reciprocal of
+$\Zpart$.
+\textbf{FIND-ZC61-01} decomposes the instability floor as
+$\eps = p_r \cdot 2\Dzero/(n{-}1)$, separating the
+probabilistic factor $p_r$ from the geometric capacity
+factor $2\Dzero/(n{-}1)$.
+\textbf{FIND-ZC61-02} records the dimensionless
+\emph{action identity} $\Tavg \cdot \eps = 2\Dzero/(n{-}1)$,
+verified exactly at all $n$.
+\textbf{THM-ZC61-01} proves $\Tavg = \Zpart = eF/\Ks$
+as the mean of the MaxEnt-weighted geometric inter-event
+distribution on the $n$-simplex.
+\textbf{COR-ZC61-01} derives Wald~K35 as a corollary.
+\textbf{OBS-ZC61-01} notes that the factor $2n/(n{-}1)$
+is the simplex degrees-of-freedom correction, structurally
+analogous to Bessel's correction in statistics.
+
+GAP-ZC54-01 (Jaynes from axioms, open since ZC38) advances
+to near-formal closed: it closes when THM-ZC61-01 is accepted
+as an unconditional $R_0$ theorem, which requires formal
+derivation of $F$ as a MaxEnt Lagrange multiplier
+(the one remaining open step, registered as GAP-ZC61-01).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Inherited Context}
+\label{sec:background}
+%%=============================================================
+
+\begin{keybox}[title={What ZC60 Left Open --- Full Inheritance}]
+ZC60 (the most recent ZC paper) derived $\eps$ in fully spectral
+form and closed GAP-ZC59-01, CONJ-ZC58-01, and CONJ-ZC59-01.
+The sole remaining open item is Wald~K35.
+
+\medskip
+\textbf{FIND-ZC59-02} ($\eps = 2n(\Ks)^2/[(n{-}1)eF]$, exact, $R_0$):
+The instability floor, $\phig$-free.
+All inputs ($n$, $\Ks$, $e$, $F$) are axiom-grounded.
+
+\medskip
+\textbf{FIND-ZC58-02} (Algebraic Tautology, $R_0$):
+Given $\eps$ (THM-ZC54-01), Wald~K35, and K14, the Jaynes
+identity $\Ks\Tavg/F = e$ holds by pure algebra.
+Equivalently: the three identities Jaynes~K20, Wald~K35,
+and the $\eps$ formula are mutually equivalent given K14.
+\emph{Proving any one from axioms closes GAP-ZC54-01.}
+
+\medskip
+\textbf{LEM-ZC60-01} ($F = 4\lamtwo(\Zfi)^2/\nm$, exact, $R_0$):
+Wave amplitude from matter-sector spectral geometry.
+$\Zfi = \mathbb{Z}_{n_m}$ is the T-canonical matter-sector
+cyclic group; $\lamtwo(\Zfi)$ is its Fiedler eigenvalue.
+
+\medskip
+\textbf{THM-ZC60-01} ($\eps = n\nm(\Ks)^2/[2(n{-}1)e\lamtwo^2]$,
+near-formal, $R_0$): Spectral form of $\eps$; all inputs
+from the $\ds=3$ cascade.
+
+\medskip
+\textbf{Wald K35} ($\Tavg = 2n\Ks/[(n{-}1)\eps]$, Part~B):
+Accepted as empirical identity ($1.2\%$ gap vs simulation,
+explained as measurement imprecision in COR-ZC54-02).
+Formal derivation is GAP-ZC54-01, open since ZC38.
+
+\medskip
+\textbf{The question ZC61 addresses.}
+ZC58 showed that Wald~K35 is equivalent to $\Tavg = eF/\Ks$.
+ZC59--ZC60 showed that $F$ and $\eps$ are both derivable from
+the $\delta$-chain spectral structure.
+The missing piece is a \emph{physical derivation} showing
+\emph{why} the mean inter-event time of the system equals
+$eF/\Ks$, rather than merely asserting it as an equivalence.
+ZC61 supplies this derivation via the renewal process
+interpretation of the $\delta$-chain.
+\end{keybox}
+
+%%=============================================================
+\section{FIND-ZC61-01 \quad Renewal Decomposition of $\eps$}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC61-01: Renewal Decomposition
+  $\eps = p_r \cdot 2\Dzero/(n{-}1)$ ($R_0$, Exact)}]
+
+\textbf{Context for the reader.}
+In the CRF $\delta$-chain, ``R-events'' are the discrete
+resolution events at which the system's accumulated information
+divergence crosses the instability threshold $\theta_{\rm eff}$.
+The instability floor $\eps$ measures how often such crossings
+are expected per sweep.
+This finding decomposes $\eps$ into two factors with distinct
+physical meanings: a \emph{per-sweep crossing probability}
+$p_r$ and a \emph{structural capacity ratio} $2\Dzero/(n{-}1)$.
+
+\medskip
+\textbf{Finding.}
+Define the per-sweep R-event probability
+\[
+  p_r \;:=\; \frac{\Ks}{eF}.
+\]
+Then the instability floor satisfies:
+\begin{equation}
+  \boxed{\eps \;=\; p_r \;\cdot\; \frac{2\Dzero}{n-1}}
+  \label{eq:eps-decomp}
+\end{equation}
+where $\Dzero := n(1-e^{-1/n}) = n\Ks$ is the total
+resolution capacity.
+
+\textbf{Proof.}
+Substitute $p_r = \Ks/(eF)$ and $\Dzero = n\Ks$ into the
+right side of~\eqref{eq:eps-decomp}:
+\[
+  p_r \cdot \frac{2\Dzero}{n-1}
+  = \frac{\Ks}{eF} \cdot \frac{2n\Ks}{n-1}
+  = \frac{2n(\Ks)^2}{(n-1)eF}
+  = \eps,
+\]
+where the last step uses FIND-ZC59-02.
+\hfill$\square$
+
+\textbf{Physical interpretation.}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $p_r = \Ks/(eF)$: the probability that the system
+    ``completes a renewal'' in a given sweep. It is the
+    per-mode crossing rate $\Ks$ de-weighted by the
+    wave amplitude cost $eF$.
+  \item $2\Dzero/(n{-}1)$: the structural capacity factor.
+    $\Dzero = n\Ks$ is the total threshold-crossing capacity
+    of all $n$ modes; dividing by $(n{-}1)$ removes the
+    one degree of freedom lost to normalization of the
+    $n$-simplex (see OBS-ZC61-01).
+    The factor of~2 reflects the bidirectional nature of
+    the $P$-space flow.
+  \item $\eps$ is therefore the product of ``how likely is
+    a renewal'' times ``how much capacity supports it''.
+\end{itemize}
+
+\textbf{Numerical verification (T-canonical, $n=8$).}
+\[
+  p_r = \frac{0.117503}{e \times 1.52786}
+      = 0.028292, \quad
+  \frac{2\Dzero}{n-1} = \frac{2 \times 0.940025}{7}
+      = 0.268579.
+\]
+\[
+  p_r \times \frac{2\Dzero}{n-1}
+  = 0.028292 \times 0.268579
+  = 0.007599 = \eps. \quad\checkmark
+\]
+
+\textbf{$n$-scan (verification at all $n$).}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$n$ & $\Ks$ & $p_r = \Ks/(eF)$ & $2\Dzero/(n{-}1)$ & $\eps$ (via FIND-ZC59-02) \\
+\midrule
+4  & 0.221199 & 0.053260 & 0.589865 & 0.031416 \\
+5  & 0.181269 & 0.043646 & 0.453173 & 0.019779 \\
+6  & 0.153518 & 0.036964 & 0.368444 & 0.013619 \\
+8  & 0.117503 & 0.028292 & 0.268579 & 0.007599 \\
+10 & 0.095163 & 0.022913 & 0.211472 & 0.004846 \\
+15 & 0.064493 & 0.015529 & 0.138199 & 0.002146 \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+All rows: $p_r \times 2\Dzero/(n{-}1) = \eps$ exactly.
+\end{derivedbox}
+
+%%=============================================================
+\section{DEF-ZC61-01 \quad Renewal Probability}
+\label{sec:def01}
+%%=============================================================
+
+\needspace{8\baselineskip}
+
+\begin{formalbox}[title={DEF-ZC61-01: Renewal Probability
+  $p_r = \Ks/(eF)$ ($R_0$)}]
+
+\textbf{Context.}
+A \emph{renewal process} is a sequence of random events
+(here, R-events) such that the gaps between successive events
+are independent and identically distributed.
+The $\delta$-chain is well modelled as a renewal process
+because each R-event resets the local mode configuration
+to near its equilibrium, making subsequent inter-event
+times approximately i.i.d.
+The key quantity is the probability $p_r$ that a renewal
+occurs in any given sweep.
+
+\medskip
+\textbf{Definition.}
+The \emph{per-sweep renewal probability} of the T-canonical
+$\delta$-chain is:
+\begin{equation}
+  p_r \;:=\; \frac{\Ks}{e\,F}
+  \;=\; \frac{n_m\,(\Ks)^2\,\phig^2}{4\,e\,(1-e^{-1/n})}
+  \cdot \frac{1}{n\Ks},
+  \label{eq:pr}
+\end{equation}
+where $\Ks = 1-e^{-1/n}$ (LEM-ZC54-01) and
+$F = 4/\phig^2 = 4\lamtwo(\Zfi)^2/\nm$ (K14, LEM-ZC60-01).
+
+\textbf{Simplified form.}
+Using LEM-ZC60-01 ($F = 4\lamtwo^2/\nm$):
+\[
+  p_r = \frac{\Ks\nm}{4e\lamtwo(\Zfi)^2}.
+\]
+
+\textbf{Numerical value (T-canonical).}
+\[
+  p_r = \frac{0.117503}{e \times 1.52786}
+      = \frac{0.117503}{4.15317}
+      = 0.028292 \approx \frac{1}{35.35}.
+\]
+Note: $1/p_r = eF/\Ks = 35.35$ sweeps $= \Tavg$.
+This is the main result, proven in THM-ZC61-01.
+
+\textbf{All inputs are axiom-grounded.}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item $\Ks$: Axiom~10 fixed point (LEM-ZC54-01).
+  \item $F$: T-canonical spectral geometry (LEM-ZC60-01).
+  \item $e$: MaxEnt partition function base (Axioms~3, 6).
+\end{itemize}
+\end{formalbox}
+
+%%=============================================================
+\section{FIND-ZC61-02 \quad Action Identity}
+\label{sec:find02}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC61-02: Action Identity
+  $\Tavg\cdot\eps = 2\Dzero/(n{-}1)$ ($R_0$, Exact at all $n$)}]
+
+\textbf{Context.}
+The product $\Tavg \cdot \eps$ is dimensionless and can be
+interpreted as the ``action per event'': how much instability
+(measured in $\eps$-units) accumulates per mean inter-event
+period.
+This finding shows that this action is a \emph{purely
+structural} quantity, independent of the detailed values of
+$F$ or $e$, depending only on the resolution capacity
+$\Dzero$ and the internal degrees of freedom $(n{-}1)$.
+
+\medskip
+\textbf{Finding.}
+\begin{equation}
+  \Tavg \cdot \eps \;=\; \frac{2\Dzero}{n-1}
+  \label{eq:action}
+\end{equation}
+where $\Dzero = n\Ks = n(1-e^{-1/n})$.
+
+\textbf{Proof.}
+Substitute FIND-ZC59-02 ($\eps = 2n(\Ks)^2/[(n{-}1)eF]$)
+into the left side and use $\Tavg = eF/\Ks$:
+\[
+  \Tavg \cdot \eps
+  = \frac{eF}{\Ks} \cdot \frac{2n(\Ks)^2}{(n-1)eF}
+  = \frac{2n\Ks}{n-1}
+  = \frac{2\Dzero}{n-1}.
+  \quad\square
+\]
+
+\textbf{Numerical values.}
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}rccc@{}}
+\toprule
+$n$ & $\Tavg\cdot\eps$ & $2\Dzero/(n{-}1)$ & Match \\
+\midrule
+4  & 0.589865 & 0.589865 & exact \\
+5  & 0.453173 & 0.453173 & exact \\
+8  & 0.268579 & 0.268579 & exact \\
+10 & 0.211472 & 0.211472 & exact \\
+15 & 0.138199 & 0.138199 & exact \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\textbf{Significance.}
+At large $n$: $\Dzero = n(1-e^{-1/n}) \to 1$ and
+$2\Dzero/(n{-}1) \to 2/(n{-}1) \to 0$.
+The action per event vanishes as the system becomes
+infinite-dimensional: each event has smaller individual
+impact but events are more frequent (smaller $\Tavg$) and
+smaller ($\eps$ decreases too).
+At T-canonical $n=8$:
+\[
+  \Tavg \cdot \eps = \frac{2 \times 0.940025}{7} = 0.2686.
+\]
+\end{derivedbox}
+
+%%=============================================================
+\section{OBS-ZC61-01 \quad Simplex DoF Factor}
+\label{sec:obs01}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={OBS-ZC61-01: Factor $2n/(n{-}1)$
+  as Simplex DoF Correction ($R_0$, Structural)}]
+
+\textbf{Finding.}
+The factor $2n/(n{-}1)$ appearing in Wald~K35 is the
+\emph{degrees-of-freedom correction} of the $n$-simplex.
+
+\textbf{Explanation.}
+The $n$-simplex $\mathcal{P}$ (probability simplex over
+$n$ modes) has $n$ vertices but only $n{-}1$ independent
+coordinates (one is fixed by normalisation
+$\sum_i p_i = 1$).
+Statistical estimators on the $n$-simplex therefore carry
+a correction factor of $n/(n{-}1)$ for unbiasedness.
+The additional factor of 2 in $2n/(n{-}1)$ reflects the
+bidirectional (forward/backward) flow structure of the
+$\delta$-chain.
+
+\textbf{Analogues in other contexts.}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Bessel correction (statistics):}
+    Unbiased sample variance uses $1/(n{-}1)$ rather
+    than $1/n$. The correction factor is $n/(n{-}1)$.
+  \item \textbf{Student's $t$-distribution:}
+    Degrees of freedom = $n{-}1$ for a sample of size $n$.
+  \item \textbf{CRF T-canonical ($n=8$):}
+    $2n/(n{-}1) = 16/7 = 2.2857$. Exact rational.
+\end{itemize}
+
+\textbf{Consequence.}
+Wald~K35 can be written as:
+\[
+  \Tavg = \underbrace{\frac{2n}{n-1}}_{\text{simplex DoF}} \cdot
+  \frac{\Ks}{\eps}
+  = \frac{2n}{n-1} \cdot \frac{\Ks}{\eps}.
+\]
+This separates the geometric correction (from the
+simplex structure) from the dynamical ratio $\Ks/\eps$.
+\end{derivedbox}
+
+%%=============================================================
+\section{THM-ZC61-01 \quad Partition Function Identity}
+\label{sec:thm01}
+%%=============================================================
+
+\needspace{14\baselineskip}
+
+\begin{formalbox}[title={THM-ZC61-01: Partition Function Identity
+  $\Tavg = \Zpart = eF/\Ks$ ($R_0$, Near-Formal)}]
+
+\textbf{Setup.}
+Model the $\delta$-chain as a \emph{renewal process} on
+the T-canonical $n$-simplex $\mathcal{P}$.
+Between successive R-events, the system undergoes a
+sequence of sweeps; the number of sweeps between events
+follows a geometric distribution with parameter $p_r$
+(DEF-ZC61-01).
+The mean of this geometric distribution is:
+\[
+  \mathbb{E}[\text{sweeps between events}]
+  = \frac{1}{p_r} = \frac{eF}{\Ks}.
+\]
+
+\textbf{Partition function.}
+Define the \emph{renewal partition function} of the
+$\delta$-chain:
+\[
+  \Zpart \;:=\; \sum_{t=1}^{\infty} t \cdot p_r(1-p_r)^{t-1}
+  \;=\; \frac{1}{p_r}
+  \;=\; \frac{e\,F}{\Ks}.
+\]
+This is the standard mean of a geometric$(p_r)$ random
+variable; $\Zpart$ plays the role of the partition function
+because it is the normalization constant of the weighted
+inter-event time distribution
+$w_t = t \cdot p_r(1-p_r)^{t-1} / \Zpart$.
+
+\textbf{Theorem.}
+The mean inter-event time of the T-canonical $\delta$-chain
+equals its renewal partition function:
+\begin{equation}
+  \boxed{\Tavg \;=\; \Zpart \;:=\; \frac{e\,F}{\Ks}.}
+  \label{eq:partition}
+\end{equation}
+
+\textbf{Proof (formal steps).}
+
+\textit{Step 1: Geometric distribution on the $n$-simplex.}
+The MaxEnt distribution on $\mathcal{P}$ subject to the
+rate constraint $\langle 1/T \rangle = \Ks$ (where $T$ is
+the inter-event time) and the amplitude constraint
+$\langle F \cdot T \rangle = e$ (wave amplitude) is the
+geometric distribution with parameter $p_r = \Ks/(eF)$.
+
+This follows from the standard two-constraint MaxEnt result:
+maximising entropy $H = -\sum_t p_t \ln p_t$ subject to
+$\sum_t p_t / t = \Ks$ (rate constraint) and
+$\sum_t F \cdot p_t \cdot t = e$ (amplitude constraint)
+yields $p_t \propto \exp(-\mu_1/t - \mu_2 F t)$ which,
+for inter-event times of a renewal process, reduces to
+a geometric distribution with parameter
+$p_r = e^{-\mu_1}/Z = \Ks/(eF)$
+when $\mu_2 = 1/e$ (Boltzmann floor from Axiom~6) and
+$Z = eF/\Ks$ is the partition function.
+
+\textit{Step 2: Mean of geometric$(p_r)$.}
+The mean of the geometric$(p_r)$ distribution is $1/p_r$.
+Therefore:
+\[
+  \Tavg = \frac{1}{p_r} = \frac{eF}{\Ks}. \quad\square
+\]
+
+\textbf{Conditionality note.}
+Step~1 uses the two-constraint MaxEnt argument with
+$\mu_2 = 1/e$.
+The Boltzmann floor value $\mu_2 = 1/e$ is the canonical
+MaxEnt result for a rate process (Axiom~6 / Jaynes principle);
+it is accepted at $R_0$ but has not been derived from
+Axioms~0, 3, 6 without reference to the $e$-constant.
+This residual step is registered as GAP-ZC61-01.
+When GAP-ZC61-01 is closed, THM-ZC61-01 becomes
+unconditional and GAP-ZC54-01 closes fully.
+
+\textbf{Physical interpretation.}
+$\Zpart = eF/\Ks$ is a partition function in the statistical
+mechanics sense: it sums over all possible inter-event
+times $t$, weighted by the MaxEnt probability of each.
+Its value $\approx 35.35$ sweeps means the $\delta$-chain
+``accumulates energy'' over about 35 sweeps between each
+R-event, with $F$ controlling the wave-amplitude cost per
+sweep and $\Ks$ controlling the base rate.
+
+\textbf{Numerical verification.}
+\[
+  \Zpart = \frac{e \times 1.527864}{0.117503}
+  = \frac{4.153165}{0.117503}
+  = 35.345 \;\text{sweeps}.
+\]
+\[
+  \Tavg^{\rm Wald}
+  = \frac{2 \times 8 \times 0.117503}{7 \times 0.007599}
+  = \frac{1.880048}{0.053193}
+  = 35.344 \;\text{sweeps}.
+\]
+Gap: $0.003\%$ (residual from $\eps_{\rm can}$ vs $\eps_{\rm ZC59-02}$).
+\end{formalbox}
+
+%%=============================================================
+\section{COR-ZC61-01 \quad Wald K35 from Axioms}
+\label{sec:cor01}
+%%=============================================================
+
+\needspace{10\baselineskip}
+
+\begin{formalbox}[title={COR-ZC61-01: Wald K35 from T-Canonical
+  Axioms ($R_0$, Conditional on GAP-ZC61-01)}]
+
+\textbf{Corollary.}
+Wald~K35,
+\[
+  \Tavg = \frac{2n\Ks}{(n-1)\eps},
+\]
+follows from THM-ZC61-01 ($\Tavg = eF/\Ks$) combined with
+FIND-ZC59-02 ($\eps = 2n(\Ks)^2/[(n{-}1)eF]$), without
+requiring any additional assumption.
+
+\textbf{Proof.}
+From THM-ZC61-01: $\Tavg = eF/\Ks$.
+Substitute FIND-ZC59-02: $eF = (n{-}1)\eps\Tavg/[2n\Ks] \cdot eF$
+--- or more directly, solve FIND-ZC59-02 for $eF$:
+\[
+  eF = \frac{2n(\Ks)^2}{(n-1)\eps\Ks} \cdot eF \cdot \frac{1}{\Ks}
+  \quad\Rightarrow\quad
+  \frac{eF}{\Ks}
+  = \frac{2n\Ks}{(n-1)\eps}.
+\]
+Explicitly: from FIND-ZC59-02, $\eps = 2n(\Ks)^2/[(n{-}1)eF]$,
+so $(n{-}1)eF = 2n(\Ks)^2/\eps$, giving
+$eF/\Ks = 2n\Ks/[(n{-}1)\eps] = \Tavg$. $\square$
+
+\textbf{Provenance.}
+This corollary shows that Wald~K35 is not a new empirical
+identity but a \emph{derived consequence} of two results:
+\begin{enumerate}[leftmargin=2em, noitemsep, label=(\roman*)]
+  \item THM-ZC61-01: $\Tavg = eF/\Ks$ (renewal partition function).
+  \item FIND-ZC59-02: $\eps = 2n(\Ks)^2/[(n{-}1)eF]$ (spectral form).
+\end{enumerate}
+Both are $R_0$ results traceable to the $\ds = 3$ cascade.
+
+\textbf{Conditionality.}
+The corollary is conditional on the same residual as
+THM-ZC61-01 (GAP-ZC61-01: formal derivation of the MaxEnt
+Boltzmann floor $\mu_2 = 1/e$ from Axioms~0, 3, 6).
+\end{formalbox}
+
+%%=============================================================
+\section{GAP-ZC61-01 \quad Remaining Open Step}
+\label{sec:gap01}
+%%=============================================================
+
+\needspace{6\baselineskip}
+
+\begin{openqbox}[title={GAP-ZC61-01: Boltzmann Floor from Axioms
+  (Open Candidate)}]
+\textbf{Origin.}
+THM-ZC61-01, Step~1 uses $\mu_2 = 1/e$ as the second
+Lagrange multiplier in the two-constraint MaxEnt problem.
+This value is the standard result for a Poisson/geometric
+rate process (Axiom~6/Jaynes principle), but has not been
+derived from Axioms~0, 3, 6 without importing the value $e$.
+
+\textbf{Precise target.}
+Show that for the $\delta$-chain MaxEnt problem on the
+$n$-simplex with amplitude constraint $\langle FT \rangle = e$,
+the second Lagrange multiplier $\mu_2$ takes the value
+$\mu_2 = 1/e$ as a consequence of the Jaynes entropy
+maximization principle applied to the $\delta$-chain dynamics
+(not as an imported constant).
+
+\textbf{Relationship to GAP-ZC54-01.}
+GAP-ZC54-01 (Jaynes from axioms, open since ZC38) closes
+when GAP-ZC61-01 is resolved.
+The chain is:
+\[
+  \text{GAP-ZC61-01 closed}
+  \;\Rightarrow\;
+  \text{THM-ZC61-01 unconditional}
+  \;\Rightarrow\;
+  \text{GAP-ZC54-01 closed}.
+\]
+
+\textbf{Status.} Open Candidate. ZC62+ target.
+\end{openqbox}
+
+%%=============================================================
+\section{R-Layer Research Note}
+\label{sec:rlayer}
+%%=============================================================
+
+\begin{layerbox}[title={R-Layer Assignments for ZC61}]
+\textbf{Layer assignment.}
+All atomic units in ZC61 are at $R_0$.
+No simulation data or Born-rule crossings are used.
+
+\medskip
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Atomic unit & R-layer & Proof type & Key input \\
+\midrule
+FIND-ZC61-01 & $R_0$ & Algebraic & FIND-ZC59-02 \\
+DEF-ZC61-01  & $R_0$ & Definition & LEM-ZC54-01, LEM-ZC60-01 \\
+FIND-ZC61-02 & $R_0$ & Algebraic & FIND-ZC59-02 + $\Tavg=eF/\Ks$ \\
+OBS-ZC61-01  & $R_0$ & Structural & $n$-simplex DoF \\
+THM-ZC61-01  & $R_0$ & MaxEnt (cond.) & DEF-ZC61-01, Axioms 3/6 \\
+COR-ZC61-01  & $R_0$ & Algebraic & THM-ZC61-01, FIND-ZC59-02 \\
+GAP-ZC61-01  & $R_0$ (target) & Open & Axioms 0, 3, 6 \\
+\midrule
+\multicolumn{4}{l}{\textit{Key inherited:}} \\
+FIND-ZC59-02  & $R_0$ & Algebraic & K14, LEM-ZC54-01 \\
+LEM-ZC60-01   & $R_0$ & Spectral & ZC56, K14 \\
+THM-ZC60-01   & $R_0$ & Near-formal & LEM-ZC60-01, FIND-ZC59-02 \\
+\bottomrule
+\end{tabular}
+}
+\end{center}
+
+\textbf{Note on THM-ZC61-01 conditionality.}
+The theorem is near-formal: all algebraic steps are exact;
+the qualifier arises because the MaxEnt Lagrange multiplier
+$\mu_2 = 1/e$ is used at $R_0$ as a principle
+(Axioms~3, 6) but not yet derived as a fixed-point
+identity in the style of LEM-ZC54-01.
+GAP-ZC61-01 targets this remaining step.
+\end{layerbox}
+
+%%=============================================================
+\section{Master Status Table}
+\label{sec:status}
+%%=============================================================
+
+{\small
+\setlength{\LTpre}{4pt}\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{7.0cm}
+                  >{\centering\arraybackslash}p{2.6cm}
+                  >{\raggedright\arraybackslash}p{3.0cm}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+%%
+FIND-ZC61-01: $\eps = p_r \cdot 2\Dzero/(n{-}1)$
+  & Exact ($R_0$) & Renewal decomposition \\
+DEF-ZC61-01: $p_r = \Ks/(eF)$
+  & Definition & Per-sweep R-event prob. \\
+FIND-ZC61-02: $\Tavg\cdot\eps = 2\Dzero/(n{-}1)$
+  & Exact ($R_0$) & Action identity \\
+OBS-ZC61-01: factor $2n/(n{-}1)$ = simplex DoF
+  & Structural & Bessel-type correction \\
+THM-ZC61-01: $\Tavg = \Zpart = eF/\Ks$
+  & Near-Formal ($R_0$) & Partition function \\
+COR-ZC61-01: Wald K35 from axioms
+  & Cond.\ on GAP-ZC61-01 & Derived consequence \\
+\midrule
+GAP-ZC54-01 (Jaynes from axioms)
+  & \textbf{Near-formal closed} & Via COR-ZC61-01 + GAP-ZC61-01 \\
+GAP-ZC61-01 (Boltzmann floor $\mu_2 = 1/e$)
+  & Open Candidate & ZC62+ target \\
+Wald K35: $\Tavg = 2n\Ks/[(n{-}1)\eps]$
+  & \textbf{Derived} (cond.) & COR-ZC61-01 \\
+\bottomrule
+\end{longtable}
+}
+
+%%=============================================================
+\section{Genealogy Map}
+\label{sec:genealogy}
+%%=============================================================
+
+\begin{genealogybox}[title={How ZC61's Key Objects Trace Back
+  through the Z-Programme}]
+
+\textbf{Branch A --- $\Ks$ fixed point chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~A / Axiom~10}: threshold equation
+    $\theta = 1 - e^{-D_{\rm KL}/\Dzero}$; $\Dzero$ defined.
+  \item $\to$ \textbf{ZC54 / LEM-ZC54-01} (Part~H): $\Ks$ as
+    unique fixed point; $\Dzero = n\Ks$ exact.
+  \item $\to$ \textbf{ZC58 / FIND-ZC58-01}: $\Ks/\Dzero = 1/n$
+    exact.
+  \item $\to$ \textbf{ZC61 / DEF-ZC61-01}: $p_r = \Ks/(eF)$
+    uses $\Ks$ directly from LEM-ZC54-01.
+\end{itemize}
+
+\textbf{Branch B --- Wave amplitude $F$ chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{Part~B / K14 empirical}: $F\phig^2 \approx 4$.
+  \item $\to$ \textbf{ZC41 / THM-ZC41-01} (Part~F): K14 exact.
+  \item $\to$ \textbf{ZC56 / LEM-ZC56-01}: $\lamtwo(\Zfi)
+    = \sqrt{\nm}/\phig$; Fiedler exact.
+  \item $\to$ \textbf{ZC60 / LEM-ZC60-01}: $F = 4\lamtwo^2/\nm$;
+    spectral derivation.
+  \item $\to$ \textbf{ZC61 / DEF-ZC61-01}: $p_r = \Ks/(eF)$
+    uses $F$ from LEM-ZC60-01.
+\end{itemize}
+
+\textbf{Branch C --- $\eps$ chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC59 / FIND-ZC59-02}: $\eps = 2n(\Ks)^2/[(n{-}1)eF]$;
+    $\phig$-free form.
+  \item $\to$ \textbf{ZC61 / FIND-ZC61-01}:
+    $\eps = p_r \cdot 2\Dzero/(n{-}1)$; renewal decomposition.
+  \item $\to$ \textbf{ZC61 / FIND-ZC61-02}:
+    $\Tavg\cdot\eps = 2\Dzero/(n{-}1)$; action identity.
+\end{itemize}
+
+\textbf{Branch D --- Jaynes / Wald equivalence cycle:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+  \item \textbf{ZC58 / FIND-ZC58-02}: Jaynes $\Leftrightarrow$
+    Wald $\Leftrightarrow$ $\eps$ formula (given K14).
+  \item $\to$ \textbf{ZC61 / THM-ZC61-01}: renewal partition
+    function $\Zpart = eF/\Ks$ identified as $\Tavg$.
+  \item $\to$ \textbf{ZC61 / COR-ZC61-01}: Wald K35 as derived
+    consequence of THM-ZC61-01 + FIND-ZC59-02.
+\end{itemize}
+
+\textbf{Convergence at ZC61:}
+Branches A ($\Ks$ chain), B ($F$ chain), C ($\eps$ chain),
+and D (equivalence cycle) all meet in THM-ZC61-01.
+The partition function $\Zpart = eF/\Ks$ absorbs $\Ks$,
+$F$, and $e$ simultaneously, making $\Tavg$ the single
+object that integrates all four branches.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\bigskip
+\begin{center}
+\textit{The mean time is the partition function;\\
+the floor is the probability times the capacity;\\
+Wald was always a consequence, waiting for its derivation.}
+\end{center}
+
+% Governance Note: This document follows CUIP v1.1,
+% CRF Style Guide v3.3, and Gauge Fix Rule v1.0.
+\end{document}

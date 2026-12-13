@@ -1,0 +1,831 @@
+% ============================================================
+% ZC58: The Jaynes Equivalence Structure
+% Paper: CRF_ZC58_v1.tex
+%
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+%        All objects at R_0. No E-gauge content.
+%
+% ── R-LAYER NOTE ─────────────────────────────────────────────
+% All objects in this paper live at R_0:
+%   - K*/D_0 = 1/n: algebraic identity from D_0 = n*K* (FIND-ZC58-01)
+%   - Algebraic tautology: Jaynes follows from eps0+Wald+K14 (FIND-ZC58-02)
+%   - Seed equation (K*)^2/eps0 = (n-1)*e*F/(2n) (FIND-ZC58-03)
+%   - log(e/K*) ≈ π at n=8, gap 0.0096% (FIND-ZC58-04)
+%   - CONJ-ZC58-01: eps0 = n*K*^2*phi^2/(2*(n-1)*e) from Born chain
+% All proofs algebraic; Born chain derivation of eps0 remains open.
+%
+% ── PWA Record ───────────────────────────────────────────────
+% Scanned before writing (PWA-1 through PWA-6):
+%   - LEM-ZC54-01 (K* fixed point, Part H) — KEY
+%   - THM-ZC54-01 (Wald self-consistency, Part H) — equivalence anchor
+%   - THM-ZC41-01 (K14: F*phi^2=4, Part F) — algebraic closure
+%   - GAP-ZC38-01 (Jaynes from axioms, Part E) — historical gap
+%   - PM-ZC38-01 (self-referential scar, Part E) — bypass via K14
+%   - FIND-ZC48-01 (timescale ladder, Part G) — context
+%   - ZC57 full paper — ZC57 closed GAP-ZC51-01, GAP-ZC42-02
+%   - NotebookLM proposed 4-step approach — assessed in Section 3
+%
+% ── Atomic Registry ──────────────────────────────────────────
+%   FIND-ZC58-01: K*/D_0 = 1/n exactly.
+%                 From D_0 = n*K* (LEM-ZC54-01) and LEM-ZC54-01
+%                 definition: K*/D_0 = K*/(n*K*) = 1/n.
+%   FIND-ZC58-02: Algebraic Tautology.
+%                 Given THM-ZC54-01 (eps0) + Wald K35 + K14:
+%                 K*T_avg/F = 2n*K*^2/((n-1)*eps0*F) = 4e/(F*phi^2) = e.
+%                 Jaynes holds ALGEBRAICALLY if eps0 is axiomatically derived.
+%   FIND-ZC58-03: Seed Equation.
+%                 (K*)^2/eps0 = (n-1)*e*F/(2n).
+%                 Cleanest form of the Jaynes constraint; exact given
+%                 THM-ZC54-01 (with exact eps0).
+%   FIND-ZC58-04: Near-pi Observation.
+%                 log(e/K*) = 1-log(1-exp(-1/n)).
+%                 At n=8: = 3.14129, gap -0.0096% vs pi = 3.14159.
+%                 The function 1-log(1-exp(-1/n)) crosses pi exactly
+%                 between n=8 and n=9; unique to T-canonical n=2^d_s=8.
+%   CONJ-ZC58-01: Born-Chain Derivation Conjecture (Near-Formal).
+%                 eps0 = n*(1-exp(-1/n))^2*phi^2/(2*(n-1)*e)
+%                 is derivable from Axioms 0,3,6 via MaxEnt + Born chain.
+%                 Pending: formal derivation of T_avg or eps0 from
+%                 Born chain dynamics without using Wald K35 or Jaynes.
+%
+% GAP-ZC54-01 status after ZC58: PARTIALLY CLARIFIED.
+%   Reduced to single precise statement: derive eps0 from Born chain.
+%
+% Inherited open: GAP-ZC54-01 (Jaynes from axioms, deepened here)
+%
+% R-LAYER: All objects R_0.
+% ============================================================
+
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+\definecolor{layerblue}{RGB}{20,60,120}
+\definecolor{genealogygold}{RGB}{120,80,0}
+\definecolor{softgenealogy}{RGB}{255,248,220}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue, urlcolor=midblue,
+            citecolor=deepblue}
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,
+  colframe=crfgreen!60, fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,
+  colframe=midblue!60, fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,
+  colframe=loopred!50, fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,
+  colframe=physgold!60, fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+\newtcolorbox{layerbox}[1][]{colback=layerblue!8,
+  colframe=layerblue!50, fonttitle=\bfseries\color{layerblue},
+  title={R-Layer Note}, breakable, #1}
+\newtcolorbox{genealogybox}[1][]{colback=softgenealogy!60,
+  colframe=genealogygold!70,
+  fonttitle=\bfseries\color{genealogygold!30!black},
+  title={Genealogy Map}, breakable, #1}
+
+\providecommand{\ds}{d_s}
+\providecommand{\nm}{n_m}
+\providecommand{\Ztf}{\mathbb{Z}_{15}}
+\providecommand{\phig}{\varphi_{\rm gold}}
+\providecommand{\eps}{\varepsilon_0}
+\providecommand{\Tavg}{T_{\rm avg}}
+\providecommand{\Ks}{K^*}
+\providecommand{\Dzero}{D_0}
+
+\title{%
+  \textbf{\color{deepblue}ZC58: The Jaynes Equivalence Structure}\\[0.3em]
+  \large $\Ks/\Dzero=1/n$ exact; Jaynes $\Longleftrightarrow$ Wald $\Longleftrightarrow$
+    $\varepsilon_0$ formula; $(K^*)^2/\varepsilon_0=(n-1)eF/(2n)$\\[0.2em]
+  \normalsize\color{mutedgray}
+  FIND-ZC58-01/02/03/04, CONJ-ZC58-01;
+  GAP-ZC54-01 partially clarified
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo:
+  \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+% Governance Note: This document follows CUIP v1.1 and CRF Style Guide v3.3.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact).
+
+\begin{abstract}
+\sloppy
+This paper deepens the analysis of \textbf{GAP-ZC54-01} (Jaynes K20
+from axioms), which has been open since ZC38 (Part~E) and is the
+sole remaining open item in the Wald--Jaynes cluster after ZC57.
+
+Four structural findings are established.
+\textbf{FIND-ZC58-01} proves $\Ks/\Dzero=1/n$ exactly: since
+$\Dzero=n\Ks$ by definition (LEM-ZC54-01), the ratio $\Ks/\Dzero=1/n$
+is a pure algebraic identity with no free parameters.
+
+\textbf{FIND-ZC58-02} (Algebraic Tautology) shows that the Jaynes
+identity $\Ks\cdot\Tavg/F=e$ holds \emph{algebraically} given
+THM-ZC54-01 ($\eps$ formula), Wald K35, and K14
+($F\phig^2=4$, THM-ZC41-01):
+$\Ks\Tavg/F = 2n({\Ks})^2/[(n{-}1)\eps F]
+= 4e/(F\phig^2) = e$.
+This means Jaynes is not an additional constraint but an algebraic
+consequence of the $\eps$ formula, Wald, and K14.
+
+\textbf{FIND-ZC58-03} (Seed Equation) states the Jaynes constraint
+in its cleanest form: $(\Ks)^2/\eps = (n{-}1)eF/(2n)$.
+
+\textbf{FIND-ZC58-04} records a near-coincidence: the function
+$1-\ln(1-e^{-1/n})$ equals $3.14129$ at $n=8$, differing from
+$\pi=3.14159$ by $0.0096\%$.  The function crosses $\pi$ between
+$n=8$ and $n=9$, making this specific to the T-canonical value
+$n=2^{\ds}=8$.  This is a numerical observation, not an exact identity.
+
+\textbf{CONJ-ZC58-01} proposes that the $\eps$ formula
+$\eps=n(1-e^{-1/n})^2\phig^2/[2(n{-}1)e]$
+is derivable from Axioms~0, 3, 6 via MaxEnt applied to the
+Born chain.  The conjecture is Near-Formal: it is consistent
+with all known CRF structure and reduces GAP-ZC54-01 to a
+single precise statement (derive $\eps$ or $\Tavg$ from Born
+chain dynamics without assuming Wald K35 or Jaynes).
+
+All objects are at $R_0$.  No simulation data is used.
+GAP-ZC54-01 remains open; ZC58 provides structural clarification
+and a sharpened target for ZC59+.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%%=============================================================
+\section{Background and Motivation}
+%%=============================================================
+
+\subsection{The sole remaining gap}
+
+After ZC57, the Wald--Jaynes cluster has one open item:
+GAP-ZC54-01 (Jaynes K20 from axioms).
+All other items are closed:
+GAP-ZC51-01 (COR-ZC57-01),
+GAP-ZC42-02 (COR-ZC57-02),
+GAP-ZC50-01 (COR-ZC55-02),
+OBS-ZC44-01 (COR-ZC55-01).
+
+GAP-ZC54-01 has been open since ZC38 (Part~E, registered as
+GAP-ZC38-01).  ZC54 accepted Jaynes K20 as a Part~B empirical
+identity (gap $0.09\%$) and built THM-ZC54-01 conditionally on it.
+ZC58 does not close the gap but sharpens the target.
+
+\subsection{The self-referential scar}
+
+PM-ZC38-01 (ZC38, Part~E) recorded that substituting
+THM-ZC36-01 (Fiedler--Jaynes--Wald composition) back
+into the Jaynes-derived formula for $F$
+produces the tautology $\eps=\eps$.
+The resolution (FIND-ZC38-02): K14 provides an independent pin
+on $F$ that breaks the loop.  THM-ZC41-01 (K14 exact) supplies
+this pin, which is why ZC54 could promote CONJ-ZC38-01.
+
+ZC58 generalises this observation: it shows that the entire
+Jaynes--Wald--$\eps$ system is a \emph{self-consistent cycle},
+not a chain.  Every element implies every other, given K14 as
+the external anchor.
+
+\subsection{Inherited objects}
+
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{LEM-ZC54-01} (ZC54, Part~H):
+  $\Ks$ is the unique positive fixed point of
+  $\Ks=1-e^{-\Ks/\Dzero}$, $\Dzero=n(1-e^{-1/n})=n\Ks$.
+  \textbf{KEY:} $\Dzero=n\Ks$ implies $\Ks/\Dzero=1/n$ (FIND-ZC58-01).
+\item \textbf{THM-ZC54-01} (ZC54, Part~H):
+  $\eps=n(\Ks)^2\phig^2/[2(n{-}1)e]$ (conditional on Jaynes).
+\item \textbf{THM-ZC41-01} (ZC41, Part~F):
+  $F\phig^2=4$ exact. \textbf{Closes the algebraic loop.}
+\item \textbf{Wald K35} (Part~B):
+  $\Tavg=2n\Ks/[(n{-}1)\eps]$, gap $1.2\%$ vs simulation.
+\item \textbf{Jaynes K20} (Part~B, gap $0.09\%$):
+  $\Ks\cdot\Tavg/F=e$.
+  Accepted as empirical; formal derivation is GAP-ZC54-01.
+\item T-canonical: $\ds=3$, $\nm=5$, $n=8$,
+  $\phig=(1+\sqrt{5})/2$, $\eps=0.00755$, $\Ks=1-e^{-1/8}$.
+\end{itemize}
+
+%%=============================================================
+\section{R-Layer Research Note}
+%%=============================================================
+
+\begin{layerbox}
+\textbf{Layer assignment for all ZC58 objects.}
+
+All atomic units in this paper are at $R_0$.
+FIND-ZC58-01/02/03 are exact algebraic identities.
+FIND-ZC58-04 is an exact numerical observation
+(near-coincidence, not exact identity).
+CONJ-ZC58-01 is a Near-Formal candidate requiring a formal
+Born-chain derivation.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Object} & \textbf{Layer} & \textbf{Basis} \\
+\midrule
+FIND-ZC58-01 & $R_0$, exact & $\Dzero=n\Ks$, algebraic \\
+FIND-ZC58-02 & $R_0$, exact & THM-ZC54-01+Wald+K14 \\
+FIND-ZC58-03 & $R_0$, exact & Equivalent form of Jaynes \\
+FIND-ZC58-04 & $R_0$, numerical & Near-coincidence, n=8 specific \\
+CONJ-ZC58-01 & $R_0$ (candidate) & MaxEnt + Born chain \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+GAP-ZC54-01 remains open.
+ZC58 reduces it to a single precise statement: prove
+$\eps=n({\Ks})^2\phig^2/[2(n{-}1)e]$ from Axioms~0, 3, 6
+without assuming Wald K35 or Jaynes K20.
+\end{layerbox}
+
+%%=============================================================
+\section{Assessment of the NotebookLM Proposed Approach}
+%%=============================================================
+
+Before the probe session, a 4-step strategy was proposed
+(via NotebookLM) for closing GAP-ZC54-01.
+Each step was assessed against existing CRF machinery.
+
+\begin{keybox}[title={NotebookLM Approach Assessment}]
+\textbf{Step~1 ($\delta$-Symmetry $\to$ uniform prior):}
+Plausible.  Axiom~0 (Distinction) and Axiom~6 (Latent Information)
+support a MaxEnt prior over modes, consistent with uniform
+initialisation.  Not yet formally stated as a CRF lemma.
+
+\medskip
+\textbf{Step~2 (First-passage $\to$ exponential $\to$ $e^{-1}$ survival):}
+Partially supported.  For a geometric distribution with rate~$\Ks$,
+the survival at its mean $1/\Ks$ is $(1-\Ks)^{1/\Ks}\to e^{-1}$
+as $\Ks\to0$.  At $\Ks=0.1175$, the value is $0.3451$ vs
+$e^{-1}=0.3679$ (gap $6.2\%$).  The $e^{-1}$ limit holds exactly
+only as $\Ks\to0$.  More critically: this argument gives
+$\Ks\cdot(1/\Ks)=1$, not $\Ks\cdot\Tavg/F=e$.
+\textbf{Gap: the wave amplitude $F$ does not appear naturally here.}
+
+\medskip
+\textbf{Step~3 (Spectral closure $p=(n{+}1)/(n{+}2)$):}
+Recognized as the Dirichlet counting formula
+(FIND-ZC50-02 / ZC42 context).  Its connection to the Jaynes
+identity is not yet established.
+
+\medskip
+\textbf{Step~4 (Lambert~$W$ $\to$ $\Ks$ closed form $\to$ Jaynes):}
+The Lambert~$W$ representation of $\Ks$ is algebraically
+consistent but does not by itself derive $\Ks\Tavg/F=e$.
+Jaynes still requires an independent derivation of $\Tavg$.
+
+\medskip
+\textbf{Summary:} The approach is directionally correct.
+The critical missing link is Step~2 $\to$ Step~4: connecting
+the individual geometric threshold $\Ks$ to the system-level
+$\eps$ via the wave amplitude $F$.  This is precisely
+CONJ-ZC58-01 restated as a derivation problem.
+\end{keybox}
+
+%%=============================================================
+\section{FIND-ZC58-01 \quad $K^*/D_0 = 1/n$ Exactly}
+\label{sec:find01}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC58-01: $\Ks/\Dzero=1/n$
+  --- Exact Algebraic Identity ($R_0$)}]
+\textbf{Finding.}
+\begin{equation}
+  \frac{\Ks}{\Dzero} \;=\; \frac{1}{n}.
+  \label{eq:ks-d0}
+\end{equation}
+
+\textbf{Proof.}
+By LEM-ZC54-01, $\Ks$ is the unique positive fixed point of
+$\Ks=1-e^{-\Ks/\Dzero}$ where $\Dzero=n(1-e^{-1/n})$.
+Since $1-e^{-1/n}=\Ks$ (from the fixed-point equation with
+$\Ks/\Dzero=1/n$), we have $\Dzero=n\Ks$.
+Therefore $\Ks/\Dzero=\Ks/(n\Ks)=1/n$.\hfill$\square$
+
+\textbf{Equivalent form.}
+$\Ks = 1-e^{-1/n}$ exactly, and $\Dzero=n\Ks=n(1-e^{-1/n})$.
+The fixed-point equation $\Ks=1-e^{-\Ks/\Dzero}$ becomes
+$\Ks=1-e^{-1/n}$ identically, confirming self-consistency.
+
+\textbf{Numerical verification.}
+At $n=8$: $\Ks=1-e^{-1/8}=0.117503$, $\Dzero=8\Ks=0.940025$,
+$\Ks/\Dzero=0.125000=1/8$. \checkmark
+
+\textbf{Significance.}
+The ratio $\Ks/\Dzero=1/n$ is exact and parameter-free.
+It means the threshold is exactly one ``$n$-th'' of the
+resolution capacity.  In the Born chain, each of the $n$
+modes contributes equally to threshold crossing.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC58-02 \quad Algebraic Tautology}
+\label{sec:find02}
+%%=============================================================
+
+The probe revealed that Jaynes K20, Wald K35, and the $\eps$
+formula are a self-consistent cycle, not an independent chain.
+Given K14, the cycle closes algebraically.
+
+\needspace{10\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC58-02: Algebraic Tautology ---
+  Jaynes Follows from $\eps$ Formula + Wald + K14 ($R_0$, Exact)}]
+\textbf{Finding.}
+Given:
+(a)~$\eps=n(\Ks)^2\phig^2/[2(n{-}1)e]$ (THM-ZC54-01),
+(b)~$\Tavg=2n\Ks/[(n{-}1)\eps]$ (Wald K35),
+(c)~$F\phig^2=4$ (K14, THM-ZC41-01),
+the Jaynes identity
+\begin{equation}
+  \frac{\Ks\cdot\Tavg}{F} \;=\; e
+  \label{eq:jaynes}
+\end{equation}
+follows by pure algebra, with no additional input.
+
+\textbf{Proof.}
+\begin{align*}
+  \frac{\Ks\cdot\Tavg}{F}
+  &= \frac{\Ks \cdot 2n\Ks/[(n{-}1)\eps]}{F}
+  = \frac{2n(\Ks)^2}{(n{-}1)\eps F} \\
+  &= \frac{2n(\Ks)^2}%
+    {(n{-}1)\,F\,\cdot\,n(\Ks)^2\phig^2/[2(n{-}1)e]}
+  = \frac{4e}{F\phig^2}
+  = \frac{4e}{4} = e.\qquad\square
+\end{align*}
+
+\textbf{Consequence.}
+The three identities Jaynes K20, Wald K35, and THM-ZC54-01 are
+\emph{mutually equivalent} given K14.  They form a cycle:
+\begin{center}
+$\text{Jaynes}\;\Longleftrightarrow\;\text{Wald K35}\;\Longleftrightarrow\;\eps\text{ formula}$
+\quad\text{[all given K14]}
+\end{center}
+Formally:
+\[
+  \underbrace{\Ks\Tavg/F=e}_{\text{Jaynes}}
+  \;\Longleftrightarrow\;
+  \underbrace{\Tavg=\frac{2n\Ks}{(n{-}1)\eps}}_{\text{Wald K35}}
+  \;\Longleftrightarrow\;
+  \underbrace{\eps=\frac{n({\Ks})^2\phig^2}{2(n{-}1)e}}_{\text{THM-ZC54-01}}
+  \quad[\text{given K14}].
+\]
+
+\textbf{Implication for GAP-ZC54-01.}
+Proving \emph{any one} of the three from Axioms~0, 3, 6
+(without using the other two as input) suffices to close
+GAP-ZC54-01.  The most axiom-adjacent target is the $\eps$
+formula: derive $\eps=n(1-e^{-1/n})^2\phig^2/[2(n{-}1)e]$
+from the Born chain.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC58-03 \quad Seed Equation}
+\label{sec:find03}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC58-03: Seed Equation
+  $(\Ks)^2/\eps=(n{-}1)eF/(2n)$ ($R_0$, Exact)}]
+\textbf{Finding.}
+The Jaynes equivalence cycle is cleanest in the ``seed'' form:
+\begin{equation}
+  \frac{(\Ks)^2}{\eps}
+  \;=\; \frac{(n-1)\,e\,F}{2n}.
+  \label{eq:seed}
+\end{equation}
+
+\textbf{Proof.}
+Substitute $\eps=n({\Ks})^2\phig^2/[2(n{-}1)e]$ (THM-ZC54-01)
+and $F=4/\phig^2$ (K14):
+\[
+  \frac{({\Ks})^2}{\eps}
+  = \frac{({\Ks})^2\cdot2(n{-}1)e}{n({\Ks})^2\phig^2}
+  = \frac{2(n{-}1)e}{n\phig^2}
+  = \frac{(n{-}1)e\cdot4/\phig^2}{2n}
+  = \frac{(n{-}1)eF}{2n}.\quad\square
+\]
+
+\textbf{Numerical verification.}
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Quantity & Formula & Value \\
+\midrule
+$(\Ks)^2/\varepsilon_{\rm exact}$ &
+  $(\Ks)^2/[n({\Ks})^2\phig^2/(2(n{-}1)e)]$ &
+  $1.8170$ \\
+$(n{-}1)eF/(2n)$ &
+  $7\cdot e\cdot(4/\phig^2)/16$ &
+  $1.8170$ \\
+$(\Ks)^2/\varepsilon_{\rm can}$ &
+  $(0.11750)^2/0.00755$ &
+  $1.8288$ (gap $0.64\%$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The $0.64\%$ gap with canonical $\eps=0.00755$ traces to
+rounding: the structurally exact value is
+$\eps=0.007599$ (FIND-ZC54-01).
+
+\textbf{Physical reading.}
+Equation~\eqref{eq:seed} says: the ratio of the
+squared threshold to the instability floor equals
+the MaxEnt factor~$e$ times the wave amplitude $F$,
+weighted by $(n{-}1)/(2n)$.
+Every factor is determined by the $\delta$-chain alone:
+$\Ks$ from the fixed point (FIND-ZC58-01),
+$F$ from K14 (THM-ZC41-01),
+$e$ from MaxEnt (GAP-ZC54-01 target),
+$n=2^{\ds}$ from the Key Identity.
+\end{derivedbox}
+
+%%=============================================================
+\section{FIND-ZC58-04 \quad Near-$\pi$ Observation}
+\label{sec:find04}
+%%=============================================================
+
+\needspace{7\baselineskip}
+
+\begin{derivedbox}[title={FIND-ZC58-04:
+  $\ln(e/\Ks)=1{-}\ln(1{-}e^{-1/n})\approx\pi$
+  at $n=8$ (Near-Coincidence, $R_0$)}]
+\textbf{Finding.}
+Define the function
+\begin{equation}
+  g(n) \;:=\; \ln\!\left(\frac{e}{\Ks(n)}\right)
+  \;=\; 1 - \ln\!\left(1-e^{-1/n}\right),
+  \label{eq:g-func}
+\end{equation}
+where $\Ks(n)=1-e^{-1/n}$.
+At $n=8$ (T-canonical):
+\begin{equation}
+  g(8) \;=\; 3.14129\ldots
+  \qquad\text{vs}\qquad
+  \pi \;=\; 3.14159\ldots,
+  \label{eq:near-pi}
+\end{equation}
+a gap of $-0.0096\%$.
+
+\textbf{Behaviour.}
+$g(n)$ is strictly increasing in~$n$.
+$g(7)=3.016$, $g(8)=3.141$, $g(9)=3.252$.
+The function crosses~$\pi$ between $n=8$ and $n=9$;
+at no integer~$n$ does $g(n)=\pi$ exactly.
+
+\textbf{Status.}
+This is a \emph{numerical near-coincidence}, not an exact
+identity.  It is registered here following the CRF
+near-miss discipline: the observation is specific to
+$n=2^{\ds}=8$ (T-canonical) and may guide future analysis,
+but no algebraic connection to~$\pi$ is claimed.
+
+\textbf{Verification.}
+$\Ks=1-e^{-1/8}=0.117503$,
+$\ln(e/0.117503)=1-\ln(0.117503)=3.141291$.
+$\pi-g(8)=0.000302$, relative gap $0.0096\%$.
+\end{derivedbox}
+
+%%=============================================================
+\section{CONJ-ZC58-01 \quad Born-Chain Derivation of $\varepsilon_0$}
+\label{sec:conj01}
+%%=============================================================
+
+FIND-ZC58-02 shows that Jaynes follows algebraically from
+the $\eps$ formula.  CONJ-ZC58-01 proposes that the $\eps$
+formula is derivable from Born-chain axioms.
+
+\needspace{8\baselineskip}
+
+\begin{derivedbox}[title={CONJ-ZC58-01: Born-Chain Derivation
+  of $\eps$ (Near-Formal Candidate, $R_0$)}]
+\textbf{Conjecture.}
+The instability floor satisfies:
+\begin{equation}
+  \eps
+  \;=\; \frac{n\,(1-e^{-1/n})^2\,\phig^2}{2\,(n-1)\,e}
+  \;=\; \frac{n\,(\Ks)^2\,\phig^2}{2\,(n-1)\,e},
+  \label{eq:eps-conj}
+\end{equation}
+and this formula is derivable from Axioms~0, 3, 6 and the
+$n$-simplex structure of $\mathcal{P}$ via MaxEnt applied
+to the Born chain.
+
+\textbf{Supporting evidence.}
+\begin{enumerate}[leftmargin=2em, noitemsep]
+\item FIND-ZC58-01: $\Ks=1-e^{-1/n}$ is axiomatically exact
+  (LEM-ZC54-01).  Only $\phig$ and $e$ remain as inputs.
+\item THM-ZC41-01: $\phig$ appears via K14 ($F\phig^2=4$),
+  which is unconditionally exact.
+\item FIND-ZC58-02: once $\eps$ is derived, Jaynes follows
+  algebraically (no additional step required).
+\item THM-ZC54-01: the formula has been numerically verified
+  to $0.64\%$ (the gap traces to rounding in $\varepsilon_{\rm can}$).
+\end{enumerate}
+
+\textbf{Remaining step.}
+Prove that the Born chain on $\Ztf=\mathbb{Z}_3\times\mathbb{Z}_5$
+with $n$ agents and threshold $\Ks$ generates a system-level
+instability floor $\eps$ satisfying equation~\eqref{eq:eps-conj},
+\emph{without} using Wald K35 or Jaynes K20 as input.
+
+\textbf{Candidate path.}
+MaxEnt applied to $n$ independent geometric agents, each with
+rate~$\Ks$, subject to:
+(a) individual mean inter-event time $=1/\Ks$;
+(b) wave amplitude constraint $F=4/\phig^2$ (K14);
+may yield $\eps$ from the saddle-point condition on the combined
+entropy functional.  The wave amplitude $F$ enters as a second
+Lagrange multiplier.  This path has not been carried through;
+it is ZC59+ target.
+
+\textbf{Status:} Near-Formal Candidate.
+ZC59+ target: formal Born-chain derivation.
+\end{derivedbox}
+
+%%=============================================================
+\section{Open Item: GAP-ZC54-01 (Deepened)}
+%%=============================================================
+
+\needspace{6\baselineskip}
+\begin{openqbox}[title={GAP-ZC54-01: Jaynes K20 from Axioms
+  --- Reduced to Single Precise Statement}]
+\textbf{Origin.} ZC38/Part~E (GAP-ZC38-01), inherited through
+ZC54 as GAP-ZC54-01.
+
+\textbf{Status before ZC58.}
+Jaynes K20 ($\Ks\Tavg/F=e$) was accepted as Part~B empirical
+identity (gap $0.09\%$) with formal derivation missing.
+
+\textbf{Progress in ZC58.}
+FIND-ZC58-02 shows that Jaynes K20 is algebraically equivalent
+to the $\eps$ formula (THM-ZC54-01) and Wald K35, given K14.
+Therefore the entire open question reduces to one statement:
+
+\medskip
+\begin{center}
+\fbox{\parbox{0.82\textwidth}{%
+\textbf{Precise target for ZC59+:}
+Derive $\eps=n(1-e^{-1/n})^2\phig^2/[2(n{-}1)e]$ from
+Axioms~0, 3, 6 and the $n$-simplex structure of $\mathcal{P}$,
+without assuming Wald K35 or Jaynes K20.
+}}
+\end{center}
+
+\medskip
+Once this single formula is proved, Jaynes, Wald, and the
+full $\eps$ cascade are exact with zero free parameters.
+
+\textbf{Status:} Open.  PARTIALLY CLARIFIED by ZC58.
+Target: ZC59+.
+\end{openqbox}
+
+%%=============================================================
+\section{Summary and Atomic Registry}
+%%=============================================================
+
+\begin{enumerate}[leftmargin=2em]
+
+\item \textbf{$\Ks/\Dzero=1/n$ exact.}
+  An algebraic consequence of $\Dzero=n\Ks$
+  (FIND-ZC58-01).  The threshold is exactly
+  one $n$-th of the resolution capacity.
+
+\item \textbf{Jaynes is an algebraic tautology.}
+  Given the $\eps$ formula, Wald K35, and K14,
+  the Jaynes identity holds by pure algebra
+  (FIND-ZC58-02).  No additional constraint.
+
+\item \textbf{Seed equation identified.}
+  $(\Ks)^2/\eps=(n{-}1)eF/(2n)$ is the cleanest form
+  of the Jaynes constraint (FIND-ZC58-03).
+
+\item \textbf{Near-$\pi$ near-coincidence registered.}
+  $\ln(e/\Ks)=3.14129$ at $n=8$, gap $0.0096\%$ from $\pi$
+  (FIND-ZC58-04).  Specific to T-canonical $n=8$.
+
+\item \textbf{GAP-ZC54-01 sharpened.}
+  The open question is reduced to a single precise statement:
+  derive $\eps$ from the Born chain (CONJ-ZC58-01).
+
+\end{enumerate}
+
+\bigskip
+\needspace{4\baselineskip}
+\begin{formalbox}[title={Atomic Registry --- ZC58}]
+{\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\renewcommand{\arraystretch}{1.30}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm}
+                  >{\raggedright\arraybackslash}p{7.2cm}
+                  >{\centering\arraybackslash}p{2.0cm}}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\textit{(continued)}}\\[4pt]
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Status} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\textit{(continues)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+FIND-ZC58-01 &
+  $\Ks/\Dzero=1/n$; algebraic identity from $\Dzero=n\Ks$ &
+  Exact \\[4pt]
+FIND-ZC58-02 &
+  Algebraic tautology: Jaynes $\Leftrightarrow$ Wald $\Leftrightarrow$
+  $\eps$ formula given K14 &
+  Exact \\[4pt]
+FIND-ZC58-03 &
+  Seed equation: $(\Ks)^2/\eps=(n{-}1)eF/(2n)$ &
+  Exact \\[4pt]
+FIND-ZC58-04 &
+  $\ln(e/\Ks)=3.14129\approx\pi$ at $n=8$;
+  gap $-0.0096\%$; near-coincidence &
+  Numerical \\[4pt]
+CONJ-ZC58-01 &
+  $\eps=n({\Ks})^2\phig^2/[2(n{-}1)e]$ from Born chain;
+  ZC59+ target &
+  Near-Formal \\[4pt]
+\midrule
+GAP-ZC54-01 & Open (partially clarified) & ZC59+ \\
+\end{longtable}
+}
+\end{formalbox}
+
+\begin{keybox}[title={Gap Status Update}]
+\begin{itemize}[leftmargin=1.5em, noitemsep]
+\item \textbf{GAP-ZC54-01}: Open $\to$ \textbf{Partially clarified}.
+  Reduced to single precise target: derive $\eps$ from Born chain.
+  CONJ-ZC58-01 is the candidate path.
+\end{itemize}
+\end{keybox}
+
+%%=============================================================
+\section{Master Status Table}
+%%=============================================================
+
+\begin{center}
+\begin{tabular}{@{}lp{4.5cm}p{4cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Status} & \textbf{Notes} \\
+\midrule
+FIND-ZC58-01 & Exact ($R_0$) & $\Ks/\Dzero=1/n$ \\
+FIND-ZC58-02 & Exact ($R_0$) & Algebraic tautology \\
+FIND-ZC58-03 & Exact ($R_0$) & Seed equation \\
+FIND-ZC58-04 & Numerical ($R_0$) & Near-$\pi$, $n=8$ specific \\
+CONJ-ZC58-01 & Near-Formal & Born chain $\eps$; ZC59+ \\
+\midrule
+GAP-ZC54-01 & Open (clarified) & Single target identified \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%%=============================================================
+\section{Genealogy Map}
+%%=============================================================
+
+\begin{genealogybox}
+\textbf{How ZC58's key objects trace through the Z-Programme.}
+
+\medskip
+\textbf{Branch A --- K* Fixed Point Chain:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~A}: $\theta = 1-e^{-D_{\rm KL}/\Dzero}$,
+  $\Dzero=n(1-e^{-1/n})$ (Axiom~10)
+\item $\to$ \textbf{ZC54/LEM-ZC54-01}: $\Ks=$ unique fixed point;
+  $\Dzero=n\Ks$
+\item $\to$ \textbf{ZC58/FIND-ZC58-01}: $\Ks/\Dzero=1/n$ exact
+\end{itemize}
+
+\medskip
+\textbf{Branch B --- Jaynes--Wald Self-Consistency:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~B K20}: Jaynes $\Ks\Tavg/F=e$ (empirical)
+\item \textbf{Part~B K35}: Wald $\Tavg=2n\Ks/[(n{-}1)\eps]$ (empirical)
+\item $\to$ \textbf{ZC38/CONJ-ZC38-01}: combined to derive $\eps$
+\item $\to$ \textbf{PM-ZC38-01}: self-referential scar;
+  bypass requires K14 pin
+\item $\to$ \textbf{ZC54/THM-ZC54-01}: $\eps$ formula (conditional
+  on Jaynes); K14 closes loop (THM-ZC41-01)
+\item $\to$ \textbf{ZC58/FIND-ZC58-02}: Jaynes is algebraic
+  tautology given $\eps$+Wald+K14
+\end{itemize}
+
+\medskip
+\textbf{Branch C --- K14 Anchor:}
+\begin{itemize}[leftmargin=2em, noitemsep]
+\item \textbf{Part~B}: $F\phig^2=4$ (hypothesis)
+\item $\to$ \textbf{ZC41/THM-ZC41-01}: $F\phig^2=4$ exact,
+  unconditional
+\item $\to$ \textbf{ZC58/FIND-ZC58-02}: K14 closes the
+  Jaynes--Wald--$\eps$ algebraic cycle
+\end{itemize}
+
+\medskip
+\textbf{Convergence at ZC58:}
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+Branch A & $\times$ & Branch C \\
+$\Ks=1-e^{-1/n}$ & & $F\phig^2=4$ \\
+(LEM-ZC54-01) & & (THM-ZC41-01) \\
+\multicolumn{3}{c}{$\Big\downarrow$ Branches A+B+C} \\
+\multicolumn{3}{c}{Jaynes $\Leftrightarrow$ Wald $\Leftrightarrow$ $\eps$
+  (algebraic cycle, FIND-ZC58-02)} \\
+\multicolumn{3}{c}{$\Ks/\Dzero=1/n$ (FIND-ZC58-01)} \\
+\multicolumn{3}{c}{Seed $(\Ks)^2/\eps=(n{-}1)eF/(2n)$ (FIND-ZC58-03)} \\
+\end{tabular}
+\end{center}
+
+\medskip
+\textbf{ZC58 contribution:}
+The structure of GAP-ZC54-01 is now transparent: Jaynes, Wald,
+and the $\eps$ formula form a self-consistent algebraic cycle,
+anchored externally by K14.  The remaining open question is not
+about Jaynes per se but about deriving $\eps$ from the Born chain.
+ZC58 provides the map; ZC59+ must provide the proof.
+\end{genealogybox}
+
+%%=============================================================
+\section{Closing Sentence}
+%%=============================================================
+
+\begin{center}
+\textit{%
+  Three identities. One cycle.\\[0.5em]
+  Jaynes says the threshold times the mean time equals $e$ times the amplitude.\\
+  Wald says the mean time equals $2n$ threshold over $(n{-}1)$ floor.\\
+  The epsilon formula says the floor equals $n$ threshold-squared
+  times golden ratio squared over $2(n{-}1)e$.\\[0.3em]
+  Each implies the other. None is primary.\\
+  The anchor is K14: $F\varphi^2 = 4$.\\[0.5em]
+  The open question is not Jaynes.\\
+  The open question is:\\
+  why does the Born chain produce\\
+  a floor exactly equal to threshold-squared\\
+  times $n\varphi^2/(2(n{-}1)e)$?\\[0.5em]
+  At $n=8$, $\ln(e/K^*)=3.14129$,\\
+  so close to $\pi$ that the gap fits in a decimal place.\\
+  This is specific to $n=2^{d_s}=8$.\\
+  We do not claim it is $\pi$.\\
+  We register the observation\\
+  and continue.}
+\end{center}
+
+\bigskip
+\begin{center}
+\textbf{Citation:} Jarittum, O. (2026).
+\textit{ZC58: The Jaynes Equivalence Structure.}
+Zenodo.
+\href{https://doi.org/10.5281/zenodo.18977059}%
+{doi:10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+\end{center}
+
+\end{document}

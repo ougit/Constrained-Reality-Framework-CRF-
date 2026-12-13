@@ -1,0 +1,774 @@
+%% ════════════════════════════════════════════════════════════════════════
+%% CRF_TASK_ZC35_SpectralSumIdentities_v1.tex
+%%
+%% TASK-ZC35: Spectral Sum Identities and the Information-Lattice
+%%   Structure of the Confinement Spectrum.
+%%
+%% Central result:
+%%   The four-sector confinement spectrum {Γ_i}_{i∈{vac,S,W,EM}} from
+%%   FIND-ZC31-01 satisfies a closed-form spectral sum identity:
+%%
+%%     Σ_i Γ_i = 4(G/d_s − 1) + 2 cos²θ_W       [THM-ZC35-01]
+%%
+%%   The proof is two lines: substitute FIND-ZC31-01, sum 6 ln 2 / ln 15,
+%%   apply THM-ZC20-01. The identity was hidden in plain sight between
+%%   ZC20, ZC23, ZC29, ZC31 — it requires only their combination, but
+%%   was not registered.
+%%
+%%   Two supporting identities are registered:
+%%
+%%     1. Recovery lattice (ZC34 convention):
+%%        recovery_i = k_i · (ln 2/ln 15) = k_i · cos²θ_W / 3
+%%        for k_i ∈ {0,1,2,3}, giving an arithmetic progression on
+%%        the recovery axis with step cos²θ_W/3.        [FIND-ZC35-01]
+%%
+%%     2. Totient log-sum identity:
+%%        Σ_{d | 15} ln φ(d) = 2 ln n = 2 d_s ln 2
+%%        where n = 2^d_s = 8 is the CRF Key Identity constant
+%%        (NOT the Z_15 group order). The identity connects the
+%%        divisor structure of |Z_15| to the information dimension n.
+%%                                                       [FIND-ZC35-02]
+%%
+%%   One observation is registered as empirical (not theorem):
+%%
+%%     3. Z_15 binary-ladder uniqueness:
+%%        Among all n ≤ 100 with τ(n) = 4 divisors, Z_15 is the
+%%        unique n whose totient values φ(d) for d|n form a strict
+%%        binary ladder {1,2,4,8} with no repetition. This is a
+%%        structural fingerprint of Z_15 in the PPP fixed-point
+%%        selection. Empirical (verified n ≤ 100), not proven for
+%%        all n.                                          [OBS-ZC35-01]
+%%
+%% Atomic units introduced (4):
+%%   THM-ZC35-01: Σ Γ_i = 4(G/d_s − 1) + 2 cos²θ_W      (exact, 2-line proof)
+%%   FIND-ZC35-01: Recovery lattice arithmetic progression in ZC34 convention
+%%   FIND-ZC35-02: Σ ln φ(d) = 2 ln n = 2 d_s ln 2
+%%   OBS-ZC35-01:  Z_15 binary-ladder uniqueness (empirical n ≤ 100)
+%%
+%% Gap-status changes: NONE (ZC35 is a registration paper; closes no
+%%   existing gap. The "hidden gifts" promoted here were already
+%%   algebraically implied by ZC20+ZC23+ZC29+ZC31 but never stated.)
+%%
+%% New open registrations:
+%%   GAP-ZC35-01: Z_15 binary-ladder uniqueness for all n (currently
+%%                OBS-ZC35-01 empirical n ≤ 100; promotion to theorem
+%%                requires number-theoretic proof valid for all n).
+%%
+%% What this paper does NOT do (scope discipline):
+%%   - Does not derive Γ_i from new first principles — Γ_i is taken
+%%     from FIND-ZC31-01 unchanged.
+%%   - Does not retract or modify ZC31 — PM-ZC34-01 already governs
+%%     the symbol convention; ZC35 adopts ZC34 convention throughout.
+%%   - Does not close GAP-ZC34-01 (−ln 2 traversal sum); that gap
+%%     remains Candidate per Failure Stance.
+%%   - Does not promote OBS-ZC35-01 to theorem; empirical only.
+%%   - Does not address GAP-ZC28-01, GAP-ZC29-02, GAP-ZC30-01/02,
+%%     GAP-ZC24-ALPHA-01, Open-ZC23-U1.
+%%
+%% Phase Misalignment: NONE introduced by ZC35.
+%%   Background note: ZC35 documents one false-alarm by the May 2026
+%%   pre-session audit, in which a putative "new scar" in ZC31 line
+%%   597 (writing the step as sin²θ_W/3 rather than cos²θ_W/3) was
+%%   initially flagged. Pre-Work Audit confirmed the issue is the
+%%   already-registered PM-ZC34-01 (sin²/cos² symbol inconsistency
+%%   between ZC20 and ZC31). No new scar is recorded.
+%%
+%% Convention bind (mandatory throughout this paper):
+%%   PM-ZC34-01 strict: cos²θ_W = ln 8/ln 15 ≈ 0.7679 (LARGE);
+%%                      sin²θ_W = 1 − cos²θ_W ≈ 0.2321 (SMALL).
+%%
+%% Governance: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0,
+%%             No-Loss Extension Blocks v1.0.
+%% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact, n = 2^3 = 8).
+%% CRF-Specific Lock: ZERO items touched.
+%%
+%% Companions:
+%%   CRF_TASK_ZC20_WeinbergDerivation_v1   (THM-ZC20-01: cos²θ_W = ln 8/ln 15)
+%%   CRF_TASK_ZC23_GPartition_v1.tex       (FIND-ZC23-01: G/d_s as base rate)
+%%   CRF_TASK_ZC29_ForceHierarchy_v2.tex   (THM-ZC29-01: force hierarchy)
+%%   CRF_TASK_ZC31_ConfinementSpectrum_v1  (FIND-ZC31-01..04: Γ_i closed form)
+%%   CRF_TASK_ZC34_ComplementarityIdentity_v1 (PM-ZC34-01 convention bind;
+%%                                          THM-ZC34-02: Σ α_i^R0 = Γ_CRF)
+%%
+%% Shadow Council Session: May 2026, post-ZC34. Initiated by deep-pattern
+%%   audit from a parallel Shadow Council branch (account-secondary); core
+%%   identity (THM-ZC35-01) and supporting findings (FIND-ZC35-01,
+%%   FIND-ZC35-02) cross-verified by Council Manager session.
+%% ════════════════════════════════════════════════════════════════════════
+
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=false,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{needspace}
+
+\geometry{margin=2.5cm}
+
+%% ── COLORS ──────────────────────────────────────────────────────────
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+            urlcolor=midblue, citecolor=deepblue}
+
+%% ── BOXES (exactly 4 types per Style Guide v3.2) ────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+%% ── THEOREM ENVIRONMENTS ────────────────────────────────────────────
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{definition}{Definition}[section]
+\newtheorem{finding}{Finding}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem*{remark}{Remark}
+
+%% ── SHORTHANDS ──────────────────────────────────────────────────────
+\newcommand{\Gcoup}{\mathcal{G}}
+\newcommand{\Zth}{\mathbb{Z}_3}
+\newcommand{\Zfi}{\mathbb{Z}_5}
+\newcommand{\Zft}{\mathbb{Z}_{15}}
+\newcommand{\cwsq}{\cos^2\!\theta_W}
+\newcommand{\swsq}{\sin^2\!\theta_W}
+\newcommand{\nCRF}{n}
+
+%% ── TITLE ───────────────────────────────────────────────────────────
+\title{%
+  \textbf{\color{deepblue}TASK-ZC35: Spectral Sum Identities and the
+  Information-Lattice Structure of the Confinement Spectrum}\\[0.3em]
+  \large A Two-Line Theorem from the Four-Sector $\Zft$ Partition,\\
+  with Recovery Lattice and Totient Log-Sum Identities\\[0.4em]
+  \normalsize\color{mutedgray}
+  Registering algebraic identities implicit in ZC20+ZC23+ZC29+ZC31
+  but never stated as standalone results.
+}
+\author{Ougit Jarittum\\
+  \small Independent Researcher, Thailand\quad
+  ORCID: 0009-0009-4451-6811\\
+  \small Zenodo: \href{https://doi.org/10.5281/zenodo.18977059}%
+  {10.5281/zenodo.18977059}\quad (CC-BY-NC 4.0)
+}
+\date{May 2026 --- v1}
+
+\begin{document}
+\sloppy
+
+% Governance Note: CUIP v1.1, CRF Style Guide v3.2, Gauge Fix Rule v1.0,
+%                  No-Loss Extension Blocks v1.0.
+% Gauge: T-canonical (d_s = 3 exact, n_m = 5 exact, n = 2^3 = 8).
+% Convention bind: PM-ZC34-01 strict (cos²θ_W LARGE, sin²θ_W SMALL).
+% CRF-Specific Lock: ZERO items touched.
+
+\maketitle
+
+%===================================================
+\begin{abstract}
+\sloppy
+The confinement spectrum
+$\{\Gamma_i\}_{i \in \{\text{vac},\text{S},\text{W},\text{EM}\}}$
+from FIND-ZC31-01 admits a closed-form spectral sum identity that
+combines existing material from ZC20, ZC23, ZC29, and ZC31 in two
+algebraic lines:
+\[
+  \sum_{i} \Gamma_i \;=\; 4\!\left(\frac{\Gcoup}{d_s} - 1\right) + 2\cwsq
+  \quad \text{(\textbf{THM-ZC35-01})}.
+\]
+The identity is exact in T-canonical gauge ($d_s = 3$, $n_m = 5$) and
+verifies numerically to machine precision. It was not previously
+registered because it requires combining the closed-form spectrum
+(FIND-ZC31-01), the base creation rate ($\Gcoup/d_s$ from FIND-ZC23-01),
+the totient log-sum
+$\sum_{d \mid 15} \ln\varphi(d) = 6 \ln 2$, and the Weinberg-angle
+derivation (THM-ZC20-01, in the corrected PM-ZC34-01 convention) in
+a single algebraic step.
+
+Two supporting identities are registered: (i) the recovery lattice
+$\text{recovery}_i = k_i \cdot \cwsq/3$ for $k_i \in \{0,1,2,3\}$, an
+arithmetic progression on the recovery axis with step
+$\cwsq/3 = \ln 2/\ln 15$ (FIND-ZC35-01); and (ii) the totient
+log-sum identity $\sum_{d \mid 15} \ln \varphi(d) = 2 \ln \nCRF$, where
+$\nCRF = 2^{d_s} = 8$ is the CRF Key Identity constant
+\emph{not} the $\Zft$ group order (FIND-ZC35-02). An empirical
+observation registers $\Zft$ as the unique $n \le 100$ with
+$\tau(n) = 4$ whose totient values form a strict binary ladder
+$\{1,2,4,8\}$ (OBS-ZC35-01); a number-theoretic proof valid for
+all $n$ is recorded as GAP-ZC35-01.
+
+The paper introduces no new dynamical machinery, retracts no prior
+content, and closes no existing gap. It registers four atomic units
+(one theorem, two findings, one observation) whose proofs each fit
+in fewer than five lines, demonstrating that the algebraic content
+of the post-ZC34 corpus is not yet fully indexed.
+
+\medskip
+\noindent\textbf{Keywords:} CRF, confinement spectrum, Weinberg angle,
+Euler totient, Z\textsubscript{15}, atomic registry, spectral sum identity,
+PM-ZC34-01 convention.
+\end{abstract}
+
+%===================================================
+\section{Setup and Convention Bind}
+\label{sec:setup}
+%===================================================
+
+\subsection{Convention bind (PM-ZC34-01)}
+
+This paper adopts the \emph{strict trig-standard convention} introduced
+by PM-ZC34-01 throughout:
+\begin{align}
+  \cwsq &\;=\; \frac{\ln 8}{\ln 15} \;\approx\; 0.7679 \quad\text{(LARGE),}
+  \tag{ZC34-conv-1}\label{eq:zc34conv1}\\
+  \swsq &\;=\; 1 - \cwsq \;\approx\; 0.2321 \quad\text{(SMALL).}
+  \tag{ZC34-conv-2}\label{eq:zc34conv2}
+\end{align}
+Wherever ZC31 v1 writes ``$\swsq$'' to denote the value
+$\ln 8/\ln 15 \approx 0.7679$, ZC35 reads the same expression with
+``$\cwsq$'' in its place, in accordance with the PM-ZC34-01 resolution
+(see ZC34 Section on PM-ZC34-01). No retraction of ZC31 v1 is implied;
+the symbol-level correction is a notation hygiene update.
+
+\subsection{Input atomic units}
+
+ZC35 builds entirely on existing atomic units. The four primary inputs
+are:
+
+\begin{keybox}[title={Input atomic units used by ZC35}]
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item \textbf{FIND-ZC23-01} (ZC23): the base creation rate
+        $R_{\rm create} = \Gcoup/d_s$ is shared by all sectors.
+  \item \textbf{THM-ZC20-01} (ZC20, with PM-ZC34-01 reading):
+        $\cwsq = \ln \nCRF / \ln|\Zft| = \ln 8 / \ln 15$.
+  \item \textbf{THM-ZC29-01} (ZC29): the four-sector force hierarchy
+        $\alpha_i^{R_0} = (\varphi(d_i)/15)\cdot\Gamma_{\rm CRF}$
+        with $d_i \in \{1,3,5,15\}$.
+  \item \textbf{FIND-ZC31-01} (ZC31): the closed-form sector spectrum
+        \[
+          \Gamma_i \;=\; \frac{\Gcoup}{d_s} - 1 + \frac{\ln\varphi(d_i)}{\ln 15}
+          \quad\text{for}\quad d_i \in \{1,3,5,15\}.
+        \]
+        Sector assignment: $d_{\text{vac}}=1$, $d_{\rm S}=3$, $d_{\rm W}=5$,
+        $d_{\rm EM}=15$, giving
+        $\varphi(d_i) \in \{1, 2, 4, 8\}$.
+\end{enumerate}
+\end{keybox}
+
+\subsection{Numerical canonical values}
+
+For arithmetic verification we use the T-canonical numerical values:
+$d_s = 3$, $n_m = 5$, $\nCRF = 2^{d_s} = 8$, $|\Zft| = n \cdot n_m \cdot
+\text{(factor structure)} = 15$. The base rate $\Gcoup/d_s$ takes the
+T-canonical numerical value
+\[
+  \Gcoup/d_s \;\approx\; 0.24579,
+  \quad
+  \Gcoup/d_s - 1 \;\approx\; -0.75421.
+  \tag{ZC23-num}\label{eq:zc23num}
+\]
+This value is inherited from FIND-ZC23-01 / FIND-ZC31-02
+($\Gamma_{\rm vac} = \Gcoup/d_s - 1$). The four sector rates are then:
+\[
+\begin{array}{l@{\quad}c@{\quad}c@{\quad}r}
+  \text{sector} & d_i & \varphi(d_i) & \Gamma_i\\
+  \midrule
+  \text{vac}    & 1   & 1            & -0.75421\\
+  \text{Strong} & 3   & 2            & -0.49825\\
+  \text{Weak}   & 5   & 4            & -0.24229\\
+  \text{EM}     & 15  & 8            & +0.01366
+\end{array}
+\]
+These four values are verified against FIND-ZC31-01 directly.
+
+%===================================================
+\section{The Spectral Sum Identity (THM-ZC35-01)}
+\label{sec:thm-zc35-01}
+%===================================================
+
+\subsection{Statement}
+
+\begin{theorem}[Spectral Sum Identity]\label{thm:zc35-01}
+Let $\{\Gamma_i\}_{i \in \{\text{vac},\text{S},\text{W},\text{EM}\}}$
+be the four-sector confinement spectrum of FIND-ZC31-01. Then in
+T-canonical gauge,
+\begin{equation}
+  \sum_{i \in \{\text{vac},\text{S},\text{W},\text{EM}\}}
+  \Gamma_i \;=\; 4\!\left(\frac{\Gcoup}{d_s} - 1\right) + 2\cwsq,
+  \tag{THM-ZC35-01}\label{eq:thm-zc35-01}
+\end{equation}
+with $\cwsq = \ln 8 / \ln 15$ in the PM-ZC34-01 convention.
+\end{theorem}
+
+\subsection{Proof (two lines)}
+
+\begin{proof}
+By FIND-ZC31-01, each $\Gamma_i = \Gcoup/d_s - 1 + \ln\varphi(d_i)/\ln 15$.
+Summing over the four sectors:
+\[
+  \sum_{i} \Gamma_i
+  \;=\; 4\!\left(\frac{\Gcoup}{d_s} - 1\right)
+  \;+\; \frac{1}{\ln 15}\sum_{d \mid 15} \ln \varphi(d).
+\]
+The totient log-sum (FIND-ZC35-02 below) evaluates to
+$\ln 1 + \ln 2 + \ln 4 + \ln 8 = 6 \ln 2$, hence
+\[
+  \sum_{i} \Gamma_i
+  \;=\; 4\!\left(\frac{\Gcoup}{d_s} - 1\right) + \frac{6 \ln 2}{\ln 15}
+  \;=\; 4\!\left(\frac{\Gcoup}{d_s} - 1\right) + 2\cwsq,
+\]
+using $\cwsq = \ln 8/\ln 15 = 3 \ln 2/\ln 15$ from THM-ZC20-01 (in
+PM-ZC34-01 reading).
+\end{proof}
+
+\subsection{Numerical verification}
+
+\begin{derivedbox}[title={THM-ZC35-01: Numerical verification (T-canonical)}]
+Direct evaluation:
+\[
+  \sum_{i} \Gamma_i
+  \;=\; -0.75421 - 0.49825 - 0.24229 + 0.01366
+  \;=\; -1.48109.
+\]
+Identity right-hand side:
+\[
+  4(\Gcoup/d_s - 1) + 2\cwsq
+  \;=\; 4(-0.75421) + 2(0.76787)
+  \;=\; -3.01684 + 1.53575
+  \;=\; -1.48109.
+\]
+Exact match to all displayed digits. Independent Python computation in
+double precision confirms agreement to $|{\rm LHS}-{\rm RHS}| < 10^{-12}$.
+\hfill\textup{(THM-ZC35-01 verified)}
+\end{derivedbox}
+
+\subsection{Status and interpretation}
+
+THM-ZC35-01 is an \emph{algebraic identity}, not a derivation: it
+combines four existing atomic units and yields a closed-form sum without
+introducing new structure. Two observations follow.
+
+\paragraph{Decomposition into bulk and symmetry.}
+The right-hand side $4(\Gcoup/d_s - 1) + 2\cwsq$ decomposes naturally:
+\begin{itemize}
+  \item $4(\Gcoup/d_s - 1)$ is the \emph{bulk contribution} --- four copies
+        of the vacuum floor $\Gamma_{\rm vac} = \Gcoup/d_s - 1$, one per
+        sector.
+  \item $2\cwsq$ is the \emph{symmetry contribution} --- twice the
+        Weinberg-angle squared, arising from the $\Zft$ divisor pairing
+        $\{1,15\}$ and $\{3,5\}$ (see Section~\ref{sec:pairing} below).
+\end{itemize}
+The identity exhibits the spectrum as a vacuum-floor lattice
+($4 \cdot \Gamma_{\rm vac}$) plus a symmetry-locked excess
+($2\cwsq$) that reflects the binary divisor pairing of $\Zft$.
+
+\paragraph{Why the factor 2 in $2\cwsq$.}
+The $\Zft$ divisors $\{1,3,5,15\}$ partition into two complementary
+pairs under the multiplicative complement $d \mapsto 15/d$:
+\[
+  (1,15)\quad\text{and}\quad (3,5).
+\]
+The totient values within each pair multiply to $\varphi(15) = 8$:
+\[
+  \varphi(1)\cdot\varphi(15) = 1 \cdot 8 = 8,
+  \quad
+  \varphi(3)\cdot\varphi(5) = 2 \cdot 4 = 8.
+\]
+Equivalently, $\ln\varphi(1) + \ln\varphi(15) = \ln\varphi(3) + \ln\varphi(5)
+= \ln 8 = 3\ln 2$. The factor $2$ in $2\cwsq$ counts the two pairs.
+
+%===================================================
+\section{The Recovery Lattice (FIND-ZC35-01)}
+\label{sec:find-zc35-01}
+%===================================================
+
+\subsection{Statement}
+
+The vacuum-anchored recovery values from FIND-ZC31-04, expressed in
+the PM-ZC34-01 convention, form a uniform arithmetic progression:
+
+\begin{finding}[Recovery Lattice]\label{find:zc35-01}
+For each sector $i$, define
+$\text{recovery}_i := \Gamma_i - \Gamma_{\rm vac} = \ln\varphi(d_i)/\ln 15$.
+Then
+\begin{equation}
+  \text{recovery}_i \;=\; k_i \cdot \frac{\cwsq}{3}
+  \;=\; k_i \cdot \frac{\ln 2}{\ln 15},
+  \quad k_i \in \{0,1,2,3\},
+  \tag{FIND-ZC35-01}\label{eq:find-zc35-01}
+\end{equation}
+with sector assignments $k_{\rm vac}=0$, $k_{\rm S}=1$, $k_{\rm W}=2$,
+$k_{\rm EM}=3$, giving an arithmetic progression with common difference
+$\cwsq/3$.
+\end{finding}
+
+\subsection{Derivation}
+
+\begin{derivedbox}[title={FIND-ZC35-01: Derivation}]
+By FIND-ZC31-01,
+$\text{recovery}_i = \ln\varphi(d_i)/\ln 15$. Since $\varphi(d_i) \in
+\{1,2,4,8\} = \{2^0,2^1,2^2,2^3\}$, we have
+$\ln\varphi(d_i) = k_i \ln 2$ with $k_i \in \{0,1,2,3\}$. Hence
+\[
+  \text{recovery}_i
+  \;=\; \frac{k_i \ln 2}{\ln 15}
+  \;=\; k_i \cdot \frac{\ln 2}{\ln 15}.
+\]
+The step size $\ln 2/\ln 15$ equals $\cwsq/3$ since
+$\cwsq = \ln 8/\ln 15 = 3 \ln 2/\ln 15$ (THM-ZC20-01 in PM-ZC34-01
+reading).
+\hfill\textup{(FIND-ZC35-01)}
+\end{derivedbox}
+
+\subsection{Comparison with ZC31}
+
+ZC31 v1 records the same arithmetic progression but writes the step as
+$\swsq/3$ in its internal convention (which uses ``$\swsq$'' to denote
+the value $\ln 8/\ln 15$, the LARGE value). The PM-ZC34-01 resolution
+fixes this notation as $\cwsq/3$. FIND-ZC35-01 therefore registers the
+arithmetic progression in its corrected form, providing the
+ZC34-convention statement that downstream tasks should cite.
+
+\paragraph{Information-theoretic reading.}
+The step size $\ln 2/\ln 15$ is exactly one \emph{bit-fraction} of the
+$\Zft$ information capacity $\ln 15$. The four sectors thus occupy a
+four-rung lattice
+\[
+  \text{recovery}_{\rm vac} = 0,\quad
+  \text{recovery}_{\rm S} = \frac{\ln 2}{\ln 15},\quad
+  \text{recovery}_{\rm W} = \frac{2\ln 2}{\ln 15},\quad
+  \text{recovery}_{\rm EM} = \frac{3\ln 2}{\ln 15} = \cwsq,
+\]
+with each rung corresponding to one bit-step in the binary ladder
+$\varphi(d_i) \in \{2^0, 2^1, 2^2, 2^3\}$.
+
+%===================================================
+\section{The Totient Log-Sum Identity (FIND-ZC35-02)}
+\label{sec:find-zc35-02}
+%===================================================
+
+\subsection{Statement}
+
+\begin{finding}[Totient Log-Sum]\label{find:zc35-02}
+The Euler-totient log-sum over the divisors of $|\Zft| = 15$ equals
+twice the logarithm of the CRF Key Identity constant
+$\nCRF = 2^{d_s} = 8$:
+\begin{equation}
+  \sum_{d \mid 15} \ln \varphi(d) \;=\; 2 \ln \nCRF
+  \;=\; 2 d_s \ln 2 \;=\; 6 \ln 2.
+  \tag{FIND-ZC35-02}\label{eq:find-zc35-02}
+\end{equation}
+\end{finding}
+
+\subsection{Derivation}
+
+\begin{derivedbox}[title={FIND-ZC35-02: Derivation}]
+Direct enumeration over $\{d : d \mid 15\} = \{1,3,5,15\}$:
+\[
+\begin{aligned}
+  \sum_{d \mid 15} \ln \varphi(d)
+  &\;=\; \ln \varphi(1) + \ln \varphi(3) + \ln \varphi(5) + \ln \varphi(15)\\
+  &\;=\; \ln 1 + \ln 2 + \ln 4 + \ln 8\\
+  &\;=\; 0 + \ln 2 + 2\ln 2 + 3 \ln 2 \;=\; 6 \ln 2.
+\end{aligned}
+\]
+By the CRF Key Identity (Part A of the Complete Edition),
+$\nCRF = 2^{d_s} = 8$, so $\ln \nCRF = d_s \ln 2 = 3 \ln 2$ and hence
+$6 \ln 2 = 2 \ln \nCRF = 2 d_s \ln 2$.
+\hfill\textup{(FIND-ZC35-02)}
+\end{derivedbox}
+
+\subsection{Convention and disambiguation}
+
+\begin{keybox}[title={Disambiguation: $\nCRF$ vs.\ $|\Zft|$}]
+The constant $\nCRF$ in equation~\eqref{eq:find-zc35-02} denotes the
+\emph{CRF information dimension} $\nCRF = 2^{d_s} = 8$ (Key Identity),
+\emph{not} the group order $|\Zft| = 15$. The identity is therefore
+\[
+  \sum_{d \mid 15} \ln \varphi(d) \;=\; 2 \ln 8 \;=\; 6 \ln 2,
+  \quad\text{not}\quad 2 \ln 15 \approx 5.42.
+\]
+This disambiguation is essential: the same Latin letter ``$n$'' is used
+in CRF for $\nCRF = 2^{d_s}$ and in number-theoretic notation for the
+group order $|\Zft| = 15$. FIND-ZC35-02 connects the two: the divisor
+log-sum on $|\Zft|$ recovers exactly twice the information-dimension
+logarithm.
+\end{keybox}
+
+\subsection{Bridge to THM-ZC35-01}
+
+FIND-ZC35-02 supplies the second equality in the proof of THM-ZC35-01:
+\[
+  \frac{1}{\ln 15} \sum_{d \mid 15} \ln \varphi(d)
+  \;=\; \frac{6 \ln 2}{\ln 15}
+  \;=\; 2 \cdot \frac{3 \ln 2}{\ln 15}
+  \;=\; 2 \cwsq.
+\]
+The route is: totient log-sum $\xrightarrow{\eqref{eq:find-zc35-02}}$
+$2\ln\nCRF$ $\xrightarrow{\nCRF=2^{d_s}}$ $2 d_s \ln 2 = 6 \ln 2$
+$\xrightarrow{\text{÷}\ln 15}$ $2\cwsq$.
+
+%===================================================
+\section{Divisor Pairing and the Origin of $2\cwsq$}
+\label{sec:pairing}
+%===================================================
+
+The factor $2$ in the symmetry contribution $2\cwsq$ of THM-ZC35-01 has
+a clean number-theoretic origin: the multiplicative complement
+$d \mapsto 15/d$ on divisors of $15$ groups the four divisors into two
+pairs, each pair contributing $3\ln 2$ to the totient log-sum.
+
+\begin{derivedbox}[title={Divisor pairing structure of $\Zft$}]
+The four divisors of $15$ split into two pairs under
+$d \leftrightarrow 15/d$:
+\[
+  (1,15)\quad\text{and}\quad (3,5).
+\]
+Within each pair, the totient values multiply to $\varphi(15) = 8$:
+\[
+  \varphi(1)\cdot\varphi(15) = 1\cdot 8 = 8,
+  \quad
+  \varphi(3)\cdot\varphi(5) = 2\cdot 4 = 8.
+\]
+Equivalently in additive form,
+\[
+  \ln\varphi(1) + \ln\varphi(15)
+  \;=\; \ln\varphi(3) + \ln\varphi(5)
+  \;=\; \ln 8 \;=\; 3 \ln 2.
+\]
+The factor $2$ in the totient log-sum $6\ln 2 = 2 \cdot 3 \ln 2$ counts
+the two pairs. Hence
+\[
+  2\cwsq \;=\; \frac{6 \ln 2}{\ln 15}
+  \;=\; \frac{(\text{pairs}) \cdot (\text{ln 8})}{\ln 15}
+  \;=\; 2 \cdot \frac{\ln\nCRF}{\ln|\Zft|}.
+\]
+\hfill\textup{(supporting structural remark)}
+\end{derivedbox}
+
+\paragraph{Remark.}
+The pairing identity $\varphi(d)\cdot\varphi(15/d) = \varphi(15)$ for
+$d \mid 15$ holds because $15 = 3 \cdot 5$ with $\gcd(3,5) = 1$, by the
+multiplicative property of $\varphi$. The number-theoretic content is
+elementary; the CRF content is that this pairing surfaces as the
+factor $2$ in the symmetry contribution of the spectral sum, and not
+as anything more elaborate.
+
+%===================================================
+\section{Z\textsubscript{15} Binary-Ladder Uniqueness (OBS-ZC35-01)}
+\label{sec:obs-zc35-01}
+%===================================================
+
+\subsection{Statement (empirical)}
+
+\begin{keybox}[title={OBS-ZC35-01: $\Zft$ binary-ladder uniqueness
+  (empirical, $n \le 100$)}]
+Among all integers $n$ with $2 \le n \le 100$ and $\tau(n) = 4$
+divisors, $n = 15$ is the \emph{unique} value for which the totient
+values $\{\varphi(d) : d \mid n\}$ form a strict binary ladder
+$\{2^0, 2^1, 2^2, 2^3\} = \{1, 2, 4, 8\}$ with no repetition. No other
+$n$ in this range exhibits a strict binary ladder of length $4$ over
+its four divisors.
+
+\medskip
+\textbf{Status: Empirical observation, verified by exhaustive scan
+$n \le 100$. Not proven for all $n$.} A number-theoretic proof valid
+for all $n$ would promote this observation to a theorem; the proof is
+deferred and registered as GAP-ZC35-01.
+\end{keybox}
+
+\subsection{Verification}
+
+By exhaustive computation: for each $n \le 100$ with $\tau(n) = 4$, the
+totient list $(\varphi(d))_{d \mid n}$ was sorted and compared against
+$\{1,2,4,8\}$. The unique match is $n = 15$:
+\[
+  n = 15:\quad
+  \text{divisors} = (1,3,5,15),\quad
+  \varphi\text{-values} = (1,2,4,8).
+\]
+All other $\tau(n) = 4$ candidates either lack the binary ladder
+structure (e.g.\ $n = 6$: $\varphi$-values $(1,1,2,2)$, with repetition)
+or fail the value match.
+
+\subsection{Structural significance}
+
+If $\Zft$ is the unique structure with a strict binary ladder over its
+four divisors, then the CRF four-sector partition is not merely
+convenient: the binary information ladder $\varphi(d) = 2^k$ is a
+structural fingerprint of $\Zft$ that no other small $\Zft$ shares. In
+the language of the PPP fixed-point selection (THM-Z101), this would
+constitute additional evidence that the $\Zft$ choice is structurally
+canonical rather than parametric. The observation does \emph{not}
+prove this; it records the necessary number-theoretic input for a
+future structural argument.
+
+\paragraph{Scope discipline.}
+OBS-ZC35-01 is empirical. It is not used in the derivation of
+THM-ZC35-01, FIND-ZC35-01, or FIND-ZC35-02 --- these stand on the
+$n = 15$ case alone. OBS-ZC35-01 is registered as supporting
+observational context, not as load-bearing input.
+
+%===================================================
+\section{Scope: What ZC35 Does Not Claim}
+\label{sec:scope}
+%===================================================
+
+ZC35 is an \emph{algebraic registration} paper. It introduces no new
+dynamical machinery and modifies no existing atomic unit. The following
+items are explicitly out of scope:
+
+\begin{enumerate}[leftmargin=*, noitemsep]
+  \item \textbf{No retraction of ZC31.}
+        ZC35 adopts the PM-ZC34-01 convention throughout; ZC31 v1
+        wording is preserved as scar tissue per Failure Stance.
+
+  \item \textbf{No closure of existing gaps.}
+        GAP-ZC24-ALPHA-01, GAP-ZC28-01, GAP-ZC29-02, GAP-ZC30-01,
+        GAP-ZC30-02, Open-ZC23-U1, and GAP-ZC34-01 remain in their
+        post-ZC34 status.
+
+  \item \textbf{No promotion of OBS-ZC35-01 to theorem.}
+        The $\Zft$ binary-ladder uniqueness is empirical for $n \le 100$
+        only. A proof valid for all $n$ is registered as GAP-ZC35-01.
+
+  \item \textbf{No dynamical interpretation.}
+        The spectral sum $\sum_i \Gamma_i$ is a closed-form algebraic
+        identity; its possible interpretation as a trace, a free energy,
+        or a Friston-style surprise quantity is not claimed here and
+        belongs to a separate ZC task.
+
+  \item \textbf{No mass-mechanism connection.}
+        ZC35 does not address GAP-ZC30-02 ($T(R_1) \to m$).
+\end{enumerate}
+
+%===================================================
+\section{Open Items and Future Work}
+\label{sec:open}
+%===================================================
+
+\begin{openqbox}[title={GAP-ZC35-01: Z\textsubscript{15} Binary-Ladder
+  Uniqueness for All $n$}]
+\textbf{Statement.} Prove or disprove that $n = 15$ is the unique
+positive integer with $\tau(n) = 4$ divisors whose totient values
+$\{\varphi(d) : d \mid n\}$ form a strict binary ladder
+$\{2^0, 2^1, 2^2, 2^3\}$.
+
+\medskip
+\textbf{Current status (OBS-ZC35-01):} Verified empirically for
+$n \le 100$ by exhaustive scan.
+
+\medskip
+\textbf{What promotion would require:} A number-theoretic argument
+addressing the general case. The constraint $\tau(n) = 4$ restricts
+$n$ to one of two forms: $n = p^3$ (prime cube) or $n = pq$ (product
+of two distinct primes). For $n = p^3$, the divisors are $(1,p,p^2,p^3)$
+with totient values $(1, p-1, p(p-1), p^2(p-1))$, which form a binary
+ladder $\{1,2,4,8\}$ only if $p-1 = 2$ (so $p = 3$, giving $n = 27$
+with $\varphi$-values $(1,2,6,18)$ --- not a binary ladder). For
+$n = pq$ with primes $p < q$, the divisors are $(1,p,q,pq)$ with totient
+values $(1, p-1, q-1, (p-1)(q-1))$, requiring $\{p-1, q-1, (p-1)(q-1)\}
+= \{2,4,8\}$ up to ordering. Whether this forces $(p,q) = (3,5)$
+uniquely is the content of the conjecture.
+
+\medskip
+\textbf{Status: Open (Candidate, not promoted).}
+\end{openqbox}
+
+%===================================================
+\section{Atomic Unit Registry}
+\label{sec:registry}
+%===================================================
+
+\begin{longtable}{p{2.5cm} p{8.5cm} p{2.5cm}}
+\toprule
+\textbf{ID} & \textbf{Statement} & \textbf{Status}\\
+\midrule
+THM-ZC35-01 & $\sum_i \Gamma_i = 4(\Gcoup/d_s - 1) + 2\cwsq$,
+  spectral sum over four sectors of FIND-ZC31-01 & Exact (THM)\\
+\midrule
+FIND-ZC35-01 & Recovery lattice
+  $\text{recovery}_i = k_i \cdot \cwsq/3$ for $k_i \in \{0,1,2,3\}$,
+  arithmetic progression with step $\ln 2/\ln 15$ & Exact (FIND)\\
+\midrule
+FIND-ZC35-02 & Totient log-sum
+  $\sum_{d \mid 15} \ln \varphi(d) = 2 \ln \nCRF = 2 d_s \ln 2 = 6 \ln 2$,
+  with $\nCRF = 2^{d_s} = 8$ (CRF Key Identity) & Exact (FIND)\\
+\midrule
+OBS-ZC35-01 & $\Zft$ unique $n \le 100$ with $\tau(n) = 4$ and
+  $\varphi$-values $\{1,2,4,8\}$; structural fingerprint of $\Zft$ in
+  the PPP partition & Empirical (OBS)\\
+\midrule
+GAP-ZC35-01 & Promotion of OBS-ZC35-01 to all $n$ requires
+  number-theoretic proof addressing $n = p^3$ and $n = pq$ cases &
+  Open (Candidate)\\
+\bottomrule
+\end{longtable}
+
+%===================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%===================================================
+
+TASK-ZC35 registers four atomic units whose proofs each fit in fewer
+than five lines, demonstrating that the algebraic content of the
+post-ZC34 corpus admits further indexing. The central result
+(THM-ZC35-01) is a two-line spectral sum identity combining FIND-ZC31-01,
+FIND-ZC23-01, the totient log-sum identity (FIND-ZC35-02), and
+THM-ZC20-01 in PM-ZC34-01 reading. The supporting results record the
+recovery lattice as an arithmetic progression (FIND-ZC35-01) and
+identify the $\Zft$ binary ladder as a possibly-unique structural
+fingerprint (OBS-ZC35-01, with GAP-ZC35-01 as the all-$n$ generalization).
+
+The session's principal methodological lesson is recorded as an update
+to the Pre-Work Audit Protocol: when a candidate scar is observed in a
+child paper, the PM registry of the most recent parent paper must be
+scanned first, as the candidate is likely an instance of an
+already-registered PM. In the present session, an initial flag against
+ZC31 line 597 (step expressed as $\swsq/3$ in ZC31 internal convention)
+was determined on second pass to be covered by PM-ZC34-01, and no new
+scar was recorded. The procedural revision is logged in the Council
+Session Story companion.
+
+\medskip
+\noindent\textbf{Integration Queue:} ZC35 is a registration-only paper
+with no gap closure. It is queued for inclusion in the CRF Complete
+Edition patch following the next ZC task that closes a structural gap;
+it does not justify a standalone patch.
+
+\end{document}
