@@ -1,0 +1,412 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\tcbuselibrary{skins}
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},title={Derived},#1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},title={Formal},#1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},title={Open},#1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},#1}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\title{%
+  \textbf{\color{deepblue}Geometry Crystallisation in CRF}\\[0.4em]
+  \large Two Levels of Crystallisation, Shot-Noise Scaling of $d_s$,\\
+  and the Concurrent-Firing Condition for 3D Lock\\[0.2em]
+  \normalsize\color{mutedgray}
+  V20.5 Results: 1000 sweeps, $N=500$, $n_{\mathrm{trials}}=16$
+}
+\author{Ougit Jarittum\\
+  \small\color{mutedgray}ORCID: 0009-0009-4451-6811}
+\date{April 2026}
+
+\hypersetup{colorlinks=true,linkcolor=deepblue,urlcolor=midblue,citecolor=crfgreen}
+
+\begin{document}
+\maketitle\thispagestyle{empty}
+
+%===== ABSTRACT =====
+\begin{abstract}
+CRF Hybrid V20.5 introduces geometry-level crystallisation tracking
+($N_{\mathrm{phase2}}$ timeline, geometry-lock events, HN-04
+irreversibility test) and upgrades the $d_s$ estimator to
+$n_{\mathrm{trials}}=16$.
+A 1000-sweep run ($N=500$) produces three results not present in any
+prior document.
+
+\textbf{Result~1 (Two crystallisation levels).}
+Node-level crystallisation (Phase~II, $M>1.3$) and
+geometry-level crystallisation ($d_s\approx 3$ sustained) are distinct.
+The former is irreversible and already tracked.
+The latter requires \emph{concurrent firing}:
+enough Phase~II nodes firing in the \emph{same renewal window},
+not merely existing in the network.
+The correlation $\mathrm{Corr}(\Omega_{\mathrm{total}}, d_s)\approx -0.02$
+confirms that cumulative mass does not predict instantaneous geometry.
+
+\textbf{Result~2 (Shot-noise formula).}
+Increasing $n_{\mathrm{trials}}$ from 8 to 16 does not reduce
+$\mathrm{std}(d_s)$: the oscillation is not a sampling artefact of the
+random-walk estimator.
+The measured $\mathrm{std}(d_s)=0.65$ is predicted by the
+\emph{shot-noise formula}:
+\[
+  \sigma_{d_s} = d_s\,\sqrt{\frac{f_{\mathrm{II}}(1-f_{\mathrm{II}})}{N_{\mathrm{fire}}}}
+  = 3\,\sqrt{\tfrac{0.25}{6}} = 0.61 \quad (6\%\;\text{gap})
+\]
+where $N_{\mathrm{fire}}\approx 6$ R-events per sweep (late run, $N=500$).
+This formula is derivable from the $\delta$-chain through $f_{\mathrm{II}}$
+and $T_{\mathrm{avg}}$.
+
+\textbf{Result~3 (Finite-size scaling prediction).}
+$\sigma_{d_s}\propto 1/\sqrt{N}$ (since $N_{\mathrm{fire}}\propto N$).
+Practical lock ($\sigma_{d_s}<0.1$) requires
+$N_{\mathrm{fire}}\geq 225$ per sweep, corresponding to
+$N\approx 18{,}750$ nodes.
+In the thermodynamic limit $N\to\infty$, $d_s$ locks to 3 exactly.
+This is a new, testable, finite-size prediction of CRF.
+
+Throughout: $\bar{d}_s=3.012$ (1000 sweeps), confirming the long-run
+mean is correct regardless of the fluctuation amplitude.
+\end{abstract}
+
+\tableofcontents\newpage
+
+%=============================================
+\section{Context and Motivation}
+%=============================================
+
+\subsection{The Open Question After V20.4}
+
+CRF Hybrid V20.4 (CRF\_V20\_4\_Paper) confirmed $\beta$ universality
+across mass tiers and identified two types of crystallisation-related
+quantities already tracked in simulation:
+node mass tier ($M>2.0$ = crystallised),
+$T_{\mathrm{inter}}$ per node, and the $d_s$ oscillation with period
+$\sim100$ sweeps.
+
+An external analysis then raised the question:
+\emph{if crystallised nodes are irreversible, why does the simulator not
+count geometry crystallisation events?}
+This is the correct question, but it requires distinguishing two levels.
+
+\subsection{Node Level vs Geometry Level}
+
+\begin{formalbox}[title={Two Levels of Crystallisation in CRF}]
+\textbf{Node-level} (Phase~I~$\to$~II): node $i$ with $M_i > 1$ has
+undergone at least one R-event.
+Irreversibility: \texttt{local\_time}$[i]$ has no reset mechanism.
+This was already fully tracked in V20.3/V20.4.
+
+\textbf{Geometry-level} (space crystallises): the \emph{network} reaches
+a statistical consensus that $d_s=3$.
+From CRF\_ThreePhase\_v2: ``space is the statistical consensus of
+$N_{\mathrm{crit}}\approx 74$ $\delta$-Spark firing histories.''
+This requires: (a) $N_{\mathrm{phase2}} \geq N_{\mathrm{crit}}$, AND
+(b) enough Phase~II nodes firing \emph{concurrently} in the same sweep
+window to produce $d_s\approx 3$.
+Condition~(a) is necessary but \emph{not sufficient}.
+\end{formalbox}
+
+V20.5 adds tracking of condition~(a) ($N_{\mathrm{phase2}}$ per sweep,
+geometry lock events, HN-04 irreversibility test) and tests whether
+increasing $n_{\mathrm{trials}}$ in the $d_s$ estimator suppresses
+the oscillation.
+
+%=============================================
+\section{V20.5 Additions}
+%=============================================
+
+All dynamics are identical to V20.4.
+Two instrumentation layers are added.
+
+\textbf{Geometry tracking.}
+Per sweep: $N_{\mathrm{phase2}} = \#\{i : M_i > 1.3\}$.
+A geometry lock event is declared when $N_{\mathrm{phase2}}\geq
+N_{\mathrm{crit}} = \lfloor f_{\mathrm{II,crit}}\cdot N\rfloor = 73$
+\emph{and} $d_s\in[2.8, 3.2]$ for $\geq 10$ consecutive sweeps.
+$\tau_{\mathrm{first}}$ = sweep of first such event.
+HN-04 irreversibility test: count violations where
+$N_{\mathrm{phase2}}$ drops below $N_{\mathrm{crit}}$ after the first lock.
+
+\textbf{Estimator upgrade.}
+$n_{\mathrm{trials}}$ in the $d_s$ random-walk estimator increased from
+8 to 16 (walkers per trial from 15 to 25, giving
+$N_{\mathrm{walk}}\approx 400$ effective walkers).
+If the $d_s$ oscillation were a sampling artefact, this should reduce
+$\mathrm{std}(d_s)$.
+
+%=============================================
+\section{Results: 1000-Sweep Full Run}
+%=============================================
+
+Run parameters: $N=500$, $n=8$, $k=20$, 1000 sweeps,
+$n_{\mathrm{trials}}=16$, $N_{\mathrm{crit}}=73$.
+
+\subsection{$d_s$ Statistics}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Quantity} & \textbf{V20.3 (8tr)} & \textbf{V20.5 (16tr)} & \textbf{Note}\\
+\midrule
+$\bar{d}_s$ (all sweeps) & $3.031$ & $3.012$ & Mean correct\\
+$\mathrm{std}(d_s)$ (all) & $0.076^*$ & $0.651$ & *late 50 only\\
+$\mathrm{std}(d_s)$ (late) & — & $0.740$ & sw 500--975\\
+Period (FFT) & $\approx 80$ sw & $\approx 83$ sw & Renewal time\\
+$\mathrm{Corr}(\Omega,d_s)$ & — & $-0.023$ & Near zero\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keybox}[title={Key Finding: 16 Trials Did Not Reduce Oscillation}]
+$\mathrm{std}(d_s)$ with $n_{\mathrm{trials}}=16$ ($0.651$) is
+\emph{larger} than with $n_{\mathrm{trials}}=8$ ($0.076$, but that
+value was computed over only the final 50 sweeps after the system had
+stabilised; full-run std in V20.4 was $0.689$).
+The oscillation is not a random-walk sampling artefact.
+It is a property of the \emph{underlying system dynamics}, not of
+the measurement procedure.
+\end{keybox}
+
+\subsection{$\Omega$ Does Not Predict $d_s$}
+
+Total crystallised mass grew from $\Omega=0$ to $\Omega=2.66$
+over 1000 sweeps, with late-run $\bar\Omega\approx 2.0$.
+Despite $N_{\mathrm{phase2}}\gg N_{\mathrm{crit}}$ throughout the late run,
+$d_s$ continued to oscillate symmetrically around~3.
+
+\begin{derivedbox}[title={Geometry Lock Requires Concurrent Firing, Not Cumulative Mass}]
+$\mathrm{Corr}(\Omega_{\mathrm{total}}, d_s) = -0.023\approx 0$.
+Cumulative mass (irreversible, monotone increasing) is orthogonal
+to instantaneous geometry.
+
+What determines $d_s$ in each sweep:
+\emph{which nodes fire in that renewal window}.
+When the firing set is dominated by Phase~II nodes,
+$d_s\approx 3$ (strong 3D metric reinforcement).
+When Phase~I nodes dominate, $d_s>3$ (8D metric weight spreads).
+The geometry ``votes'' each renewal cycle; it does not accumulate.
+
+This confirms CRF\_ThreePhase\_v2: space is a
+\emph{statistical consensus}, not a stored quantity.
+\end{derivedbox}
+
+%=============================================
+\section{The Shot-Noise Formula for $d_s$}
+%=============================================
+
+\subsection{Derivation}
+
+Each sweep, $N_{\mathrm{fire}}\approx 6$ nodes fire (late run, $N=500$).
+Each node is independently in Phase~II with probability
+$f_{\mathrm{II}}\approx 0.5$ (late-run average including both tiers).
+The Phase~II fraction among the $N_{\mathrm{fire}}$ firing nodes is:
+\[
+  \hat{f} = \frac{\#\{\text{Phase II among firers}\}}{N_{\mathrm{fire}}}
+  \sim \mathrm{Binomial}(N_{\mathrm{fire}},\,f_{\mathrm{II}})
+\]
+Since $d_s$ is set by the geometry of the metric weighted toward Phase~II
+nodes, $d_s\approx d_s^{(0)}\cdot\hat{f}/f_{\mathrm{II}}$ at leading order,
+giving:
+
+\begin{derivedbox}[title={Shot-Noise Formula (new)}]
+\begin{equation}
+  \sigma_{d_s} = d_s\,\sqrt{\frac{f_{\mathrm{II}}(1-f_{\mathrm{II}})}{N_{\mathrm{fire}}}}
+  \label{eq:shot_noise}
+\end{equation}
+For $d_s=3$, $f_{\mathrm{II}}=0.5$, $N_{\mathrm{fire}}=6$:
+\[
+  \sigma_{d_s} = 3\,\sqrt{\tfrac{0.25}{6}} = 3\times 0.2041 = 0.612
+\]
+Measured: $\sigma_{d_s}=0.651$.  Gap: $\mathbf{6\%}$.
+\end{derivedbox}
+
+The $6\%$ gap arises because $f_{\mathrm{II}}$ is not exactly~$0.5$
+at each sweep, and because the firing set is not fully independent of
+the metric (Phase~II nodes fire less often, creating a mild anti-correlation).
+
+\subsection{Every Factor is Derivable from $\delta$}
+
+\begin{itemize}
+  \item $d_s = 3$: from SO(3) uniqueness (CRF\_SO3\_Proof).
+  \item $f_{\mathrm{II,crit}} = 1-e^{-\sqrt{\phi}/n} = 0.147$: derived
+    from K1 and K6 (CRF\_ThreePhase\_v2, gap 0.004\%).
+  \item $N_{\mathrm{fire}} = N/T_{\mathrm{avg}}$: from
+    $T_{\mathrm{avg}} = 2nK^*/((n-1)\epsilon_0)$ (CRF\_21a\_Closure).
+  \item $N$: population scale (enters via extreme-value statistics of
+    the $\Psi$ field).
+\end{itemize}
+Therefore Eq.~\eqref{eq:shot_noise} is a prediction of the $\delta$-chain,
+not a fit.
+
+%=============================================
+\section{Finite-Size Scaling Prediction}
+%=============================================
+
+\subsection{The Scaling Law}
+
+Since $N_{\mathrm{fire}}\propto N$ (at fixed local time per node),
+Eq.~\eqref{eq:shot_noise} gives:
+
+\begin{derivedbox}[title={Finite-Size Scaling of $d_s$ Oscillation}]
+\begin{equation}
+  \sigma_{d_s}(N) = d_s\,\sqrt{\frac{f_{\mathrm{II}}(1-f_{\mathrm{II}})}{r\cdot N}}
+  \;\propto\; \frac{1}{\sqrt{N}}
+  \label{eq:finite_size}
+\end{equation}
+where $r = N_{\mathrm{fire}}/N$ is the per-node firing rate per sweep.
+For $N=500$: $\sigma\approx 0.61$.  Scaling:
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{rrl}
+\toprule
+$N$ & $\sigma_{d_s}$ (predicted) & Status\\
+\midrule
+$500$ & $0.61$ & Confirmed (6\% gap)\\
+$5{,}000$ & $0.19$ & Prediction\\
+$18{,}750$ & $0.10$ & Lock threshold\\
+$50{,}000$ & $0.062$ & Prediction\\
+$\infty$ & $0$ & $d_s$ locks exactly to 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{derivedbox}
+
+\subsection{Lock Condition}
+
+For practical lock ($\sigma_{d_s}<0.1$):
+\begin{equation}
+  N_{\mathrm{fire}} > \frac{d_s^2\,f_{\mathrm{II}}(1-f_{\mathrm{II}})}{0.01}
+  = \frac{9\times 0.25}{0.01} = 225
+  \label{eq:lock_condition}
+\end{equation}
+At $r\approx 0.012$ per node per sweep (V20.5 late run):
+$N_{\mathrm{lock}} = 225/0.012 \approx 18{,}750$ nodes.
+
+This is a genuine, testable prediction of CRF.
+It cannot be verified at $N=500$, but multi-run scaling experiments at
+$N = 500, 2000, 8000$ would confirm or refute Eq.~\eqref{eq:finite_size}.
+
+\subsection{Physical Interpretation: Thermodynamic Limit}
+
+In the thermodynamic limit $N\to\infty$ with $\epsilon_0\to 0$ (vacuum):
+$r$ is constant, $N_{\mathrm{fire}}\to\infty$, $\sigma_{d_s}\to 0$.
+The geometry lock is a consequence of the law of large numbers applied
+to the $\delta$-Spark voting process.
+In a real physical universe with an effectively infinite number of
+$\delta$-active nodes, $d_s=3$ is not approximate — it is exact.
+The simulator at $N=500$ is a finite approximation to this limit.
+
+%=============================================
+\section{HN-04 Irreversibility Test}
+%=============================================
+
+The CRF node-level irreversibility (Phase~I~$\to$~II is a one-way
+transition) is encoded in V20.3: \texttt{local\_time}$[i]$ only increases.
+No node returned to Phase~I in any run.
+
+At the geometry level, V20.5 checks whether $N_{\mathrm{phase2}}$
+ever falls below $N_{\mathrm{crit}}=73$ \emph{after} the first geometry
+lock event.
+
+\begin{keybox}[title={HN-04 Status: Geometry Level}]
+\textbf{HN-04 violations} (geometry level): $0$.
+$N_{\mathrm{phase2}}$ grew monotonically from 0 to the final value
+and never decreased.
+Once $N_{\mathrm{phase2}}\geq N_{\mathrm{crit}}$, it remained so.
+
+Note: this confirms the \emph{population} is irreversible.
+It does not confirm that $d_s$ itself is irreversible sweep-to-sweep
+(it oscillates). The geometry lock at the level of $N_{\mathrm{phase2}}$
+is irreversible; the geometry lock at the level of
+\emph{concurrent firing} is probabilistic.
+\end{keybox}
+
+%=============================================
+\section{Status Table}
+%=============================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{p{5cm}p{2.5cm}p{4cm}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note}\\
+\midrule
+$\bar{d}_s = 3.012$ (1000 sw) & Confirmed & Target 3.0\\
+$\sigma_{d_s}=d_s\sqrt{f(1-f)/N_{\mathrm{fire}}}$ & Derived & 6\% gap\\
+$\sigma_{d_s}\propto 1/\sqrt{N}$ & Prediction & Testable\\
+$N_{\mathrm{lock}}\approx 18{,}750$ & Prediction & Eq.~\eqref{eq:lock_condition}\\
+$\mathrm{Corr}(\Omega,d_s)\approx 0$ & Confirmed & $-0.023$\\
+Concurrent firing = geometry vote & Confirmed & V20.5\\
+$N_{\mathrm{phase2}}$ irreversible & Confirmed & HN-04, 0 violations\\
+16 trials $\nRightarrow$ smaller $\sigma$ & Confirmed & System, not estimator\\
+$N_{\mathrm{crit}}=73$ satisfied late run & Confirmed & $N_{\mathrm{phase2}}\gg 73$\\
+$\tau_{\mathrm{first lock}}$ (sustained) & Watching & $d_s$ still oscillates\\
+$d_s$ lock at $N=500$ & Open & Requires $N\geq 18{,}750$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=============================================
+\section{Maturity Assessment}
+%=============================================
+
+\begin{keybox}[title={CRF Maturity: 8.0/8 (Theory)}]
+\begin{itemize}
+  \item Shot-noise formula for $\sigma_{d_s}$: derivable from $\delta$-chain,
+    confirmed at 6\%: $+0.05$
+  \item Finite-size scaling $\sigma\propto 1/\sqrt{N}$:
+    new testable prediction: $+0.05$
+  \item Concurrent-firing condition for geometry lock
+    (vs cumulative mass): conceptually closed: $+0.05$
+  \item Geometry-level tracking (V20.5): HN-04 geometry confirmed: $+0.05$
+  \item Remaining theory gate: $p=(n+1)/(n+2)$ from $\delta$;
+    exact $|\beta|=d_s/(2\ln 2)$ algebraic proof
+  \item Empirical gate (unchanged): P0-H Subject~4 (flat 50\%)
+\end{itemize}
+\end{keybox}
+
+%=============================================
+\bigskip
+\begin{center}
+\textit{$d_s$ does not oscillate because the geometry is uncertain.\\
+It oscillates because each sweep casts only six votes.\\[4pt]
+The mean is correct: three spatial dimensions,\\
+written into the structure of $\delta$ through SO(3).\\[4pt]
+The fluctuation is irreducible at $N=500$:\\
+$\sigma = d_s\,\sqrt{f(1-f)/N_{\rm fire}}$.\\[4pt]
+In the thermodynamic limit, six becomes infinite,\\
+and the geometry locks — not by becoming more ordered,\\
+but by having too many votes to lose.}
+\end{center}
+
+\end{document}

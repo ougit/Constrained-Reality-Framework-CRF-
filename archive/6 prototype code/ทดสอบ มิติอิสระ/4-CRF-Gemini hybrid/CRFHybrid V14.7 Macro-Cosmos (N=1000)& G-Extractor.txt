@@ -1,0 +1,297 @@
+import numpy as np
+import pandas as pd
+from itertools import combinations
+import matplotlib.pyplot as plt
+from scipy.stats import linregress
+
+# =========================================================
+# CRFHybrid V14.7: Macro-Cosmos (N=1000) & G-Extractor
+# =========================================================
+
+class CRFHybridV14_7_MacroCosmos:
+
+    def __init__(self, N=1000, dim=8, k=25, buffer_len=10): # ⭐️ อัปสเกล N=1000, k=25
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+        self.buffer_len = buffer_len
+
+        # ---- Physical Anchors & Thresholds ----
+        self.ln2 = np.log(2)          
+        self.I_eff = 0.7007           
+        self.epsilon_0 = abs(self.I_eff - self.ln2)
+        self.SINDY_THRESHOLD = 0.02   
+        
+        self.R_THRESHOLD = 0.015       
+        self.mass_coupling = 0.05     
+
+        # ---- States ----
+        self.P = self.init_P()
+        self.X = self.init_X()
+        self.metric = [np.eye(dim) for _ in range(N)]
+        
+        self.local_time = np.zeros(N) 
+        self.node_mass = np.ones(N) 
+        self.curv_field = np.zeros((self.N, self.dim))
+
+        # ---- Storage ----
+        self.buffer = []
+        self.events_3D = []
+        self.gravity_logs = []
+
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p + self.EPS) / (q + self.EPS)))
+
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    # =====================================================
+    def born_rule_resolution(self, i, idx_i):
+        target_P = np.mean([self.P[j] for j in idx_i], axis=0)
+        alpha_dirichlet = (target_P + self.epsilon_0) * (1.0 / self.epsilon_0)
+        new_P = np.random.dirichlet(alpha_dirichlet)
+        return np.maximum(new_P, self.EPS)
+
+    def quantum_metric_leap(self, i, idx_i):
+        curv = np.zeros(self.dim)
+        for j in idx_i:
+            curv += self.KL(self.P[j], self.P[i]) * (self.X[j] - self.X[i])
+        curv /= self.k
+        self.curv_field[i] = curv
+
+        align_vec = np.mean([self.X[j] for j in idx_i], axis=0) - self.X[i]
+        move = 0.1 * curv + 0.05 * align_vec + self.epsilon_0 * np.random.randn(self.dim)
+        self.X[i] += move
+
+        G_new = self.metric[i] + 0.01 * np.outer(curv, curv)
+        G_new = 0.5 * (G_new + G_new.T)
+        eigvals, eigvecs = np.linalg.eigh(G_new)
+        eigvals = np.clip(eigvals, self.epsilon_0, 2.0)
+        self.metric[i] = eigvecs @ np.diag(eigvals) @ eigvecs.T
+
+    # =====================================================
+    def detect_core_excitations(self):
+        """ นิยามสสาร = Top 5% ของโหนดที่หนักที่สุด (N=1000 จะได้ 50 โหนด) """
+        threshold_mass = np.percentile(self.node_mass, 95)
+        core_nodes = [i for i in range(self.N) if self.node_mass[i] >= threshold_mass]
+        
+        if len(core_nodes) == self.N:
+            return []
+        return core_nodes
+
+    def measure_gravity_profile(self, core_nodes, global_time):
+        if len(core_nodes) < 2: return 0
+        interactions = []
+        for i, j in combinations(core_nodes, 2):
+            r_vec = self.X[i][:3] - self.X[j][:3]
+            r_squared = np.dot(r_vec, r_vec) + self.EPS
+            
+            m_i = self.node_mass[i]
+            m_j = self.node_mass[j]
+            theoretical_force = (m_i * m_j) / r_squared
+            actual_coupling = self.KL(self.P[i], self.P[j])
+            
+            interactions.append((r_squared, theoretical_force, actual_coupling))
+        
+        self.gravity_logs.append({"time": global_time, "data": interactions})
+        return len(interactions)
+
+    def apply_eic_sindy(self):
+        for i in range(self.N):
+            eigvals, eigvecs = np.linalg.eigh(self.metric[i])
+            pruned = False
+            for j in range(self.dim):
+                if self.epsilon_0 < eigvals[j] < self.SINDY_THRESHOLD:
+                    eigvals[j] = self.epsilon_0 + (np.random.rand() * self.epsilon_0 * 0.1)
+                    pruned = True
+            if pruned:
+                self.metric[i] = eigvecs @ np.diag(eigvals) @ eigvecs.T
+            for d in range(3, self.dim):
+                if abs(self.X[i, d]) < self.SINDY_THRESHOLD:
+                    self.X[i, d] = np.sign(self.X[i, d]) * self.epsilon_0
+
+    # =====================================================
+    def sweep(self, sweep_idx):
+        idx = self.get_neighbors()
+        
+        self.P += self.epsilon_0 * 0.5 * np.random.randn(self.N, self.dim)
+        self.P = np.maximum(self.P, self.EPS)
+        self.P /= self.P.sum(axis=1, keepdims=True)
+
+        self.node_mass = 1.0 + (self.local_time * self.mass_coupling)
+
+        tension = np.zeros(self.N)
+        local_threshold = np.zeros(self.N)
+        
+        for i in range(self.N):
+            tension[i] = np.mean([self.KL(self.P[i], self.P[j]) * np.sqrt(self.node_mass[j]) for j in idx[i]])
+            local_threshold[i] = self.R_THRESHOLD * np.sqrt(self.node_mass[i])
+
+        r_events_this_sweep = 0
+        for i in range(self.N):
+            if tension[i] > local_threshold[i]:
+                self.P[i] = self.born_rule_resolution(i, idx[i])
+                self.quantum_metric_leap(i, idx[i])
+                self.local_time[i] += 1 
+                r_events_this_sweep += 1
+
+        emergent_time = np.mean(self.local_time)
+        max_mass_node = np.max(self.node_mass)
+
+        if sweep_idx > 0 and sweep_idx % 10 == 0:
+            self.apply_eic_sindy()
+
+        trigger_status = False
+        num_cores = 0
+        if sweep_idx > 50:
+            cores = self.detect_core_excitations()
+            num_cores = len(cores)
+            if num_cores >= 2:
+                self.measure_gravity_profile(cores, emergent_time)
+                trigger_status = True
+                
+                if sweep_idx % 10 == 0:
+                    self.events_3D.append({
+                        "emergent_time": emergent_time, 
+                        "max_mass": max_mass_node
+                    })
+
+        return emergent_time, r_events_this_sweep, trigger_status, max_mass_node, num_cores
+
+    def run(self, max_sweeps=250): # ลด Sweep ลงมาเพื่อให้รัน N=1000 จบในเวลาเหมาะสม
+        print(f"🌌 Starting V14.7 Macro-Cosmos (N={self.N}, Threshold={self.R_THRESHOLD})")
+        for sweep_idx in range(max_sweeps):
+            t_e, r_count, trigger, max_mass, num_cores = self.sweep(sweep_idx)
+            
+            if sweep_idx % 20 == 0: # ปริ้นท์อัปเดตทุก 20 sweeps
+                if trigger:
+                    print(f"🔥 GRAVITY PROBE at Time {t_e:.2f} | Cores: {num_cores} | Max Mass: {max_mass:.2f}x | Logs: {len(self.gravity_logs)}")
+                else:
+                    print(f"Sweep {sweep_idx}: Time={t_e:.2f} | R-Events={r_count} | Max Mass={max_mass:.2f}x (Forming Cores...)")
+
+# =========================================================
+# CRF Analytics: The G-Extractor Plotter
+# =========================================================
+def analyze_crf_universe(sim):
+    logs = sim.gravity_logs
+    if not logs:
+        print("❌ ไม่พบข้อมูลแรงโน้มถ่วง ลองรันจำนวน Sweep เพิ่มขึ้น")
+        return
+
+    theo_f_list, actual_kl_list, times_list, r_list = [], [], [], []
+
+    for entry in logs:
+        t = entry['time']
+        for interaction in entry['data']:
+            r_sq, theo_f, actual_kl = interaction
+            if r_sq > 1e-4 and theo_f < 1e5: 
+                theo_f_list.append(theo_f)
+                actual_kl_list.append(actual_kl)
+                times_list.append(t)
+                r_list.append(np.sqrt(r_sq))
+
+    theo_f_arr = np.array(theo_f_list)
+    actual_kl_arr = np.array(actual_kl_list)
+    times_arr = np.array(times_list)
+    r_arr = np.array(r_list)
+
+    fig, axs = plt.subplots(1, 3, figsize=(18, 5))
+
+    # ---------------------------------------------------------
+    # ⭐️ 1. กราฟพิสูจน์แรงโน้มถ่วง + สกัดค่า G_sim (The G-Extractor)
+    # ---------------------------------------------------------
+    scatter1 = axs[0].scatter(theo_f_arr, actual_kl_arr, c=times_arr, cmap='viridis', alpha=0.3, s=5)
+    
+    log_theo = np.log10(theo_f_arr)
+    log_kl = np.log10(actual_kl_arr)
+    slope, intercept, r_value, p_value, std_err = linregress(log_theo, log_kl)
+    
+    # คำนวณค่าคงที่แรงโน้มถ่วงจำลอง (G_sim) จากแกนตัด (Intercept)
+    G_sim = 10**intercept
+    theoretical_G = np.log(2) # ค่า G เบื้องต้นในโลกของข้อมูลตาม Track A
+    
+    axs[0].set_title(f"Gravity Law Proof ($R^2$={r_value**2:.3f})\nExtracted $G_{{sim}}$ = {G_sim:.4f} (Ref $\ln2$={theoretical_G:.4f})")
+    axs[0].set_xlabel("Theoretical Gravity $(m_1m_2/r^2)$")
+    axs[0].set_ylabel("Actual KL Information Coupling")
+    axs[0].set_xscale('log')
+    axs[0].set_yscale('log')
+    fig.colorbar(scatter1, ax=axs[0], label="Emergent Time")
+    
+    x_vals = np.linspace(min(theo_f_arr), max(theo_f_arr), 100)
+    axs[0].plot(x_vals, G_sim * (x_vals**slope), 'r--', linewidth=2, label=f"Fit Line: KL = $G_{{sim}}$ * Force^{slope:.2f}")
+    axs[0].legend()
+
+    # ---------------------------------------------------------
+    # 2. Quantum Anomaly (Log scale)
+    # ---------------------------------------------------------
+    scatter2 = axs[1].scatter(r_arr, actual_kl_arr, c=times_arr, cmap='plasma', alpha=0.3, s=5)
+    axs[1].set_title("Force Decay Profile (KL vs Distance $r$)")
+    axs[1].set_xlabel("Physical Distance ($r$)")
+    axs[1].set_ylabel("Actual KL Coupling")
+    axs[1].set_xscale('log')
+    axs[1].set_yscale('log')
+    fig.colorbar(scatter2, ax=axs[1], label="Emergent Time")
+
+    # ---------------------------------------------------------
+    # 3. วิวัฒนาการความเฉื่อยของมวล
+    # ---------------------------------------------------------
+    if sim.events_3D:
+        mass_times = [ev['emergent_time'] for ev in sim.events_3D]
+        mass_vals = [ev['max_mass'] for ev in sim.events_3D]
+        axs[2].plot(mass_times, mass_vals, 'b-', linewidth=2, marker='o', markersize=4)
+    axs[2].set_title("Cosmic Core Mass Evolution")
+    axs[2].set_xlabel("Emergent Time")
+    axs[2].set_ylabel("Max Core Mass (Multiplier)")
+    axs[2].grid(True, linestyle=':', alpha=0.6)
+
+    plt.tight_layout()
+    plt.show()
+
+if __name__ == "__main__":
+    # N=1000 รัน 250 Sweep ใช้เวลาพอสมควร แต่จะได้ Data Point หลายหมื่นคู่
+    sim = CRFHybridV14_7_MacroCosmos(N=1000, dim=8, k=25)
+    sim.run(250) 
+    print("\n📊 กำลังสกัดค่าคงที่ G และประมวลผลกราฟฟิสิกส์...")
+    analyze_crf_universe(sim)
+
+ผล
+
+ <>:228: SyntaxWarning: invalid escape sequence '\l'
+<>:228: SyntaxWarning: invalid escape sequence '\l'
+/tmp/ipykernel_3049/4100312759.py:228: SyntaxWarning: invalid escape sequence '\l'
+  axs[0].set_title(f"Gravity Law Proof ($R^2$={r_value**2:.3f})\nExtracted $G_{{sim}}$ = {G_sim:.4f} (Ref $\ln2$={theoretical_G:.4f})")
+🌌 Starting V14.7 Macro-Cosmos (N=1000, Threshold=0.015)
+Sweep 0: Time=1.00 | R-Events=1000 | Max Mass=1.00x (Forming Cores...)
+Sweep 20: Time=4.24 | R-Events=47 | Max Mass=1.75x (Forming Cores...)
+Sweep 40: Time=5.37 | R-Events=58 | Max Mass=1.95x (Forming Cores...)
+🔥 GRAVITY PROBE at Time 6.58 | Cores: 63 | Max Mass: 1.95x | Logs: 10
+🔥 GRAVITY PROBE at Time 7.60 | Cores: 55 | Max Mass: 2.05x | Logs: 30
+🔥 GRAVITY PROBE at Time 8.57 | Cores: 65 | Max Mass: 2.10x | Logs: 50
+🔥 GRAVITY PROBE at Time 9.69 | Cores: 70 | Max Mass: 2.15x | Logs: 70
+🔥 GRAVITY PROBE at Time 10.80 | Cores: 59 | Max Mass: 2.25x | Logs: 90
+🔥 GRAVITY PROBE at Time 11.93 | Cores: 70 | Max Mass: 2.30x | Logs: 110
+🔥 GRAVITY PROBE at Time 13.00 | Cores: 76 | Max Mass: 2.35x | Logs: 130
+🔥 GRAVITY PROBE at Time 14.05 | Cores: 51 | Max Mass: 2.50x | Logs: 150
+🔥 GRAVITY PROBE at Time 15.28 | Cores: 55 | Max Mass: 2.60x | Logs: 170
+🔥 GRAVITY PROBE at Time 16.32 | Cores: 62 | Max Mass: 2.80x | Logs: 190
+
+📊 กำลังสกัดค่าคงที่ G และประมวลผลกราฟฟิสิกส์...
+/tmp/ipykernel_3049/4100312759.py:262: UserWarning: Creating legend with loc="best" can be slow with large amounts of data.
+  plt.tight_layout()
+/usr/local/lib/python3.12/dist-packages/IPython/core/pylabtools.py:151: UserWarning: Creating legend with loc="best" can be slow with large amounts of data.
+  fig.canvas.print_figure(bytes_io, **kw)

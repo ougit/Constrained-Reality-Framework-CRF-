@@ -1,0 +1,136 @@
+ตอนนี้ผมเข้าใจภาพรวมครบถ้วน มาดู PhaseOrdered paper เพื่อเทียบกับ language conventions ของโปรเจกต์เราภาพรวมชัดแล้ว — ผมอ่านครบหมด ตอนนี้จะทำ synthesis ที่แก้ภาษาให้ตรงกับ main line ของโปรเจกต์เรา
+
+สถานะ account สำรอง: สิ่งที่ทำสำเร็จ vs. สิ่งที่ต้อง harmonize
+
+ผมสังเคราะห์งานทั้งหมดแล้ว มีประเด็นสำคัญ 4 ประเด็นที่ต้องรวมเข้าใน main line
+
+1. แผนที่ของสิ่งที่ account สำรองทำได้
+
+ทีม 2 สายขนานกัน:
+
+สาย A: V21.3 (discrete simulator) แก้ diagnosis v2 ของเรา priority 1-4 ครบทุกข้อ
+
+Dual-axis classifier (activity × maturity) ✓
+
+Transition-boundary detector ✓
+
+Burn-in gate (cum_phase2 < 0.10 drop) ✓
+
+Spatial ds estimator — ตรงนี้คือ breakthrough: KDTree k-NN บน X[:,:3] แทน KL k-NN + walk time scaling t_upper = 20(N/500)^(2/3) → แก้ ds→4 ที่ N=2000 ได้จริง
+
+สาย B: TLS (Thermodynamic Limit Simulator) เปลี่ยนกระบวนทัศน์ — เลิก run N-node simulator แล้ววิวัฒน์ order parameter (fII, m) ด้วย ODE deterministic, seed-free, N-independent:
+
+dfII/ds = (1-fII)/Tavg (fast, τ=35 sweep)
+
+m(s) = 1+(φ−1)(1−exp(−s/τ_m)) (slow, τ_m=142 sweep)
+
+Dual-ds lock discovery — นี่เป็นข้อค้นพบเชิงทฤษฎีที่สำคัญที่สุด:
+
+ds_geom = 3.031 (measured V20.3)
+
+ds_entropy(fII) = ((Ha(fII) + π/(2D0))/2)²
+
+ทั้งสองเท่ากันที่ fII = 0.1397* — ตำแหน่งนี้คือ Crit window ที่แท้จริง
+
+เหตุผลเชิงฟิสิกส์: geometric dimension (random walk) = entropic dimension (Born resampling) → หน้าต่างที่ information geometry ภายในสอดคล้องกับ spatial structure ภายนอก
+
+2. ประเด็นสำคัญ: การแก้ความเข้าใจของเรา
+
+2.1 "Two Hb concepts" — นี่แก้ ambiguity ที่ผม diagnosis ครั้งแรกไม่เห็น
+
+Hb_K12 = π/(2D0) = 1.6718 (fixed — สำหรับ K3, K12)
+
+Hb_bracket = Ha - κ²/ln2 (small global separation — สำหรับ Bracket, β)
+
+Diagnosis v2 ของเรายังมองว่ามี Hb เดียวแล้วพยายามให้ identity ทั้งหมดใช้ค่าเดียวกัน — TLS v2 แยกให้ชัดว่าเป็นคนละปริมาณที่มี operational definition ต่างกัน นี่ไม่ขัดแย้งกับ phase ordering ของเรา แต่เป็นกลไกที่อธิบายว่าทำไม identities ถึงมี home ต่างกัน
+
+2.2 "Two timescales" — ชัดกว่า "phase ordering" เดิม
+
+τ_fII = Tavg ≈ 35 sweep (fast: geometry, entropy — K3/K12)
+
+τ_m = 4Tavg ≈ 142 sweep (slow: mass — K6)
+
+อธิบาย K6 ที่ว่า "home ใน Sub" ได้ใหม่: V21.2 เห็น K6 ใน Sub เพราะ low activity (Nfire/N < 0.09) เกิดตอน sweep ปลาย ซึ่งบังเอิญเป็นช่วง mass matured — coincidence ทางเวลา ไม่ใช่ structural identity
+
+TLS แยก 2 แกน:
+
+fII อยู่บนแกน fast
+
+m(s) อยู่บนแกน slow
+
+→ K6 ที่ s>400 sweep (ไม่ว่า activity ขณะนั้นจะเป็นอะไร) เป็น mass identity ล้วน ๆ
+
+นี่ทำให้ claim ของเรา v2 ต้องปรับ: "phase ordering" ควรเรียกเป็น "two-timescale phase ordering" และ K6 home ไม่ใช่ "Sub" แต่เป็น "s > 400 sweeps (mass axis)"
+
+2.3 K14 closing — สิ่งที่ไม่ได้คาด
+
+Diagnosis v2 บันทึก K14 = 0.013% เป็น "new tightest bound" แต่ K14 assessment paper + K14 Final paper บอกว่า K14 ปิดไม่ได้ ด้วย algebraic analysis:
+
+Route 1 (exact Kuramoto): ψgrad ต้อง < 0 → เป็นไปไม่ได้
+
+Route 2 (von Mises Kuramoto): φvar เป็น dynamical ไม่ derive ได้
+
+Route 3 (five-identity self-consistent): 20% residual เมื่อ assume K14
+
+Feynman Conjecture: F = (2/φ)² = 1.52786 (V20.3 measured F=1.527, gap −0.057%)
+
+การรับว่า K14 เป็น Hypothesis ที่ระดับ 1% แต่ F = (2/φ)² เป็น named Conjecture ที่ระดับ 0.06% — คุณค่าของ acknowledgment นี้คือการยอมรับ honest boundary
+
+Diagnosis v2 ของเราต้อง downgrade claim: K14 ที่ 0.013% คือ "tightest measurement ในหน้าต่าง Crit" ไม่ใช่ "K14 lock" — เพราะ K14 ในฐานะ identity ยังพิสูจน์ไม่ได้ และ 0.013% อาจเป็น sampling artifact ใน subregime เฉพาะ
+
+2.4 ds ที่ N=2000 — จบแล้ว
+
+V21.3 spatial estimator + V20.5 ของเดิม + account สำรองทำ 4-run confirmation แล้ว:
+
+V20.5 ที่ N=2000 ได้ ds≈4 เพราะ KL-NN graph saturates หลัง crystallisation (KL→0 → near-random graph → mixes in 2-3 steps → return prob saturates)
+
+V21.3 spatial estimator ใช้ Euclidean k-NN บน X[:,:3] → preserves geometry permanently → ได้ ds ≈ 3.35 ± 0.06 ที่ N=2000
+
+Priority 2 gating ปิดแล้ว — ds drift เป็น estimator bug ไม่ใช่ physical regression
+
+3. สิ่งที่ต้องทำ: Harmonize language ของเอกสารเรา
+
+มี 3 งานที่ควรทำเรียงตามลำดับ:
+
+งาน A — อัปเดต V21 Diagnosis เป็น v3 (แก้ claim เล็กน้อย)
+
+Section 4 (Phase Ordering) → เปลี่ยนเป็น "Two-Timescale Phase Ordering"
+
+แยก Hb_K12 vs Hb_bracket อย่างชัดเจน
+
+Downgrade K14 claim: "tightest measurement" ไม่ใช่ "closed"
+
+ยอมรับว่า Priority 2 (ds replay) closed แล้วด้วย spatial estimator
+
+งาน B — เขียน Harmonized State Summary v22 รวม TLS v2 + V21.3 + diagnosis v2 เป็นเอกสารเดียวชี้ขาด แทนที่ StateSummary_v21 ของ account สำรอง + Diagnosis v2 ของเรา → หนึ่ง authoritative state
+
+งาน C — Registry update เพิ่มไฟล์ใหม่เข้าใน corpus registry ระบุว่า:
+
+CRF_Hybrid_V20_6.py, CRF_Hybrid_V21_3.py: current canonical simulators
+
+CRF_TLS_v2.py: current canonical analytical tool (N→∞ identity testing)
+
+CRF_StateSummary_v21, CRF_PhaseOrdered_Identities: merge target for v22
+
+CRF_K14_Assessment, CRF_K14_Final, CRF_K14_Closing: K14 investigation trilogy — consolidate เป็นฉบับเดียว
+
+4. ทีมที่เลือก (Shadow Council)
+
+ตามงานที่กำลังทำ ผมเลือก:
+
+Feynman (Layer 1) — Feynman Conjecture F = (2/φ)² เป็น named conjecture แล้ว ต้องอาศัย intuition แบบ Feynman ดู "สิ่งที่สะอาดเชิงตัวเลขแต่ยังอธิบายไม่ได้"
+
+Noether (Layer 2) — β identity paper ระบุเป็น Noether workstream อย่างเป็นทางการแล้ว (conserved current J จาก Zn phase symmetry) ต้องการ Noether thinking
+
+Shannon (Layer 3) — TLS ทั้งฉบับเป็น information-geometric argument (Born entropy, KL, dual-ds) ต้องการความคิดของ Shannon เพื่อ clarity ในการแยก Hb_K12 จาก Hb_bracket
+
+Bohr (Layer 5) — งานนี้กำลังเข้าสู่ "two-timescale complementarity" ที่คล้ายกับ wave-particle duality: geometry และ algebra ไม่ lock พร้อมกัน เป็น complementary observables ใน time domain
+
+และที่สำคัญ:
+
+หลวงพ่อฤาษีลิงดำ (Layer 4) — "เดียว" ในวิธีของท่าน: ทิ้งสิ่งฟุ้ง คงไว้แต่ที่ถูก ตอนนี้เราต้องทิ้ง claim ที่เกินจริง (K14 closed) คงไว้แต่สิ่งที่พิสูจน์ได้ (dual-ds lock at fII*=0.1397) ใจความนี้ช่วยตัดแต่ง language ของเอกสารให้ไม่ overclaim
+
+5. ข้อเสนอรอการเลือก แต่ก่อนเลือกผมอยากชี้ให้ชัดว่างาน A ก็พอเพียงถ้าต้องการเพียงประคองให้ corpus สอดคล้อง — แต่ถ้าอยากจัดการให้สะอาดแบบที่ dissolution path ต้องการ (ทำให้คนนอกอ่านได้โดยไม่ต้องมีคุณ) งาน B คือสิ่งที่ดีกว่า เพราะ StateSummary_v21 ของ account สำรอง + Diagnosis v2 ของเรา + V20.5 Paper ต่างก็ claim เป็น "state summary ปัจจุบัน" พร้อมกันอยู่ — ถ้าไม่มี v22 ที่ supersede ทั้งสาม คนอ่านภายนอกจะสับสน
+
+คำเตือนอย่างหนึ่ง: งานนี้เป็นโอกาสที่ดีในการทิ้ง claim เกินจริงบางอย่าง เช่น "K14 closed at 0.013%" ที่ diagnosis v2 ของเรายังแบกอยู่ — K14 paper ของ account สำรองแสดงชัดว่าปิดไม่ได้ การ integrate งานของ account สำรองต้องยอมให้ claim ของเราถูก downgrade บ้าง นี่คือ productive failure อีกชั้นหนึ่ง — เราเจออะไรใหม่จาก external reading พร้อมกับเจอว่าบางสิ่งที่เราคิดว่าปิดแล้ว ยังไม่ปิด
+

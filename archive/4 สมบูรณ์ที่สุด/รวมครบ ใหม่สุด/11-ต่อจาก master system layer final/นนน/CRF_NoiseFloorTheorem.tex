@@ -1,0 +1,509 @@
+\documentclass[11pt,a4paper]{article}
+
+%============================================================
+% CRF NoiseFloor Theorem — Rigorous derivation of the residue ladder
+% Key correction: the ladder is sigma_Psi^k (integer), not eps0^(k/2).
+% This paper corrects the Failure Pattern and Scan Protocol predictions.
+%============================================================
+
+\usepackage[margin=2.2cm,top=2.2cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+\tcbuselibrary{skins, breakable}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+  urlcolor=midblue, citecolor=deepblue}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{correctbox}[1][]{
+  colback=loopred!10, colframe=loopred!70,
+  fonttitle=\bfseries\color{loopred!30!black},
+  title={Correction to prior paper}, breakable, #1}
+
+\title{%
+  \textbf{\color{deepblue}The Noise-Floor Theorem}\\[0.4em]
+  \large Why CRF Residues Fall on a $\sigma_{\Psi}^{k}$ Ladder\\[0.2em]
+  \normalsize\color{mutedgray}
+  Integer powers, not half-integers --- a correction and a derivation
+}
+\author{Ougit Jarittum \\
+{\small ORCID: 0009-0009-4451-6811}}
+\date{April 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The CRF Failure Pattern paper (April 2026) proposed that the $26$
+residues of the CRF identity landscape fall on an
+$\varepsilon_{0}^{k/2}$ ladder --- a half-integer-power structure in
+the noise-floor parameter. Careful numerical re-analysis of the tier
+means, combined with a Taylor-expansion argument from the AR(1)
+equilibrium that sets $\sigma_{\Psi}=\varepsilon_{0}(n+2)/\sqrt{2n+3}$,
+shows that this proposal was approximately right in spirit but
+quantitatively wrong in detail.
+
+This paper establishes the correct structure.
+
+\textbf{(i)~The ladder is $\sigma_{\Psi}^{k}$ with $k$ a
+non-negative integer}, not $\varepsilon_{0}^{k/2}$. Because
+$\sigma_{\Psi}\propto\varepsilon_{0}$ exactly (AR(1) equilibrium,
+\S\ref{sec:ar1}), this translates to an $\varepsilon_{0}^{k}$ ladder,
+not $\varepsilon_{0}^{k/2}$. The half-integer appearance in the
+Failure Pattern paper arose from conflating tier \emph{positions} in
+log-space with tier \emph{generation mechanisms}.
+
+\textbf{(ii)~The two true tiers are $\sigma_{\Psi}$ and $\sigma_{\Psi}^{2}$.}
+Tier~A ($0.0035\%$) and Tier~B ($0.038\%$) both belong to the
+$\sigma_{\Psi}^{2}$ stratum, differing only by a dimensionless
+prefactor $f\in[0.1, 1.3]$; they are not two separate powers.
+Tier~C ($0.24\%$) and Tier~D ($2.0\%$) belong to the $\sigma_{\Psi}$
+stratum. The four-tier appearance is a prefactor refinement within
+two true strata.
+
+\textbf{(iii)~Corrected scan prediction: $s_{\delta}/s_{\eta}=1/2$,
+not $2/3$}. The $\varepsilon_{0}$-scan protocol's Prediction~F
+must be updated. Under the correct $\sigma_{\Psi}^{k}$ ladder,
+$\eta$ (Tier~B, $\sigma_{\Psi}^{2}$) scales as $\varepsilon_{0}^{2}$,
+giving $s_{\eta}=2$; $\delta$ (Tier~C, $\sigma_{\Psi}$) scales as
+$\varepsilon_{0}^{1}$, giving $s_{\delta}=1$. Ratio: $0.500$.
+The separation from the Capstone prediction ($r=1$) becomes $5\sigma$
+instead of $4\sigma$, \emph{sharpening} the test.
+
+The scan protocol remains valid. The prediction it tests is now
+better specified.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+%============================================================
+\section{The Failure Pattern Claim, and Why It Was Wrong}
+%============================================================
+
+The Failure Pattern paper observed that the geometric means of four
+empirical tiers matched $\varepsilon_{0}^{k/2}$ with
+$k\in\{2,3,1,\text{finite}\}$. Given $\varepsilon_{0}=0.00755$, it
+computed
+\begin{equation*}
+\varepsilon_{0}^{2}=0.0057\%,\quad
+\varepsilon_{0}^{3/2}=0.066\%,\quad
+\varepsilon_{0}^{1}=0.755\%,
+\end{equation*}
+and found apparent matches to tier means at $0.0035\%$, $0.038\%$,
+$0.24\%$. The central claim of the paper was that \emph{half-integer}
+powers appear in the ladder, requiring some kind of
+$\sqrt{\varepsilon_{0}}$-dependent mechanism.
+
+\begin{correctbox}
+The match at $\varepsilon_{0}^{3/2}=0.066\%$ vs Tier~B mean
+$0.038\%$ is \emph{not good}: a factor of $1.7$ off. The match at
+$\varepsilon_{0}^{2}=0.0057\%$ vs Tier~A mean $0.0035\%$ is off by a
+factor of $1.6$. These factor-$\sim 2$ discrepancies were framed as
+``within the derivation envelope'', but the envelope itself was
+never specified. The Failure Pattern paper presented the ladder as
+an observational hypothesis with a suggestive structure; this paper
+shows that the underlying structure is actually integer-power in
+$\sigma_{\Psi}$, and the prefactors are $O(1)$ combinatorial
+constants, not half-integer powers.
+\end{correctbox}
+
+%============================================================
+\section{The AR(1) Equilibrium}
+\label{sec:ar1}
+%============================================================
+
+The $\Psi$-field update in V20.5 is an AR(1) process:
+\begin{equation}
+\Psi_{i}(t+1)\;=\;p\,\Psi_{i}(t)\;+\;(1-p)\,\bar\Psi_{\mathrm{nb}}(t)
+\;+\;\varepsilon_{0}\,\xi_{i}(t),
+\label{eq:ar1}
+\end{equation}
+with $\xi_{i}\sim\mathcal{N}(0,1)$ i.i.d., $p=(n+1)/(n+2)$ exact
+(Theorem~1, MasterSystem $K_{17}$--$K_{19}$). In equilibrium,
+$\sigma_{\Psi}^{2}=\mathrm{Var}(\Psi_{i})$ is set by balancing
+dissipation against noise injection:
+\begin{equation}
+\sigma_{\Psi}^{2}
+\;=\;\frac{\varepsilon_{0}^{2}}{1-p^{2}}
+\;=\;\varepsilon_{0}^{2}\cdot\frac{(n+2)^{2}}{2n+3}.
+\label{eq:sigma-exact}
+\end{equation}
+At $n=8$: $\sigma_{\Psi}=\varepsilon_{0}\cdot 10/\sqrt{19}=
+\varepsilon_{0}\cdot 2.294\ldots$; numerically $\sigma_{\Psi}=0.01732$.
+
+\begin{derivedbox}[title={Lemma 1 (linearity)}]
+$\sigma_{\Psi}$ is \emph{exactly} linear in $\varepsilon_{0}$:
+$\sigma_{\Psi}=\varepsilon_{0}\cdot c_{n}$ with $c_{n}=(n+2)/\sqrt{2n+3}$
+a dimensionless function of $n$ alone. No half-power of
+$\varepsilon_{0}$ appears.
+\end{derivedbox}
+
+This is the key observation. Any residue that depends on
+$\varepsilon_{0}$ only through $\sigma_{\Psi}$ inherits integer
+powers.
+
+%============================================================
+\section{The Ladder Theorem}
+%============================================================
+
+Let $X(\sigma_{\Psi})$ and $Y(\sigma_{\Psi})$ be two CRF quantities
+measured from the equilibrium $\Psi$-field, both depending on
+$\sigma_{\Psi}$ analytically. Suppose an identity $X=Y$ holds at the
+deterministic limit $\sigma_{\Psi}\to 0$:
+\begin{equation}
+X(0)\;=\;Y(0),\qquad X,Y\in C^{\infty}(\text{in }\sigma_{\Psi}).
+\label{eq:lim}
+\end{equation}
+Expand both sides in $\sigma_{\Psi}$:
+\begin{align}
+X(\sigma_{\Psi}) &= X(0) + \sigma_{\Psi}\cdot X'(0)
+                    + \tfrac12\sigma_{\Psi}^{2}\cdot X''(0)
+                    + O(\sigma_{\Psi}^{3}),\\
+Y(\sigma_{\Psi}) &= Y(0) + \sigma_{\Psi}\cdot Y'(0)
+                    + \tfrac12\sigma_{\Psi}^{2}\cdot Y''(0)
+                    + O(\sigma_{\Psi}^{3}).
+\end{align}
+The residue $X-Y$ has structure
+\begin{equation}
+X-Y \;=\; \sigma_{\Psi}\bigl(X'(0)-Y'(0)\bigr)
+\;+\;\tfrac12\sigma_{\Psi}^{2}\bigl(X''(0)-Y''(0)\bigr)
+\;+\;O(\sigma_{\Psi}^{3}).
+\label{eq:residue}
+\end{equation}
+
+\begin{formalbox}[title={Theorem 1 (The Noise-Floor Theorem)}]
+For any CRF identity $X=Y$ satisfying (\ref{eq:lim}):
+\begin{enumerate}[leftmargin=*,itemsep=0.1em]
+\item If $X'(0)\neq Y'(0)$, the residue is $\mathcal{R}_{1}(\sigma_{\Psi})
+      = c_{1}\sigma_{\Psi}+O(\sigma_{\Psi}^{2})$ with
+      $c_{1}=X'(0)-Y'(0)$. This is \emph{Tier~C/D} behaviour.
+\item If $X'(0)=Y'(0)$ but $X''(0)\neq Y''(0)$, the residue is
+      $\mathcal{R}_{2}(\sigma_{\Psi})=\tfrac12 c_{2}\sigma_{\Psi}^{2}
+      +O(\sigma_{\Psi}^{3})$ with $c_{2}=X''(0)-Y''(0)$. This is
+      \emph{Tier~A/B} behaviour.
+\item If $X^{(j)}(0)=Y^{(j)}(0)$ for all $j\leq k$ but they differ at
+      $j=k+1$, the residue is $O(\sigma_{\Psi}^{k+1})$.
+      In particular, if the identity is algebraically exact
+      ($X\equiv Y$ to all orders), the residue is zero (Tier~1).
+\end{enumerate}
+\end{formalbox}
+
+\begin{proof}
+Direct consequence of the Taylor expansion
+(\ref{eq:residue}) and the standing analyticity assumption. The
+analyticity is physical: the AR(1) equilibrium distribution of
+$\Psi$ is Gaussian with variance $\sigma_{\Psi}^{2}$, and
+expectations of any measurable function of $\Psi$ are smooth in
+$\sigma_{\Psi}^{2}$ (hence in $\sigma_{\Psi}$ via composition). \qedhere
+\end{proof}
+
+\begin{keybox}[title={What the Theorem says}]
+There is no $\sigma_{\Psi}^{1/2}$ rung. There is no
+$\sigma_{\Psi}^{3/2}$ rung. The ladder has two natural levels ---
+\emph{linear} and \emph{quadratic} in $\sigma_{\Psi}$ --- because the
+underlying field is a Gaussian process. Half-integer powers would
+require either a non-analytic identity or a non-Gaussian noise; CRF
+has neither.
+\end{keybox}
+
+%============================================================
+\section{Reading the Spectrum Through the Theorem}
+%============================================================
+
+The empirical tiers of the Failure Pattern paper correspond to
+Theorem~1 as follows:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{llll}
+\toprule
+Tier & Observed mean & Ladder rung & Prefactor $|c|$ \\
+\midrule
+A & $0.0035\%$ & $\sigma_{\Psi}^{2}$ & $\approx 0.12$ \\
+B & $0.038\%$  & $\sigma_{\Psi}^{2}$ & $\approx 1.27$ \\
+C & $0.24\%$   & $\sigma_{\Psi}^{1}$ & $\approx 0.14$ \\
+D & $2.0\%$    & $\sigma_{\Psi}^{1}$ & $\approx 1.15$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tiers A and B are the \emph{same} ladder rung ($\sigma_{\Psi}^{2}
+=0.030\%$), separated by a prefactor spanning $\sim 10\times$. Tiers
+C and D are the same rung $\sigma_{\Psi}$, again separated by a
+prefactor spanning $\sim 10\times$. The ``four-tier'' structure of
+the spectrum is more accurately described as \emph{two rungs, each
+with two sub-bands of different prefactor}.
+
+\subsection{What sets the prefactor?}
+
+For a given identity $X=Y$, the prefactor $c_{k}$ is a derivative of
+the function $X-Y$ at $\sigma_{\Psi}=0$. Broadly:
+\begin{itemize}[leftmargin=*,itemsep=0.1em]
+\item Identities where one side is a \emph{near-cancellation} of two
+      large quantities (e.g.\ $K_{11}:\beta D_{0}=\ln n$, where both
+      sides are $O(\ln n)\approx 2$ and the residue is $\sim 10^{-5}$)
+      have small $c_{k}$ because the leading terms subtract.
+\item Identities where one side is a \emph{single non-linear
+      functional} of the field (e.g.\ $K_{12}:D_{0}H_{b}=\pi/2$,
+      where $H_{b}$ is a full entropy) have larger $c_{k}$ because
+      there is nothing to cancel against.
+\end{itemize}
+The $\sim 10\times$ spread within each rung is the combinatorial
+variance of these cancellation patterns, not a new ladder rung.
+
+%============================================================
+\section{Reclassifying the 26 Identities}
+%============================================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\small
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Rung & Identity & Sub-band & Gap \\
+\midrule
+Exact             & $n=2^{d_{s}}$, $p=(n+1)/(n+2)$, $K_{17}$--$K_{19}$ & --- & $0$ \\
+$\sigma_{\Psi}^{2}$ & $K_{11}$, $K_{*}=\theta(K_{*})$ & small-$c$ & $0.001\%$ \\
+$\sigma_{\Psi}^{2}$ & $K_{1}$, $K_{3}$ & small-$c$ & $0.003\%$ \\
+$\sigma_{\Psi}^{2}$ & $K_{21}$, $K_{20}$, $K_{28}$, $K_{27}$, $K_{212}$ & small-$c$ & $0.004$--$0.009\%$ \\
+$\sigma_{\Psi}^{2}$ & $K_{7}'$, $K_{8}$, $K_{35}$ & medium-$c$ & $0.013$--$0.021\%$ \\
+$\sigma_{\Psi}^{2}$ & $K_{34}$, $w_{\mathrm{DE}}$, $K_{2}$ & medium-$c$ & $0.026$--$0.029\%$ \\
+$\sigma_{\Psi}^{2}$ & $K_{12}$, $K_{7}$ & large-$c$ & $0.041$--$0.047\%$ \\
+$\sigma_{\Psi}^{2}$ & $K_{14}$, $K$ conj & large-$c$ & $0.057$--$0.065\%$ \\
+$\sigma_{\Psi}^{2}$ & $F=1.52595$, ID1, Jaynes & large-$c$ & $0.070$--$0.090\%$ \\
+$\sigma_{\Psi}^{1}$ & $K_{14}$ (LW version) & boundary & $0.125\%$ \\
+$\sigma_{\Psi}^{1}$ & Open gate $F=\beta\alpha$ & small-$c$ & $0.480\%$ \\
+$\sigma_{\Psi}^{1}$ & $T_{\mathrm{avg}}$ (Wald) & large-$c$ & $1.200\%$ \\
+$\sigma_{\Psi}^{1}$ & $\lambda_{2}T_{\mathrm{avg}}$ & large-$c$ & $3.500\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The single largest \emph{rung} boundary sits between $K_{14}$ (LW,
+$0.125\%$, upper edge of $\sigma_{\Psi}^{2}$) and the open gate
+($0.480\%$, lower edge of $\sigma_{\Psi}^{1}$). This is the factor
+$\sim 4$ jump the Failure Pattern paper identified as ``the largest
+natural break.'' Theorem~1 now \emph{explains} that break: it is the
+transition from quadratic to linear dependence on $\sigma_{\Psi}$.
+
+%============================================================
+\section{Implications for the Capstone and the Scan Protocol}
+%============================================================
+
+\subsection{For the Capstone}
+
+The Capstone's Conjecture~2 states $\delta=\eta/\ln 2+O(\kappa^{2})$.
+Under Theorem~1, $\delta$ is $\sigma_{\Psi}^{1}$ (Tier~C) and $\eta$
+is $\sigma_{\Psi}^{2}$ (Tier~B). These cannot be proportional under
+$\varepsilon_{0}$-variation unless an additional factor of
+$\sigma_{\Psi}$ appears somewhere in the projection.
+
+This \emph{sharpens} the Capstone's status: not only is
+Conjecture~1's Fibonacci identity missing a $1.2\%$ correction, but
+the very form $\delta=\eta/\ln 2$ is now predicted by the
+Noise-Floor Theorem to \emph{fail} under $\varepsilon_{0}$-variation.
+The $5\%$ agreement at the single baseline $\varepsilon_{0}=0.00755$
+is then a coincidence: $\eta\sim 1.3\sigma_{\Psi}^{2}$ and
+$\delta\sim 0.28\sigma_{\Psi}$ happen to both land near
+$10^{-3}$ at this baseline.
+
+\begin{keybox}[title={What the Theorem predicts the Capstone should observe}]
+The Capstone assumed Route A $\to$ Route B consistency could be
+restored by a single bracket correction $\delta=\eta/\ln 2$. Under
+the Noise-Floor Theorem, the correct form is
+\begin{equation}
+\delta \;=\; c_{1}^{(\delta)}\sigma_{\Psi} \;+\; O(\sigma_{\Psi}^{2}),
+\qquad
+\eta \;=\; c_{2}^{(\eta)}\sigma_{\Psi}^{2} \;+\; O(\sigma_{\Psi}^{3}),
+\end{equation}
+so
+\begin{equation}
+\frac{\delta}{\eta}
+\;=\;\frac{c_{1}^{(\delta)}}{c_{2}^{(\eta)}}\cdot\frac{1}{\sigma_{\Psi}}
+\;+\;O(1).
+\end{equation}
+The \emph{ratio} scales as $\sigma_{\Psi}^{-1}$, not as the constant
+$1/\ln 2$ the Capstone predicts. This is falsifiable in a single
+$\varepsilon_{0}$-scan.
+\end{keybox}
+
+\subsection{Correction to the Scan Protocol}
+
+\begin{correctbox}
+The $\varepsilon_{0}$-Scan Protocol (April 2026) stated
+Prediction~F as: ``slopes $s_{\eta}=3/2$, $s_{\delta}=1$, ratio
+$r=2/3\approx 0.667$.'' This was based on the now-retracted
+half-integer ladder.
+
+\textbf{Corrected Prediction F}: Under Theorem~1,
+$s_{\eta}=2$ (quadratic in $\varepsilon_{0}$) and $s_{\delta}=1$
+(linear in $\varepsilon_{0}$). The test-statistic ratio is
+\begin{equation}
+r^{\mathrm{(F,corrected)}} \;=\; \frac{s_{\delta}}{s_{\eta}} \;=\; \frac{1}{2} \;=\; 0.500.
+\end{equation}
+The scan protocol's decision rule (Step~4) must be updated:
+\begin{itemize}[leftmargin=*,itemsep=0.05em]
+\item If $|r_{\mathrm{obs}}-1.00|<2\sigma_{r}$ and
+      $|r_{\mathrm{obs}}-0.500|>2\sigma_{r}$: Capstone confirmed.
+\item If $|r_{\mathrm{obs}}-0.500|<2\sigma_{r}$ and
+      $|r_{\mathrm{obs}}-1.00|>2\sigma_{r}$: Noise-Floor Theorem
+      confirmed.
+\item Otherwise: inconclusive.
+\end{itemize}
+The separation between the two predictions is now $|1.00-0.500|=0.500$
+rather than $0.333$, giving \emph{better} discrimination
+(approximately $6\sigma$ instead of $4\sigma$ at the same
+measurement precision). The scan becomes easier to interpret, not
+harder.
+
+\textbf{Status}: this correction invalidates the prior
+pre-registration of the scan protocol. A re-registration is
+required before data collection. The timestamp of this paper
+serves as the new anchor.
+\end{correctbox}
+
+%============================================================
+\section{What the Theorem Does Not Say}
+%============================================================
+
+\begin{openqbox}[title={Open items}]
+\begin{enumerate}[leftmargin=*,itemsep=0.1em]
+\item \textbf{The prefactors $c_{1}$ and $c_{2}$ are not computed.}
+Theorem~1 gives the \emph{form} of each residue but not its
+coefficient. Deriving the prefactor for any specific identity (e.g.\
+$K_{12}$) requires computing $(X-Y)''$ at $\sigma_{\Psi}=0$,
+which in turn requires knowing the derivative of the full CRF
+equilibrium distribution --- a task this paper does not undertake.
+\item \textbf{The sub-band structure within each rung is unexplained.}
+Why do some $\sigma_{\Psi}^{2}$ identities have $c_{2}\approx 0.12$
+and others have $c_{2}\approx 1.3$? The answer lies in the
+cancellation structure of specific identities, not in the ladder
+framework itself.
+\item \textbf{Finite-$N$ corrections are orthogonal.} Tiers C and D
+include both $\sigma_{\Psi}^{1}$ residues and genuine finite-size
+artefacts ($T_{\mathrm{avg}}$ with $N=500$). The ladder does not
+distinguish these; the scan protocol's $N$-dependent test at P4 is
+the relevant discriminator.
+\item \textbf{The $K_{7}$ puzzle.} $K_{7}$ ($0.047\%$) sits in the
+$\sigma_{\Psi}^{2}$ band, but the physical argument for $K_{7}$
+(mass gain $\kappa=\sqrt{d_{s}}\alpha/n$) seems dimensionally
+independent of $\sigma_{\Psi}$. Either the physical argument is
+incomplete, or $K_{7}$'s gap is a second-order sampling artefact
+rather than a structural residue. The scan will distinguish: if
+$K_{7}$'s gap is invariant under $\varepsilon_{0}$-variation, it
+belongs to a new class.
+\end{enumerate}
+\end{openqbox}
+
+%============================================================
+\section{Summary of Corrections}
+%============================================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\small
+\begin{tabular}{@{}p{4cm}p{5cm}p{5cm}@{}}
+\toprule
+\textbf{Source} & \textbf{Prior claim} & \textbf{Corrected claim} \\
+\midrule
+Failure Pattern paper &
+  Ladder is $\varepsilon_{0}^{k/2}$, 4 rungs &
+  Ladder is $\sigma_{\Psi}^{k}$, 2 rungs with sub-bands \\[0.2em]
+Failure Pattern paper &
+  K conj matches $\varepsilon_{0}^{3/2}$ to $1\%$ &
+  K conj is $\sigma_{\Psi}^{2}$ with $c\approx 2.17$, no half-power \\[0.2em]
+Scan Protocol Prediction F &
+  $s_{\eta}=1.5$, $s_{\delta}=1$, $r=0.667$ &
+  $s_{\eta}=2$, $s_{\delta}=1$, $r=0.500$ \\[0.2em]
+Scan Protocol power budget &
+  $4\sigma$ separation &
+  $\sim 6\sigma$ separation (improved) \\[0.2em]
+Capstone unification scaling &
+  $\delta=\eta/\ln 2$, both same order &
+  $\delta/\eta\propto\sigma_{\Psi}^{-1}$ under scan \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Capstone's empirical observation (that $\delta\approx\eta/\ln 2$
+at the baseline) is unchanged; only its structural interpretation is
+affected.
+
+%============================================================
+\section{Status at the Theorem}
+%============================================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{6cm}lp{4.5cm}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note} \\
+\midrule
+$\sigma_{\Psi}=\varepsilon_{0}\cdot c_{n}$ (linearity) & Derived & AR(1) equilibrium \\
+Two-rung ladder ($\sigma_{\Psi}, \sigma_{\Psi}^{2}$) & Derived & Taylor expansion \\
+Reclassification of $26$ identities & Done & Consistent within rungs \\
+Corrected scan prediction $r=1/2$ & \textbf{Replaces prior F} & Re-registration needed \\
+Capstone unification under scan & \textbf{Predicted to fail} & Ratio scales as $\sigma_{\Psi}^{-1}$ \\
+Prefactor derivation for specific identities & Open & Requires full equilibrium theory \\
+$K_{7}$ scaling class & Open & Scan will decide \\
+Non-analytic residues (if any) & Open & Would require separate treatment \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{1em}
+
+\begin{center}\small\itshape
+The ladder is not halved; it is integer.\\[0.3em]
+Because $\sigma_{\Psi}$ is linear in $\varepsilon_{0}$,\\
+and because the equilibrium is Gaussian,\\
+and because Taylor expansion has no half-steps.\\[0.4em]
+Two rungs: $\sigma_{\Psi}$, and $\sigma_{\Psi}^{2}$.\\
+Two sub-bands per rung: small $c$, and large $c$.\\
+Four tiers, one structure.\\[0.4em]
+The Failure Pattern paper saw the right shape\\
+through the wrong lens.\\
+This paper changes the lens.
+\end{center}
+
+\end{document}

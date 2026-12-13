@@ -1,0 +1,245 @@
+import numpy as np
+from itertools import combinations
+import matplotlib.pyplot as plt
+from scipy.stats import linregress
+import warnings
+warnings.filterwarnings("ignore")
+
+# =========================================================
+# CRF V18: Wave Phase Cosmology (The Kuramoto-CRF Fusion)
+# =========================================================
+
+class CRFV18_WavePhaseCosmology:
+
+    def __init__(self, N=1000, dim=8, k=25):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+
+        # ---- Constants ----
+        self.ln2 = np.log(2)
+        self.I_eff = 0.7007
+        self.epsilon_0 = abs(self.I_eff - self.ln2) 
+        self.D_0 = 1.0 
+        self.mass_coupling = 0.05 
+
+        # ---- Core Fields ----
+        self.P = self.init_P()
+        self.X = self.init_X()
+        self.metric = [np.eye(dim) for _ in range(N)]
+        
+        # ⭐️ NEW FIELD: Wave Phase of Instability (0 to 2*pi)
+        self.Phi = np.random.rand(self.N) * 2 * np.pi
+        
+        # ---- Accumulators & Observers ----
+        self.local_info_weight = np.zeros(N) 
+        self.node_mass = np.ones(N)    
+        self.NOISE_MIN = self.epsilon_0 * 0.8
+        
+        # ---- Logs ----
+        self.history_ds = []
+        self.history_res = []
+        self.history_phase_var = []
+        self.history_mass_var = []
+
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p + self.EPS) / (q + self.EPS)))
+
+    def KL_sym(self, p, q):
+        return 0.5 * (self.KL(p, q) + self.KL(q, p))
+
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL_sym(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    def born_rule_resolution(self, i, idx_i):
+        target = np.mean([self.P[j] for j in idx_i], axis=0)
+        alpha = (target + self.epsilon_0) * (1.0 / self.epsilon_0)
+        return np.random.dirichlet(alpha)
+
+    # ⭐️ Canonical ds Estimator
+    def compute_ds(self, idx):
+        W = np.zeros((self.N, self.N))
+        for i in range(self.N):
+            for j in idx[i]:
+                W[i, j] = np.exp(-self.KL_sym(self.P[i], self.P[j]))
+        row_sums = W.sum(axis=1); row_sums[row_sums == 0] = 1.0
+        W = W / row_sums[:, np.newaxis]
+        W3 = W @ W @ W
+        p_return = np.trace(W3) / self.N
+        if p_return <= 0 or p_return >= 1: return 8.0
+        return -2 * np.log(p_return) / np.log(3.0)
+
+    # =====================================================
+    # ⭐️ V18 CORE: Phase Evolution & Resonance
+    # =====================================================
+    def update_phase(self, idx):
+        newPhi = np.copy(self.Phi)
+        for i in range(self.N):
+            coupling = 0
+            for j in idx[i]:
+                dkl = self.KL(self.P[i], self.P[j])
+                # Kuramoto coupling driven by KL magnitude
+                coupling += dkl * np.sin(self.Phi[j] - self.Phi[i])
+            coupling /= self.k
+            newPhi[i] += 0.1 * coupling
+        self.Phi = newPhi % (2 * np.pi) # Keep within 0 to 2pi
+
+    def measure_resonance(self, idx):
+        vals = []
+        for i in range(self.N):
+            local_res = np.mean([np.cos(self.Phi[j] - self.Phi[i]) for j in idx[i]])
+            vals.append(local_res)
+        return np.mean(vals)
+
+    def sweep(self, step):
+        idx = self.get_neighbors()
+        
+        # 1. Update Wave Phase (The heartbeat of V18)
+        self.update_phase(idx)
+        
+        # 2. Measure Globals
+        current_ds = self.compute_ds(idx)
+        current_res = self.measure_resonance(idx)
+        
+        self.history_ds.append(current_ds)
+        self.history_res.append(current_res)
+        self.history_phase_var.append(np.var(self.Phi))
+        self.history_mass_var.append(np.var(self.node_mass))
+
+        # ⭐️ 3. Resonance Lock (Wave Mode Selection)
+        if 0.7 < current_res < 1.0 and 2.7 < current_ds < 3.3:
+            self.NOISE_MIN *= 0.995 # Reduce noise, lock the standing wave!
+
+        self.P += self.NOISE_MIN * np.random.randn(self.N, self.dim)
+        self.P = np.maximum(self.P, self.EPS)
+        self.P /= self.P.sum(axis=1, keepdims=True)
+
+        r_events = 0
+        for i in range(self.N):
+            mean_KL_i = np.mean([self.KL_sym(self.P[i], self.P[j]) for j in idx[i]])
+            theta_i = 1.0 - np.exp(-mean_KL_i / self.D_0)
+            
+            # ⭐️ 4. Mass Emergence (Constructive Interference)
+            # Accumulate mass ONLY when waves are in sync (cos > 0)
+            interference = np.sum([np.cos(self.Phi[j] - self.Phi[i]) * self.KL(self.P[i], self.P[j]) for j in idx[i]])
+            if interference > 0:
+                self.local_info_weight[i] += interference
+                
+            self.node_mass[i] = 1.0 + (self.local_info_weight[i] * self.mass_coupling)
+
+            if mean_KL_i > theta_i * np.sqrt(self.node_mass[i]):
+                self.P[i] = self.born_rule_resolution(i, idx[i])
+                
+                # ⭐️ 5. Wave -> Geometry Coupling
+                curv = np.zeros(self.dim)
+                phase_force = np.zeros(self.dim)
+                G_new = np.copy(self.metric[i])
+                
+                for j in idx[i]:
+                    vec = self.X[j] - self.X[i]
+                    phase_diff = self.Phi[j] - self.Phi[i]
+                    phase_cos = np.cos(phase_diff)
+                    
+                    # Gradient of KL
+                    curv += self.KL(self.P[j], self.P[i]) * vec
+                    
+                    # Gradient of Phase (Wave interaction pushes space)
+                    phase_force += np.sin(phase_diff) * vec
+                    
+                    # ⭐️ 6. Metric Encodes Wave Pattern
+                    G_new += 0.002 * phase_cos * np.outer(vec, vec)
+                    
+                curv /= self.k
+                phase_force /= self.k
+                
+                # Movement is now driven by phase alignment!
+                self.X[i] += 0.03 * curv + 0.02 * phase_force + (self.NOISE_MIN * np.random.randn(self.dim))
+                
+                # Normalize new metric
+                G_new /= (np.trace(G_new) / self.dim + self.EPS)
+                self.metric[i] = 0.95 * self.metric[i] + 0.05 * G_new
+                
+                r_events += 1
+
+        return current_ds, current_res, r_events, np.max(self.node_mass)
+
+    def run(self, max_sweeps=250):
+        print(f"🌊 Starting V18 Wave Phase Cosmology")
+        for sweep_idx in range(max_sweeps):
+            ds, res, r_count, max_mass = self.sweep(sweep_idx)
+            
+            # Print status symbol based on resonance
+            sym = "🟢" if res > 0.7 else "🟡" if res > 0.3 else "🔴"
+            if sweep_idx % 20 == 0:
+                print(f"Sweep {sweep_idx:3d} | {sym} Res={res:.3f} | d_s={ds:.3f} | Var(Φ)={np.var(self.Phi):.2f} | R-Events={r_count:4d} | MaxMass={max_mass:.2f}x")
+
+# =========================================================
+# V18 Wave Cosmology Analyzer
+# =========================================================
+def analyze_wave_cosmology(sim):
+    fig, axs = plt.subplots(1, 3, figsize=(18, 5))
+    steps = np.arange(len(sim.history_ds))
+
+    # 1. Resonance & Wave Mode Lock
+    axs[0].plot(steps, sim.history_res, 'b-', linewidth=2, label="Resonance (Phase Lock)")
+    axs[0].axhspan(0.7, 1.0, color='green', alpha=0.1, label='Stable Wave Mode')
+    axs[0].set_title("1. Wave Synchronization (Kuramoto Resonance)")
+    axs[0].set_xlabel("Sweep")
+    axs[0].set_ylabel(r"Mean $\cos(\Delta\Phi)$")
+    axs[0].legend()
+    axs[0].grid(True, ls=":", alpha=0.6)
+
+    # 2. Spectral Dimension
+    axs[1].plot(steps, sim.history_ds, 'g-', linewidth=2)
+    axs[1].axhline(y=3.0, color='r', linestyle='--', alpha=0.7, label='Target 3D')
+    axs[1].set_title(r"2. Emergent Geometry ($d_s$)")
+    axs[1].set_xlabel("Sweep")
+    axs[1].set_ylabel("Spectral Dimension")
+    axs[1].set_ylim(2.0, 8.0)
+    axs[1].legend()
+    axs[1].grid(True, ls=":", alpha=0.6)
+
+    # 3. Mass Emergence (Variance tracking)
+    # ถ้า Variance พุ่งขึ้น แปลว่ามวลเริ่มแบ่งแยกตัว (มี Core หนักโผล่ขึ้นมาท่ามกลางอวกาศว่างเปล่า)
+    axs[2].plot(steps, sim.history_mass_var, 'm-', linewidth=2)
+    axs[2].set_title("3. Structure Condensation (Mass Variance)")
+    axs[2].set_xlabel("Sweep")
+    axs[2].set_ylabel("Variance of Node Mass")
+    axs[2].grid(True, ls=":", alpha=0.6)
+
+    plt.tight_layout()
+    plt.show()
+
+if __name__ == "__main__":
+    sim = CRFV18_WavePhaseCosmology(N=1000, dim=8, k=25)
+    sim.run(250)
+    analyze_wave_cosmology(sim)
+
+🌊 Starting V18 Wave Phase Cosmology
+Sweep   0 | 🔴 Res=0.036 | d_s=8.346 | Var(Φ)=3.44 | R-Events=1000 | MaxMass=1.13x
+Sweep  20 | 🔴 Res=0.068 | d_s=8.331 | Var(Φ)=3.44 | R-Events=  53 | MaxMass=1.53x
+Sweep  40 | 🔴 Res=0.056 | d_s=8.345 | Var(Φ)=3.44 | R-Events=  10 | MaxMass=2.65x
+Sweep  60 | 🔴 Res=0.055 | d_s=8.433 | Var(Φ)=3.45 | R-Events=   4 | MaxMass=4.48x
+Sweep  80 | 🔴 Res=0.057 | d_s=8.348 | Var(Φ)=3.45 | R-Events=   4 | MaxMass=5.68x
+Sweep 100 | 🔴 Res=0.055 | d_s=8.315 | Var(Φ)=3.46 | R-Events=   4 | MaxMass=7.50x
+Sweep 120 | 🔴 Res=0.064 | d_s=8.321 | Var(Φ)=3.47 | R-Events=   2 | MaxMass=9.37x
+Sweep 140 | 🔴 Res=0.058 | d_s=8.337 | Var(Φ)=3.47 | R-Events=   2 | MaxMass=10.99x
+Sweep 160 | 🔴 Res=0.069 | d_s=8.342 | Var(Φ)=3.47 | R-Events=   3 | MaxMass=11.72x
+Sweep 180 | 🔴 Res=0.072 | d_s=8.340 | Var(Φ)=3.48 | R-Events=   1 | MaxMass=12.71x
+Sweep 200 | 🔴 Res=0.065 | d_s=8.387 | Var(Φ)=3.49 | R-Events=   1 | MaxMass=13.98x
+Sweep 220 | 🔴 Res=0.058 | d_s=8.329 | Var(Φ)=3.50 | R-Events=   1 | MaxMass=15.47x

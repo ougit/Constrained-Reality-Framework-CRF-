@@ -1,0 +1,164 @@
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# =========================
+# CONFIG
+# =========================
+N = 1500
+D = 3
+steps = 300
+k = 20
+
+gamma = 0.08
+beta  = 0.02
+noise = 0.01
+eta   = 0.01   # 🔥 ลดความแรง EIC
+
+EPS = 1e-6
+
+# =========================
+# INIT
+# =========================
+Omega = np.random.randn(N, D) * 0.5
+
+
+# =========================
+# SAFE NORMALIZE
+# =========================
+def safe_norm(x):
+    return np.linalg.norm(x) + EPS
+
+
+# =========================
+# NEIGHBORS
+# =========================
+def get_neighbors(Omega):
+    Omega = np.nan_to_num(Omega)  # 🔥 กัน NaN
+    nbrs = NearestNeighbors(n_neighbors=k).fit(Omega)
+    dists, idx = nbrs.kneighbors(Omega)
+    return dists, idx
+
+
+# =========================
+# SAFE EIC FIELD
+# =========================
+def compute_density_gradient(Omega, dists, idx):
+    grad = np.zeros_like(Omega)
+
+    for i in range(N):
+        for j_i, j in enumerate(idx[i]):
+            if i == j:
+                continue
+
+            diff = Omega[j] - Omega[i]
+            dist = dists[i][j_i]
+
+            # 🔥 Gaussian field (แทน inverse-square)
+            w = np.exp(-dist**2 / 0.2)
+
+            grad[i] += w * diff
+
+    return grad
+
+
+# =========================
+# STEP
+# =========================
+def step(Omega):
+    dists, idx = get_neighbors(Omega)
+
+    grad = compute_density_gradient(Omega, dists, idx)
+    new_Omega = np.zeros_like(Omega)
+
+    for i in range(N):
+
+        neighbors = idx[i]
+
+        # =========================
+        # CRF core
+        # =========================
+        diff = Omega[neighbors] - Omega[i]
+
+        sims = []
+        for j in neighbors:
+            ni = safe_norm(Omega[i])
+            nj = safe_norm(Omega[j])
+
+            sim = np.dot(Omega[i], Omega[j]) / (ni * nj)
+            sims.append(max(sim, 0))
+
+        sims = np.array(sims)
+        sims = sims / (np.sum(sims) + EPS)
+
+        update = np.sum(sims[:, None] * diff, axis=0)
+
+        # =========================
+        # saturation
+        # =========================
+        mag2 = min(np.sum(Omega[i]**2), 10.0)  # 🔥 clamp
+
+        new_Omega[i] = (
+            Omega[i]
+            + gamma * update
+            + eta * grad[i]
+            - beta * mag2 * Omega[i]
+            + noise * np.random.randn(D)
+        )
+
+    # 🔥 global clamp (กันระเบิด)
+    new_Omega = np.clip(new_Omega, -5, 5)
+
+    return new_Omega
+
+
+# =========================
+# RUN
+# =========================
+for t in range(steps):
+    Omega = step(Omega)
+
+    if t % 50 == 0:
+        print(f"step {t} | var = {np.var(Omega):.4f}")
+
+print("\nFinal variance:", np.var(Omega))
+
+
+# =========================
+# d_s
+# =========================
+def estimate_ds(Omega):
+    Omega = np.nan_to_num(Omega)
+
+    nbrs = NearestNeighbors(n_neighbors=20).fit(Omega)
+    dists, _ = nbrs.kneighbors(Omega)
+
+    r = np.mean(dists[:, 1:10])
+    return np.log(len(Omega)) / np.log(1.0 / (r + EPS))
+
+print("Estimated d_s:", estimate_ds(Omega))
+
+
+# =========================
+# VISUAL
+# =========================
+pca = PCA(n_components=2)
+proj = pca.fit_transform(Omega)
+
+plt.figure(figsize=(6,6))
+plt.scatter(proj[:,0], proj[:,1], s=5)
+plt.title("CRF v15.1 (Stable 3D Emergence)")
+plt.show()
+
+ผล
+
+ step 0 | var = 0.2297
+step 50 | var = 0.0742
+step 100 | var = 0.0508
+step 150 | var = 0.0386
+step 200 | var = 0.0315
+step 250 | var = 0.0261
+
+Final variance: 0.02283397032650149
+Estimated d_s: 1.8942016149155654

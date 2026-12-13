@@ -1,0 +1,481 @@
+\documentclass[11pt,a4paper]{article}
+
+%============================================================
+% CRF eps0-Scan Protocol — Pre-Registered Specification
+% Intent: Lock the measurement protocol BEFORE data collection.
+%         Decides between Capstone unification and Failure-Pattern
+%         ladder. Binding pre-registration.
+%============================================================
+
+\usepackage[margin=2.2cm,top=2.2cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+\tcbuselibrary{skins, breakable}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\hypersetup{colorlinks=true, linkcolor=deepblue,
+  urlcolor=midblue, citecolor=deepblue}
+
+\newtcolorbox{derivedbox}[1][]{
+  colback=softgreen!50, colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},
+  title={Derived}, breakable, #1}
+
+\newtcolorbox{formalbox}[1][]{
+  colback=softblue!40, colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},
+  title={Formal}, breakable, #1}
+
+\newtcolorbox{openqbox}[1][]{
+  colback=softred!30, colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},
+  title={Open}, breakable, #1}
+
+\newtcolorbox{keybox}[1][]{
+  colback=softgold!50, colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},
+  breakable, #1}
+
+\newtcolorbox{prereg}[1][]{
+  colback=deepblue!5, colframe=deepblue!80,
+  fonttitle=\bfseries\color{white},
+  coltitle=white,
+  title={\large Pre-Registered Specification}, breakable, #1}
+
+\title{%
+  \textbf{\color{deepblue}The $\varepsilon_{0}$-Scan Protocol}\\[0.4em]
+  \large A Pre-Registered Test of the CRF Residue Structure\\[0.2em]
+  \normalsize\color{mutedgray}
+  Deciding between Capstone unification and the $\varepsilon_{0}^{k/2}$ ladder
+}
+\author{Ougit Jarittum \\
+{\small ORCID: 0009-0009-4451-6811}}
+\date{April 2026 --- pre-registered specification}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The CRF Capstone (April 2026) and the CRF Failure Pattern paper
+(April 2026) make \emph{mutually exclusive} predictions about the
+$K_{12}$ and open-gate residues. The Capstone claims they are the
+\emph{same} transcendental residue, projected through the bracket
+($\delta=\eta/\ln 2$, Conjecture 2). The Failure Pattern paper
+claims they sit on different rungs of an $\varepsilon_{0}^{k/2}$
+ladder: $\eta\sim\varepsilon_{0}^{3/2}$, $\delta\sim\varepsilon_{0}$.
+If the ladder is right, the Capstone is wrong, and vice versa.
+
+This paper specifies the measurement that decides. The protocol
+varies $\varepsilon_{0}$ through controlled modification of the
+EIC/SINDy calibration in CRF Hybrid V20.5, measures $\eta$ and
+$\delta$ at each value, and fits log-log slopes. A single prediction
+is pre-committed before data collection: the slope ratio
+$s_{\delta}/s_{\eta}$. The analysis plan, stopping rule, exclusion
+criteria, and decision tree are all fixed below, to prevent
+post-hoc rationalisation.
+
+The specification is binding. When the data arrive, the analysis
+runs exactly as written here, regardless of which prediction is
+favoured.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+%============================================================
+\section{Why Pre-Register}
+%============================================================
+
+CRF has reached the point where theoretical hypotheses outpace
+experimental arbitration. The Capstone and the Failure Pattern both
+fit the existing data (the $5\%$ agreement between $\eta/\ln 2$ and
+$\delta$ is consistent with both, since $\eta$ and $\delta$ happen
+to land within the same range at the single measured
+$\varepsilon_{0}=0.00755$). What distinguishes them is behaviour
+\emph{under variation}.
+
+Without pre-registration, a careful experimenter would naturally
+adjust analysis choices after seeing the data --- which window to
+fit, which outliers to exclude, what counts as convergence. These
+choices, made unconsciously, almost always favour the experimenter's
+current favourite hypothesis. The only defence is to fix them
+in advance.
+
+\begin{keybox}[title={The commitment}]
+This document is a \emph{binding} specification. Once data collection
+begins (timestamp in Appendix~B), the analysis plan cannot be
+modified. Any deviation must be reported as a failed pre-registration
+and the original plan re-run in full. This is the hard path; it is
+the only path that yields evidence.
+\end{keybox}
+
+%============================================================
+\section{The Two Predictions}
+\label{sec:predictions}
+%============================================================
+
+Both predictions are stated as linear relations on a log-log plot of
+residue magnitude against $\varepsilon_{0}$.
+
+\begin{formalbox}[title={Prediction C (Capstone)}]
+The Capstone unification conjecture $\delta=\eta/\ln 2+O(\kappa^{2})$
+implies: as $\varepsilon_{0}$ varies, $\eta$ and $\delta$ remain
+proportional with ratio $\ln 2$. On a $\log|\cdot|$-vs-$\log\varepsilon_{0}$
+plot, both residues have the \emph{same slope}:
+\begin{equation}
+s_{\eta}^{\mathrm{(C)}} \;=\; s_{\delta}^{\mathrm{(C)}},
+\qquad s_{\delta}^{\mathrm{(C)}}/s_{\eta}^{\mathrm{(C)}} \;=\; 1.
+\end{equation}
+\end{formalbox}
+
+\begin{formalbox}[title={Prediction F (Failure Pattern)}]
+The $\varepsilon_{0}^{k/2}$ ladder places $\eta$ in Tier~B
+(three-halves power, from $\sigma_{\Psi}^{2}$-correction) and $\delta$
+in Tier~C (first power, from leading $\varepsilon_{0}$-correction).
+Predicted slopes:
+\begin{equation}
+s_{\eta}^{\mathrm{(F)}} \;=\; 3/2,
+\qquad s_{\delta}^{\mathrm{(F)}} \;=\; 1,
+\qquad s_{\delta}^{\mathrm{(F)}}/s_{\eta}^{\mathrm{(F)}} \;=\; 2/3 \approx 0.667.
+\end{equation}
+\end{formalbox}
+
+\paragraph{The decisive quantity.} The ratio
+$r\equiv s_{\delta}/s_{\eta}$ is the primary test statistic. Prediction
+C gives $r=1$; Prediction F gives $r\approx 0.667$. These are
+separated by $0.33$ in units of the ratio, well outside the
+statistical envelope the protocol is designed to achieve.
+
+%============================================================
+\section{The Simulator and the Scan Parameter}
+%============================================================
+
+The measurement vehicle is CRF Hybrid V20.5 (the current canonical
+simulator, documented in \texttt{CRF\_Hybrid\_V20\_5.py}). In the
+initialiser:
+\begin{verbatim}
+        self.alpha     = np.log(2)
+        self.I_eff     = 0.7007
+        self.eps0      = abs(self.I_eff - self.alpha)   # ~0.00755
+\end{verbatim}
+$\varepsilon_{0}$ is derived from $\alpha=\ln 2$ and the
+EIC-calibrated $I_{\mathrm{eff}}$. The scan replaces
+$I_{\mathrm{eff}}$ with a swept value, producing a controlled set
+of $\varepsilon_{0}$ points.
+
+\subsection{The scan grid}
+
+\begin{prereg}
+Seven values of $\varepsilon_{0}$, logarithmically spaced:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{ccc}
+\toprule
+Point & $\varepsilon_{0}$ & $I_{\mathrm{eff}}$ (derived) \\
+\midrule
+P1 & $0.00200$ & $0.69112$ \\
+P2 & $0.00400$ & $0.69312$ \\
+P3 & $0.00600$ & $0.69512$ \\
+P4 & $0.00755$ & $0.70070$ ($=$ baseline, V20.5) \\
+P5 & $0.01000$ & $0.70314$ \\
+P6 & $0.01500$ & $0.70814$ \\
+P7 & $0.02000$ & $0.71314$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The range spans one decade ($0.2\%$ to $2\%$), sufficient to fit a
+log-log slope with $\sigma_{s}<0.15$ at the specified sample sizes.
+Points are spaced so that $\log\varepsilon_{0}$ is approximately
+equal-increment (with the V20.5 baseline included as P4 for
+continuity).
+\end{prereg}
+
+\subsection{Parameter invariance}
+
+\begin{prereg}
+All other parameters are fixed to V20.5 defaults:
+\begin{itemize}[leftmargin=*,itemsep=0.1em]
+\item $N = 500$ nodes
+\item $\dim = 8$ (i.e.\ $n=8$, Born-rule modes)
+\item $k = 20$ neighbours in KL graph
+\item $\kappa = 0.15$ (mass gain per event)
+\item $D_{0} = 0.9403$ (resolution scale; \emph{not} recomputed
+      per run, to isolate $\varepsilon_{0}$-dependence of
+      $H_{b}$ and bracket)
+\item \texttt{SINDY\_T} $= 0.02$, $\sigma = 0.5$,
+      $\lambda_{\Omega} = 0.002$
+\end{itemize}
+\textbf{Sweep count per run}: \texttt{max\_sweeps} $= 600$
+(double V20.5 default, to reduce finite-time bias).
+\textbf{Seeds per scan point}: $10$ independent seeds, RNG
+reseeded via \texttt{numpy.random.default\_rng(seed=$s$)} with
+$s\in\{42, 123, 777, 2024, 99, 1001, 256, 314, 271, 161\}$.
+\textbf{Total runs}: $7\times 10 = 70$.
+\end{prereg}
+
+%============================================================
+\section{Measurement Definitions}
+\label{sec:measurements}
+%============================================================
+
+\begin{prereg}
+For each run, extract:
+\begin{enumerate}[leftmargin=*,itemsep=0.15em]
+\item \textbf{Resolution scale} $D_{0}^{\mathrm{meas}}$: mean over
+      sweeps 200--600 of $n(1-e^{-1/n})$ computed from the measured
+      Born-rule mode distribution. (\emph{Not} the theoretical
+      value; the \emph{measured} one.)
+\item \textbf{Pre-event entropy} $H_{b}^{\mathrm{meas}}$: mean over
+      R-events (detected in-flight, with mass-tier stratification
+      Young/Mid/Cryst logged separately) of the bit-entropy of the
+      node's $\Omega$-field immediately before firing.
+\item \textbf{Bracket}: mean of the decomposition
+      $\langle\mathrm{bracket}\rangle = H_{a}\langle\kappa/(1+M)\rangle_{\mathrm{ev}}
+      + \delta H\cdot\langle\ln(1+M)\rangle_{\mathrm{ev}}$
+      averaged over all R-events in sweeps 200--600.
+\item \textbf{Wave amplitude} $F^{\mathrm{meas}}$: from
+      $K_{*}T_{\mathrm{avg}}/e$ (Jaynes form) using measured
+      $K_{*}$ and $T_{\mathrm{avg}}$.
+\item \textbf{Route-B $\beta$}: $\beta^{\mathrm{B}}
+      = \ln n/D_{0}^{\mathrm{meas}}$. (Uses measured $D_{0}$, not
+      $0.9403$.)
+\end{enumerate}
+\textbf{Derived residues} (the targets):
+\begin{align}
+\eta       &\;=\; H_{b}^{\mathrm{meas}} - \pi/(2D_{0}^{\mathrm{meas}}),\\
+\delta     &\;=\; \langle\mathrm{bracket}\rangle - \kappa/\ln 2,\\
+r^{\mathrm{(run)}} &\;=\;
+  (\beta^{\mathrm{B}} - F^{\mathrm{meas}}/\alpha)\cdot\kappa/F^{\mathrm{meas}}.
+\end{align}
+$r^{\mathrm{(run)}}$ is included as a sanity check: it should equal
+$\delta$ up to rounding. Any run where
+$|r^{\mathrm{(run)}}-\delta|>0.1|\delta|$ is flagged and excluded
+from the primary analysis (with reason logged).
+\end{prereg}
+
+%============================================================
+\section{Analysis Plan}
+%============================================================
+
+\begin{prereg}[title={Pre-Registered Analysis Plan}]
+\textbf{Step 1 --- aggregation.} For each scan point P$i$,
+compute the $10$-seed geometric mean and the standard error in
+$\log$-space for $|\eta|$, $|\delta|$.
+
+\textbf{Step 2 --- slope fits.} Fit on the pre-specified grid points,
+weighted least squares in log-log coordinates:
+\begin{equation*}
+\log|\eta|(\varepsilon_{0}) \;=\; a_{\eta} + s_{\eta}\log\varepsilon_{0},
+\qquad
+\log|\delta|(\varepsilon_{0}) \;=\; a_{\delta} + s_{\delta}\log\varepsilon_{0}.
+\end{equation*}
+Fit envelope: SciPy \texttt{scipy.stats.linregress} on the $7$
+aggregated points, weights $=1/\sigma_{\log}^{2}$.
+
+\textbf{Step 3 --- test statistic.}
+$r_{\mathrm{obs}}\equiv s_{\delta}/s_{\eta}$.
+
+\textbf{Step 4 --- decision.}
+\begin{itemize}[leftmargin=*,itemsep=0.1em]
+\item If $|r_{\mathrm{obs}} - 1.00| < 2\sigma_{r}$ and
+      $|r_{\mathrm{obs}} - 0.667| > 2\sigma_{r}$:
+      \emph{Prediction C confirmed}.
+\item If $|r_{\mathrm{obs}} - 0.667| < 2\sigma_{r}$ and
+      $|r_{\mathrm{obs}} - 1.00| > 2\sigma_{r}$:
+      \emph{Prediction F confirmed}.
+\item If both $|r_{\mathrm{obs}} - 1.00|$ and
+      $|r_{\mathrm{obs}} - 0.667|$ are within $2\sigma_{r}$, or
+      both are outside: \emph{inconclusive}, protocol is reported
+      as a null result. No further adjustment.
+\item If $s_{\eta}$ or $s_{\delta}$ is not statistically distinct
+      from zero (slope $p>0.05$): reported as \emph{failure to
+      detect $\varepsilon_{0}$-dependence}, which falsifies the
+      ladder structure entirely.
+\end{itemize}
+
+\textbf{Step 5 --- secondary checks.}
+\begin{itemize}[leftmargin=*,itemsep=0.1em]
+\item Intercept check: predicted $a_{\eta}$ from Prediction F is
+      $\log(0.63)$; predicted $a_{\delta}$ is $\log(0.64)$. Report
+      but do not use as primary decision.
+\item Finite-size check: repeat P4 (baseline) at $N\in\{250,1000,2000\}$
+      and verify $s$ values are consistent.
+\item Mass-tier check: fit $s_{\eta}$ separately for
+      Young/Mid/Cryst strata. Uniform slopes across strata support
+      Prediction C (single mechanism); tier-dependent slopes support
+      Prediction F (tier-specific coupling).
+\end{itemize}
+\end{prereg}
+
+%============================================================
+\section{Exclusion Criteria}
+%============================================================
+
+\begin{prereg}
+A run is excluded from primary analysis \emph{only} if:
+\begin{enumerate}[leftmargin=*,itemsep=0.1em]
+\item Simulation failed to produce $\geq 1000$ R-events in sweeps
+      200--600 (insufficient statistics).
+\item $|r^{\mathrm{(run)}} - \delta|>0.1|\delta|$ (sanity check
+      failed; see \S\ref{sec:measurements}).
+\item $D_{0}^{\mathrm{meas}}$ differs from $0.9403$ by $>5\%$
+      (system collapsed or failed to crystallise).
+\end{enumerate}
+An entire scan point is excluded only if more than $5$ of $10$
+seeds fail these criteria. If any point is excluded, report the
+scan as a partial failure and do not fit slopes to fewer than $5$
+points.
+\end{prereg}
+
+%============================================================
+\section{Power Analysis}
+%============================================================
+
+With $7$ scan points over one decade of $\varepsilon_{0}$, a linear
+fit has theoretical slope error
+$\sigma_{s} = \sigma_{y}/\sqrt{\sum(x_{i}-\bar{x})^{2}}$. For
+log-uniform spacing over a decade and $\sigma_{y}=0.08$ per point
+(expected from $10$-seed averaging based on V20.4 variance), one
+obtains $\sigma_{s}\approx 0.09$.
+
+The test statistic $r=s_{\delta}/s_{\eta}$ has approximate error
+$\sigma_{r}\approx r\sqrt{(\sigma_{s_{\delta}}/s_{\delta})^{2}
++(\sigma_{s_{\eta}}/s_{\eta})^{2}}$. Evaluated at the Prediction~F
+point ($s_{\eta}=1.5,s_{\delta}=1.0,r=0.667$): $\sigma_{r}\approx 0.08$.
+The gap between Predictions C and F is $|1.00-0.667|=0.333$, giving
+a $4\sigma$ separation. This is the design budget.
+
+\begin{keybox}[title={Power budget}]
+Designed for $4\sigma$ discrimination between the two predictions.
+With $70$ total runs ($7$ points $\times$ $10$ seeds), the protocol
+has adequate power assuming per-run measurement noise consistent
+with V20.4. If the realised noise is larger, the envelope widens;
+the fallback is to report inconclusive rather than force a decision.
+\end{keybox}
+
+%============================================================
+\section{Timeline and Deliverables}
+%============================================================
+
+\begin{prereg}[title={Binding schedule}]
+\begin{enumerate}[leftmargin=*,itemsep=0.1em]
+\item \textbf{Day 0 (pre-registration)}: This document is published
+      to Zenodo under DOI 10.5281/zenodo.18977059 with the timestamp
+      of first release.
+\item \textbf{Day 0--14}: Scan code implementation
+      (\texttt{CRF\_Hybrid\_V21\_scan.py}), diff-reviewed against
+      V20.5. No changes to physics; only
+      the $I_{\mathrm{eff}}$ injection point and the measurement
+      logging.
+\item \textbf{Day 14--21}: Production runs ($70$ runs, est.\ 24h).
+\item \textbf{Day 21--28}: Analysis per \S 5, report writing.
+\item \textbf{Day 28+}: Publication of the scan result paper on
+      Zenodo. Raw data (\texttt{.npz}) and analysis notebook
+      released alongside.
+\end{enumerate}
+Total timeline: one month from pre-registration to result.
+\end{prereg}
+
+%============================================================
+\section{What the Outcome Means}
+%============================================================
+
+\begin{keybox}[title={Four possible outcomes, four consequences}]
+\begin{enumerate}[leftmargin=*,itemsep=0.15em]
+\item \textbf{$r_{\mathrm{obs}}\approx 1$ (Capstone wins)}. The
+      bracket-projection mechanism is real; $\eta$ and $\delta$
+      are one residue. The Failure Pattern ladder collapses ---
+      tier means become coincidence. Next paper: formalise
+      Conjecture~1 (close the $1.2\%$ Fibonacci miss in Capstone
+      Appendix~A).
+\item \textbf{$r_{\mathrm{obs}}\approx 0.667$ (Failure Pattern wins)}.
+      The residues belong to different orders. The Capstone's
+      unification becomes an accidental agreement at the
+      $\varepsilon_{0}=0.00755$ baseline. Next paper: derive the
+      Noise-Floor Theorem formally; extend the ladder to all
+      $26$ residues.
+\item \textbf{Inconclusive}. Re-scan at tighter resolution ($12$
+      points, $20$ seeds). If still inconclusive after the re-scan,
+      accept that the two predictions are within
+      measurement precision and seek an orthogonal test.
+\item \textbf{Failure to detect $\varepsilon_{0}$-dependence}.
+      Both slopes consistent with zero. This falsifies both
+      predictions. The residues are then genuinely independent of
+      $\varepsilon_{0}$, which would require rethinking the
+      perturbation framing entirely.
+\end{enumerate}
+\end{keybox}
+
+%============================================================
+\section*{Appendix A --- Scan Code Specification}
+\addcontentsline{toc}{section}{Appendix A --- Scan Code Specification}
+
+The only physics change from V20.5 is the
+$\varepsilon_{0}$ injection. Specifically, replace the
+\texttt{\_\_init\_\_} lines for \texttt{I\_eff} / \texttt{eps0} with a
+constructor parameter:
+\begin{verbatim}
+class CRFHybridV21Scan(CRFHybridV20_5):
+    def __init__(self, eps0_target, **kwargs):
+        super().__init__(**kwargs)
+        self.eps0   = eps0_target
+        self.I_eff  = self.alpha + self.eps0
+\end{verbatim}
+All other methods are inherited unchanged. Measurement instrumentation
+is added in \texttt{sweep()} via a \texttt{self.\_log\_residues()}
+call that records, per R-event, the $\kappa/(1+M)$ and $\ln(1+M)$
+values needed for $\langle\mathrm{bracket}\rangle$.
+
+No other code changes are permitted. A hash of the final
+\texttt{CRF\_Hybrid\_V21\_scan.py} is recorded at run start
+(SHA-256, in the log file).
+
+%============================================================
+\section*{Appendix B --- Timestamp and Registration}
+\addcontentsline{toc}{section}{Appendix B --- Timestamp and Registration}
+
+This document is deposited to Zenodo under the CRF record
+(DOI 10.5281/zenodo.18977059) with a timestamp of
+\textbf{2026-04-17 (pre-registration)}.
+
+Once the scan begins, the data-collection start time is logged in
+the scan output. Any modifications to this protocol after the scan
+start invalidate the registration; in that event, the original
+protocol must be re-run from scratch, and the amendment reported
+as a separate second-round registration.
+
+\vspace{1em}
+
+\begin{center}\small\itshape
+Two predictions enter. One leaves.\\[0.3em]
+Seven points of $\varepsilon_{0}$,\\
+seventy runs,\\
+one slope ratio.\\[0.4em]
+If it is $1.00$: the Capstone was right,\\
+and the gaps are one.\\[0.3em]
+If it is $0.667$: the ladder was right,\\
+and the gaps are ordered.\\[0.4em]
+Either way, the algebra becomes data.\\
+Either way, CRF advances.
+\end{center}
+
+\end{document}

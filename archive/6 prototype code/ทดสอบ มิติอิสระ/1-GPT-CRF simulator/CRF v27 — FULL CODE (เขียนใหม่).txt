@@ -1,0 +1,226 @@
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# =========================
+# CONFIG
+# =========================
+N = 1200
+D = 3
+steps = 300
+k = 20
+
+gamma = 0.05      # alignment ↓ (ลด)
+beta  = 0.01
+noise = 0.005
+
+eta   = 0.015     # field ↑
+repel = 0.003
+press = 0.0115     # 🔥 density pressure ↑ (สำคัญ)
+curv_w = 0.000    # 🔥 curvature = main driver
+
+threshold = 0.001 # 🔥 R-event threshold
+
+EPS = 1e-6
+
+# =========================
+# INIT
+# =========================
+Omega = np.random.randn(N, D) * 0.3
+
+
+# =========================
+# NEIGHBORS
+# =========================
+def get_neighbors(X):
+    X = np.nan_to_num(X)
+    nbrs = NearestNeighbors(n_neighbors=k).fit(X)
+    dists, idx = nbrs.kneighbors(X)
+    return dists, idx
+
+
+# =========================
+# RELATIONAL FIELD (no pure distance)
+# =========================
+def compute_field(X, idx):
+    grad = np.zeros_like(X)
+
+    for i in range(N):
+        for j in idx[i]:
+            if i == j: continue
+
+            diff = X[j] - X[i]
+
+            # 🔥 replace distance weight → relational similarity
+            sim = np.dot(X[i], X[j]) / (
+                (np.linalg.norm(X[i]) + EPS) *
+                (np.linalg.norm(X[j]) + EPS)
+            )
+
+            grad[i] += sim * diff
+
+    return grad
+
+
+# =========================
+# DENSITY
+# =========================
+def compute_density(dists):
+    density = np.zeros(len(dists))
+    for i in range(len(dists)):
+        density[i] = 1.0 / (np.mean(dists[i][1:]) + EPS)
+    return density
+
+
+# =========================
+# CURVATURE FIELD (MAIN)
+# =========================
+def compute_curvature(X, idx, density):
+    curv = np.zeros_like(X)
+
+    for i in range(N):
+        for j in idx[i]:
+            if i == j: continue
+
+            diff = X[j] - X[i]
+
+            # 🔥 gradient of density = curvature
+            delta_rho = density[j] - density[i]
+
+            curv[i] += delta_rho * diff
+
+    return curv
+
+
+# =========================
+# DENSITY PRESSURE
+# =========================
+def density_pressure(X, idx, density):
+    pressure = np.zeros_like(X)
+
+    for i in range(N):
+        center = np.mean(X[idx[i]], axis=0)
+        diff = X[i] - center
+
+        norm = np.linalg.norm(diff) + EPS
+        direction = diff / norm
+
+        pressure[i] += direction * density[i]
+
+    return pressure
+
+
+# =========================
+# REPULSION (δ enforcement)
+# =========================
+def repulsion(X, idx):
+    rep = np.zeros_like(X)
+
+    for i in range(N):
+        for j in idx[i]:
+            if i == j: continue
+
+            diff = X[i] - X[j]
+            dist = np.linalg.norm(diff) + EPS
+
+            if dist < 0.2:
+                rep[i] += diff * (0.2 - dist)
+
+    return rep
+
+
+# =========================
+# STEP (R-event based)
+# =========================
+def step(X):
+    dists, idx = get_neighbors(X)
+
+    density = compute_density(dists)
+
+    field = compute_field(X, idx)
+    curv  = compute_curvature(X, idx, density)
+    pres  = density_pressure(X, idx, density)
+    rep   = repulsion(X, idx)
+
+    newX = np.copy(X)
+
+    for i in range(N):
+
+        # 🔥 R-event trigger
+        magnitude = np.linalg.norm(curv[i] + pres[i])
+
+        if magnitude < threshold:
+            continue  # ❌ no update (สำคัญมาก)
+
+        mag2 = min(np.sum(X[i]**2), 5.0)
+
+        newX[i] = (
+            X[i]
+            + eta   * field[i]
+            + curv_w * curv[i]
+            + press * pres[i]
+            + repel * rep[i]
+            - beta * mag2 * X[i]
+            + noise * np.random.randn(D)
+        )
+
+    return np.clip(newX, -3, 3)
+
+
+# =========================
+# RUN
+# =========================
+vars_over_time = []
+
+for t in range(steps):
+    Omega = step(Omega)
+    v = np.var(Omega)
+    vars_over_time.append(v)
+
+    if t % 50 == 0:
+        print(f"step {t} | var = {v:.4f}")
+
+print("\nFinal variance:", np.var(Omega))
+
+
+# =========================
+# d_s
+# =========================
+def estimate_ds(X):
+    X = np.nan_to_num(X)
+    nbrs = NearestNeighbors(n_neighbors=15).fit(X)
+    dists, _ = nbrs.kneighbors(X)
+    r = np.mean(dists[:, 1:8])
+    return np.log(len(X)) / np.log(1.0 / (r + EPS))
+
+print("Estimated d_s:", estimate_ds(Omega))
+
+
+# =========================
+# VISUAL
+# =========================
+plt.figure()
+plt.plot(vars_over_time)
+plt.title("Variance")
+plt.show()
+
+pca = PCA(n_components=2)
+proj = pca.fit_transform(Omega)
+
+plt.figure(figsize=(6,6))
+plt.scatter(proj[:,0], proj[:,1], s=5)
+plt.title("CRF v21 (Emergent Volume)")
+plt.show()
+
+ผล
+
+ step 0 | var = 0.1025
+step 50 | var = 0.2505
+step 100 | var = 0.2459
+step 150 | var = 0.2441
+step 200 | var = 0.2496
+step 250 | var = 0.2517
+
+Final variance: 0.25176087386150925
+Estimated d_s: 3.0751353706717035

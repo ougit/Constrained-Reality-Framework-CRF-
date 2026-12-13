@@ -1,0 +1,285 @@
+import numpy as np
+import pandas as pd
+from itertools import combinations
+import matplotlib.pyplot as plt
+from scipy.stats import linregress
+import warnings
+warnings.filterwarnings("ignore")
+
+# =========================================================
+# CRFHybrid V15: The Unified Gravity Probe (3-in-1 Detector)
+# =========================================================
+
+class CRFHybridV15_UnifiedGravity:
+
+    def __init__(self, N=1000, dim=8, k=25, buffer_len=10):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+        self.buffer_len = buffer_len
+
+        # ---- Physical Anchors ----
+        self.ln2 = np.log(2)          
+        self.I_eff = 0.7007           
+        self.epsilon_0 = abs(self.I_eff - self.ln2)
+        self.SINDY_THRESHOLD = 0.02   
+        
+        self.R_THRESHOLD = 0.015       
+        self.mass_coupling = 0.05     
+
+        # ---- States ----
+        self.P = self.init_P()
+        self.X = self.init_X()
+        self.prev_X = self.X.copy() # ⭐️ เพิ่มตัวแปรจำตำแหน่งเดิมเพื่อหา Delta X
+        self.metric = [np.eye(dim) for _ in range(N)]
+        
+        self.local_time = np.zeros(N) 
+        self.node_mass = np.ones(N) 
+        self.curv_field = np.zeros((self.N, self.dim))
+
+        self.gravity_logs = []
+
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p + self.EPS) / (q + self.EPS)))
+
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    def born_rule_resolution(self, i, idx_i):
+        target_P = np.mean([self.P[j] for j in idx_i], axis=0)
+        alpha_dirichlet = (target_P + self.epsilon_0) * (1.0 / self.epsilon_0)
+        new_P = np.random.dirichlet(alpha_dirichlet)
+        return np.maximum(new_P, self.EPS)
+
+    def quantum_metric_leap(self, i, idx_i):
+        curv = np.zeros(self.dim)
+        for j in idx_i:
+            curv += self.KL(self.P[j], self.P[i]) * (self.X[j] - self.X[i])
+        curv /= self.k
+        self.curv_field[i] = curv
+
+        align_vec = np.mean([self.X[j] for j in idx_i], axis=0) - self.X[i]
+        move = 0.1 * curv + 0.05 * align_vec + self.epsilon_0 * np.random.randn(self.dim)
+        self.X[i] += move
+
+        G_new = self.metric[i] + 0.01 * np.outer(curv, curv)
+        G_new = 0.5 * (G_new + G_new.T)
+        eigvals, eigvecs = np.linalg.eigh(G_new)
+        eigvals = np.clip(eigvals, self.epsilon_0, 2.0)
+        self.metric[i] = eigvecs @ np.diag(eigvals) @ eigvecs.T
+
+    def detect_core_excitations(self):
+        top_50_idx = np.argsort(self.node_mass)[-50:]
+        core_nodes = [i for i in top_50_idx if self.node_mass[i] > 1.01]
+        return core_nodes
+
+    # =====================================================
+    # ⭐️ V15: Unified Gravity Measurement (3 Methods)
+    # =====================================================
+    def measure_gravity_profile(self, core_nodes, global_time):
+        if len(core_nodes) < 2: return
+        
+        pair_data = []
+        node_data = []
+
+        # 1. Method 1: Pairwise Geometric Pull (Micro)
+        for i, j in combinations(core_nodes, 2):
+            r_vec = self.X[i][:3] - self.X[j][:3]
+            r_sq = np.dot(r_vec, r_vec) + self.EPS
+            r = np.sqrt(r_sq)
+            
+            theo_f = (self.node_mass[i] * self.node_mass[j]) / r_sq
+            # แรงดึงจริง = ความต่างข้อมูล * ระยะห่าง 
+            pull_f = self.KL(self.P[i], self.P[j]) * r 
+            pair_data.append((theo_f, pull_f))
+
+        # 2. Method 2 & 3: Kinematics & Spacetime Curvature
+        for i in core_nodes:
+            net_F_vec = np.zeros(3)
+            potential = 0
+            
+            for j in core_nodes:
+                if i == j: continue
+                r_vec = self.X[j][:3] - self.X[i][:3]
+                r_sq = np.dot(r_vec, r_vec) + self.EPS
+                r = np.sqrt(r_sq)
+                
+                f_mag = (self.node_mass[i] * self.node_mass[j]) / r_sq
+                net_F_vec += f_mag * (r_vec / r)
+                potential += self.node_mass[j] / r
+                
+            net_F = np.linalg.norm(net_F_vec) # แรงลัพธ์รวมแบบนิวตัน
+            dX = np.linalg.norm((self.X[i] - self.prev_X[i])[:3]) # การขยับจริง
+            
+            # ความบิดเบี้ยวของเมทริกซ์เมื่อเทียบกับสุญญากาศ (Identity Matrix)
+            metric_def = np.linalg.norm(self.metric[i] - np.eye(self.dim)) 
+
+            node_data.append((net_F, dX, potential, metric_def))
+
+        self.gravity_logs.append({
+            "time": global_time,
+            "pairs": pair_data,
+            "nodes": node_data
+        })
+
+    def sweep(self, sweep_idx):
+        self.prev_X = self.X.copy() # บันทึกตำแหน่งก่อนเริ่มสเต็ป
+        idx = self.get_neighbors()
+        
+        self.P += self.epsilon_0 * 0.5 * np.random.randn(self.N, self.dim)
+        self.P = np.maximum(self.P, self.EPS)
+        self.P /= self.P.sum(axis=1, keepdims=True)
+
+        self.node_mass = 1.0 + (self.local_time * self.mass_coupling)
+
+        tension = np.zeros(self.N)
+        local_threshold = np.zeros(self.N)
+        
+        for i in range(self.N):
+            tension[i] = np.mean([self.KL(self.P[i], self.P[j]) * np.sqrt(self.node_mass[j]) for j in idx[i]])
+            local_threshold[i] = self.R_THRESHOLD * np.sqrt(self.node_mass[i])
+
+        r_events_this_sweep = 0
+        for i in range(self.N):
+            if tension[i] > local_threshold[i]:
+                self.P[i] = self.born_rule_resolution(i, idx[i])
+                self.quantum_metric_leap(i, idx[i])
+                self.local_time[i] += 1 
+                r_events_this_sweep += 1
+
+        emergent_time = np.mean(self.local_time)
+        max_mass_node = np.max(self.node_mass)
+
+        trigger_status = False
+        num_cores = 0
+        if sweep_idx > 50:
+            cores = self.detect_core_excitations()
+            num_cores = len(cores)
+            if num_cores >= 2:
+                self.measure_gravity_profile(cores, emergent_time)
+                trigger_status = True
+
+        return emergent_time, r_events_this_sweep, trigger_status, max_mass_node, num_cores
+
+    def run(self, max_sweeps=250):
+        print(f"🌌 Starting V15 Unified Gravity Probe (N={self.N})")
+        for sweep_idx in range(max_sweeps):
+            t_e, r_count, trigger, max_mass, num_cores = self.sweep(sweep_idx)
+            
+            if sweep_idx % 20 == 0:
+                if trigger:
+                    print(f"🔥 GRAVITY PROBE at Time {t_e:.2f} | Cores: {num_cores} | Max Mass: {max_mass:.2f}x | Logs: {len(self.gravity_logs)}")
+                else:
+                    print(f"Sweep {sweep_idx}: Time={t_e:.2f} | R-Events={r_count} | Max Mass={max_mass:.2f}x (Forming...)")
+
+# =========================================================
+# CRF Analytics: The 3-in-1 Plotter
+# =========================================================
+def analyze_crf_universe(sim):
+    logs = sim.gravity_logs
+    if not logs:
+        print("❌ ไม่พบข้อมูล (อนุภาคยังไม่ก่อตัว)")
+        return
+
+    # Data Extractors
+    pair_theo_f, pair_pull_f, pair_times = [], [], []
+    node_net_f, node_dx, node_pot, node_metric, node_times = [], [], [], [], []
+
+    for entry in logs:
+        t = entry['time']
+        for interaction in entry['pairs']:
+            theo, pull = interaction
+            if theo > 0 and pull > 0:
+                pair_theo_f.append(theo); pair_pull_f.append(pull); pair_times.append(t)
+        for n_data in entry['nodes']:
+            net_f, dx, pot, met = n_data
+            if net_f > 0 and dx > 0 and pot > 0:
+                node_net_f.append(net_f); node_dx.append(dx); node_pot.append(pot)
+                node_metric.append(met); node_times.append(t)
+
+    fig, axs = plt.subplots(1, 3, figsize=(18, 5))
+
+    # ---------------------------------------------------------
+    # กราฟ 1: Micro-Geometric Pull (Newton's Pairwise)
+    # ---------------------------------------------------------
+    x1, y1 = np.array(pair_theo_f), np.array(pair_pull_f)
+    sc1 = axs[0].scatter(x1, y1, c=pair_times, cmap='viridis', alpha=0.3, s=5)
+    
+    slope1, int1, r1, _, _ = linregress(np.log10(x1), np.log10(y1))
+    axs[0].set_title(rf"1. Micro-Geometric Pull ($R^2$={r1**2:.3f})")
+    axs[0].set_xlabel("Theoretical Force $(m_1m_2/r^2)$")
+    axs[0].set_ylabel("Geometric Pull $(KL \times r)$")
+    axs[0].set_xscale('log'); axs[0].set_yscale('log')
+    axs[0].plot(np.sort(x1), 10**int1 * np.sort(x1)**slope1, 'r--', label=rf"Slope: {slope1:.2f}")
+    axs[0].legend(loc='upper left')
+
+    # ---------------------------------------------------------
+    # กราฟ 2: Macro-Kinematic Accel (Newton's Net Force)
+    # ---------------------------------------------------------
+    x2, y2 = np.array(node_net_f), np.array(node_dx)
+    sc2 = axs[1].scatter(x2, y2, c=node_times, cmap='plasma', alpha=0.3, s=15)
+    
+    slope2, int2, r2, _, _ = linregress(np.log10(x2), np.log10(y2))
+    axs[1].set_title(rf"2. Kinematic Acceleration ($R^2$={r2**2:.3f})")
+    axs[1].set_xlabel("Net Newtonian Force ($\Sigma F$)")
+    axs[1].set_ylabel("Actual Displacement ($\Delta X$)")
+    axs[1].set_xscale('log'); axs[1].set_yscale('log')
+    axs[1].plot(np.sort(x2), 10**int2 * np.sort(x2)**slope2, 'r--', label=rf"Slope: {slope2:.2f}")
+    axs[1].legend(loc='upper left')
+
+    # ---------------------------------------------------------
+    # กราฟ 3: Einsteinian Spacetime Curvature
+    # ---------------------------------------------------------
+    x3, y3 = np.array(node_pot), np.array(node_metric)
+    sc3 = axs[2].scatter(x3, y3, c=node_times, cmap='magma', alpha=0.5, s=15)
+    
+    slope3, int3, r3, _, _ = linregress(np.log10(x3), np.log10(y3))
+    axs[2].set_title(rf"3. Spacetime Deformation ($R^2$={r3**2:.3f})")
+    axs[2].set_xlabel(r"Gravitational Potential ($\Phi = \Sigma m/r$)")
+    axs[2].set_ylabel("Metric Deformation $||G - I||$")
+    axs[2].set_xscale('log'); axs[2].set_yscale('log')
+    axs[2].plot(np.sort(x3), 10**int3 * np.sort(x3)**slope3, 'r--', label=rf"Slope: {slope3:.2f}")
+    axs[2].legend(loc='upper left')
+
+    plt.tight_layout()
+    plt.show()
+
+if __name__ == "__main__":
+    sim = CRFHybridV15_UnifiedGravity(N=1000, dim=8, k=25)
+    sim.run(250) 
+    print("\n📊 กำลังประมวลผลกราฟฟิสิกส์ 3 มิติ...")
+    analyze_crf_universe(sim)
+
+ผล
+
+<>:239: SyntaxWarning: invalid escape sequence '\S' <>:240: SyntaxWarning: invalid escape sequence '\D' <>:239: SyntaxWarning: invalid escape sequence '\S' <>:240: SyntaxWarning: invalid escape sequence '\D' /tmp/ipykernel_24884/467694616.py:239: SyntaxWarning: invalid escape sequence '\S' axs[1].set_xlabel("Net Newtonian Force ($\Sigma F$)") /tmp/ipykernel_24884/467694616.py:240: SyntaxWarning: invalid escape sequence '\D' axs[1].set_ylabel("Actual Displacement ($\Delta X$)") 
+
+🌌 Starting V15 Unified Gravity Probe (N=1000) Sweep 0: Time=1.00 | R-Events=1000 | Max Mass=1.00x (Forming...) Sweep 20: Time=4.54 | R-Events=68 | Max Mass=1.60x (Forming...) Sweep 40: Time=5.66 | R-Events=53 | Max Mass=1.80x (Forming...) 
+🔥 GRAVITY PROBE at Time 6.69 | Cores: 50 | Max Mass: 1.85x | Logs: 10 
+🔥 GRAVITY PROBE at Time 7.71 | Cores: 50 | Max Mass: 1.95x | Logs: 30 
+🔥 GRAVITY PROBE at Time 8.77 | Cores: 50 | Max Mass: 2.05x | Logs: 50 
+🔥 GRAVITY PROBE at Time 9.88 | Cores: 50 | Max Mass: 2.15x | Logs: 70 
+🔥 GRAVITY PROBE at Time 11.04 | Cores: 50 | Max Mass: 2.20x | Logs: 90 
+🔥 GRAVITY PROBE at Time 12.23 | Cores: 50 | Max Mass: 2.40x | Logs: 110 
+🔥 GRAVITY PROBE at Time 13.36 | Cores: 50 | Max Mass: 2.40x | Logs: 130 
+🔥 GRAVITY PROBE at Time 14.53 | Cores: 50 | Max Mass: 2.45x | Logs: 150 
+🔥 GRAVITY PROBE at Time 15.59 | Cores: 50 | Max Mass: 2.45x | Logs: 170 
+🔥 GRAVITY PROBE at Time 16.82 | Cores: 50 | Max Mass: 2.55x | Logs: 190 📊 กำลังประมวลผลกราฟฟิสิกส์ 3 มิติ... 
+
+￼
+

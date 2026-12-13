@@ -1,0 +1,179 @@
+import numpy as np
+from sklearn.neighbors import NearestNeighbors
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+from IPython.display import display, clear_output
+import time
+
+# =========================
+# CONFIGURATION
+# =========================
+N = 1200
+D = 3
+steps = 500
+k = 20
+
+gamma = 0.065
+beta  = 0.015
+noise = 0.005
+eta   = 0.010
+repel = 0.003
+press = 0.0115
+coh_w = 0.001
+EPS = 1e-6
+
+# =========================
+# INIT FIELD
+# =========================
+Omega = np.random.randn(N, D) * 0.3
+
+# =========================
+# FUNCTIONS
+# =========================
+def get_neighbors(X):
+    X = np.nan_to_num(X)
+    nbrs = NearestNeighbors(n_neighbors=k).fit(X)
+    dists, idx = nbrs.kneighbors(X)
+    return dists, idx
+
+def compute_field(X, dists, idx):
+    grad = np.zeros_like(X)
+    for i in range(N):
+        for n_i, j in enumerate(idx[i]):
+            if i == j: continue
+            diff = X[j] - X[i]
+            dist = dists[i][n_i]
+            w = np.exp(-dist**2 / 0.1)
+            grad[i] += w * diff
+    return grad
+
+def constraint_repulsion(X, idx):
+    rep = np.zeros_like(X)
+    for i in range(N):
+        for j in idx[i]:
+            if i == j: continue
+            diff = X[i] - X[j]
+            dist = np.linalg.norm(diff) + EPS
+            if dist < 0.25:
+                rep[i] += diff * (0.25 - dist)
+    return rep
+
+def density_pressure(X, dists, idx):
+    pressure = np.zeros_like(X)
+    for i in range(N):
+        neighbors = idx[i]
+        distances = dists[i]
+        center = np.mean(X[neighbors], axis=0)
+        diff = X[i] - center
+        avg_dist = np.mean(distances[1:])
+        density = 1.0 / (avg_dist + EPS)
+        norm = np.linalg.norm(diff) + EPS
+        direction = diff / norm
+        pressure[i] += direction * density
+    return pressure
+
+def global_coherence(X):
+    center = np.mean(X, axis=0)
+    return center - X
+
+def step(X):
+    dists, idx = get_neighbors(X)
+    field = compute_field(X, dists, idx)
+    rep   = constraint_repulsion(X, idx)
+    pres  = density_pressure(X, dists, idx)
+    coh   = global_coherence(X)
+
+    newX = np.zeros_like(X)
+    for i in range(N):
+        neighbors = idx[i]
+        diff = X[neighbors] - X[i]
+
+        sims = []
+        for j in neighbors:
+            ni = np.linalg.norm(X[i]) + EPS
+            nj = np.linalg.norm(X[j]) + EPS
+            s = np.dot(X[i], X[j]) / (ni * nj)
+            sims.append(max(s, 0))
+        sims = np.array(sims)
+        sims = sims / (np.sum(sims) + EPS)
+        align = np.sum(sims[:, None] * diff, axis=0)
+
+        mag2 = min(np.sum(X[i]**2), 5.0)
+        newX[i] = (
+            X[i]
+            + gamma * align
+            + eta * field[i]
+            + repel * rep[i]
+            + press * pres[i]
+            + coh_w * coh[i]
+            - beta * mag2 * X[i]
+            + noise * np.random.randn(D)
+        )
+    newX = np.clip(newX, -3, 3)
+    return newX
+
+def estimate_ds(X):
+    X = np.nan_to_num(X)
+    nbrs = NearestNeighbors(n_neighbors=15).fit(X)
+    dists, _ = nbrs.kneighbors(X)
+    r = np.mean(dists[:,1:8])
+    return np.log(len(X)) / np.log(1.0 / (r + EPS))
+
+# =========================
+# REAL-TIME 3D INTERACTIVE
+# =========================
+vars_over_time = []
+d_s_over_time = []
+
+fig = plt.figure(figsize=(7,7))
+ax = fig.add_subplot(111, projection='3d')
+scatter = ax.scatter(Omega[:,0], Omega[:,1], Omega[:,2], s=5)
+ax.set_title("CRF v19 3D Attractor")
+
+plt.ion()
+plt.show()
+
+for t in range(steps):
+    Omega = step(Omega)
+    vars_over_time.append(np.var(Omega))
+    d_s_over_time.append(estimate_ds(Omega))
+
+    if t % 10 == 0:
+        scatter._offsets3d = (Omega[:,0], Omega[:,1], Omega[:,2])
+        ax.set_title(f"Step {t} | Var={np.var(Omega):.4f} | d_s={estimate_ds(Omega):.4f}")
+        clear_output(wait=True)
+        display(fig)
+        time.sleep(0.05)
+
+plt.ioff()
+print("Simulation complete!")
+print(f"Final variance: {np.var(Omega):.4f}")
+print(f"Estimated d_s: {estimate_ds(Omega):.4f}")
+
+# =========================
+# STATIC PLOTS AFTER SIMULATION
+# =========================
+plt.figure(figsize=(6,4))
+plt.plot(vars_over_time, label="Variance")
+plt.plot(d_s_over_time, label="Estimated d_s")
+plt.xlabel("Step")
+plt.ylabel("Value")
+plt.title("Variance and Estimated d_s over Steps")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+# PCA 2D projection
+pca2 = PCA(n_components=2)
+proj2 = pca2.fit_transform(Omega)
+plt.figure(figsize=(6,6))
+plt.scatter(proj2[:,0], proj2[:,1], s=5)
+plt.title("CRF v19 PCA 2D Projection")
+plt.show()
+
+ผล
+
+Simulation complete!
+Final variance: 0.3008
+Estimated d_s: 3.0542

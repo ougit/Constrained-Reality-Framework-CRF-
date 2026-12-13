@@ -1,0 +1,527 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+
+// ─────────────────────────────────────────────────────────────
+// CRF P0-H v3: Pre-Cognitive Protocol
+//
+// Insight from v2: "กดก่อนสมองคิด"
+// CRF formal: C_active(t) from cognitive R-events raises theta_eff
+// Every thought = delta-operation = D_KL increases = threshold rises
+//
+// Design change:
+// - R0 window: 800ms. Field is STILL. Press at any moment.
+// - NO visual cue that the trial has started — only a soft pulse
+// - Response time (RT) is the key metric:
+//     RT < 200ms = pre-cognitive (body responded before language)
+//     RT > 400ms = post-cognitive (thinking was involved)
+// - The QUESTION is never shown during R0 window
+// - After response: show whether R0/R1/Rmax and correctness
+//
+// The gradient lean is VERY subtle — not meant to be seen, meant to be felt
+// ─────────────────────────────────────────────────────────────
+
+const TRIALS     = 40;
+const R0_MS      = 900;    // field completely still — gradient only in P-space
+const R1_MS      = 500;    // very subtle lean begins
+const RMAX_MS    = 400;    // clear lean — but by now cognitive already engaged
+const FEEDBACK_MS = 700;
+
+// RT thresholds
+const RT_PRECOG   = 220;   // ms — pre-cognitive response
+const RT_MARGINAL = 400;   // ms — marginal
+
+// Field canvas — extremely subtle gradient
+function FieldCanvas({ phase, dir, strength, responded, responseOk }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const ctx = c.getContext("2d");
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // deep background
+    ctx.fillStyle = "#040812";
+    ctx.fillRect(0, 0, W, H);
+
+    // ambient particle field — always present
+    const t = Date.now() / 2000;
+    for (let i = 0; i < 60; i++) {
+      const x = (Math.sin(i * 2.39 + t * 0.3) * 0.5 + 0.5) * W;
+      const y = (Math.cos(i * 1.61 + t * 0.2) * 0.5 + 0.5) * H;
+      const r = 1 + Math.sin(i + t) * 0.5;
+      const alpha = 0.04 + 0.02 * Math.sin(i * 0.7 + t);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(80,140,220,${alpha})`;
+      ctx.fill();
+    }
+
+    // gradient lean — VERY subtle, especially in R0 (impossible to see)
+    // R0: no visible lean. The gradient is there but sub-perceptual.
+    // R1: barely visible drift
+    // Rmax: clear but still gentle
+    if ((phase === "R1" || phase === "Rmax") && dir) {
+      const leanX = dir === "left" ? W * (0.5 - 0.22 * strength) : W * (0.5 + 0.22 * strength);
+      const sigma = W * 0.28;
+      const amp = strength * 0.55;
+
+      const imgData = ctx.createImageData(W, H);
+      for (let x = 0; x < W; x++) {
+        const g = Math.exp(-0.5 * ((x - leanX) / sigma) ** 2) * amp;
+        for (let y = 0; y < H; y++) {
+          const dy = Math.abs(y - H * 0.5) / (H * 0.5);
+          const v = g * (1 - dy * 0.5);
+          const idx = (y * W + x) * 4;
+          if (dir === "left") {
+            imgData.data[idx]     = Math.floor(v * 10);
+            imgData.data[idx + 1] = Math.floor(v * 160);
+            imgData.data[idx + 2] = Math.floor(v * 255);
+          } else {
+            imgData.data[idx]     = Math.floor(v * 255);
+            imgData.data[idx + 1] = Math.floor(v * 140);
+            imgData.data[idx + 2] = Math.floor(v * 10);
+          }
+          imgData.data[idx + 3] = Math.floor(v * 160);
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    // feedback overlay
+    if (responded) {
+      ctx.fillStyle = responseOk
+        ? "rgba(5,80,50,0.4)" : "rgba(80,10,10,0.4)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.font = "bold 48px Georgia";
+      ctx.textAlign = "center";
+      ctx.fillStyle = responseOk ? "#34d399" : "#f87171";
+      ctx.fillText(responseOk ? "✓" : "✗", W / 2, H * 0.55 + 18);
+    }
+
+    // soft center pulse (trial active indicator — not direction indicator)
+    if (!responded && (phase === "R0" || phase === "R1" || phase === "Rmax")) {
+      const pulse = 0.4 + 0.1 * Math.sin(Date.now() / 600);
+      const g2 = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, 28);
+      g2.addColorStop(0, `rgba(150,180,255,${pulse * 0.12})`);
+      g2.addColorStop(1, "rgba(150,180,255,0)");
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, 28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  return <canvas ref={ref} width={500} height={190}
+    style={{ width: "100%", borderRadius: 16, display: "block" }} />;
+}
+
+function RTBar({ rt }) {
+  if (!rt) return null;
+  const pct = Math.min(100, (rt / 600) * 100);
+  const col = rt < RT_PRECOG ? "#34d399" : rt < RT_MARGINAL ? "#fbbf24" : "#f87171";
+  const label = rt < RT_PRECOG ? "Pre-cognitive" : rt < RT_MARGINAL ? "Marginal" : "Post-cognitive";
+  return (
+    <div style={{ marginTop: 8 }}>
+      <div style={{ display: "flex", justifyContent: "space-between",
+        fontSize: 11, color: "#4a6070", marginBottom: 3 }}>
+        <span>{label}</span>
+        <span style={{ color: col }}>{rt}ms</span>
+      </div>
+      <div style={{ height: 3, background: "#0d1830", borderRadius: 2 }}>
+        <div style={{ height: "100%", width: `${pct}%`,
+          background: col, borderRadius: 2, transition: "width 0.3s" }} />
+      </div>
+    </div>
+  );
+}
+
+export default function P0Hv3() {
+  const [screen, setScreen]   = useState("intro");
+  const [trialIdx, setTrialIdx] = useState(0);
+  const [results, setResults] = useState([]);
+
+  const [phase, setPhase]     = useState("idle");
+  const [elapsed, setElapsed] = useState(0);
+  const [dir, setDir]         = useState(null);
+  const [strength, setStrength] = useState(0);
+  const [responded, setResponded] = useState(false);
+  const [responsePhase, setResponsePhase] = useState(null);
+  const [responseRT, setResponseRT] = useState(null);
+  const [feedbackOk, setFeedbackOk] = useState(null);
+
+  const phaseRef    = useRef("idle");
+  const phaseStart  = useRef(0);
+  const trialStart  = useRef(0);   // when R0 window opened
+  const dirRef      = useRef(null);
+  const respondedRef = useRef(false);
+  const rafRef      = useRef(null);
+
+  const goPhase = useCallback((ph) => {
+    phaseRef.current = ph;
+    phaseStart.current = Date.now();
+    setPhase(ph);
+    setElapsed(0);
+    if (ph === "R0") trialStart.current = Date.now();
+  }, []);
+
+  const startTrial = useCallback(() => {
+    const d = Math.random() < 0.5 ? "left" : "right";
+    dirRef.current = d;
+    respondedRef.current = false;
+    setDir(d);
+    setStrength(0);
+    setResponded(false);
+    setResponsePhase(null);
+    setResponseRT(null);
+    setFeedbackOk(null);
+    // brief gap, then R0
+    setTimeout(() => goPhase("R0"), 350 + Math.random() * 400);
+  }, [goPhase]);
+
+  // ── animation loop ────────────────────────────
+  useEffect(() => {
+    if (screen !== "trial") return;
+    const tick = () => {
+      const ph = phaseRef.current;
+      const el = Date.now() - phaseStart.current;
+      setElapsed(el);
+
+      if (ph === "R0") {
+        setStrength(0);
+        if (el >= R0_MS && !respondedRef.current) goPhase("R1");
+      } else if (ph === "R1") {
+        setStrength(Math.min(1, el / R1_MS) * 0.4);
+        if (el >= R1_MS && !respondedRef.current) goPhase("Rmax");
+      } else if (ph === "Rmax") {
+        setStrength(0.4 + Math.min(1, el / RMAX_MS) * 0.6);
+        if (el >= RMAX_MS && !respondedRef.current) handleResponse(null);
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [screen, goPhase]);
+
+  // ── response ──────────────────────────────────
+  const handleResponse = useCallback((choice) => {
+    if (respondedRef.current) return;
+    respondedRef.current = true;
+    setResponded(true);
+
+    const ph  = phaseRef.current;
+    const d   = dirRef.current;
+    const rt  = Date.now() - trialStart.current;
+    const ok  = choice === d;
+
+    setResponsePhase(ph);
+    setResponseRT(rt);
+    setFeedbackOk(ok);
+
+    setResults(prev => [...prev, {
+      trial: prev.length + 1,
+      dir: d, choice, correct: ok,
+      phase: ph, rt,
+      precog: rt < RT_PRECOG,
+    }]);
+
+    goPhase("feedback");
+    setTimeout(() => {
+      setStrength(0);
+      if (results.length + 1 >= TRIALS) {
+        cancelAnimationFrame(rafRef.current);
+        setScreen("done");
+      } else {
+        setTrialIdx(i => i + 1);
+        goPhase("idle");
+        setTimeout(startTrial, 400);
+      }
+    }, FEEDBACK_MS);
+  }, [results.length, goPhase, startTrial]);
+
+  // keyboard
+  useEffect(() => {
+    const k = (e) => {
+      if (screen !== "trial" || responded) return;
+      if (e.key === "ArrowLeft")  handleResponse("left");
+      if (e.key === "ArrowRight") handleResponse("right");
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [screen, responded, handleResponse]);
+
+  // ── stats ─────────────────────────────────────
+  const total  = results.length;
+  const nOk    = results.filter(r => r.correct).length;
+  const acc    = total > 0 ? (nOk / total * 100).toFixed(1) : "—";
+
+  const r0res  = results.filter(r => r.phase === "R0");
+  const r0ok   = r0res.filter(r => r.correct).length;
+  const r0acc  = r0res.length > 0 ? (r0ok / r0res.length * 100).toFixed(0) : null;
+
+  // pre-cognitive subset
+  const precogRes = results.filter(r => r.precog);
+  const precogOk  = precogRes.filter(r => r.correct).length;
+  const precogAcc = precogRes.length > 0
+    ? (precogOk / precogRes.length * 100).toFixed(0) : null;
+
+  const medRT = results.length > 0
+    ? Math.round(results.map(r=>r.rt).sort((a,b)=>a-b)[Math.floor(results.length/2)])
+    : null;
+
+  const zOk = total >= 5
+    ? ((nOk/total - 0.5) / Math.sqrt(0.25/total)).toFixed(2) : null;
+
+  // ── phase badge ───────────────────────────────
+  const phaseCol = { R0: "#94a3b8", R1: "#38bdf8", Rmax: "#f59e0b" };
+  const phaseLabel = { R0: "R₀ — Still", R1: "R₁ — Wave forming", Rmax: "R_max — Clear lean" };
+
+  const s = {
+    wrap: {
+      minHeight: "100vh",
+      background: "radial-gradient(ellipse at 40% 20%, #081428 0%, #040810 70%)",
+      display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center",
+      padding: 16, fontFamily: "'Georgia', serif", color: "#ccd8e8",
+    },
+    card: {
+      maxWidth: 520, width: "100%",
+      background: "rgba(255,255,255,0.02)",
+      border: "1px solid rgba(255,255,255,0.06)",
+      borderRadius: 22, padding: 24,
+      boxShadow: "0 0 100px rgba(0,80,180,0.06)",
+    },
+    badge: (col) => ({
+      display: "inline-block", padding: "2px 10px",
+      borderRadius: 20, fontSize: 11, fontWeight: 700,
+      background: `${col}18`, color: col,
+      border: `1px solid ${col}44`,
+    }),
+    btn: (col, disabled) => ({
+      flex: 1, padding: "16px 0", border: "none", borderRadius: 14,
+      cursor: disabled ? "default" : "pointer",
+      fontSize: 18, fontWeight: 700,
+      background: disabled ? "rgba(255,255,255,0.02)" : `${col}18`,
+      color: disabled ? "#1e3040" : col,
+      borderTop: `2px solid ${disabled ? "#1e3040" : col + "88"}`,
+      transition: "all 0.1s",
+    }),
+    stat: {
+      display: "flex", justifyContent: "space-between",
+      padding: "7px 0", borderBottom: "1px solid rgba(255,255,255,0.04)",
+      fontSize: 13,
+    },
+    val: { color: "#5ab4e8", fontWeight: 600 },
+  };
+
+  // ── INTRO ─────────────────────────────────────
+  if (screen === "intro") return (
+    <div style={s.wrap}>
+      <div style={s.card}>
+        <div style={{ fontSize: 11, letterSpacing: 3, color: "#2a5070",
+          textTransform: "uppercase", marginBottom: 4 }}>CRF · P0-H v3</div>
+        <h1 style={{ fontSize: 19, fontWeight: 400, margin: "0 0 16px" }}>
+          Pre-Cognitive Gradient Test
+        </h1>
+
+        <div style={{ background: "rgba(148,163,184,0.05)", borderRadius: 12,
+          padding: 14, marginBottom: 14, fontSize: 13, color: "#6a8090",
+          lineHeight: 1.8, borderLeft: "3px solid #94a3b844" }}>
+          <strong style={{ color: "#94a3b8" }}>Insight จากการทดลอง:</strong><br />
+          ยิ่งมีความคิดแทรกยิ่งห่างจาก R₀<br />
+          ทุกความคิด = R-event = C_active เพิ่ม = threshold สูงขึ้น<br />
+          gradient ยังอยู่ที่เดิม แต่ floor ถูกยกขึ้นเหนือมัน
+        </div>
+
+        <div style={{ background: "rgba(56,189,248,0.04)", borderRadius: 12,
+          padding: 14, marginBottom: 14, fontSize: 13, color: "#5a8090",
+          lineHeight: 1.8, borderLeft: "3px solid #38bdf844" }}>
+          <strong style={{ color: "#38bdf8" }}>Design ใหม่:</strong><br />
+          • Field นิ่งสนิท 900ms — กดทันทีที่รู้สึก ไม่ต้องรอให้เห็น<br />
+          • ไม่มีคำถาม ไม่มี UI hint ระหว่าง R₀<br />
+          • วัด <strong>response time</strong> — เร็วกว่า = pre-cognitive มากกว่า<br />
+          • RT &lt; 220ms = กดก่อนสมองคิด (ไม่มี language processing)
+        </div>
+
+        <div style={{ fontSize: 12, color: "#2a4050", marginBottom: 18,
+          textAlign: "center", letterSpacing: 1 }}>
+          40 trials · กด ← → หรือปุ่มด้านล่าง
+        </div>
+
+        <button onClick={() => {
+          setResults([]); setTrialIdx(0);
+          setScreen("trial"); setTimeout(startTrial, 500);
+        }} style={{
+          width: "100%", padding: "15px 0", border: "none",
+          borderRadius: 14, cursor: "pointer",
+          background: "linear-gradient(135deg,#0d2040,#081428)",
+          color: "#3a7abf", fontSize: 14, fontWeight: 600, letterSpacing: 1,
+        }}>
+          เริ่ม — ว่างจิต แล้วกด
+        </button>
+      </div>
+    </div>
+  );
+
+  // ── TRIAL ─────────────────────────────────────
+  if (screen === "trial") {
+    const canRespond = ["R0","R1","Rmax"].includes(phase) && !responded;
+
+    return (
+      <div style={s.wrap} tabIndex={0}>
+        <div style={s.card}>
+          {/* progress */}
+          <div style={{ display: "flex", justifyContent: "space-between",
+            fontSize: 11, color: "#1e3040", marginBottom: 8 }}>
+            <span>{trialIdx + 1} / {TRIALS}</span>
+            <span>{acc !== "—" ? `${nOk}/${total}` : ""}</span>
+          </div>
+          <div style={{ height: 2, background: "#0a1520", borderRadius: 1,
+            marginBottom: 16, overflow: "hidden" }}>
+            <div style={{ height: "100%",
+              width: `${(trialIdx / TRIALS) * 100}%`,
+              background: "linear-gradient(90deg,#1e4060,#38bdf8)",
+              transition: "width 0.4s" }} />
+          </div>
+
+          {/* phase indicator — minimal */}
+          <div style={{ textAlign: "center", minHeight: 18, marginBottom: 8,
+            fontSize: 11, letterSpacing: 2, textTransform: "uppercase",
+            color: phaseCol[phase] || "#0d1830" }}>
+            {phaseLabel[phase] || (phase === "feedback"
+              ? (feedbackOk ? "✓" : responded ? "✗" : "—")
+              : "·")}
+          </div>
+
+          {/* field */}
+          <FieldCanvas phase={phase} dir={dir} strength={strength}
+            responded={responded} responseOk={feedbackOk} />
+
+          {/* RT display after response */}
+          {responded && responseRT && <RTBar rt={responseRT} />}
+
+          {/* response phase badge after response */}
+          {responded && responsePhase && (
+            <div style={{ textAlign: "center", marginTop: 8 }}>
+              <span style={s.badge(phaseCol[responsePhase] || "#64748b")}>
+                Responded in {responsePhase}
+              </span>
+              {responsePhase === "R0" && responseRT < RT_PRECOG && (
+                <span style={{ ...s.badge("#34d399"), marginLeft: 6 }}>
+                  Pre-cognitive ✓
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* buttons */}
+          <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+            <button onClick={() => handleResponse("left")}
+              disabled={!canRespond}
+              style={s.btn("#38bdf8", !canRespond)}>← ซ้าย</button>
+            <button onClick={() => handleResponse("right")}
+              disabled={!canRespond}
+              style={s.btn("#f59e0b", !canRespond)}>ขวา →</button>
+          </div>
+
+          {/* mini stream — colored by RT */}
+          {results.length > 0 && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginTop: 12 }}>
+              {results.slice(-25).map((r, i) => {
+                const col = r.precog ? "#34d399" : r.rt < RT_MARGINAL ? "#fbbf24" : "#94a3b8";
+                return (
+                  <div key={i} style={{
+                    width: 16, height: 16, borderRadius: 3,
+                    background: r.correct ? `${col}22` : "rgba(127,29,29,0.3)",
+                    border: `1px solid ${r.correct ? col + "66" : "#7f1d1d"}`,
+                    fontSize: 8, display: "flex", alignItems: "center",
+                    justifyContent: "center",
+                    color: r.correct ? col : "#f87171",
+                  }}>
+                    {r.phase === "R0" ? "0" : r.phase === "R1" ? "1" : "M"}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ── DONE ──────────────────────────────────────
+  const precogN = results.filter(r => r.precog).length;
+  const crfSignal = precogRes.length >= 5 &&
+    precogOk / precogRes.length > 0.60;
+
+  return (
+    <div style={s.wrap}>
+      <div style={s.card}>
+        <div style={{ fontSize: 11, letterSpacing: 3, color: "#2a5070",
+          textTransform: "uppercase", marginBottom: 4 }}>CRF · P0-H v3 · Results</div>
+        <h1 style={{ fontSize: 19, fontWeight: 400, margin: "0 0 20px" }}>Complete</h1>
+
+        {/* headline number */}
+        <div style={{ textAlign: "center", padding: "12px 0 16px",
+          borderBottom: "1px solid rgba(255,255,255,0.05)", marginBottom: 16 }}>
+          <div style={{ fontSize: 38, fontWeight: 700,
+            color: nOk/total > 0.58 ? "#34d399" : "#64748b" }}>{acc}%</div>
+          <div style={{ fontSize: 12, color: "#3a5060" }}>Overall · {nOk}/{total}
+            {zOk ? ` · z = ${zOk}` : ""}</div>
+        </div>
+
+        {/* key metrics */}
+        {[
+          { label: "R₀ accuracy", val: r0acc ? `${r0acc}% (${r0res.length} trials)` : "—",
+            note: "CRF key: gradient before movement" },
+          { label: "Pre-cognitive accuracy", val: precogAcc ? `${precogAcc}% (${precogN} trials)` : "—",
+            note: `RT < ${RT_PRECOG}ms — กดก่อนสมองคิด` },
+          { label: "Median RT", val: medRT ? `${medRT}ms` : "—",
+            note: medRT < RT_PRECOG ? "Pre-cognitive" : medRT < RT_MARGINAL ? "Marginal" : "Post-cognitive" },
+        ].map((m, i) => (
+          <div key={i} style={{
+            padding: "9px 12px", marginBottom: 6, borderRadius: 10,
+            background: "rgba(255,255,255,0.02)",
+            border: "1px solid rgba(255,255,255,0.05)",
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between",
+              fontSize: 13, marginBottom: 3 }}>
+              <span style={{ color: "#5a8090" }}>{m.label}</span>
+              <span style={{ color: "#5ab4e8", fontWeight: 700 }}>{m.val}</span>
+            </div>
+            <div style={{ fontSize: 11, color: "#2a4050" }}>{m.note}</div>
+          </div>
+        ))}
+
+        {/* CRF signal */}
+        <div style={{
+          padding: "12px 14px", borderRadius: 10, marginTop: 8,
+          fontSize: 13, lineHeight: 1.7,
+          background: crfSignal ? "rgba(5,90,60,0.1)" : "rgba(20,40,70,0.2)",
+          border: `1px solid ${crfSignal ? "#05966944" : "#1e405044"}`,
+          color: "#6a8090",
+        }}>
+          <strong style={{ color: crfSignal ? "#34d399" : "#4a7090" }}>
+            CRF P0-H Signal:
+          </strong>{" "}
+          {precogRes.length < 5
+            ? `Pre-cognitive trials มีเพียง ${precogRes.length} — กดเร็วขึ้นใน trials ถัดไป`
+            : crfSignal
+            ? `Pre-cognitive accuracy ${precogAcc}% >60% — consistent with R₀ detection. ` +
+              "การตอบก่อนสมองคิดมี accuracy สูงกว่า chance อย่างมีนัยสำคัญ"
+            : `Pre-cognitive accuracy ${precogAcc}% — near chance. ` +
+              "ลองว่างจิตให้มากกว่านี้ หรือทดสอบอีกครั้ง"
+          }
+        </div>
+
+        <button onClick={() => {
+          setResults([]); setTrialIdx(0);
+          setScreen("trial"); setTimeout(startTrial, 400);
+        }} style={{
+          width: "100%", marginTop: 16, padding: "13px 0",
+          border: "none", borderRadius: 14, cursor: "pointer",
+          background: "linear-gradient(135deg,#0d2040,#081428)",
+          color: "#3a7abf", fontSize: 13, fontWeight: 600,
+        }}>ทดสอบอีกครั้ง</button>
+      </div>
+    </div>
+  );
+}

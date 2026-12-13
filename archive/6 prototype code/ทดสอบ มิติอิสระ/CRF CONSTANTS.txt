@@ -1,0 +1,149 @@
+import numpy as np
+import networkx as nx
+import matplotlib.pyplot as plt
+
+# ============================================================
+# CRF CONSTANTS
+# ============================================================
+LN2 = np.log(2)
+EPS_0 = LN2 / 2
+D_0 = 1.0
+ALPHA = LN2
+BETA = 1.0 / (D_0**2)
+D_DIFF = LN2**2 / D_0
+
+# ============================================================
+# CONFIG (Extended Test)
+# ============================================================
+N_NODES = 2000        # เพิ่มจำนวนโหนดมากขึ้น
+PHI_STEPS = 10000     # จำนวนรอบการคำนวณมากขึ้น
+N_RUNS = 3            # รันหลายครั้งเพื่อดูความเสถียร
+R_THRESHOLD_BASE = 0.7 # Threshold เข้มขึ้น
+NOISE_LEVEL = 0.005    # ลด noise ลง
+
+class CRFSimulator:
+    def __init__(self, n):
+        self.n = n
+        self.omega = np.random.normal(0, EPS_0, n)
+        self.r_events = 0
+        self.history_ds = []
+
+    def compute_weights(self):
+        diff = np.abs(self.omega[:, None] - self.omega[None, :])
+        W = np.exp(-diff / EPS_0)
+        np.fill_diagonal(W, 0)
+        return W
+
+    def step(self):
+        W = self.compute_weights()
+        row_sums = W.sum(axis=1)
+        L = np.diag(row_sums) - W
+        relational_flow = -D_DIFF * (L @ self.omega)
+
+        growth = ALPHA * self.omega
+        saturation = -BETA * (self.omega**3)
+        noise = np.random.normal(0, NOISE_LEVEL, self.n)
+
+        d_omega = relational_flow + growth + saturation + noise
+        self.omega += d_omega
+
+        theta = 1 - np.exp(-(self.omega**2) / D_0)
+        resolved_indices = np.where(self.omega > (theta + R_THRESHOLD_BASE))[0]
+
+        for idx in resolved_indices:
+            self.r_events += 1
+            self.omega[idx] *= (1 - theta[idx])
+
+    def measure_spectral_dimension(self):
+        W = self.compute_weights()
+        prob_matrix = W / W.sum(axis=1, keepdims=True)
+        walk_len = 10
+        p_t = np.trace(np.linalg.matrix_power(prob_matrix, walk_len)) / self.n
+        d_s = -2 * np.log(p_t) / np.log(walk_len)
+        return d_s
+
+    def run(self, steps):
+        for i in range(steps):
+            self.step()
+            if i % 500 == 0:  # checkpoint ทุก 500 steps
+                ds = self.measure_spectral_dimension()
+                self.history_ds.append(ds)
+                print(f"Step {i}: R-Events = {self.r_events}, d_s = {ds:.4f}")
+
+# ============================================================
+# MULTI-RUN TEST
+# ============================================================
+all_runs = []
+for run in range(N_RUNS):
+    sim = CRFSimulator(N_NODES)
+    sim.run(PHI_STEPS)
+    all_runs.append(sim.history_ds)
+    print(f"Run {run+1}: Final d_s = {sim.history_ds[-1]:.4f}")
+
+# ============================================================
+# AVERAGE RESULT
+# ============================================================
+avg_ds = np.mean([run[-1] for run in all_runs])
+print(f"\nAverage Final d_s over {N_RUNS} runs = {avg_ds:.4f}")
+
+# ============================================================
+# VISUALIZATION
+# ============================================================
+plt.figure(figsize=(10,6))
+for i, run in enumerate(all_runs):
+    plt.plot(run, label=f"Run {i+1}")
+plt.axhline(y=3, color='r', linestyle='--', label='3D Target')
+plt.title("Spectral Dimension Convergence Test (Track B.2 Extended)")
+plt.xlabel("Checkpoint (x500 steps)")
+plt.ylabel("d_s")
+plt.legend()
+plt.show()
+
+
+
+ผล
+
+Step 0: R-Events = 989, d_s = 3.9488
+Step 500: R-Events = 458436, d_s = 5.3020
+Step 1000: R-Events = 919354, d_s = 5.2041
+Step 1500: R-Events = 1374568, d_s = 4.7020
+Step 2000: R-Events = 1834442, d_s = 3.8846
+Step 2500: R-Events = 2293717, d_s = 5.3906
+Step 3000: R-Events = 2752187, d_s = 4.2604
+Step 3500: R-Events = 3202094, d_s = 4.5105
+Step 4000: R-Events = 3655955, d_s = 4.4715
+Step 4500: R-Events = 4104827, d_s = 5.0106
+Step 5000: R-Events = 4555239, d_s = 5.6478
+Step 5500: R-Events = 5014979, d_s = 4.8900
+Step 6000: R-Events = 5473268, d_s = 3.8824
+Step 6500: R-Events = 5934849, d_s = 3.8320
+Step 7000: R-Events = 6386658, d_s = 3.9614
+Step 7500: R-Events = 6844177, d_s = 4.7156
+Step 8000: R-Events = 7295516, d_s = 6.6021
+Step 8500: R-Events = 7747100, d_s = 4.7205
+Step 9000: R-Events = 8205139, d_s = 6.6021
+Step 9500: R-Events = 8660907, d_s = 5.9862
+Run 1: Final d_s = 5.9862
+Step 0: R-Events = 980, d_s = 3.9173
+Step 500: R-Events = 462075, d_s = 6.6021
+Step 1000: R-Events = 913310, d_s = 4.9019
+Step 1500: R-Events = 1366111, d_s = 6.0000
+Step 2000: R-Events = 1828129, d_s = 3.8133
+Step 2500: R-Events = 2286338, d_s = 6.0000
+Step 3000: R-Events = 2744440, d_s = 6.6021
+Step 3500: R-Events = 3205901, d_s = 5.4967
+Step 4000: R-Events = 3663804, d_s = 5.5003
+Step 4500: R-Events = 4122864, d_s = 5.5392
+Step 5000: R-Events = 4578011, d_s = 4.0373
+Step 5500: R-Events = 5032388, d_s = 4.3322
+Step 6000: R-Events = 5491559, d_s = 4.1557
+Step 6500: R-Events = 5948775, d_s = 4.9538
+Step 7000: R-Events = 6402291, d_s = 5.2041
+Step 7500: R-Events = 6857328, d_s = 5.1045
+Step 8000: R-Events = 7312621, d_s = 6.0000
+Step 8500: R-Events = 7768941, d_s = 4.1081
+Step 9000: R-Events = 8227464, d_s = 5.4007
+Step 9500: R-Events = 8685624, d_s = 3.8741
+Run 2: Final d_s = 3.8741
+Step 0: R-Events = 984, d_s = 3.9351
+Step 500: R-Events = 453890, d_s = 6.6021

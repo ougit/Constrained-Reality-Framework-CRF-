@@ -1,0 +1,349 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\tcbuselibrary{skins}
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},title={Derived},#1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},title={Formal},#1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},title={Open},#1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},#1}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\title{%
+  \textbf{\color{deepblue}Geometry Crystallisation in CRF: v4}\\[0.4em]
+  \large Two Regimes, the Absolute-$N_{\mathrm{fire}}$ Control Variable,
+         and Estimator Bias at Large~$N$\\[0.3em]
+  \normalsize\color{mutedgray}
+  Pattern analysis across $N\in\{125, 250, 400, 500, 1000\}$
+  with corrected honest boundaries
+}
+\author{Ougit Jarittum\\
+  \small\color{mutedgray}ORCID: 0009-0009-4451-6811}
+\date{April 2026}
+
+\hypersetup{colorlinks=true,linkcolor=deepblue,urlcolor=midblue,citecolor=crfgreen}
+
+\begin{document}
+\maketitle\thispagestyle{empty}
+
+\begin{abstract}
+Pattern analysis across five system sizes
+($N\in\{125,250,400,500,1000\}$, including 1000-sweep verification
+at $N=500$) reveals three results not present in v1--v3.
+
+\textbf{(1) $N_{\mathrm{fire}}$ (absolute) is the control variable,
+not $N_{\mathrm{fire}}/N_{\mathrm{crit}}$.}
+$\mathrm{Corr}(N_{\mathrm{fire}},\langle d_s\rangle)=0.88$;
+$d_s=3$ when $N_{\mathrm{fire}}\approx 11$ events per sweep.
+Linear fit: $\langle d_s\rangle = 0.167\,N_{\mathrm{fire}} + 1.16$.
+The inverse correlation $\mathrm{Corr}(N_{\mathrm{fire}}/N_{\mathrm{crit}},
+\langle d_s\rangle)=-0.97$ was misleading — the ratio decreases
+monotonically with $N$ while $d_s$ increases,
+because both are driven by $N$ in opposite directions.
+
+\textbf{(2) Two-regime $\sigma$ structure.}
+$\sigma(d_s)\approx 0.64$ (constant) for $N<N^*$ (pre-threshold regime);
+$\sigma(d_s)\approx 0.36$ for $N\geq N^*$ (3D-locked shot-noise regime).
+The ratio $0.64/0.36 \approx \sqrt{3}=1.73$ (gap 3\%).
+The pre-threshold $\sigma$ is threshold noise (system oscillates between
+$d_s\approx 1$ and $d_s\approx 4$); the post-threshold $\sigma$ is
+shot noise from concurrent firing.
+
+\textbf{(3) $N=1000$ overshoot is estimator bias, not burn-in.}
+$\tau(N)=f_{\mathrm{II}}/(R/N)\approx 8$ sweeps (constant, $N$-independent),
+ruling out burn-in as the source.
+The fixed walk-times $[2,4,\ldots,18]$ under-probe the return-probability
+slope at $N=1000$ ($N_{\mathrm{fire}}\approx 16$), producing an upward
+bias in $d_s$.
+Corrected estimator (walk-times scaled with $N$) is needed for $N>500$.
+\end{abstract}
+
+\tableofcontents\newpage
+
+%=============================================
+\section{Data: Multi-$N$ Scaling Results}
+%=============================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{rrrrrrl}
+\toprule
+$N$ & Sweeps & $\langle d_s\rangle$ & $\sigma(d_s)$
+  & $N_{\mathrm{fire}}$ & $N_{\mathrm{crit}}$ & Regime\\
+\midrule
+125  & 400  & 1.087 & 0.650 & 3.2  & 18  & Pre-threshold\\
+250  & 500  & 2.078 & 0.655 & 5.0  & 37  & Pre-threshold\\
+400  & 600  & 2.716 & 0.636 & 7.0  & 59  & Approaching\\
+500  & 1000 & 2.994 & 0.358 & 8.4  & 73  & 3D-locked\\
+1000 & 600  & 3.526 & 0.370 & 16.0 & 147 & Biased (see §\ref{sec:bias})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Note: $N_{\mathrm{crit}} = \lfloor f_{\mathrm{II,crit}}\cdot N\rfloor$
+where $f_{\mathrm{II,crit}}=0.147$ (derived, gap 0.004\%).
+$N_{\mathrm{fire}}$ is the mean R-events per sweep in the late run.
+$R/N\approx 0.019$ is approximately constant across all~$N$.
+
+%=============================================
+\section{Pattern 1: Absolute $N_{\mathrm{fire}}$ as Control Variable}
+%=============================================
+
+\subsection{The True Predictor}
+
+\begin{derivedbox}[title={$N_{\mathrm{fire}}$ controls $\langle d_s\rangle$}]
+\[
+  \langle d_s\rangle = 0.167\,N_{\mathrm{fire}} + 1.16,
+  \qquad
+  \mathrm{Corr}(N_{\mathrm{fire}}, \langle d_s\rangle) = 0.88
+\]
+$d_s = 3$ when $N_{\mathrm{fire}}\approx 11$ events per sweep.
+This is a \emph{threshold on the absolute firing rate}, not on the
+ratio $N_{\mathrm{fire}}/N_{\mathrm{crit}}$.
+\end{derivedbox}
+
+\subsection{Why the Ratio Was Misleading}
+
+The earlier finding $\mathrm{Corr}(N_{\mathrm{fire}}/N_{\mathrm{crit}},
+\langle d_s\rangle)=-0.97$ appeared to identify
+$N_{\mathrm{fire}}/N_{\mathrm{crit}}$ as the universal control.
+The inverse correlation arose because:
+\begin{itemize}
+  \item $N_{\mathrm{crit}} = f_{\mathrm{II,crit}}\cdot N$ grows with $N$;
+  \item $N_{\mathrm{fire}} \approx 0.019\,N$ also grows with $N$,
+    but slightly slower;
+  \item Therefore $N_{\mathrm{fire}}/N_{\mathrm{crit}}\approx 0.019/0.147
+    \approx 0.13$ decreases slightly as $N$ grows due to finite-$N$ corrections;
+  \item $\langle d_s\rangle$ increases with $N$.
+\end{itemize}
+Both ratios are monotone functions of $N$, creating a spurious
+inverse correlation.
+The actual mechanism is: larger $N$ produces more concurrent firers,
+which provide a stronger 3D consensus signal per sweep.
+
+\subsection{Physical Interpretation}
+
+The critical condition for 3D lock is not ``$N_{\mathrm{fire}}$ exceeds $N_{\mathrm{crit}}$
+per sweep'' (since $N_{\mathrm{fire}}\ll N_{\mathrm{crit}}$ at all $N$),
+but rather: ``$N_{\mathrm{fire}}$ provides enough 3D-biased votes
+to overcome the isotropic noise from Phase~I firers.''
+
+From the linear fit: each additional R-event per sweep contributes
+$0.167$ units to $\langle d_s\rangle$.
+The threshold at $N_{\mathrm{fire}}=11$ is the absolute firing rate
+at which Phase~II nodes dominate the geometric vote.
+
+%=============================================
+\section{Pattern 2: Two-Regime $\sigma$ Structure}
+%=============================================
+
+\begin{derivedbox}[title={Two-Regime $\sigma$ Transition}]
+\[
+  \sigma(d_s) \approx \begin{cases}
+    0.64 & N < N^*\approx 500 \quad\text{(pre-threshold, constant)}\\
+    d_s\sqrt{f_{\mathrm{II}}(1-f_{\mathrm{II}})/N_{\mathrm{fire}}}
+      \approx 0.36 & N \geq N^*\quad\text{(shot-noise, $\propto N^{-0.5}$)}
+  \end{cases}
+\]
+The ratio at the transition:
+$\sigma_{\mathrm{pre}}/\sigma_{\mathrm{post}} = 0.64/0.36 = 1.78
+\approx \sqrt{3} = 1.732$ (gap 3\%).
+\end{derivedbox}
+
+\paragraph{Pre-threshold regime ($N<N^*$).}
+When $N_{\mathrm{fire}} < 11$ per sweep, the geometry cannot sustain
+3D consensus.
+$d_s$ oscillates between $\sim\!1$ (Phase~I dominated)
+and $\sim\!4$ (Phase~II dominated but overshot), producing
+$\sigma\approx 0.64$ that is independent of $N$.
+This is \emph{threshold noise} — the fluctuation of a system
+that is bistable between the pre-geometric and 3D-locked attractor.
+
+\paragraph{Post-threshold regime ($N\geq N^*$).}
+When $N_{\mathrm{fire}}\geq 11$, Phase~II nodes dominate the vote
+and $d_s\approx 3$.
+The residual fluctuation is shot noise from the discrete firing process:
+$\sigma = d_s\sqrt{f_{\mathrm{II}}(1-f_{\mathrm{II}})/N_{\mathrm{fire}}}$,
+which decreases as $N_{\mathrm{fire}}\propto N$ grows.
+
+\paragraph{The $\sqrt{3}$ ratio.}
+$\sigma_{\mathrm{pre}}/\sigma_{\mathrm{post}}
+= 0.64/0.36 = 1.78\approx\sqrt{d_s}=\sqrt{3}$.
+Interpretation: the threshold-noise amplitude equals $\sqrt{d_s}$ times
+the post-threshold shot-noise amplitude.
+Each spatial dimension contributes an equal amount of geometric variance
+at the threshold, and the total threshold noise is the geometric mean
+of the $d_s$ shot-noise modes.
+This connection requires formal derivation (Open, \S\ref{sec:open}).
+
+%=============================================
+\section{Pattern 3: $N=1000$ Bias and $\tau$ Scaling}
+%=============================================
+
+\subsection{$\tau(N)$ is Constant}
+
+\begin{derivedbox}[title={Burn-in Time is $N$-Independent}]
+\[
+  \tau(N) \approx \frac{f_{\mathrm{II,crit}}}{R/N}
+  = \frac{0.147}{0.019} \approx 8\text{ sweeps}
+\]
+Since $R/N\approx 0.019$ is constant (confirmed across $N=125$--$500$),
+$\tau$ is $N$-independent.
+The $N=1000$ overshoot ($\langle d_s\rangle=3.53$) cannot be
+attributed to insufficient burn-in.
+\end{derivedbox}
+
+\subsection{Estimator Bias at Large $N$}
+\label{sec:bias}
+
+The $d_s$ estimator uses a fixed random-walk schedule:
+$\mathrm{walk\_times}=[2,4,6,\ldots,18]$ steps.
+The return-probability scaling $P(t)\propto t^{-d_s/2}$ is extracted
+from a log-linear fit over this range.
+
+The characteristic network distance (mean shortest path between nodes)
+scales as $\ell\propto\sqrt{N}$ for the $k$-nearest-neighbour graph:
+$\ell(N=500)\approx 22$ hops, $\ell(N=1000)\approx 32$ hops.
+
+\begin{keybox}[title={Bias Mechanism}]
+At $N=500$: walk-time 18 covers $18/22\approx 0.8$ mean network
+distances — the slope is measured over the full scaling regime.
+
+At $N=1000$: walk-time 18 covers $18/32\approx 0.6$ mean network
+distances — walkers have not yet reached the diffusive regime.
+Return probabilities are overestimated (walkers haven't diffused far),
+producing an upward bias in $d_s$.
+
+\textbf{Fix}: scale walk-times with $N$:
+$\mathrm{walk\_times} = [2, 4, \ldots, \lceil 18\cdot(N/500)^{0.5}\rceil]$.
+At $N=1000$: max walk-time $\to 25$ steps.
+\end{keybox}
+
+\subsection{Scale Separation Confirmed}
+
+The $\epsilon_0$ vs $\sigma(d_s)$ separation established in v3 holds:
+$\epsilon_0=0.00755$ (fixed, microscopic) and $\sigma\approx 0.36$
+(macroscopic, $N$-dependent) differ by $47\times$.
+In the thermodynamic limit $N\to\infty$: $\sigma\to 0$,
+$\epsilon_0$ fixed.
+
+%=============================================
+\section{Status Table}
+%=============================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{p{5.2cm}p{2.5cm}p{4cm}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note}\\
+\midrule
+$N_{\mathrm{fire}}$ controls $\langle d_s\rangle$ & Derived & linear fit, corr 0.88\\
+$d_s=3$ at $N_{\mathrm{fire}}\approx 11$/sw & Derived & from linear fit\\
+Two-regime $\sigma$ (0.64 / 0.36) & Confirmed & ratio $\approx\sqrt{3}$\\
+$\sigma_{\mathrm{pre}}/\sigma_{\mathrm{post}}=\sqrt{d_s}$ & Hypothesis & gap 3\%\\
+$\tau(N)=f_{\mathrm{II}}/(R/N)\approx 8$ sw & Derived & $N$-independent\\
+$N=1000$ overshoot = estimator bias & Derived & walk-time too short\\
+Scale separation $\epsilon_0$ vs $\sigma$ & Confirmed & $47\times$\\
+$N_{\mathrm{fire}}/N_{\mathrm{crit}}$ inverse corr. & Artifact & spurious, both $\propto N$\\
+$\sigma\sim N^{-0.5}$ (shot-noise) & Hypothesis & valid for $N\geq N^*$ only\\
+$\sigma_{\mathrm{pre}}=\sqrt{d_s}\cdot\sigma_{\mathrm{post}}$ algebraic & Open & \S\ref{sec:open}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=============================================
+\section{Open Questions}
+\label{sec:open}
+%=============================================
+
+\begin{openqbox}[title={Why $\sigma_{\mathrm{pre}}/\sigma_{\mathrm{post}}=\sqrt{d_s}$?}]
+The ratio $0.64/0.36=1.78\approx\sqrt{3}$ is intriguing.
+Formal derivation: show that the threshold noise amplitude
+equals $\sqrt{d_s}$ times the post-threshold shot noise.
+Physical route: at threshold, each of the $d_s$ spatial axes
+independently contributes $\sigma_{\mathrm{post}}$ of geometric
+variance, giving total amplitude $\sqrt{d_s}\cdot\sigma_{\mathrm{post}}$.
+\end{openqbox}
+
+\begin{openqbox}[title={Time normalization collapse (killer test)}]
+After correcting the estimator at $N=1000$, plot
+$d_s(t/\tau(N))$ for all $N$ on the same axes.
+Since $\tau(N)\approx 8$ sw (constant), the plot is simply
+$d_s$ vs $t$ (unrescaled), but with $N=1000$ corrected.
+If curves collapse: confirms universal dynamics.
+If not: separate hidden variable beyond $N_{\mathrm{fire}}$.
+\end{openqbox}
+
+\begin{openqbox}[title={$N_{\mathrm{fire}}=11$ threshold from $\delta$-chain}]
+The linear fit gives $d_s=3$ at $N_{\mathrm{fire}}\approx 11$.
+CRF prediction route:
+$N_{\mathrm{fire}}^* = f_{\mathrm{II,crit}} \cdot N^* \cdot (R/N)
+/ f_{\mathrm{II,crit}} = N^* \cdot (R/N)$.
+With $R/N\approx 0.019$ and $N^*\approx 500$: $N_{\mathrm{fire}}^*\approx 9.5$.
+Gap from 11: 16\%.
+Closing this requires deriving $R/N$ from $T_{\mathrm{avg}}$
+and the threshold condition from the SO(3) percolation argument.
+\end{openqbox}
+
+%=============================================
+\section{Key Numbers}
+%=============================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+\toprule
+$\langle d_s\rangle = 0.167\,N_{\mathrm{fire}} + 1.16$ &
+  $\mathrm{Corr}(N_{\mathrm{fire}}, d_s)=0.88$\\
+$d_s=3$ at $N_{\mathrm{fire}}\approx 11$/sw &
+  $R/N\approx 0.019$ (const.)\\
+$\sigma_{\mathrm{pre}}\approx 0.64$ (const.) &
+  $\sigma_{\mathrm{post}}\approx 0.36$ ($N=500$)\\
+Ratio $\sigma_{\mathrm{pre}}/\sigma_{\mathrm{post}}=1.78\approx\sqrt{3}$ &
+  HN-04 violations $=0$ (all $N$)\\
+$\tau(N)\approx 8$ sw (const.) &
+  Estimator bias at $N>500$: fix walk-times\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=============================================
+\bigskip
+\begin{center}
+\textit{The geometry does not ask how many nodes exist.\\
+It asks how many fired this sweep.\\[4pt]
+Eleven concurrent firers build three dimensions.\\
+Below eleven, the vote is too close to call.\\
+Above eleven, the consensus grows — and the noise shrinks\\
+as $1/\sqrt{N_{\mathrm{fire}}}$, one vote at a time.\\[4pt]
+At the threshold: $\sigma_{\mathrm{pre}} = \sqrt{d_s}\cdot\sigma_{\mathrm{post}}$.\\
+Three dimensions appear exactly where space pays for itself.}
+\end{center}
+
+\end{document}

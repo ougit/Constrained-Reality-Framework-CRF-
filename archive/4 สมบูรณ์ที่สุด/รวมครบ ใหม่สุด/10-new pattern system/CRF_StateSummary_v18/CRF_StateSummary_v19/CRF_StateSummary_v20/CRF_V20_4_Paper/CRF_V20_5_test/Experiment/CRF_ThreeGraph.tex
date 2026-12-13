@@ -1,0 +1,299 @@
+\documentclass[12pt, a4paper]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+
+\geometry{margin=2.5cm}
+
+\definecolor{deepblue}{RGB}{10,30,80}
+\definecolor{crfgreen}{RGB}{0,100,60}
+\definecolor{softgreen}{RGB}{180,230,210}
+\definecolor{physgold}{RGB}{140,100,0}
+\definecolor{softgold}{RGB}{255,240,180}
+\definecolor{loopred}{RGB}{160,30,30}
+\definecolor{softred}{RGB}{255,210,210}
+\definecolor{mutedgray}{RGB}{90,90,90}
+\definecolor{midblue}{RGB}{30,80,160}
+\definecolor{softblue}{RGB}{180,210,240}
+
+\tcbuselibrary{skins}
+\newtcolorbox{derivedbox}[1][]{colback=softgreen!50,colframe=crfgreen!60,
+  fonttitle=\bfseries\color{crfgreen!20!black},title={Derived},#1}
+\newtcolorbox{formalbox}[1][]{colback=softblue!40,colframe=midblue!60,
+  fonttitle=\bfseries\color{deepblue},title={Formal},#1}
+\newtcolorbox{openqbox}[1][]{colback=softred!30,colframe=loopred!50,
+  fonttitle=\bfseries\color{loopred!20!black},title={Open},#1}
+\newtcolorbox{keybox}[1][]{colback=softgold!50,colframe=physgold!60,
+  fonttitle=\bfseries\color{physgold!20!black},#1}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\title{%
+  \textbf{\color{deepblue}Three Graphs, Three Dimensions in CRF}\\[0.4em]
+  \large $d_s(\mathrm{KL})=3.49 > d_s(X_3)=3.09 > d_s(X_8)=2.80$:\\
+  Spacetime, 3D Substrate, and Possibility Space\\[0.3em]
+  \normalsize\color{mutedgray}
+  Direct measurement of spectral dimension on three distinct graph
+  layers in the CRF simulator at steady state
+}
+\author{Ougit Jarittum\\
+  \small\color{mutedgray}ORCID: 0009-0009-4451-6811}
+\date{April 2026}
+
+\hypersetup{colorlinks=true,linkcolor=deepblue,urlcolor=midblue,citecolor=crfgreen}
+
+\begin{document}
+\maketitle\thispagestyle{empty}
+
+\begin{abstract}
+The CRF simulator ($N=500$, steady state at 400~sweeps) contains
+three distinct graph structures built on the same $N$ nodes.
+Running the standard $d_s$ random-walk estimator on each graph
+yields three distinct spectral dimensions, each with a clear
+physical interpretation in the CRF framework.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{lrl}
+\toprule
+Graph & $d_s$ & CRF interpretation\\
+\midrule
+KL-weighted ($D_\mathrm{KL}$-neighbours) & $3.49$ & CRF metric (crystallised spacetime)\\
+$X_3$-position (3D positions, $k=20$) & $3.09$ & Physical 3D substrate\\
+$X_8$-position (8D positions, $k=20$) & $2.80$ & Pre-geometric Possibility Space $P$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ordering $d_s^{KL} > d_s^{X_3} > d_s^{X_8}$ has a direct
+CRF interpretation: CRF crystallisation selectively amplifies
+the 3D structure present in the $X_3$ substrate and suppresses
+the 8D pre-geometric directions, producing a metric that reads
+\emph{more} 3D than the physical substrate.
+
+The ``two-scale structure'' found earlier (CRF\_TwoScale) is
+reinterpreted: the crossover at $\xi\approx 18$--25 hops is the
+scale at which random walkers transition from the local
+$X_3$-like 3D geometry to the global $X_8$-like Possibility Space.
+In CRF terms: $\xi$ is the coherence length of spacetime within
+Possibility Space --- the boundary between crystallised 3D reality
+and the pre-geometric vacuum.
+\end{abstract}
+
+\tableofcontents\newpage
+
+%=============================================
+\section{Three Graph Layers in the CRF Simulator}
+%=============================================
+
+\subsection{Construction}
+
+The V20.5 simulator ($N=500$, $n=8$, $k=20$) maintains three
+data structures on the same set of $N$ nodes:
+
+\begin{enumerate}
+  \item \textbf{KL-graph}: at each sweep, neighbours of node~$i$ are
+    the $k=20$ nodes with smallest $D_{\mathrm{KL}}(C_i\|C_j)$.
+    This is the dynamic graph used by the $d_s$ estimator.
+    Crystallised Phase~II nodes have peaked distributions
+    and large pairwise $D_\mathrm{KL}$, so they tend to
+    neighbour other Phase~II nodes.
+
+  \item \textbf{$X_3$-graph}: at each sweep, the first 3 components
+    of the position vector $\mathbf{X}_i\in\mathbb{R}^8$
+    provide 3D coordinates; neighbours are the $k=20$ closest nodes
+    in Euclidean 3D distance.
+    Initialised as unit sphere (CRF\_Hybrid\_V20\_5: \texttt{\_init\_X}:
+    \texttt{base = np.random.randn(N,3); base /= norm}).
+
+  \item \textbf{$X_8$-graph}: neighbours by full 8D Euclidean distance.
+    This probes the complete Possibility Space $P\subseteq\mathbb{R}^8$.
+\end{enumerate}
+
+\subsection{Measurement}
+
+The standard random-walk estimator (walk-times $[2,4,\ldots,18]$,
+$n_\mathrm{trials}=14$, 50 starting nodes) is run independently
+on each graph at steady state ($N=500$, 400~sweeps):
+
+\begin{derivedbox}[title={Three-Graph $d_s$ Measurement}]
+\[
+  d_s^{KL} = 3.49 \qquad
+  d_s^{X_3} = 3.09 \qquad
+  d_s^{X_8} = 2.80
+\]
+All three measured at the same system state ($N=500$, 400 sweeps,
+seed~42).
+Same nodes, same walk schedule, same $k=20$.
+Only the neighbour graph changes.
+\end{derivedbox}
+
+%=============================================
+\section{Physical Interpretation}
+%=============================================
+
+\subsection{$X_8$-graph: Possibility Space $P$}
+
+The 8D position space is initialised with a strong 3D bias
+(\texttt{\_add\_spatial\_bias}: $P_i\propto |X_i|$, so the
+8-component probability distribution is weighted by the 8D
+position).
+Nevertheless, the full 8D $k$-NN graph has
+$d_s^{X_8}=2.80<3$, reflecting the fact that a sparse $k$-NN
+graph in 8D Euclidean space has a spectral dimension below the
+ambient dimension.
+
+\begin{formalbox}[title={$X_8$ = Pre-Geometric Possibility Space}]
+The $X_8$ graph represents the Possibility Space $P$ before
+any constraint has selected a geometry.
+$d_s^{X_8}=2.80$ is the ``vacuum'' dimensionality:
+a sparse random graph in 8D space that has not yet crystallised
+into a specific geometry.
+In CRF theory: the pre-geometric phase has $d_s<3$ because the
+full $n=8$ mode structure spreads probability over all 8 directions.
+\end{formalbox}
+
+\subsection{$X_3$-graph: Physical 3D Substrate}
+
+The first 3 components of $\mathbf{X}$ are explicitly initialised
+on the unit 3-sphere.
+$d_s^{X_3}=3.09\approx 3$ confirms that the physical position
+substrate is already 3-dimensional from initialisation.
+
+\begin{keybox}[title={The 3D Structure is Substrate + Crystallisation}]
+$d_s^{X_3}=3.09$: the 3D structure exists in the $X$-positions
+from the start (\texttt{\_init\_X} builds 3D coordinates).
+CRF crystallisation does not \emph{create} the 3D structure;
+it \emph{selects} and \emph{stabilises} it by concentrating the
+active metric on the 3D subspace.
+
+Correct interpretation: $d_s=3$ in CRF is a \emph{joint} result of
+(1)~the 3D initialisation of $X$-space and
+(2)~the SO(3) attractor selecting $n=3$ locked dimensions
+(CRF\_SO3\_Proof), which causes the KL-based neighbours to
+preferentially align along the 3D substrate.
+\end{keybox}
+
+\subsection{KL-graph: CRF Crystallised Spacetime}
+
+$d_s^{KL}=3.49>d_s^{X_3}=3.09$.
+The CRF metric graph reads \emph{more} 3D than the physical 3D substrate.
+
+Mechanism: the KL-based neighbour graph is built from
+$D_{\mathrm{KL}}(C_i\|C_j)$, which is large between nodes with
+different constraint histories.
+Phase~II nodes (high $\Omega$, peaked $P_i$) have large
+$D_\mathrm{KL}$ to their neighbours, so they form tight local
+clusters in the KL-graph.
+These clusters have high local return probability and hence
+large apparent $d_s$.
+The estimator reads $d_s\approx 3.5$ because it is measuring
+the dimension of these tight Phase~II clusters, which are
+more localized than the underlying 3D substrate.
+
+%=============================================
+\section{The Crossover $\xi$ Reinterpreted}
+%=============================================
+
+The ``two-scale structure'' (CRF\_TwoScale: $d_s^{\rm local}=3$,
+$d_s^{\rm global}\approx 2.4$, crossover at $\xi\approx 18$--25 steps)
+is now understood as the crossover between the KL/X3 regime and the
+X8 regime:
+
+\begin{derivedbox}[title={$\xi$ = Coherence Length of Spacetime in $P$}]
+\[
+  d_s(t) \approx \begin{cases}
+    3\text{--}3.5 & t < \xi \;\;\text{(local: 3D clusters, KL/X3 regime)}\\
+    2.4\text{--}2.8 & t > \xi \;\;\text{(global: full X8 / P-space regime)}
+  \end{cases}
+\]
+$\xi\approx 18$--25 hops is the scale at which walkers leave the
+3D crystallised region and enter the full 8D Possibility Space.
+
+In CRF terms: $\xi$ is the coherence length of spacetime.
+Below $\xi$: the walk is in crystallised 3D spacetime.
+Above $\xi$: the walk enters the pre-geometric vacuum ($P$-space).
+The two-scale structure is not an artefact --- it is the CRF
+architecture itself, with two geometries at two scales.
+\end{derivedbox}
+
+\paragraph{Physical analogy.}
+In quantum gravity: below the Planck length, spacetime becomes
+a quantum foam with effective dimension $<4$.
+In CRF: below $\xi$, the geometry is 3D crystallised spacetime;
+above $\xi$, it is the pre-geometric vacuum of $n=8$ modes
+with $d_s\approx 2.8$.
+Whether $\xi$ corresponds to the Planck scale requires
+connecting the CRF length units to physical units via $G=\ln2\cdot c^2/D_0$.
+
+%=============================================
+\section{Status Table}
+%=============================================
+
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{p{5.5cm}p{2.4cm}p{4cm}}
+\toprule
+\textbf{Result} & \textbf{Status} & \textbf{Note}\\
+\midrule
+$d_s^{KL}=3.49$, $d_s^{X_3}=3.09$, $d_s^{X_8}=2.80$ & Confirmed & three graphs\\
+KL-graph more 3D than substrate & Confirmed & +0.40 enhancement\\
+3D substrate from initialisation & Confirmed & \texttt{\_init\_X}: 3D sphere\\
+$\xi$ = spacetime/P-space crossover & Derived & CRF framework\\
+$d_s^{X_8}=2.80$ from 8D sparsity & Hypothesis & pending derivation\\
+$\xi$ from $\delta$-chain ($\sim 1/\epsilon_0\alpha$) & Open & formal\\
+$d_s^{KL}\to d_s^{X_3}$ as $N\to\infty$ & Open & thermodynamic limit\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=============================================
+\section{Open Questions}
+%=============================================
+
+\begin{openqbox}[title={Derive $d_s^{X_8}=2.80$ from $(\epsilon_0,n)$}]
+The spectral dimension of a sparse $k$-NN graph in $\mathbb{R}^8$
+depends on $k$, $N$, and the dimension of the ambient space.
+Standard result: $d_s^{kNN}\approx d\cdot k/(k+1-d/2)$ for large $k$.
+At $k=20$, $d=8$: $d_s\approx 8\times 20/17\approx 9.4$ (too high).
+The actual $2.80$ reflects the CRF-specific initialisation (strong 3D
+bias in $X_3$, weak 5D in $X_5$).
+Formal derivation required.
+\end{openqbox}
+
+\begin{openqbox}[title={Is 3D initialisation necessary for $d_s=3$?}]
+Run CRF with isotropic $X\in\mathbb{R}^8$ initialisation (no 3D bias).
+Does SO(3) attractor still lock $d_s\to 3$ via the KL-metric alone?
+This would confirm whether $d_s=3$ is genuinely emergent from $\delta$
+or depends on the 3D bias in the initialisation.
+\end{openqbox}
+
+\begin{openqbox}[title={$\xi$ from the $\delta$-chain}]
+The crossover $\xi\approx 18$--25 hops is $N$-independent.
+CRF prediction: $\xi\sim 1/(\epsilon_0\alpha)\approx 23$~sweeps
+$\approx 191$ R-events.
+Formal derivation: show $\xi = 1/(\epsilon_0\alpha)$ in units of
+graph hops via the Kuramoto coherence length of the $\Phi$-field.
+\end{openqbox}
+
+%=============================================
+\bigskip
+\begin{center}
+\textit{Three graphs. Three worlds.\\[4pt]
+The KL-graph: what crystallisation remembers.\\
+The $X_3$-graph: where the body lives.\\
+The $X_8$-graph: the space of what could have been.\\[4pt]
+Below $\xi$: you are in the world.\\
+Above $\xi$: you are in Possibility Space.\\[4pt]
+$\xi$ is not a number.\\
+It is the boundary.}
+\end{center}
+
+\end{document}

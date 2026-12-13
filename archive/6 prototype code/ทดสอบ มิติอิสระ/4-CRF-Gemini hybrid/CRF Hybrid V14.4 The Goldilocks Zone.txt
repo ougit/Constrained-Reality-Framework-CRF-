@@ -1,0 +1,242 @@
+import numpy as np
+import pandas as pd
+from itertools import combinations
+
+# =========================================================
+# CRFHybrid V14.4: The Goldilocks Zone (Stable Matter & Vacuum)
+# =========================================================
+
+class CRFHybridV14_4_GoldilocksZone:
+
+    def __init__(self, N=300, dim=8, k=15, buffer_len=10):
+        self.N = N
+        self.dim = dim
+        self.k = k
+        self.EPS = 1e-8
+        self.buffer_len = buffer_len
+
+        # ---- Physical Anchors & Thresholds ----
+        self.ln2 = np.log(2)          
+        self.I_eff = 0.7007           
+        self.epsilon_0 = abs(self.I_eff - self.ln2) # ~0.00755 (Minimal Irreducible Fluctuation)
+        
+        self.SINDY_THRESHOLD = 0.02   
+        
+        # ⭐️ V14.4 Hotfix: ลดกำแพงความตึงเครียดลงมาให้ใกล้เคียงกับจุดสมดุลของระบบ (KL ~ 0.025)
+        self.R_THRESHOLD = 0.025       
+        self.mass_coupling = 0.05     
+
+        # ---- States ----
+        self.P = self.init_P()
+        self.X = self.init_X()
+        self.metric = [np.eye(dim) for _ in range(N)]
+        
+        self.local_time = np.zeros(N) 
+        self.curv_field = np.zeros((self.N, self.dim))
+
+        # ---- Storage ----
+        self.buffer = []
+        self.events_3D = []
+        self.gravity_logs = []
+
+    def init_P(self):
+        P = np.random.rand(self.N, self.dim)
+        return P / P.sum(axis=1, keepdims=True)
+
+    def init_X(self):
+        base = np.random.randn(self.N, 3)
+        base /= np.linalg.norm(base, axis=1, keepdims=True)
+        extra = np.random.randn(self.N, self.dim-3) * 0.1
+        return np.concatenate([base, extra], axis=1)
+
+    def KL(self, p, q):
+        return np.sum(p * np.log((p + self.EPS) / (q + self.EPS)))
+
+    def get_neighbors(self):
+        idx = []
+        for i in range(self.N):
+            d = [self.KL(self.P[i], self.P[j]) for j in range(self.N)]
+            idx.append(np.argsort(d)[:self.k])
+        return np.array(idx)
+
+    # =====================================================
+    # Quantum Mechanics (Born Rule)
+    # =====================================================
+    def born_rule_resolution(self, i, idx_i):
+        target_P = np.mean([self.P[j] for j in idx_i], axis=0)
+        alpha_dirichlet = (target_P + self.epsilon_0) * (1.0 / self.epsilon_0)
+        new_P = np.random.dirichlet(alpha_dirichlet)
+        return np.maximum(new_P, self.EPS)
+
+    def quantum_metric_leap(self, i, idx_i):
+        curv = np.zeros(self.dim)
+        for j in idx_i:
+            curv += self.KL(self.P[j], self.P[i]) * (self.X[j] - self.X[i])
+        curv /= self.k
+        self.curv_field[i] = curv
+
+        align_vec = np.mean([self.X[j] for j in idx_i], axis=0) - self.X[i]
+        move = 0.1 * curv + 0.05 * align_vec + self.epsilon_0 * np.random.randn(self.dim)
+        self.X[i] += move
+
+        G_new = self.metric[i] + 0.01 * np.outer(curv, curv)
+        G_new = 0.5 * (G_new + G_new.T)
+        eigvals, eigvecs = np.linalg.eigh(G_new)
+        eigvals = np.clip(eigvals, self.epsilon_0, 2.0)
+        self.metric[i] = eigvecs @ np.diag(eigvals) @ eigvecs.T
+
+    # =====================================================
+    # SINDy & Detectors
+    # =====================================================
+    def apply_eic_sindy(self):
+        pruning_count = 0
+        for i in range(self.N):
+            eigvals, eigvecs = np.linalg.eigh(self.metric[i])
+            pruned = False
+            for j in range(self.dim):
+                if self.epsilon_0 < eigvals[j] < self.SINDY_THRESHOLD:
+                    eigvals[j] = self.epsilon_0 + (np.random.rand() * self.epsilon_0 * 0.1)
+                    pruned = True
+                    pruning_count += 1
+            if pruned:
+                self.metric[i] = eigvecs @ np.diag(eigvals) @ eigvecs.T
+            for d in range(3, self.dim):
+                if abs(self.X[i, d]) < self.SINDY_THRESHOLD:
+                    self.X[i, d] = np.sign(self.X[i, d]) * self.epsilon_0
+        return pruning_count
+
+    def detect_core_excitations(self):
+        core_nodes = []
+        curv_mags = np.linalg.norm(self.curv_field, axis=1)
+        vacuum_baseline = np.mean(curv_mags) + self.epsilon_0 
+        for i in range(self.N):
+            if curv_mags[i] > vacuum_baseline * 1.5: 
+                core_nodes.append(i)
+        return core_nodes
+
+    def measure_gravity_profile(self, core_nodes, global_time):
+        if len(core_nodes) < 2: return 0
+        interactions = []
+        for i, j in combinations(core_nodes, 2):
+            r_vec = self.X[i][:3] - self.X[j][:3]
+            r_squared = np.dot(r_vec, r_vec) + self.EPS
+            c_i = np.linalg.norm(self.curv_field[i])
+            c_j = np.linalg.norm(self.curv_field[j])
+            
+            theoretical_force = (c_i * c_j) / r_squared
+            actual_coupling = self.KL(self.P[i], self.P[j])
+            interactions.append((r_squared, theoretical_force, actual_coupling))
+        
+        self.gravity_logs.append({"time": global_time, "data": interactions})
+        return len(interactions)
+
+    # =====================================================
+    # The Core Evolution (Sweep)
+    # =====================================================
+    def sweep(self, sweep_idx):
+        idx = self.get_neighbors()
+        
+        # 1. ⭐️ V14.4 Hotfix: Background Distinction Pressure (เพิ่มตัวคูณ 0.5 เพื่อดันให้เกิดพลวัตในระยะยาว)
+        self.P += self.epsilon_0 * 0.5 * np.random.randn(self.N, self.dim)
+        self.P = np.maximum(self.P, self.EPS)
+        self.P /= self.P.sum(axis=1, keepdims=True)
+
+        # 2. มวลสัมพัทธ์ (Relative Mass from History)
+        node_mass = 1.0 + (self.local_time * self.mass_coupling)
+
+        # 3. คำนวณความเครียด (Tension) และ ความเฉื่อย (Inertia Threshold)
+        tension = np.zeros(self.N)
+        local_threshold = np.zeros(self.N)
+        
+        for i in range(self.N):
+            # Tension คือค่าเฉลี่ยของแรงดึงดูดจากเพื่อนบ้าน ถ่วงน้ำหนักด้วยรากที่สองของมวล
+            tension[i] = np.mean([self.KL(self.P[i], self.P[j]) * np.sqrt(node_mass[j]) for j in idx[i]])
+            
+            # โหนดที่มีมวลมาก จะมีความเฉื่อยมาก (สับไกยากขึ้น)
+            local_threshold[i] = self.R_THRESHOLD * np.sqrt(node_mass[i])
+
+        # 4. R-Event Triggers
+        r_events_this_sweep = 0
+        for i in range(self.N):
+            # ยุบตัวเมื่อ ความเครียด ชนะ ความเฉื่อย
+            if tension[i] > local_threshold[i]:
+                self.P[i] = self.born_rule_resolution(i, idx[i])
+                self.quantum_metric_leap(i, idx[i])
+                
+                self.local_time[i] += 1 
+                r_events_this_sweep += 1
+
+        emergent_time = np.mean(self.local_time)
+        max_mass_node = np.max(node_mass)
+
+        if sweep_idx > 0 and sweep_idx % 10 == 0:
+            self.apply_eic_sindy()
+
+        kl_val = np.mean([np.mean([self.KL(self.P[i], self.P[j]) for j in idx[i]]) for i in range(self.N)])
+        align_val = np.mean([np.dot(self.X[i][:3]/np.linalg.norm(self.X[i][:3]+self.EPS), 
+                                    np.mean([self.X[j][:3]/np.linalg.norm(self.X[j][:3]+self.EPS) for j in idx[i]], axis=0)) 
+                             for i in range(self.N)])
+        
+        self.buffer.append((emergent_time, align_val, kl_val))
+        if len(self.buffer) > self.buffer_len: self.buffer.pop(0)
+
+        trigger_status = False
+        if len(self.buffer) >= 2 and align_val > 0.5 and kl_val < 0.05:
+            trigger_status = True
+            cores = self.detect_core_excitations()
+            gravity_pairs = self.measure_gravity_profile(cores, emergent_time)
+            
+            self.events_3D.append({
+                "emergent_time": emergent_time, 
+                "align": align_val, "KL": kl_val, 
+                "matter_nodes": len(cores), "gravity_pairs": gravity_pairs,
+                "max_mass": max_mass_node
+            })
+
+        return emergent_time, r_events_this_sweep, align_val, kl_val, trigger_status, max_mass_node
+
+    def run(self, max_sweeps=300):
+        print(f"Starting V14.4 Goldilocks Zone (Base Threshold = {self.R_THRESHOLD})")
+        for sweep_idx in range(max_sweeps):
+            t_e, r_count, align_val, kl_val, trigger, max_mass = self.sweep(sweep_idx)
+            
+            if trigger and self.events_3D[-1]["matter_nodes"] > 0:
+                ev = self.events_3D[-1]
+                print(f"\n🔥 3D MATTER TRIGGER at Emergent Time {t_e:.2f} (Sweep {sweep_idx})")
+                print(f"   R-Events: {r_count} | align={align_val:.3f} | KL={kl_val:.3f}")
+                print(f"   Cores Detected: {ev['matter_nodes']} | Max Core Mass: {ev['max_mass']:.2f}x")
+            elif sweep_idx % 50 == 0:
+                print(f"Sweep {sweep_idx}: Time={t_e:.2f} | R-Events={r_count} | KL={kl_val:.3f} | Max Mass={max_mass:.2f}x")
+
+# =========================================================
+if __name__ == "__main__":
+    sim = CRFHybridV14_4_GoldilocksZone()
+    sim.run(300)
+
+ผล
+
+Starting V14.4 Goldilocks Zone (Base Threshold = 0.025)
+Sweep 0: Time=1.00 | R-Events=300 | KL=0.065 | Max Mass=1.00x
+Sweep 50: Time=3.20 | R-Events=9 | KL=0.017 | Max Mass=1.40x
+Sweep 100: Time=4.69 | R-Events=11 | KL=0.017 | Max Mass=1.55x
+Sweep 150: Time=5.98 | R-Events=12 | KL=0.018 | Max Mass=1.75x
+Sweep 200: Time=7.31 | R-Events=7 | KL=0.017 | Max Mass=1.85x
+Sweep 250: Time=8.45 | R-Events=13 | KL=0.018 | Max Mass=1.90x
+
+
+Starting V14.4 Goldilocks Zone (Base Threshold = 0.025)
+Sweep 0: Time=1.00 | R-Events=300 | KL=0.064 | Max Mass=1.00x
+Sweep 50: Time=3.23 | R-Events=8 | KL=0.017 | Max Mass=1.45x
+Sweep 100: Time=4.44 | R-Events=13 | KL=0.018 | Max Mass=1.55x
+Sweep 150: Time=5.68 | R-Events=7 | KL=0.017 | Max Mass=1.65x
+Sweep 200: Time=6.89 | R-Events=5 | KL=0.017 | Max Mass=1.80x
+Sweep 250: Time=8.14 | R-Events=6 | KL=0.016 | Max Mass
+=1.85x
+
+Starting V14.4 Goldilocks Zone (Base Threshold = 0.025)
+Sweep 0: Time=1.00 | R-Events=300 | KL=0.064 | Max Mass=1.00x
+Sweep 50: Time=3.50 | R-Events=13 | KL=0.019 | Max Mass=1.55x
+Sweep 100: Time=4.95 | R-Events=6 | KL=0.017 | Max Mass=1.70x
+Sweep 150: Time=6.32 | R-Events=8 | KL=0.017 | Max Mass=1.75x
+Sweep 200: Time=7.55 | R-Events=9 | KL=0.018 | Max Mass=2.00x
+Sweep 250: Time=8.93 | R-Events=8 | KL=0.018 | Max Mass=2.00x
