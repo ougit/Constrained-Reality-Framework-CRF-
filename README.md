@@ -7,6 +7,8 @@
 **Author:** Ougit Jarittum ([ORCID: 0009-0009-4451-6811](https://orcid.org/0009-0009-4451-6811))
 **Status:** Theory complete. Experiment ready.
 
+> **Document status.** This repository is the full archive of the CRF work, including drafts and superseded versions. Only the latest Complete Edition Parts C–W have been checked against their LaTeX sources, and some of those have known issues. Everything else is marked unverified. See [`STATUS.md`](STATUS.md) before citing any file.
+
 ---
 
 ## What is CRF?
@@ -61,7 +63,8 @@ G = ln(2) · c² / D₀, and G(t) ∝ Λ(t) ∝ 1/P(t). Gravity weakens as the c
 | Goal | File | Location |
 |------|------|----------|
 | Latest paper | `CRF_Paper_v7 (2).pdf` (Paper v1–v7 series) | `Update data 2/` |
-| Complete Edition, latest index (v17.17) | `CRF_Complete_Index_v17_17.pdf` | `complete-edition/` |
+| Complete Edition, latest index (v17.32) | `CRF_Complete_Index_v17_32.pdf` | `complete-edition/` |
+| Status of every document | `STATUS.md`, `docs/ARCHIVE_INDEX.csv` | root, `docs/` |
 | Complete Edition, earlier single volume | `CRF_Complete_v8.pdf` | root |
 | Current state of results | `CRF_StateSummary_v20.pdf` | `Update data 2/` |
 | Stability declaration (what is closed / open) | `CRF_Stability_Declaration_v5.pdf` | `Update data/` |
@@ -70,6 +73,17 @@ G = ln(2) · c² / D₀, and G(t) ∝ Λ(t) ∝ 1/P(t). Gravity weakens as the c
 | Detector / P0 paper | `CRF_DetectorPaper.pdf`, `CRF_P0/CRF_P0_Paper.pdf` | root, `CRF_P0/` |
 
 The full, verified listing of every file, its version status, and the duplicates removed is in [`docs/DOCUMENT_MAP.md`](docs/DOCUMENT_MAP.md).
+
+### Full archive
+
+| Folder | Content |
+|---|---|
+| `complete-edition/` | Complete Edition Parts A–W and Index, up to v17.32 |
+| `governance/` | Governance Manifest and Style Guide, all versions |
+| `archive/` | The author's working archive in its original era folders (1 prototypes, 2 old versions, 3 theory comparison, 4 most complete line, 6 prototype code) |
+| `code/` | Python simulators and scripts from the same folders |
+
+Every file in these folders is listed with its status in [`docs/ARCHIVE_INDEX.csv`](docs/ARCHIVE_INDEX.csv).
 
 ---
 
@@ -133,7 +147,7 @@ Values are taken from the latest uploaded State Summary: **CRF State Summary v20
 4. α·φ ≈ D₀² (gap 0.22%) — needs a tighter bound or proof to close zero-free-parameter status
 5. P0-H Subject 4 (bracketed): flat 50% prediction, needs n ≥ 50 trials
 
-This table reflects only the documents uploaded to this repository so far. Later work not yet uploaded is not reflected here.
+This table reflects State Summary v20. Later work in `archive/` and `complete-edition/` (up to v17.32) is not reflected here.
 
 ---
 
@@ -145,7 +159,7 @@ git clone https://github.com/ougit/Constrained-Reality-Framework-CRF-.git
 
 Read in this order:
 
-1. `CRF_Complete_v8.pdf` or `complete-edition/CRF_Complete_Index_v17_17.pdf` — the framework
+1. `complete-edition/CRF_Complete_Index_v17_32.pdf` — the framework (see `STATUS.md` for which Parts are checked)
 2. `CRF_Phase3.pdf` — the chain in two pages
 3. `CRF_Session11.pdf` — Born Rule, Synchronicity, Level 6
 4. `CRF_Schwarzschild_v2.pdf` — gravity derivation
