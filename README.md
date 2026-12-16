@@ -23,6 +23,7 @@
    - [Development log (Sessions)](#development-log-sessions)
    - [Gravity and Phase 3 documents](#gravity-and-phase-3-documents)
 3. [Testable Prediction: P0 Hypothesis](#testable-prediction--p0-hypothesis)
+   - [ONE TPDF predictions (current line, December 2026)](#one-tpdf-predictions-current-line)
 4. [Gravity from δ](#gravity-from-δ)
 5. [The Grand Equation (v9.0)](#the-grand-equation-v90)
 6. [Framework Status](#framework-status)
@@ -171,6 +172,16 @@ N_eff = Σ ΔD_KL,i
 
 ---
 
+## ONE TPDF predictions (current line)
+
+ONE TPDF is the current line of work (December 2026). It lives in its own folder, [`ONE_TPDF/`](ONE_TPDF/README.md), apart from the CRF archive above, and no existing file was moved.
+
+- **Index of every prediction, with status and source:** [`ONE_TPDF/predictions/README.md`](ONE_TPDF/predictions/README.md)
+- **Main test, locked 12 Dec 2026 before looking at Gaia DR4:** the (8′) wide-binary prediction. In the 15–30 thousand AU zone (1–2 M☉), γ = G_eff/G must lie in [1.09, 1.15], and pairs parallel vs perpendicular to the Galactic field must show no difference. The exact lock text and a SHA-256 check script are in [`ONE_TPDF/predictions/`](ONE_TPDF/predictions/01_8prime_wide_binaries_LOCKED.md).
+- **Withdrawn items** are listed separately in [`WITHDRAWN.md`](ONE_TPDF/predictions/WITHDRAWN.md) so they are not mistaken for live predictions.
+
+---
+
 ## Gravity from δ
 
 G = ln(2) · c² / D₀, and G(t) ∝ Λ(t) ∝ 1/P(t). Gravity weakens as the cosmos ages; G and Λ co-vary, consistent with DESI 2024.
@@ -225,6 +236,7 @@ This table reflects State Summary v20. Later work in `archive/` and `complete-ed
 | Chain in two pages | `CRF_Phase3.pdf` | root |
 | Visual structure | `CRF_Diagram.pdf` | root |
 | Detector / P0 paper | `CRF_DetectorPaper.pdf`, `CRF_P0/CRF_P0_Paper.pdf` | root, `CRF_P0/` |
+| ONE TPDF predictions (current line) | `predictions/README.md` | `ONE_TPDF/` |
 
 The full, verified listing of every file, its version status, and the duplicates removed is in [`docs/DOCUMENT_MAP.md`](docs/DOCUMENT_MAP.md).
 
